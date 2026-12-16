@@ -11,7 +11,7 @@
   <a href="https://github.com/TengLi001/sanguomap/releases/latest/download/sanguomap.html"><b>下载离线图志</b></a> ·
   <a href="https://github.com/TengLi001/sanguomap/archive/refs/heads/main.zip"><b>完整站点与七款游戏</b></a> ·
   <a href="#本地运行">启动方法</a> ·
-  <a href="https://github.com/TengLi001/sanguomap/releases/latest/download/sanguomap-tour.mp4">下载宣传片</a>
+  <a href="https://github.com/TengLi001/sanguomap/releases/latest/download/sanguomap-epic.mp4">下载高清宣传片 · 2 分钟</a>
 </p>
 
 公元 184 年，涿郡。刘备、关羽、张飞走进桃园。同一年的另一条村路上，一家人正试着把全部家当装进一辆小车。
@@ -22,7 +22,7 @@
 
 [山河地图](#山河地图)　[原著与导读](#原著与导读)　[英雄如星](#英雄如星)　[入画选读](#入画选读)　[众生小传](#众生小传)　[寻踪解谜](#寻踪解谜)　[我的书斋](#我的书斋)
 
-https://github.com/user-attachments/assets/53ef8e20-de32-45ba-88c7-f29e5d26659b
+https://github.com/user-attachments/assets/69929882-41fe-412c-8870-eb971b142250
 
 ## 从哪里开始
 
