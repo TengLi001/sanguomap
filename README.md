@@ -1,4 +1,6 @@
-![三国图志 · 一百二十回演义，一卷可游的山河](media/cover.jpg)
+<p align="center">
+  <a href="media/cover.png"><img src="media/cover.png" width="300" alt="三国图志 · 一百二十回演义，一卷可游的山河"></a>
+</p>
 
 <h1 align="center">三国图志 · Sanguomap</h1>
 
