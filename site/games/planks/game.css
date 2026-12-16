@@ -1,0 +1,184 @@
+.stage-message {
+  color: #576551;
+  font-size: 15px;
+  min-height: 28px;
+}
+.stage-bottom {
+  display: flex;
+  gap: 16px;
+  padding-top: 20px;
+}
+.plank-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+}
+.plank-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  background: #9d9c83;
+  padding: 7px;
+  border-radius: 8px;
+}
+.plank-cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px dashed #c6b997;
+  border-radius: 4px;
+  background: #eee5ce;
+  padding: 0;
+  color: #886644;
+  cursor: pointer;
+}
+.plank-cell svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plank-cell svg path,
+.plank-rack path {
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: butt;
+  fill: none;
+}
+.plank-cell svg circle {
+  fill: currentColor;
+}
+.plank-cell b {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  font-size: 12px;
+  background: #f7f0d8db;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+.plank-cell small {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 9px;
+  opacity: 0.65;
+}
+.plank-cell.fixed {
+  background: #dce4cc;
+  color: #415b43;
+  border-style: solid;
+}
+.plank-cell.rock {
+  background: repeating-linear-gradient(
+    45deg,
+    #8b8c7c,
+    #8b8c7c 5px,
+    #969887 5px,
+    #969887 10px
+  );
+  color: #f7f0dc;
+  border: 0;
+}
+.plank-cell.rock b {
+  background: none;
+}
+.plank-cell.placed {
+  background: #f6e1b0;
+  border: 1px solid #9b7644;
+}
+.plank-cell.route {
+  background: #ccdfbb;
+  color: #2b6338;
+}
+.plank-rack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.plank-rack button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  font-size: 13px;
+  text-align: left;
+  min-height: 52px;
+}
+.plank-rack svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: #87613a;
+}
+.plank-rack .chosen {
+  background: #d5dfc8;
+  border: 2px solid #4e6e45;
+}
+.plank-stock {
+  background: #eee5ce;
+  padding: 12px;
+  border-radius: 8px;
+}
+.review .plank-board {
+  max-width: 440px;
+  margin: 20px auto;
+}
+@media (max-width: 620px) {
+  .plank-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .plank-layout aside > p:last-child {
+    display: none;
+  }
+  .plank-rack {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .plank-rack button {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    padding: 3px;
+  }
+  .plank-rack svg {
+    width: 32px;
+    height: 32px;
+    display: block;
+    margin: auto;
+  }
+  .plank-rack span {
+    display: block;
+  }
+  .plank-layout .fineprint {
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  .plank-stock {
+    margin: 8px 0;
+    padding: 8px;
+  }
+  .plank-layout .eyebrow {
+    margin: 5px 0;
+  }
+  .run-head h1 {
+    font-size: 27px;
+  }
+  .plank-cell b {
+    font-size: 11px;
+  }
+}
+@media (max-height: 500px) and(min-width:620px) {
+  .plank-layout {
+    grid-template-columns: 260px 1fr;
+  }
+  .plank-cell {
+    min-height: 44px;
+  }
+  .plank-rack {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

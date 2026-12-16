@@ -1,0 +1,168 @@
+body[data-mode=homes]{display:block;background:#06191e}
+body[data-mode=homes] #stage{display:block;min-height:0}
+#homes{--dim:#b3c9c0;--hline:#dbb8794d;--hgold:#ffdda1;--hheight:calc(100svh - 137px);font:16px var(--song)}
+.hLanding{justify-content:start;border-bottom:1px solid var(--faint);color:#c3dad1;font-size:14px;margin-top:6px}
+.hBar,.hStart,.hFoot,.hGoods,.hNeed,.hHeading,.hAxis,.hAudit{display:flex;align-items:center;gap:16px}
+.hBar{justify-content:space-between;padding:0 var(--pad);height:60px;border-bottom:1px solid var(--hline);color:#d8e4d9}
+.hBar span{color:var(--gold);letter-spacing:.12em}
+.hBar i{font:13px var(--song);letter-spacing:.04em;color:#dfc99e;border:1px solid var(--hline);padding:3px 6px}
+.hBar button{min-width:102px;justify-content:start;font-size:15px}
+.hBar button:last-child{justify-content:end;color:var(--hgold)}
+.hNote{text-align:center;background:#583526;padding:8px;font-size:15px}
+.hCover{min-height:var(--hheight);display:flex;align-items:center;padding:5vw 7%;isolation:isolate;position:relative}
+.hCover:before,.hPicture:before{content:"";position:absolute;inset:0;background:var(--homeArt) center 48%/cover;z-index:-2}
+.hCover:after,.hPicture:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05191dfc 0%,#061b20ed 17%,#06212993 34%,transparent 55%),linear-gradient(0deg,#06181ec4,transparent 43%)}
+.hCover article{max-width:min(450px,36vw);text-shadow:0 2px 10px #001018}
+#homes h1{font:normal clamp(48px,6vw,112px)/1.28 var(--song);letter-spacing:.13em;margin:18px 0}
+#homes h1:focus{outline:none}
+.hCover h2{font-size:clamp(22px,2vw,35px);font-weight:normal}
+.hCover p{line-height:1.9;margin:20px 0;font-size:clamp(17px,1.2vw,22px)}
+.hCover article>small{display:block;margin-top:22px;color:#d0dcd4;line-height:1.6}
+.hStart{margin:12px 0;gap:24px;flex-wrap:wrap}
+.hStart button:not(.primary){border-bottom:1px solid var(--hline);color:var(--hgold)}
+.hSource{color:var(--gold);font-size:14px;min-height:44px}
+.hSpread{min-height:var(--hheight);display:grid;grid-template-columns:48% 1fr;align-items:start}
+.hPicture{position:sticky;top:0;isolation:isolate;display:flex;align-items:end;min-height:max(540px,var(--hheight));padding:3vw var(--pad) 2vw;overflow:hidden}
+.hPicture:before{background-position:60% 46%}
+.hPicture:after{background:linear-gradient(0deg,#06191e 0%,#06191ed9 16%,#06191e6b 28%,transparent 57%),linear-gradient(270deg,#06191e 0%,transparent 12%)}
+#homes .hPicture h1{font-size:clamp(34px,4vw,74px);margin:10px 0;letter-spacing:.09em}
+.hPicture article{max-width:520px;text-shadow:0 1px 6px #041419}
+.hPage{max-width:810px;width:100%;margin:auto;padding:clamp(22px,3vw,54px) var(--pad) 34px clamp(22px,3.5vw,72px)}
+.hHeading{justify-content:space-between;margin-bottom:12px}
+.hHeading h2{font-weight:normal;font-size:clamp(23px,2vw,36px);letter-spacing:.08em}
+.hHeading button,.hFoot button:not(.primary){font-size:15px;color:var(--gold)}
+.hGoods{flex-wrap:wrap;font-size:16px;gap:9px 16px;border-block:1px solid var(--hline);padding:14px 0}
+.hGoods span,.hPage small,.hAudit span{color:var(--dim);font-size:14px;line-height:1.55}
+.hGoods b{font-weight:normal;color:#ffe6af}
+.hTrades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+.hTrades:empty{margin:9px}
+.hTrade{display:flex;justify-content:start;gap:14px;padding:10px 13px;text-align:left;min-height:76px;background:linear-gradient(105deg,#193d3d,#102b2f);border:1px solid #edce8e59}
+.hTrade i{flex:none;display:grid;place-items:center;width:36px;aspect-ratio:1;border-radius:50%;font:20px var(--song);box-shadow:inset 0 0 0 3px #143035,inset 0 0 0 4px #f4cb8288;border:1px solid var(--gold);color:var(--hgold)}
+.hTrade b,.hNeed b{display:block;font-size:17px;line-height:1.5;font-weight:normal}
+.hGap{margin:22px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--hline)}
+.hNeed{justify-content:space-between;gap:10px;min-height:68px;padding:9px 0;border-bottom:1px solid var(--hline)}
+.hNeed em{font-style:normal;color:#b1c9c2;white-space:nowrap;font-size:14px}
+.hGive{flex:none;min-height:44px;font-size:15px;background:#ebd098;color:#17271f;white-space:nowrap;padding:0 13px}
+.hGive:hover{color:#112b24;background:#ffe8b1}
+.hPage .hFeedback{color:var(--gold);font-size:15px;margin:12px 0;line-height:1.6}
+.hFoot{flex-wrap:wrap;margin-top:18px;gap:18px}
+.hFoot .primary{margin-left:auto}
+.hNeed:has(.hGive){background:linear-gradient(90deg,transparent,#ebd09812)}
+.hFoot button:disabled{opacity:.5;cursor:default}
+.hCards,.hDoors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hSlip,.hDoor{flex-direction:column;border:1px solid #ae9a704f;min-height:63px;padding:8px 0;gap:5px;background:#102c30}
+.hSlip:nth-child(n+5){background:#182b2b}
+.hSlip b,.hDoor b{font-weight:400;font-size:18px}
+.hSlip[aria-pressed=true]{color:#ffe6a7;background:#673326;outline:1px solid #ffda90;outline-offset:-3px}
+.hSlip[aria-pressed=true] small{color:#ffebc6}
+.hPage .hTestimony{font-size:17px;line-height:1.65;min-height:77px;padding:13px 0;color:#ebecdc}
+.hTestimony b{color:var(--gold)}
+.hAxis{justify-content:space-between;gap:6px;color:var(--gold);margin:6px 0 15px}
+.hDoor{gap:9px;padding:14px 0;background:linear-gradient(90deg,#162c2c,#253937 49%,#0c2222 50%,#253937 51%,#162c2c);position:relative;border-top:3px double #eac99092}
+.hDoor:before{content:"";width:66%;height:6px;position:absolute;bottom:100%;border-top:2px solid #cdae7d;border-inline:5px double transparent}
+.hDoor b{color:var(--gold);letter-spacing:.08em;margin-bottom:4px}
+.hDoor span{min-height:23px}
+.hTrade:hover,.hDoor:hover,.hSlip:hover{border-color:var(--gold)}
+.hAudit{margin:20px 0 15px;padding-block:14px;border-block:1px solid var(--hline)}
+.hVerse,.hAfter p,.hLetters p{line-height:1.85;font-size:clamp(16px,1.24vw,21px);margin-bottom:14px}
+.hAfter,.hLetters details{border-top:1px solid var(--hline);padding-top:13px}
+.hAfter small,.hLetters summary{color:var(--gold)}
+.hAfter p{margin:5px 0 15px;font-size:16px;color:#dae6de}
+.hLetters summary{font-size:17px;min-height:34px;cursor:pointer}
+.hLetters p{font-size:16px;color:#dae6de}
+.hRecord,.hCite{display:grid;grid-template-columns:minmax(84px,auto) 1fr 20px;justify-content:stretch;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid #96795055;min-height:58px}
+.hRecord strong{font-weight:normal}
+.hRecord small,.hCite small,.hKeep{color:#884328}
+.hCite{grid-template-columns:1fr;font-size:18px;line-height:1.7}
+.hKeep{display:flex;width:max-content;min-height:46px;border-bottom:1px solid #ad875559;margin-top:9px}
+@media(max-width:980px){
+.hSpread{grid-template-columns:40% 1fr}
+.hCover article{max-width:45vw}
+.hPicture{padding-inline:20px}
+.hPage{padding-inline:22px}
+.hCover:after{background:linear-gradient(90deg,#06191efc 0%,#06191edb 25%,transparent 76%)}
+.hTrade{gap:9px;padding:8px}
+}
+@media(max-width:760px){
+#homes{--hheight:calc(100svh - 144px)}
+.hSpread{display:block}
+.hBar{height:44px;padding-inline:14px;gap:4px}
+.hBar button,.hBar span{font-size:13px;min-width:auto;letter-spacing:0}
+.hBar i{font-size:11px;padding:2px}
+.hCover{align-items:end;min-height:max(610px,var(--hheight));padding:230px var(--pad) 22px}
+.hCover:before{background-size:auto clamp(335px,47svh,480px);background-position:57% top;background-repeat:no-repeat}
+.hCover:after{background:linear-gradient(transparent 155px,#06191e88 230px,#06191e 343px)}
+.hCover article{max-width:515px}
+#homes h1{font-size:44px;margin:8px 0}
+.hCover h2{font-size:21px}
+.hCover p{font-size:16px;margin:12px 0}
+.hCover small,.hCover .meta{font-size:13px}
+.hStart{gap:12px 20px}
+.hPicture{position:relative;min-height:192px;padding:24px var(--pad) 10px}
+.hPicture:before{background-position:54% 53%}
+.hPicture:after{background:linear-gradient(0deg,#06191e,transparent 72%),linear-gradient(90deg,#06191edb,transparent 73%)}
+#homes .hPicture h1{margin:4px 0;font-size:30px}
+.hPicture .meta{font-size:13px;letter-spacing:.06em}
+.hPicture p{font-size:14px;line-height:1.6;max-width:250px}
+.hPicture .hSource{font-size:13px;min-height:38px}
+.hPage{padding:8px var(--pad) 22px}
+.hHeading{margin-bottom:6px}
+.hHeading h2{font-size:21px}
+.hPage small,.hGoods span,.hAudit span{font-size:13px}
+.hGoods{font-size:15px;gap:6px 12px;padding:10px 0}
+.hTrades{margin:10px 0 5px;gap:7px}
+.hTrade{min-height:60px;padding:6px 9px}
+.hTrade i{width:29px;font-size:17px}
+.hTrade b,.hNeed b{font-size:16px}
+.hTrade small{white-space:nowrap}
+.hGap{margin:14px 0 0}
+.hNeed{min-height:58px;padding:7px 0}
+.hNeed small{display:block}
+.hGive{padding-inline:9px;font-size:14px}
+.hFoot{margin-top:12px;gap:14px}
+.hCards,.hDoors{gap:6px}
+.hSlip{padding:5px 0;min-height:56px;gap:2px}
+.hSlip b,.hDoor b{font-size:16px}
+.hPage .hTestimony{font-size:15px;min-height:66px;padding:9px 0}
+.hDoor{padding:9px 0;gap:4px}
+.hAudit{gap:10px;margin:12px 0;padding:10px 0}
+.hVerse,.hAfter p,.hLetters p{line-height:1.75;font-size:15px}
+}
+@media(max-width:370px){
+.hPage{padding-inline:13px}
+.hBar span{font-size:12px}
+.hBar i{font-size:10px;letter-spacing:0}
+.hTrade{gap:5px;padding-inline:6px}
+.hTrade i{width:25px;font-size:14px}
+.hTrade small{font-size:12px}
+.hFoot{gap:12px}
+.hFoot .primary{font-size:14px;padding-inline:10px}
+}
+@media(min-width:600px) and (max-height:530px) and (orientation:landscape){
+.hSpread{display:grid;grid-template-columns:36% 1fr}
+.hPicture{min-height:100svh;position:sticky}
+.hPicture:before{background-position:60% 48%}
+.hPage{padding:16px}
+.hCover{min-height:400px;padding:25px}
+.hCover article{max-width:48%}
+.hCover:before{background-size:cover}
+.hCover:after{background:linear-gradient(90deg,#06191e 12%,transparent 85%)}
+.hCover h2{font-size:19px}.hCover p{font-size:15px;margin:10px 0}
+#homes .hCover h1{font-size:36px;margin:10px 0}
+}
+
+@media(min-width:600px) and (max-height:530px) and (orientation:landscape){
+.hSlip{min-height:44px;padding:3px 0;gap:0}
+.hSlip b,.hDoor b{font-size:15px}
+.hSlip small,.hAxis small{font-size:12px}
+.hPage .hTestimony{min-height:46px;padding:5px 0;font-size:15px}
+.hDoor{padding:6px 0;gap:1px}
+.hAxis{margin:0 0 9px}
+.hAudit{margin:7px 0;padding:6px 0}
+.hFoot{margin-top:8px}
+}
+@media(max-width:440px){
+.hRecord{grid-template-columns:minmax(0,1fr) 20px;row-gap:5px;padding:12px 0}
+.hRecord small,.hRecord strong{grid-column:1;line-height:1.45}
+.hRecord span{grid-column:2;grid-row:1/3}
+}

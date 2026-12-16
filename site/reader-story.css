@@ -1,0 +1,254 @@
+/* 情节联动沿用纸本色系；正文中的定位标记不修改底本文字。 */
+.reader-story-boundary {
+  height: 0;
+  margin: 0;
+}
+.reader-story-anchor {
+  display: block;
+  margin: 16px 0 8px;
+  text-indent: 0;
+}
+.reader-story-anchor::before {
+  content: attr(data-label);
+  display: block;
+  color: #a18e6c;
+  font-size: 11px;
+  line-height: 1.9;
+  letter-spacing: 1px;
+  font-weight: 400;
+}
+#reader.reader-immersive .reader-story-anchor::before {
+  display: none;
+}
+#reader.reader-immersive .reader-story-anchor {
+  margin: 16px 0 0;
+}
+.reader-story-nav {
+  margin: 0 0 30px;
+  border-top: 1px solid #ded5c2;
+  border-bottom: 1px solid #ded5c2;
+}
+.reader-story-nav > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 4px;
+  cursor: pointer;
+  color: #8f7b5c;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.reader-story-nav > summary > span {
+  white-space: nowrap;
+}
+.reader-story-nav > summary > b {
+  color: #586e60;
+  font-weight: 400;
+  letter-spacing: 0;
+  flex: 1;
+}
+.reader-story-nav > summary::after {
+  content: "＋";
+  color: #a59270;
+}
+.reader-story-nav[open] > summary::after {
+  content: "－";
+}
+.reader-story-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 12px;
+  padding: 4px 0 10px;
+}
+.reader-story-list button {
+  min-height: 48px;
+  text-align: left;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: #6e654f;
+  cursor: pointer;
+}
+.reader-story-list button small {
+  display: block;
+  font-size: 10px;
+  color: #a59577;
+  margin-top: 3px;
+}
+.reader-story-list button[aria-current="step"] {
+  border-left-color: #668271;
+  background: #6682710b;
+  color: #4d6d58;
+}
+.reader-story-show-map {
+  border: 0;
+  background: none;
+  color: #617e6c;
+  font: inherit;
+  font-size: 12px;
+  padding: 10px 0 16px;
+  cursor: pointer;
+}
+.reader-story-map-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 22px;
+  background: #f1ecdf;
+  border-bottom: 1px solid #ded6c1;
+  color: #657762;
+  font-size: 11px;
+  line-height: 1.75;
+}
+.reader-story-map-status[hidden],
+.reader-story-map-status [hidden] {
+  display: none !important;
+}
+.reader-story-map-status button {
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #b3bea8;
+  color: #59765e;
+  font: inherit;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.reader-map-unit-links {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e0d7c2;
+}
+.reader-map-unit-links > span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #a38b65;
+}
+.reader-map-unit-links > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none !important;
+  border: 0 !important;
+  border-left: 2px solid transparent !important;
+  padding: 10px !important;
+  margin: 4px 0 !important;
+  color: #5f745e !important;
+  font: inherit;
+  cursor: pointer;
+}
+.reader-map-unit-links button b {
+  font-size: 12px;
+  font-weight: 400;
+}
+.reader-map-unit-links button small {
+  display: block;
+  color: #9a8a6b;
+  font-size: 10px;
+  margin-top: 4px;
+}
+.reader-map-unit-links > button[aria-current="step"] {
+  border-left-color: #6b8972 !important;
+  background: #6b897209 !important;
+}
+.reader-map-narrative .reader-map-place-card ul {
+  display: none;
+}
+.reader-map-marker button.is-story-current > span {
+  background: #5b7b65;
+  border-color: #4b7159;
+  box-shadow: 0 0 0 5px #5b7b6522;
+  color: #fff9e9;
+}
+.reader-map-marker button.is-story-history > span {
+  border-style: dashed;
+  background: #eee9db;
+  color: #8c826e;
+}
+.story-unit-guide {
+  margin: 20px 0;
+  border-block: 1px solid #ded5c2;
+  padding: 10px 0;
+  color: #697c68;
+}
+.story-unit-guide summary {
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.story-unit-guide summary span {
+  float: right;
+  font-size: 10px;
+  color: #a59271;
+}
+.story-unit-guide button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 6px;
+  border: 0;
+  border-bottom: 1px solid #e5ddca;
+  background: none;
+  color: #64765e;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.story-unit-guide button b {
+  font-size: 12px;
+  font-weight: 400;
+}
+.story-unit-guide button small {
+  font-size: 10px;
+  color: #a28e6a;
+}
+#reader.reader-mobile .reader-story-nav {
+  margin-bottom: 24px;
+}
+#reader.reader-mobile .reader-story-nav > summary {
+  font-size: 11px;
+  letter-spacing: 0;
+  gap: 10px;
+}
+#reader.reader-mobile .reader-story-map-status {
+  padding: 8px 18px;
+  font-size: 11px;
+}
+#reader.reader-mobile .reader-story-map-status button {
+  min-height: 40px;
+}
+#reader.reader-mobile .reader-map-narrative #reader-map-context {
+  font-size: 11px;
+  line-height: 1.8;
+  padding-bottom: 10px;
+}
+#reader.reader-mobile .reader-map-unit-links button {
+  min-height: 48px;
+}
+#reader.reader-mobile.reader-immersive[data-view="text"] .reader-story-nav {
+  display: none;
+}
+@media (max-width: 360px) {
+  .reader-story-list {
+    grid-template-columns: 1fr;
+  }
+  .reader-story-map-status {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader-map-marker button > span {
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+}

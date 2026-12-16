@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+node_modules/
+artifacts/
+baseline/
+*.tar.gz
+*.zip
+__pycache__/
+site/data/territory_gis.json
+site/release.json
+site/SHA256SUMS

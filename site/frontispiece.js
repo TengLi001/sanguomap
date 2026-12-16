@@ -1,0 +1,180 @@
+// One entrance for the static site and the portable edition. No remote assets.
+(function(){
+  const scenes=[
+    ['spring',184,'涿郡','桃园结义','张飞庄后，桃花正盛。三个人焚香再拜，立下同生共死的誓言。','life=0','去赴桃园之约'],
+    ['river',208,'赤壁','赤壁鏖兵','一簇帆影，自江南而来。此刻，曹操还以为黄盖是来投降的。','river=3','登船看赤壁'],
+    ['dusk',223,'白帝城','白帝托孤','当年，孔明在隆中展开一幅图。如今，刘备握住了那双手。','life=16','听白帝遗言']
+  ];
+  const chapters=[
+    ['snow','三顾草庐','入画寻访 · 一封信的回音','visits='],
+    ['spring','刘备一生','十七站 · 从桃园到白帝','life=0'],
+    ['mist','关羽三篇','三次传信 · 双视角','stories='],
+    ['river','大江东去','沿长江 · 顺流六站','river=0'],
+    ['baidi-fair','江上人家','虚构番外 · 五十七年','homes='],
+    ['city','荆州，谁的家？','五幕 · 一个使者的选择','city']
+  ];
+  // Both editions and the atlas search open the same first scene.
+  const sky='people=刘备&item=e002&stars=oath&sky=184&look=oath';
+  const starRoutes={sky,journey:sky+'&journey=oath&flow=1',reel:sky+'&reel=oath',ages:sky+'&trail=ages',tide:sky+'&tide=184&flow=1',echoes:sky+'&riverbook=menu',
+    duo:'people=刘备&item=e002&stars=oath&sky=208&look=debate&duo=chibi'};
+  const starSearch=[
+    ['journey','英雄如星','从桃园出发 · 44 幕',['山河与星空']],
+    ['sky','纵览群星','在星图上找人',['星图','星空','群星']],
+    ['reel','百年长卷','从桃园看百年聚散',[]],
+    ['tide','时代星空','逐年看群星变迁',[]],
+    ['duo','双星记','对读两个人的故事',['双星','两人对读']],
+    ['echoes','星河回响','从相遇读到别离',[]],
+    ['ages','斗转星移','逐幕看英雄来去',[]]
+  ];
+  const topics=[
+    ...chapters.map(([id,title,detail,to])=>[title,detail,id==='city'?'stories=city':to]),
+    ['山河寻踪','循原文找地点','quest='],['无名图','凭线索辨方位','riddle='],
+    ['赤壁九幕','九幕看懂赤壁','journey.html'],['众生小传','走进乱世 · 七个番外','games/']
+  ];
+  const compact=s=>s.replace(/[\s，,？?]/g,'');
+  function discover(query,offline=false){
+    const q=compact(query).replace('三顾茅庐','三顾草庐');
+    if(q.length<2)return {stars:[],stories:[]};
+    const stars=starSearch.filter(([,title,,aliases])=>q==='英雄如星'||q==='星河'||title.includes(q)||aliases.includes(q));
+    const stories=topics.filter(([title,,to])=>(!offline||to.includes('='))&&
+      (compact(title).includes(q)||q==='走进乱世'&&title==='众生小传'||q==='江行六泊'&&title==='大江东去'));
+    return {stars,stories};
+  }
+  window.Frontispiece=function(host,portable=false){
+    const path=portable?'':'atlas.html';
+    const art=id=>id==='river'?Mountains.source(id):window.Folio?.pics[id]||'images/'+(id==='city'?'jingzhou':'atlas')+'/'+id+'.webp';
+    const deferArt=!portable && 'IntersectionObserver' in window;
+    host.classList.add('folio-home');
+    host.innerHTML='<div class="overture"><div class="vista"></div>'+
+      '<div class="mast"><span class="imprint"><i>三国<br>图志</i>山河卷</span><div class="shelves">'+
+      (portable?'<button data-act="contents">原著</button><button data-act="search">查找</button>':'<button data-open-book>读原著</button><button data-open-stories>故事目录</button><a href="games/" title="走进乱世 · 普通人的三国番外">众生小传</a>')+
+      '<a href="'+path+'#desk=">我的书斋</a></div></div>'+
+      '<div class="front-copy"><div class="folio-date">公元 184 — 280 年</div><h2 id="welcome-title" tabindex="-1">三国图志</h2>'+
+      '<p>一百二十回演义，一卷可游的山河。</p>'+
+      '<div class="threshold"><div class="gate"><a class="atlas-feature"><span>山河地图<small>看天下局势</small></span><span aria-hidden="true">→</span></a>'+
+      '<a class="stars-entry" href="'+path+'#'+starRoutes.journey+'&via=home">'+
+      '<svg aria-hidden="true" viewBox="0 0 44 44"><path d="M8 26 25 8 35 31Z" fill="none" stroke="currentColor" stroke-opacity=".62"/>'+
+      '<path d="M25 0 27 6 33 8 27 10 25 16 23 10 17 8 23 6Z M8 20 10 24 14 26 10 28 8 32 6 28 2 26 6 24Z M35 24 37 29 42 31 37 33 35 38 33 33 28 31 33 29Z" fill="currentColor"/></svg>'+
+      '<span>英雄如星<small>看百年聚散</small></span></a></div>'+
+      '<form class="coverFind" role="search"><input aria-label="查人物、地点、年代或故事" type="search" maxlength="80" placeholder="查人物、地点、年代或故事" required><button type="submit" aria-label="查找"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>'+
+      '<div class="screenings">'+
+      '<button class="dream-entry" aria-haspopup="dialog" aria-label="入梦，播放山河一梦，时长一分三十秒"><i aria-hidden="true"></i><span>山河一梦<small>入梦　01:30</small></span></button>'+
+      '<a class="seek-entry" href="'+path+'#quest="><svg aria-hidden="true" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><path d="M20 6 16 16 7 22 12 11Z M12 11 16 16"/></svg><span>山河寻踪<small>读线索找城</small></span></a></div></div>'+
+      '<div id="welcome-resume"></div></div>'+
+      '<div class="season"><a class="stop" aria-live="polite"></a><div class="dates" role="group" aria-label="换一幅画">'+
+      scenes.map(([,year,place],i)=>'<button data-season="'+i+'"><b>'+year+'</b>'+place+'</button>').join('')+'</div></div></div>'+
+      '<div class="volumes"><section class="riverScroll" aria-label="江行六泊"></section><div class="section-cap">入画选读<span>循着人物与江水，读一段往事</span></div><div class="tomes">'+
+      chapters.map(([id,title,detail,to],i)=>'<a class="tome '+(id==='city'?'jz-feature':'')+'" href="'+(id==='city'?(portable?'#stories=city':'jingzhou.html'):path+'#'+to)+'"><img '+(deferArt?'data-src':'src')+'="'+art(id)+'" alt=""><span><small>'+detail+'</small><b>'+title+'</b></span></a>').join('')+
+      '</div><div class="colophon">'+(portable?'<button data-act="about">图例与资料</button>':'<button data-start-chibi>赤壁九幕 ↗</button><button data-explore-atlas>纸本地图 · 查地名与原文 ↗</button>')+
+      '<span>据《三国演义》选编　·　手绘势力范围　·　地理示意</span></div></div>';
+    if(deferArt){
+      const approaching=new IntersectionObserver(entries=>{
+        for(const entry of entries)if(entry.isIntersecting){
+          const img=entry.target;img.src=img.dataset.src;approaching.unobserve(img);
+        }
+      },{root:host,rootMargin:'90px'});
+      host.querySelectorAll('.tome img').forEach(img=>approaching.observe(img));
+    }
+    const get=s=>host.querySelector(s);
+    function show(i){
+      const [id,year,place,title,lead,to,cta]=scenes[i];
+      const img=document.createElement('img');img.src=art(id);img.alt='';
+      get('.vista').replaceChildren(img);
+      host.dataset.scene=id;
+      host.dataset.year=year;
+      get('.atlas-feature').href=path+'#world='+year;
+      get('.atlas-feature').title='看 '+year+' 年的山河与势力';
+      const stop=get('.stop');stop.href=path+'#'+to;
+      stop.innerHTML='<span>'+title+'　↗</span><small>'+lead+'</small>';
+      stop.setAttribute('aria-label',cta+'，'+lead);
+      host.querySelectorAll('[data-season]').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+    }
+    host.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
+      const season=+b.dataset.season;
+      history.replaceState({...history.state,season},'');
+      show(season);
+    });
+    get('.coverFind').onsubmit=e=>{
+      e.preventDefault();
+      const q=get('.coverFind input').value.trim();
+      if(q)location.href=path+'#world='+host.dataset.year+'&find='+encodeURIComponent(q);
+    };
+    get('.dream-entry').onclick=e=>openDream(e.currentTarget);
+    show(scenes[history.state?.season]?history.state.season:1);
+    RiverScroll.mount(host,path);
+  };
+  Frontispiece.starRoutes=starRoutes;
+  Frontispiece.discover=discover;
+  Frontispiece.backHome=function(){
+    const home=window.Folio?'#cover=':'./#view=home';
+    const nav=window.navigation;
+    const previous=nav?.currentEntry&&nav.entries().find(entry=>entry.index===nav.currentEntry.index-1);
+    if(previous?.url===new URL(home,location.href).href)history.back();
+    else location.replace(home);
+  };
+})();
+
+// A film has its own document so its animation loop and audio never outlive it.
+(function(){
+  let screen;
+  window.openDream=function(button,at=0,resume=false){
+    if(screen)return;
+    const port=button.classList.contains('dream-port');
+    const modal=document.createElement('dialog'),frame=document.createElement('iframe');
+    screen=frame;
+    modal.className='dream-theatre';
+    modal.setAttribute('aria-label','山河一梦');
+    modal.style.setProperty('--still','url("'+Mountains.source('river')+'")');
+    modal.innerHTML='<div><strong>滾滾長江東逝水</strong><p role="status">山河一梦 · 展卷中…</p><button>← '+(port?'回到赤壁':'回卷首')+'</button></div>';
+    frame.title='山河一梦 · 九幕';
+    frame.className='dream-screen';frame.style.visibility='hidden';
+    frame.dataset.back=port?'回到赤壁':'回卷首';
+    frame.dataset.at=at;frame.dataset.start=resume?'pause':'play';
+    const timer=setTimeout(()=>{
+      modal.querySelector('p').textContent='暂未能展开山河，可以先回去读图。';
+    },12000);
+    frame.loaded=()=>{
+      if(screen!==frame)return;
+      clearTimeout(timer);modal.firstElementChild.hidden=true;
+      frame.style.visibility='visible';frame.dataset.ready='';frame.contentWindow.focus();
+    };
+    frame.leave=(hash,seconds)=>{
+      if(screen!==frame)return;
+      clearTimeout(timer);screen=null;
+      frame.dispose?.();
+      // Break references across the frame boundary even if a browser keeps the
+      // detached element in its inspector or accessibility history.
+      frame.dispose=frame.loaded=frame.leave=null;
+      modal.oncancel=modal.querySelector('button').onclick=null;
+      modal.close();modal.remove();modal.replaceChildren();frame.removeAttribute('srcdoc');
+      button.focus({preventScroll:true});
+      if(port&&hash==='#river=3')return;
+      if(!hash||!/^#(?:world=\d{3}(?:&at=[a-z0-9_-]+)?|river=\d+|read=\d+\.\d+)$/.test(hash)||hash===location.hash)return;
+      // Browser Back restores a still frame. A normal visit never starts the film.
+      history.replaceState({...history.state,filmReturn:{seconds,port}},'');
+      location.href=new URL((button.closest('#welcome')?'atlas.html':'')+hash,location.href).href;
+    };
+    modal.querySelector('button').onclick=()=>frame.leave();
+    modal.oncancel=e=>{e.preventDefault();frame.leave()};
+    if(window.Folio)frame.srcdoc=Folio.dream;
+    else frame.src='dream/index.html';
+    modal.append(frame);document.body.append(modal);modal.showModal();
+  };
+  function restore(){
+    const saved=history.state?.filmReturn;
+    if(!saved)return;
+    const {filmReturn,...rest}=history.state;
+    history.replaceState(rest,'');
+    requestAnimationFrame(()=>{
+      const button=document.querySelector(saved.port?'.dream-port':'.dream-entry');
+      if(button?.offsetWidth)openDream(button,saved.seconds,true);
+    });
+  }
+  addEventListener('pageshow',restore);
+  addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('.folio-home')?.refreshRiver?.()});
+  addEventListener('storage',e=>{
+    if(!e.key||['sanguomap-river-v1','atlas-life'].includes(e.key))document.querySelector('.folio-home')?.refreshRiver?.();
+  });
+  addEventListener('popstate',()=>{screen?.leave();restore()});
+  addEventListener('pagehide',()=>screen?.leave());
+})();

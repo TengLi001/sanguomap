@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#233f38" />
+    <title>归家名簿 · 众生小传</title>
+    <meta
+      name="description"
+      content="把证词和旧物配到四户人家，先核对，再把名字安下来。"
+    />
+    <link rel="stylesheet" href="../series.css?v=40bcb77ab60e" />
+    <script src="../catalog.js?v=022961345b01" defer></script>
+    <script src="../common.js?v=8a395efe15a1" defer></script>
+    <link rel="stylesheet" href="game.css?v=58135845118c"/><script src="engine.js?v=ea3e29f5dbbf" defer></script>
+    <script src="game.js?v=579717ebbb54" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#game-main">跳到游戏</a>
+    <header class="masthead">
+      <a href="../">← 众生小传</a><span>三分归晋</span
+      ><button type="button" id="help" class="text-button">玩法</button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <main id="game-main" tabindex="-1">
+      <h1>归家名簿</h1>
+      <p>正在翻开这一程…</p>
+    </main>
+    <noscript
+      ><p class="notice">
+        小游戏需要 JavaScript。<a href="../../">仍可返回地图与原文。</a>
+      </p></noscript
+    >
+    <footer class="colophon">
+      据《三国演义》背景创作的假想推演<br />人物、物件与规则为虚构 ·
+      不把内部图示作为史实复原
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-head">
+        <h2 id="panel-title"></h2>
+        <button type="button" id="close-panel" aria-label="关闭面板">✕</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script>
+      addEventListener("load", () => {
+        if (!window.StageReady)
+          document.getElementById("game-main").textContent =
+            "游戏未能载入，请刷新重试，也可用上方链接返回众生小传。";
+      });
+    </script>
+    <script src="../../activity.js?v=6f8b27c3a0f1"></script>
+    <script src="../../side-stories-data.js?v=0d0b6f354c3a"></script>
+    <link rel="stylesheet" href="../story-return.css?v=febc242a2ba1" />
+    <script src="../story-return.js?v=7ea4d0c32a4e" data-story-id="register"></script>
+  </body>
+</html>

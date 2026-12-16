@@ -1,0 +1,75 @@
+@media(min-width:1101px){
+ .folio-home .overture{min-height:clamp(490px,66svh,900px)}
+}
+/* A continuous river, with six independently focusable ports. */
+.folio-home .riverScroll{position:relative;margin:0 0 48px;color:#f6e7ca;letter-spacing:.04em;line-height:1.5;text-align:left}
+.riverScroll .scrollMast,.riverScroll .turnRiver,.riverScroll .wharf,.riverScroll .wharfLinks,.riverScroll .wharfPoem{display:flex;align-items:center}
+.riverScroll .scrollMast{gap:20px}
+.riverScroll .scrollMast h3{margin:0;font:normal clamp(25px,2vw,38px) Brush,var(--serif-home);letter-spacing:.18em;color:var(--light)}
+.riverScroll .scrollMast>span{font:15px var(--serif-home);color:#c0cfca;letter-spacing:.08em}
+.riverScroll .turnRiver{margin-left:auto;gap:8px}
+.riverScroll .turnRiver button{min-height:42px;min-width:76px;letter-spacing:.09em;font-size:15px;border-bottom:2px solid transparent;color:#c0cfca}
+.riverScroll .turnRiver [aria-pressed=true]{border-color:#eac581;color:#ffdc98}
+.riverScroll .scrollLandscape{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:clamp(206px,17vw,275px);isolation:isolate}
+.riverScroll .scrollLandscape svg{stroke:none;position:absolute;width:100%;height:100%;inset:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.riverScroll .scrollLandscape:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(#06191e 0%,transparent 28%,transparent 67%,#06191e)}
+.riverScroll .scrollLandscape .mooring{display:block;position:relative;min-width:0;width:100%;font-size:17px;color:#f7e8ce;line-height:1.32;text-shadow:0 1px 5px #03191c}
+.riverScroll .mooring>*{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.riverScroll .mooring img{width:min(78%,110px);height:36%;object-fit:contain;object-position:bottom;bottom:calc(100% - var(--berth) + 9px);filter:drop-shadow(0 3px 4px #061817aa)}
+.riverScroll .mooring i{height:10px;width:10px;top:var(--berth);border:1px solid #fcda96;background:#153a40;transform:translate(-50%,-50%) rotate(45deg)}
+.riverScroll .mooring strong{font-weight:normal;font-size:1.08em;letter-spacing:.1em;top:calc(var(--berth) + 14px)}
+.riverScroll .mooring small{top:calc(var(--berth) + 43px);font:14px Georgia,var(--serif-home);color:#c2d1cb}
+.riverScroll .mooring[aria-pressed=true] i{background:#ffda8e;outline:1px solid #ffce7b;outline-offset:4px;box-shadow:0 0 20px 5px #ffc66994}
+.riverScroll .mooring[aria-pressed=true] strong,.riverScroll .mooring:hover strong{color:#ffda8e}
+.riverScroll .mooring.moored i:after{content:"";position:absolute;top:-8px;left:-8px;width:22px;height:22px;border:1px solid #e38051}
+.riverScroll .wharf{justify-content:space-between;gap:14px;padding:14px 0 16px;border-block:1px solid #e7c98c52}
+.riverScroll .wharfPoem{gap:22px}
+.riverScroll .wharfPoem span{font-size:15px;color:#f3cc90;white-space:nowrap}
+.riverScroll .wharfPoem a{font-size:clamp(17px,1.36vw,25px);line-height:1.7;min-height:44px}
+.riverScroll .wharfLinks{gap:22px;white-space:nowrap;font-size:16px;color:#f4d39f}
+.riverScroll .wharfLinks a{min-height:46px}
+.riverScroll .wharfLinks .board{padding:0 24px;outline:1px solid #ffd69e9c;outline-offset:-4px;background:#96331f;color:#fff1d1}
+@media(prefers-reduced-motion:no-preference){
+ .riverScroll .mooring img{transition:transform .3s ease}
+ .riverScroll .mooring:is(:hover,[aria-pressed=true]) img{transform:translate(-50%,-6px)}
+}
+@media(max-width:760px){
+ .folio-home .riverScroll{margin:0 0 32px}
+ .riverScroll .scrollMast{gap:8px}
+ .riverScroll .scrollMast>span{display:none}
+ .riverScroll .turnRiver{gap:2px}
+ .riverScroll .turnRiver button{font-size:14px;min-width:58px}
+ .riverScroll .scrollLandscape{height:180px}
+ .riverScroll .mooring img{width:105%}
+ .riverScroll .scrollLandscape .mooring{font-size:14px}
+ .riverScroll .mooring strong{letter-spacing:0}
+ .riverScroll .mooring small{font-size:12px;top:calc(var(--berth) + 37px)}
+ .riverScroll .wharf{display:block;padding-block:12px}
+ .riverScroll .wharfPoem span{font-size:14px}
+ .riverScroll .wharfPoem a{font-size:16px;line-height:1.65;padding:7px 0}
+ .riverScroll .wharfLinks{justify-content:space-between;font-size:15px}
+ .riverScroll .wharfLinks .board{padding:0 16px}
+}
+@media(max-width:370px){
+ .riverScroll .scrollLandscape .mooring{font-size:12px}
+ .riverScroll .mooring small{font-size:11px;letter-spacing:0}
+}
+
+.riverScroll .wharfLinks .previewNext{min-height:44px;font:inherit;color:#e6e1cd;letter-spacing:0}
+.riverScroll .wharfLinks .previewNext:hover{color:var(--gilt)}
+.riverScroll .wharfLinks .ashore{border-left:1px solid #d5be8a55;padding-left:20px}
+@media(max-width:1100px){
+ .riverScroll .wharfPoem{display:block}
+ .riverScroll .wharfPoem a{display:block;margin-left:-.45em}
+}
+@media(max-width:760px){
+ .riverScroll .wharfLinks{gap:8px;font-size:14px}
+ .riverScroll .wharfLinks .ashore{border:0;padding:0}
+ .riverScroll .wharfLinks .board{padding-inline:12px}
+ .riverScroll .wharfPoem a{min-height:53px}
+}
+@media(max-width:370px){
+ .riverScroll .wharfLinks{letter-spacing:0;font-size:13px;gap:4px}
+ .riverScroll .wharfLinks .board{padding-inline:8px}
+ .folio-home .tome small{display:block;text-wrap:balance}
+}

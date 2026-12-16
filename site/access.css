@@ -1,0 +1,123 @@
+/* Keep the small display type. The whole surrounding space is tappable. */
+.tools button,nav button{min-width:40px}
+.tools{gap:5px}
+#paper-switch{min-height:40px;padding:0 8px;white-space:nowrap;color:var(--gold);font-size:14px;letter-spacing:0}
+#paper-switch[hidden]{display:none}
+@media(max-width:430px){
+ header:has(#paper-switch:not([hidden])) #brand{font-size:18px;gap:6px}
+}
+@media(max-width:370px){
+ header:has(#paper-switch:not([hidden])) #brand{font-size:0;gap:0}
+}
+@media(min-width:831px) and (max-width:1200px){
+ header:has(#paper-switch:not([hidden])) nav{position:static;transform:none;gap:12px}
+ header:has(#paper-switch:not([hidden])) .tools span{display:none}
+}
+@media(max-height:530px) and (max-width:830px) and (orientation:landscape){
+ body>header nav{position:static;transform:none;gap:0;flex:1;justify-content:space-evenly;width:auto}
+ body>header nav button{min-width:32px;letter-spacing:0;justify-content:center}
+ body>header #brand{font-size:0;gap:0}
+}
+@media(max-height:530px) and (max-width:559px) and (orientation:landscape){
+ body>header{height:89px;flex-wrap:wrap}
+ body>header nav{order:3;flex-basis:100%;height:40px}
+}
+nav{gap:clamp(14px,2.3vw,50px)}
+#layers button{min-height:40px}
+#browse{color:var(--gold);border-left:1px solid var(--faint)}
+#layers.scanning>button{display:none}
+#locator{display:flex}
+#locator button{width:44px;font:24px Georgia,var(--song);padding:0;letter-spacing:0;color:var(--gold)}
+#locator #pointName{background:#973923;flex-direction:column;gap:1px;height:48px;width:128px;color:#fff5d7}
+#pointName strong{font:16px/1.2 var(--song);white-space:nowrap}
+#pointName small{font:12px/1.3 var(--song)}
+#sight{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid #fff4cd;box-shadow:0 0 0 3px #922719,0 0 13px #111,inset 0 0 0 2px #922719;border-radius:50%;pointer-events:none}
+#sight:before,#sight:after{content:"";position:absolute;top:50%;left:-10px;width:10px;height:2px;background:#fff4cd;box-shadow:0 0 4px #28140e}
+#sight:after{left:auto;right:-10px}
+#layers :focus-visible,nav :focus-visible{outline-offset:-3px}
+#modernKey{min-height:42px}
+body[data-mode=world] .rail{height:72px}
+body[data-mode=world] .line,body[data-mode=world] .ticks{top:18px}
+body[data-mode=world] .rail input{height:36px}
+body[data-mode=world] .ticks button{min-width:36px;min-height:36px;top:18px}
+body[data-mode=world] .playback{gap:5px}
+body[data-mode=world] .playback button{min-width:42px;min-height:42px}
+body[data-mode=world] .compareBtn{min-height:42px}
+@media(max-width:1120px){
+ nav{gap:12px}
+ .tools{gap:0}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px){
+ body[data-mode=world]:not(.comparing) #zoom button{min-height:40px;width:40px}
+ #layers #browse{padding-inline:12px}
+ #layers:not([hidden]){min-width:235px;justify-content:space-between}
+ #layers button{flex:1}
+ .visiting #layers:not([hidden]){min-width:0}
+ #locator button{width:40px}
+ #locator #pointName{width:109px}
+ body[data-mode=world] .ticks button{font-size:13px}
+}
+@media(max-width:625px),(max-width:830px) and (min-height:531px){
+ nav{width:min(100%,560px);justify-content:space-evenly;gap:0}
+ nav button{flex:1 1 auto}
+}
+@media(max-width:489px),(min-width:831px) and (max-width:940px){
+ body[data-mode=world] .ticks button:nth-child(2){display:none}
+}
+@media(max-width:374px){
+ header{padding-inline:12px}
+ body[data-mode=world] .ticks button:nth-child(3){transform:translateX(-60%)}
+ body[data-mode=world] .ticks button:nth-child(4){transform:translateX(-40%)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::after,*::before{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+#layers #locator button{flex:none}
+#locator #pointName{width:140px}
+#pointName small{white-space:nowrap}
+#sight{z-index:1}
+.returnStrip button{min-height:40px}
+.inkLinks [data-nb=edit]{min-width:42px}
+@media(min-width:360px){
+ .roomFoot [data-act=earlier],.roomFoot [data-act=later]{min-width:40px}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px){
+ #locator #pointName{width:124px}
+}
+@media(max-width:360px){
+ #locator #pointName{width:112px}
+}
+body[data-mode=world] #map:has(.scanning){overflow:clip}
+
+/* Keep touch feedback independent of the transforms used to position map and sky objects. */
+body[data-mode] :is(button:enabled,a[href]):active{filter:brightness(.84);background-color:#cea56230}
+body[data-mode] :is(button:enabled,a[href],input[type=range]){touch-action:manipulation}
+body[data-mode] input[type=range]{touch-action:pan-y}
+#drawer .yearRoute summary{cursor:pointer;padding:14px 0;min-height:48px;color:#824626;border-bottom:1px solid #9b8b6b52}
+#drawer .yearRoute[open] .row{padding-left:12px;background:#aa743a0c}
+body[data-mode] :is(.row,.starRow):focus-visible{outline-offset:-3px}
+body[data-mode] :is(.row,.starRow):focus-visible,
+body[data-mode] :is(.row,.starRow):hover{background-color:#c5984621}
+.starBook :focus-visible{outline:2px solid #ffe5a0;outline-offset:1px}
+.starBook .starPopup{overscroll-behavior:contain}
+@media(prefers-reduced-motion:no-preference){
+ body[data-mode] :is(.primary,.starEnter,.starClose,.starRow,.row,.playback button,.reel footer button,.skySteps button){
+  transition:background-color .16s,color .16s,scale .13s,filter .13s
+ }
+ body[data-mode] :is(.primary,.starEnter,.starClose,.playback button,.reel footer button,.skySteps button):enabled:active{scale:.96;transition-duration:65ms}
+ .starPopup[open]{animation:openReading .19s ease-out}
+ .starDetail article mark{animation:findPassage .85s ease-out}
+ @keyframes openReading{from{opacity:.4;translate:0 6px}}
+ @keyframes findPassage{from{background-color:#ffe0a8;color:#402011}}
+}
+@media(min-height:556px){
+ .starBook :is(.starTop,.skyKey,.reel header) button,.starBook .skyFoot [data-trails],
+ .starBook .starClose,.castTag .starEnter,#drawer .row,.tools button,
+ body[data-mode=world] .playback button{min-height:44px}
+ .starBook .reel footer :is(button,input),.starBook .skySteps button{min-height:44px}
+ .starBook .reel footer [data-toggle]{width:44px;height:44px}
+ .starBook .starClose,.starBook .skyFoot [data-trails],.starBook .skyKey [data-guide]{min-width:44px}
+ @media(min-width:370px){
+  .starBook .starTop :is([data-index],[data-network]),.starBook .reel footer button,.starBook .skySteps button{min-width:44px}
+ }
+}

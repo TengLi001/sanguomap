@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#233f38" />
+    <title>洛阳最后一夜 · 众生小传</title>
+    <meta
+      name="description"
+      content="一名布坊学徒，一张逐步封路的巷道图。先接谁、怎样出城，由你安排。"
+    />
+    <link rel="stylesheet" href="../series.css?v=40bcb77ab60e" />
+    <script src="../catalog.js?v=022961345b01" defer></script>
+    <script src="../common.js?v=8a395efe15a1" defer></script>
+    <link rel="stylesheet" href="game.css?v=2a160d5d9827"/><script src="engine.js?v=34052a5642ea" defer></script>
+    <script src="game.js?v=4324f18e95c1" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#game-main">跳到游戏</a>
+    <header class="masthead">
+      <a href="../">← 众生小传</a><span>第二卷 · 群雄逐鹿</span
+      ><button type="button" id="help" class="text-button">玩法</button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <main id="game-main" tabindex="-1">
+      <h1>洛阳最后一夜</h1>
+      <p>正在摊开布坊的巷道图…</p>
+    </main>
+    <noscript
+      ><p class="notice">
+        小游戏需要 JavaScript。<a href="../../">仍可返回地图与原文。</a>
+      </p></noscript
+    >
+    <footer class="colophon">
+      据《三国演义》背景创作的假想推演<br />街巷、人物、封路顺序为虚构 ·
+      不是实际地图或现实逃生指引
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-head">
+        <h2 id="panel-title"></h2>
+        <button type="button" id="close-panel" aria-label="关闭面板">✕</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script>
+      addEventListener("load", () => {
+        if (!window.AlleyGameReady)
+          document.getElementById("game-main").textContent =
+            "巷道图未能载入，请刷新重试，也可用上方链接返回众生小传。";
+      });
+    </script>
+    <script src="../../activity.js?v=6f8b27c3a0f1"></script>
+    <script src="../../side-stories-data.js?v=0d0b6f354c3a"></script>
+    <link rel="stylesheet" href="../story-return.css?v=febc242a2ba1" />
+    <script src="../story-return.js?v=7ea4d0c32a4e" data-story-id="alleys"></script>
+  </body>
+</html>

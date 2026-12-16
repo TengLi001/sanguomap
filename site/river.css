@@ -1,0 +1,108 @@
+/* River controls stay in map space. The footer is the index of book passages. */
+#arrival{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#wake{position:absolute;inset:0 0 0 min(35vw,500px);pointer-events:none;--trim:#ebc68280}
+#wake :is(input,button){pointer-events:auto}
+.sOrder,.sVoyage,.sCoda{position:absolute;display:flex;align-items:center;left:50%;transform:translateX(-50%);border:1px solid var(--trim);box-shadow:0 8px 24px #041c2199;background:#051c22ed}
+.sOrder{top:25px;padding:3px}
+.sOrder button{letter-spacing:.14em;min-width:115px;min-height:38px;color:#d3e2dc}
+.sOrder button[aria-pressed=true]{background:linear-gradient(120deg,#ffe5ab,#cfac71);color:#152522;font-weight:bold}
+.sKey{position:absolute;top:85px;left:50%;transform:translateX(-50%);color:#e1ede0;text-shadow:0 2px 4px #00151d,0 0 6px #00151d;font:13px var(--song);letter-spacing:.12em;white-space:nowrap}
+body[data-mode=river] #legend{display:none}
+.sVoyage,.sCoda{bottom:32px;max-width:80%;width:515px;gap:18px;padding:14px 21px 4px}
+.sCoda{width:auto;white-space:nowrap;min-height:50px;padding:0 23px;color:var(--gold)}
+.sVoyage button{min-width:80px;min-height:46px;border:1px solid #f7cf8999;color:#ffe2a8;margin-bottom:10px;letter-spacing:.08em;background:#204042}
+.sVoyage button:hover{background:#345456}
+.sMeter{flex:1;min-width:0}
+.sMeter>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sMeter strong{color:#ffdb91;font-weight:400;white-space:nowrap}
+#sail{appearance:none;display:block;width:100%;margin:0;height:34px;background:transparent;cursor:ew-resize;touch-action:pan-y}
+#sail::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#f2cc85 var(--at),#a7c5bd70 var(--at))}
+#sail::-webkit-slider-thumb{appearance:none;width:13px;height:13px;transform:rotate(45deg);margin-top:-5px;background:var(--gold);border:2px solid #274043;outline:1px solid #ffeab7}
+#sail::-moz-range-thumb{background:var(--gold);transform:rotate(45deg);border-radius:0}
+#sail::-moz-range-track{background:#9bbaaf}
+body[data-mode=river] #intro{width:min(35vw,500px);padding-block:22px}
+body[data-mode=river] #intro .portrait{aspect-ratio:2.45}
+body[data-mode=river] #intro .meta{letter-spacing:.09em}
+body[data-mode=river] #intro .meta b{margin-left:7px}
+body[data-mode=river] #intro h1:focus{outline:none}
+body[data-mode=river] #intro .quote{margin-block:10px}
+.sBridge{text-align:left;justify-content:start;padding:9px 0;line-height:1.6;border-top:1px solid var(--faint);font-size:15px;color:#c6dfd8}
+.sBridge span{border:1px solid #e0b7789e;color:var(--gold);min-width:26px;line-height:1.2;padding:3px;font-size:14px}
+.sBridge small{color:var(--gold)}
+body[data-mode=river] .ticks button{display:flex;flex-direction:column;gap:3px;color:#cbdad6;min-width:48px;top:9px}
+body[data-mode=river] .ticks button[aria-current=step]{color:#ffdc91}
+body[data-mode=river] .ticks button small{font-size:13px}
+body[data-mode=river] .rail{height:72px}
+.sExcerpt{width:100%;display:grid;justify-content:start;gap:10px;text-align:left;line-height:1.8;padding:16px 0}
+.sExcerpt small,.sList small{color:var(--gold)}
+.sExcerpt span{font-size:20px}
+.sPair{margin-bottom:24px}
+#drawer .sPair p{background:#18353b;padding:18px;border-left:2px solid var(--gold)}
+.sList button{display:grid;grid-template-columns:32px 64px 1fr 18px;width:100%;gap:12px;padding:16px 6px;text-align:left;border-top:1px solid var(--faint)}
+.sList [aria-current=step]{color:#ffe2a9;background:#18353b}
+.sList i{font:16px Georgia;color:var(--gold)}
+.sList small{display:block;margin-top:6px}
+@media(min-width:831px) and (max-width:1100px){
+body[data-mode=river] #intro .meta{font-size:13px}
+body[data-mode=river] #intro h2{font-size:16px}
+.sVoyage{max-width:76%;gap:10px;padding-inline:12px;font-size:14px}
+.sVoyage button{min-width:62px}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+#wake{left:0}
+.sOrder{top:8px;padding:2px}
+.sOrder button{min-width:83px;min-height:34px;font-size:14px}
+.sKey{font-size:11px;top:53px}
+.sVoyage,.sCoda{bottom:6px;padding:5px 11px 0;max-width:calc(100% - 24px);width:460px;gap:12px;font-size:14px}
+.sCoda{padding:0 10px;min-height:43px;width:auto}
+.sVoyage button{min-width:66px;min-height:42px;margin-bottom:6px}
+#sail{height:29px}
+body[data-mode=river] #intro{width:100%;padding:13px var(--pad) 18px}
+body[data-mode=river] #intro .portrait{aspect-ratio:1.25;width:28%}
+body[data-mode=river] #intro .meta{letter-spacing:.04em}
+body[data-mode=river] #intro p{line-height:1.7}
+body[data-mode=river] #intro .quote{margin:4px 0}
+body[data-mode=river] #intro .actions{margin-top:5px}
+.sBridge{padding:6px 0;font-size:14px}
+.sBridge span{min-width:23px;font-size:12px}
+body[data-mode=river] #map{height:clamp(285px,36svh,415px)}
+body[data-mode=river] .ticks button:nth-child(n){display:flex;gap:1px;font-size:13px;top:6px}
+body[data-mode=river] .ticks button small{font-size:11px}
+body[data-mode=river] .rail{height:65px}
+body[data-mode=river] #track{position:relative;bottom:auto}
+}
+@media(max-width:365px){
+.sVoyage{gap:8px;font-size:12px;padding-inline:9px}
+.sVoyage button{min-width:56px;font-size:13px}
+body[data-mode=river] .ticks button:nth-child(n){font-size:12px}
+.sList button{gap:6px;grid-template-columns:25px 53px 1fr 12px;font-size:14px}
+}
+@media(min-width:600px) and (max-height:530px) and (max-width:950px) and (orientation:landscape){
+body[data-mode=river]{display:block}
+body[data-mode=river] #stage{display:grid;grid-template-columns:49% 51%;align-items:start}
+body[data-mode=river] #map{grid-area:1/1;position:sticky;top:0;height:max(286px,calc(100svh - 64px))}
+body[data-mode=river] #intro{grid-area:1/2;padding:10px 15px}
+body[data-mode=river] #intro .meta{font-size:12px}
+body[data-mode=river] #intro h1{font-size:26px;margin:4px 8px 4px 0}
+body[data-mode=river] #intro h2{font-size:14px}
+body[data-mode=river] #intro .portrait{display:none}
+body[data-mode=river] #intro p,body[data-mode=river] #intro .quote{font-size:14px;line-height:1.65}
+.sVoyage{gap:7px;font-size:12px;padding-inline:7px}
+.sVoyage button{min-width:55px}
+.sBridge{font-size:13px}
+}
+#drawer .sExcerpt small,.sList i,.sList small{color:#8d4826}
+.sList [aria-current=step] :is(i,small){color:#ffdfa7}
+.sList button{border-color:#bcad8b}
+#drawer .sPair p{background:#e8dfc7;color:#34403a;letter-spacing:.04em;border-left:2px solid #95472d}
+#drawer .sPair+.related{color:#873823;margin:-5px 0 12px}
+.sBridge span{padding:4px 5px;flex:none;white-space:nowrap}
+#drawer .sPair~.primary:hover{color:white}
+@media(max-width:830px){
+body[data-mode=river] #intro .quote{font-size:15px}
+body[data-mode=river] #intro .quote small{margin-left:3px}
+}
+@media(min-width:831px) and (max-width:1100px){
+body[data-mode=river] #zoom{right:12px}
+body[data-mode=river] .sVoyage{max-width:calc(100% - 136px)}
+}

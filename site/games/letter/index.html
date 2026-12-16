@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#162d32" />
+    <meta
+      name="description"
+      content="赤壁夜里，你是一名传令兵。八次抉择，一封军报，天亮前能抵岸吗？三国图志独立文字小游戏。"
+    />
+    <title>一封军报 · 三国图志</title>
+    <link rel="stylesheet" href="game.css?v=8a2238ea9398" />
+    <script src="engine.js?v=90435504b085" defer></script>
+    <script src="reflection.js?v=da0b7c7eeac2" defer></script>
+    <script src="game.js?v=b10301be62c6" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#game-main">跳到游戏内容</a>
+    <header class="masthead">
+      <a class="atlas-link" href="../../">← 三国图志</a>
+      <span>江 上 短 篇 · 壹</span>
+      <button class="text-button" type="button" id="help">玩法</button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <main id="game-main" tabindex="-1">
+      <section class="loading">
+        <h1>一封军报</h1>
+        <p>江上有风，灯下有人。正在展开故事…</p>
+      </section>
+    </main>
+    <noscript
+      ><p class="notice">
+        小游戏需要启用 JavaScript。你仍可以<a href="../../"
+          >返回三国图志阅读原文</a
+        >。
+      </p></noscript
+    >
+    <footer class="colophon">
+      据《三国演义》赤壁背景创作的假想推演<br />人物、军报、渡口与路线为虚构 ·
+      不作史实或实际地理依据
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-head">
+        <h2 id="panel-title"></h2>
+        <button id="close-panel" type="button" aria-label="关闭面板">✕</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script>
+      window.addEventListener("load", function () {
+        if (!window.LetterGameReady) {
+          var box = document.createElement("p");
+          box.className = "notice";
+          box.append("故事未能载入。请刷新重试，或");
+          var link = document.createElement("a");
+          link.href = "../../";
+          link.textContent = "返回三国图志";
+          box.append(link);
+          document.getElementById("game-main").replaceChildren(box);
+        }
+      });
+    </script>
+    <script src="../../activity.js?v=6f8b27c3a0f1"></script>
+    <script src="../../side-stories-data.js?v=0d0b6f354c3a"></script>
+    <link rel="stylesheet" href="../story-return.css?v=febc242a2ba1" />
+    <script src="../story-return.js?v=7ea4d0c32a4e" data-story-id="letter"></script>
+  </body>
+</html>

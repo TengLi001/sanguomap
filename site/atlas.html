@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071c22">
+<title>天下大势 · 三国图志</title>
+<link rel="stylesheet" href="atlas.css?v=921d9b746fbb">
+<link rel="stylesheet" href="frontispiece.css?v=1e52caaa98f2">
+<link rel="stylesheet" href="quest.css?v=84a1cffc20b9">
+<link rel="stylesheet" href="localities.css?v=b4af2f7fa572">
+<link rel="stylesheet" href="duet.css?v=c3cf7f3b3049">
+<link rel="stylesheet" href="stars.css?v=755584e10fde">
+<link rel="stylesheet" href="stars-duet.css?v=6e5936d86d18">
+<link rel="stylesheet" href="stars-reel.css?v=2e6fe690a7a1">
+<link rel="stylesheet" href="stars-resonance.css?v=4beff62b768b">
+<link rel="stylesheet" href="stars-tide.css?v=2bcee63cdcd5">
+<link rel="stylesheet" href="people.css?v=8703684d9a25">
+<link rel="stylesheet" href="reading-room.css?v=399867aab508">
+<link rel="stylesheet" href="visits.css?v=eec47b725514">
+<link rel="stylesheet" href="riddle.css?v=6a4ff4825bc7">
+<link rel="stylesheet" href="river.css?v=1a4efa8f0257">
+<link rel="stylesheet" href="homes.css?v=77d89b350cd7">
+<link rel="stylesheet" href="notebook.css?v=5d2557b54d3a">
+<link rel="stylesheet" href="access.css?v=13e1c4a63b47">
+<link rel="stylesheet" href="river-scroll.css?v=e7d7bdf1ecff">
+</head>
+<body>
+<header>
+<a id="brand" href="./#view=home" title="回到三国图志"><i>三国<br>图志</i>三国图志</a>
+<nav aria-label="图志"><button data-mode="world" title="山河地图 · 天下大势">山河地图</button><button data-mode="river">大江东去</button><button data-mode="life">刘备一生</button><button data-mode="stories">关羽三篇</button><button data-act="castShelf">人物</button><button data-mode="quest">寻踪</button></nav>
+<div class="tools"><a id="paper-switch" title="纸本地图 · 查地名与原文" hidden>纸本地图 ↗</a><button data-act="desk" aria-label="我的书斋" title="我的书斋"><svg viewBox="0 0 24 24"><path d="M4 3h16v19l-8-5-8 5z"/></svg></button><button data-act="search" aria-label="查找人物、地点、纪事"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>查找</span></button><button data-act="about" aria-label="图例和说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg></button></div>
+</header>
+<div id="cover" hidden></div>
+<main id="stage">
+<section id="map" aria-label="势力与行迹图">
+<canvas id="chart" aria-label="拖动平移，滚轮缩放。也可从查找进入各地纪事。"></canvas>
+<div id="shade"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
+<div id="castMapTitle" hidden></div><div id="castMarkers" hidden role="group" aria-label="本年关联纪事地点"></div>
+<div id="vicinity" role="group" aria-label="点地名移步，点当前地点读纪事" hidden></div>
+<div id="layers"  role="group" aria-label="地图图层">
+ <button data-layer="near" hidden aria-pressed="false">四邻</button>
+ <button data-layer="realm" aria-pressed="true">势力</button>
+ <button data-layer="relief" aria-pressed="false">山川</button>
+ <button data-layer="events" aria-pressed="false">纪事</button>
+ <button id="browse" aria-expanded="false" aria-controls="locator" aria-keyshortcuts="G" title="浏览图上地点 (G)">选地</button>
+ <div id="locator" hidden role="group" aria-label="从北往南，左右键换地点，回车查看，退出按 Escape">
+   <button id="northward" aria-label="上一地">‹</button>
+   <button id="pointName" aria-live="polite" aria-atomic="true"></button>
+   <button id="southward" aria-label="下一地">›</button>
+   <button id="stopScan" aria-label="退出选地">×</button>
+ </div>
+</div>
+<button id="modernKey" data-act="gazetteer">古今地名 ↗</button>
+<span id="sight" aria-hidden="true" hidden></span>
+<div id="map-tip" hidden></div><div id="signal" hidden></div>
+<div id="north" aria-hidden="true">北<svg viewBox="0 0 50 55"><circle cx="25" cy="28" r="17"/><path d="M25 0 17 39 25 32 33 39 Z M0 28H50 M25 0V54"/></svg></div>
+<div id="compare" hidden><button data-act="changes" id="changes">两图有何不同？</button><div id="leftYear"></div><div id="rightYear"></div><button id="swapYears" data-act="swap" title="交换左右年份" aria-label="交换左右年份">⇄</button><div id="split" role="slider" aria-label="拖动分隔线" tabindex="0" aria-valuemin="5" aria-valuemax="95"><b>‹　›</b></div></div>
+<div id="zoom"><button data-act="in" aria-label="放大">＋</button><button data-act="out" aria-label="缩小">−</button><button data-act="reset" aria-label="复位地图"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button></div>
+<div id="wake" hidden></div><span id="arrival" aria-live="polite"></span>
+<div id="legend"></div></section>
+<section id="duet" aria-label="一城两图" hidden>
+  <button id="duetCity" data-act="recenter" title="在图上重新定位"></button>
+  <div id="duetText" aria-live="polite" aria-atomic="true"></div>
+  <div class="duetActions"><button class="primary" data-act="chronicle">逐年读 →</button><button data-act="pairs">换一组 ↗</button></div>
+</section>
+<section id="riddle" aria-label="无名图" hidden></section>
+<section id="homes" aria-label="江上人家" hidden></section>
+<section id="visits" aria-label="三顾草庐" hidden></section>
+<section id="cast" hidden></section>
+<article id="intro">正在展开山河…</article>
+<section id="film" hidden></section>
+</main>
+<footer id="track"></footer>
+<dialog id="drawer" aria-labelledby="drawerTitle"></dialog>
+<script src="landscape.js?v=459015090775"></script>
+<script src="data.js?v=166b68047aa2"></script>
+<script src="editorial.js?v=f25887591291"></script>
+<script src="activity.js?v=6f8b27c3a0f1"></script>
+<script src="vendor/opencc/reader.js?v=baa630901d25"></script>
+<script src="atlas-data.js?v=762f59378584"></script>
+<script src="localities.js?v=152927fced44"></script>
+<script src="duet.js?v=8f755448aebd"></script>
+<script src="people.js?v=4c1441eac668"></script>
+<script src="stars-east.js?v=b7fc24007086"></script>
+<script src="stars-echoes.js?v=1dfe348e276f"></script>
+<script src="stars-next.js?v=09eec42a4dfb"></script>
+<script src="stars-volumes.js?v=29f0d7419822"></script>
+<script src="stars-witnesses.js?v=123dd86b3101"></script>
+<script src="stars-folks.js?v=580a816166f3"></script>
+<script src="stars-expanse.js?v=09785d47db54"></script>
+<script src="stars-data.js?v=65a83b847d9d"></script>
+<script src="stars-model.js?v=64916891bb3a"></script>
+<script src="stars-sky.js?v=a2deb4423d2c"></script>
+<script src="stars-age.js?v=957ccdf9f803"></script>
+<script src="stars-reel.js?v=d77b9fc40d2f"></script>
+<script src="stars-duets.js?v=cc9d78afe7bd"></script>
+<script src="stars-duet-view.js?v=df9f5ea3cdd0"></script>
+<script src="stars-views.js?v=57799290a0c7"></script>
+<script src="stars-resonance.js?v=bcc9e0ef3343"></script>
+<script src="stars-resonance-art.js?v=d45f43bd2576"></script>
+<script src="stars-resonance-view.js?v=fcb02ed3288b"></script>
+<script src="stars-tide.js?v=23bc76b8a89f"></script>
+<script src="stars-poem.js?v=422696ca8fe0"></script>
+<script src="stars-poem-art.js?v=80fcc8e244d1"></script>
+<script src="stars-tide-art.js?v=fd76ac89708f"></script>
+<script src="stars-tide-view.js?v=f69754762ee0"></script>
+<script src="stars-sound.js?v=67eb67c4a0ae"></script>
+<script src="stars-landscape.js?v=ef8023490fd1"></script>
+<script src="stars-geography.js?v=75518179dc40"></script>
+<script src="stars-inheritance.js?v=66e198dab5dd"></script>
+<script src="stars-journey.js?v=b9ecda04e0f2"></script>
+<script src="stars-journey-view.js?v=48c77083b872"></script>
+<script src="stars-overview.js?v=0aa35abe1ac5"></script>
+<script src="stars-circle.js?v=5900718a1416"></script>
+<script src="stars-view.js?v=ec9c6f601535"></script>
+<script src="cast.js?v=afc6752814e6"></script>
+<script src="voyage.js?v=b82dfd4e2618"></script>
+<script src="vessel.js?v=274a6a9e9f8d"></script>
+<script src="river-view.js?v=e2d09383a8b1"></script>
+<script src="atlas-map.js?v=eb7301114108"></script>
+<script src="river-scroll.js?v=2e3969e89adb"></script>
+<script src="frontispiece.js?v=14ee5b2aec86"></script>
+<script src="search-engine.js?v=1a2451fa7601"></script>
+<script src="quest-data.js?v=c79dee63ccb5"></script>
+<script src="riddle-math.js?v=492559924997"></script>
+<script src="riddle-data.js?v=796f6729b267"></script>
+<script src="riddle.js?v=616456a9c531"></script>
+<script src="quest.js?v=09f588831d4d"></script>
+<script src="leaf.js?v=03e371d18d93"></script>
+<script src="margins.js?v=601287f9a388"></script>
+<script src="notebook.js?v=a8d47bf00850"></script>
+<script src="notebook-view.js?v=a0a4acea74f1"></script>
+<script src="study.js?v=19fe058f9009"></script>
+<script src="reading-room.js?v=262cd5a507df"></script>
+<script src="visits-data.js?v=9cb9293f288d"></script>
+<script src="visits.js?v=6a7dcaa020c8"></script>
+<script src="games/market/engine.js?v=1fb9558c1755"></script>
+<script src="games/register/engine.js?v=ea3e29f5dbbf"></script>
+<script src="homes.js?v=3ec99328897a"></script>
+<script src="homes-view.js?v=b2d5135ae162"></script>
+<script src="star-index.js?v=dca32e58ecc7"></script>
+<script src="atlas.js?v=a823f449741a"></script>
+</body></html>

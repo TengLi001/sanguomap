@@ -1,0 +1,91 @@
+.duetOpen :is(.starTop,.skySpace,.skyFoot,.ageLight,.starStage,.starFoot){display:none!important}
+.starShell.duetOpen{display:block;height:100dvh;min-height:315px}
+.duetOpen .ageMoon{opacity:.42}
+.duetOpen .ageVault{opacity:.36}
+.duetStars{position:relative;z-index:1;display:grid;grid-template-rows:auto auto minmax(120px,1fr) auto auto auto;align-items:center;height:100%;background:linear-gradient(#020916bf,#030c1b66 25%,#03132345 44%,#041023c4 62%,#010915a8 82%,#010913);text-align:center;text-shadow:0 2px 5px #000;color:#fff1d7}
+.dsTop,.dsFoot,.dsCast,.dsSources{display:flex;align-items:center;justify-content:center}
+.dsTop,.dsFoot{margin-inline:var(--side);gap:clamp(13px,2.3vw,50px);height:clamp(45px,8.6dvh,96px);font-size:clamp(14px,1.22vw,20px)}
+.dsTop{border-bottom:1px solid var(--border);justify-content:space-between;color:#ffdb9d}
+.dsTop b{letter-spacing:.23em;font:normal clamp(15px,1.6vw,27px) var(--song)}
+.dsCast{gap:4vw;padding-top:clamp(12px,3.6vh,50px);font-size:clamp(22px,4.4vh,55px)}
+.dsCast button{letter-spacing:.21em;text-shadow:0 0 20px currentColor,0 1px 5px #001025;color:#ffdf96;justify-content:flex-end;min-width:4.5em}
+.dsCast button:last-child{color:#96f4f7;justify-content:flex-start}
+.dsCast [data-eye=both]{position:relative;min-width:3em;justify-content:center;font-size:clamp(13px,1.95vh,20px);color:#eee4c8;letter-spacing:.17em;text-indent:.17em}
+.dsCast button:first-child:before,.dsCast button:last-child:after{content:'✦';font-size:.62em;margin-inline:.57em}
+.dsCast [aria-pressed=true]{box-shadow:0 1px currentColor}
+.dsSky{position:relative;height:100%;width:100%;cursor:ew-resize;touch-action:pan-y;user-select:none;min-width:0}
+.dsSky canvas,.dsStops{position:absolute;inset:0;width:100%;height:100%}
+.dsStops button{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;display:flex;flex-direction:column;color:#d3dfed;font:normal clamp(14px,1.26vw,22px) var(--song);letter-spacing:.15em;min-height:35px;gap:6px;text-shadow:0 0 6px #030914}
+.dsStops i{width:6px;height:6px;transform:rotate(45deg);border:1px solid currentColor}
+.dsStops [aria-current=true]{color:#ffe0a0}
+.dsStops [aria-current=true] i{background:currentColor;box-shadow:0 0 14px 3px #ffca69a3}
+.dsText{padding-top:clamp(12px,3dvh,36px)}
+.dsText small{font-size:clamp(13px,1.83vh,22px);letter-spacing:.18em;color:#ffdc9c}
+.dsText small:before,.dsText small:after{content:'';display:inline-block;width:5vw;height:1px;background:linear-gradient(90deg,transparent,#eab771);vertical-align:middle;margin-inline:1.5em}
+.dsText small:after{transform:scaleX(-1)}
+.dsText h2{font:normal clamp(30px,6vh,77px)/1.3 var(--song);margin:.13em 0;letter-spacing:.21em;text-indent:.21em;color:#fff3d2}
+.dsText p{margin:auto;max-width:min(38em,88vw);font:normal clamp(16px,2.4vh,26px)/1.65 var(--song);letter-spacing:.065em;text-wrap:balance;min-height:3.3em}
+.dsSources{gap:3.8vw;margin:clamp(10px,2.8vh,36px) auto;width:min(92%,1040px);align-items:stretch}
+.dsSources button{display:flex;flex:1;flex-flow:column;align-items:flex-end;justify-content:flex-start;gap:.36em;max-width:47%;font-size:clamp(14px,2vh,21px);line-height:1.55;text-align:right;color:#fff3db}
+.dsSources button:last-child{align-items:flex-start;text-align:left}
+.dsSources small{color:var(--tint);font-size:.94em;letter-spacing:.08em}
+.dsSources button:hover span{text-decoration:underline;text-underline-offset:4px}
+.dsFoot{border-top:1px solid var(--border)}
+.dsFoot button{min-width:34px;min-height:38px;justify-content:center}
+.dsFoot button:disabled{opacity:.38}
+.dsFoot [data-dplay]{color:#ffe1a3;white-space:nowrap;letter-spacing:.15em}
+.dsFoot span{font:1em Georgia;color:#d4be96}
+.dsFoot [data-dlocate]{margin-left:auto;color:#a9dfed}
+.dsFoot [hidden]{display:none}
+.skyOpen .skyKey [data-openduo]{color:#98e8f2;white-space:nowrap}
+.skyOpen .skyKey{gap:clamp(8px,1.46vw,30px)}
+@media(max-width:1120px){.skyOpen .skyKey span{display:none}}
+@media(max-width:730px){
+ .dsCast{font-size:clamp(18px,5.8vw,28px);gap:4.4vw}
+ .dsCast button{letter-spacing:.08em}
+ .dsTop{font-size:13px;gap:6px}.dsTop b{font-size:14px;letter-spacing:.04em}
+ .dsText p{max-width:90vw;min-height:4.8em;font-size:clamp(14px,3.9vw,18px);line-height:1.55;letter-spacing:.03em}
+ .dsText h2{font-size:clamp(27px,4.6vh,44px)}
+ .dsStops button{font-size:13px;letter-spacing:.09em;writing-mode:vertical-rl;align-items:center;flex-direction:row;min-width:36px;justify-content:flex-start;padding:0 10px;height:5.6em}
+ .dsSky canvas{height:calc(100% - 54px)}
+ .dsSources button{font-size:14px;text-align:left;align-items:flex-start}
+ .dsSources small{letter-spacing:0;font-size:12px}
+ .dsSources{gap:4vw;margin:14px auto;min-height:5.8em}
+ .dsFoot{font-size:13px;gap:6px}.dsFoot [data-dplay]{letter-spacing:0}
+ .dsFoot [data-dlocate]{font-size:12px;white-space:nowrap}
+ .dsFoot button{min-width:25px}
+ .skyOpen .skyKey{gap:9px;white-space:nowrap}
+}
+@media(max-width:390px){
+ .dsSources{min-height:0}
+ .dsSources button{font-size:13px}.dsSources small{font-size:11px}
+ .dsText p{font-size:13px}.dsTop b{font-size:13px}
+ .dsStops button{font-size:12px}
+ .dsFoot span{display:none}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .duetStars{grid-template-columns:52% 48%;grid-template-rows:auto auto minmax(86px,1fr) auto auto}
+ .dsTop,.dsFoot{grid-column:1/-1;height:36px;font-size:12px}
+ .dsCast{grid-area:2/1;padding:3px 0;font-size:17px;gap:2vw}
+ .dsCast [data-eye=both]{font-size:12px}
+ .dsSky{grid-area:3/1}.dsSky canvas{height:100%}
+ .dsText{grid-area:2/2/4;padding:0 5% 0 2%}
+ .dsText small{font-size:11px}.dsText h2{font-size:24px}
+ .dsText p{font-size:13px;line-height:1.45;letter-spacing:0;min-height:0}
+ .dsStops button{font-size:11px;min-width:0;letter-spacing:0;writing-mode:horizontal-tb;height:auto;min-height:22px;flex-direction:column;padding:0;gap:2px}
+ .dsSources{grid-column:1/-1;margin:5px auto 8px;min-height:0}
+ .dsSources button{font-size:12px;line-height:1.3}
+ .dsSources small{font-size:11px}
+ .skyOpen .skyKey{gap:7px;font-size:10px}
+}
+.dsSources small{white-space:nowrap}
+@media(max-width:365px) and (orientation:portrait){
+ .dsSources{width:94%;gap:2%;margin:9px auto}
+ .dsSources button{line-height:1.4}
+ .dsText{padding-top:9px}
+ .dsCast{padding-top:10px}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .skyOpen:not(.ageFilm) .skyKey button small{display:none}
+ .duetStars .dsStops button{font-size:10px}
+}

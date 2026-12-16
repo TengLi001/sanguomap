@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>山河一梦 · 三国图志</title>
+<link rel="stylesheet" href="dream.css?v=8e8435cb52ce">
+</head>
+<body>
+<main>
+  <canvas id="mountains" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true"></canvas>
+  <header>
+    <button id="leave" hidden>← 回卷首</button><h1><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><path d="M1 26 13 11l4 5L26 2l18 24H4m7 0 9-8 3 3 6-8 8 13M8 30h31"/><circle cx="39" cy="8" r="4"/></svg>三国图志<span>山河一梦</span></h1>
+    <nav><button id="sound" aria-pressed="false" aria-label="环境音与配乐">静音</button>
+    <button id="scenes" aria-haspopup="dialog">选幕</button>
+    <a id="skip" href="../atlas.html#world=184">进入图志 <span>⇥</span></a></nav>
+  </header>
+  <p class="sr">《三国演义》第一回　滾滾長江東逝水，浪花淘盡英雄。九十秒从第一回走到第一百二十回。点击选幕可逐段读原著。</p>
+  <button id="enter" hidden><span>▷</span> 入梦</button>
+  <aside id="tale" hidden><span></span><h2></h2><p></p><a id="cite"></a></aside>
+  <section hidden id="ending"><p>青山依舊在，幾度夕陽紅。</p>
+    <a id="finish" href="../atlas.html#world=280">展开天下图　→</a><button id="again">再入梦</button>
+  </section>
+  <footer>
+    <div class="chapters"></div>
+    <div class="controls">
+      <button id="toggle" aria-label="播放"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3 21 12 6 21Z"/></svg></button>
+      <output id="now">00:00</output>
+      <input id="time" type="range" min="0" max="12" step=".01" value="0" aria-label="镜头进度（秒）">
+      <span id="duration"></span>
+      <button id="details" aria-label="关于山河一梦">ⓘ</button>
+    </div>
+  </footer>
+  <dialog><form method="dialog"><button autofocus aria-label="关闭">×</button></form>
+    <h2>山河一梦</h2><p>拖动时间轴让江水倒流。空格键播放或暂停，方向键前后移动。点「选幕」直达一幕。点击回数读原段，或从右上角进入当年的图志。</p>
+    <p id="status" role="status"></p>
+    <p>词句取自《三国演义》第一回第二段。水系据 Natural Earth，地点沿用三国图志。使用现代地形与简化河道。年份沿用站内演义纪事。地名位置取自图志，山高、江宽、灯火、帆影和星象均为艺术示意。配乐和水声由浏览器合成，默认静音。</p>
+    <p>Mapzen Terrain Tiles · GMTED2010 / SRTM courtesy of USGS · ETOPO1 NOAA<br>字形 <a href="OFL.txt">Noto Serif TC</a> · <a href="../vendor/mashanzheng/OFL.txt">Ma Shan Zheng</a></p>
+  </dialog>
+  <dialog id="list" aria-labelledby="listTitle"><form method="dialog"><button aria-label="关闭选幕">×</button></form>
+  <h2 id="listTitle">山河九幕</h2><div id="stops"></div></dialog>
+  <dialog id="passage" aria-labelledby="chapterTitle">
+    <form method="dialog"><button aria-label="收起原文" autofocus>×</button></form>
+    <small id="reference"></small><h2 id="chapterTitle"></h2>
+    <div id="excerpt" tabindex="0" aria-live="polite"></div>
+    <div class="reading-actions"><button id="returnScene">回到这一幕</button><a id="chapterLink">读全回 ↗</a></div>
+  </dialog>
+</main>
+<script src="../voyage.js?v=b82dfd4e2618"></script><script src="scene.js?v=ddb606322a6f"></script><script src="terrain.js?v=e67677efed1e"></script><script src="world-data.js?v=2013de320c0a"></script><script src="world.js?v=c0225b7f7d97"></script><script src="acts.js?v=84242fbad8fe"></script><script src="sound.js?v=951e6e6c047d"></script><script src="dream.js?v=b2b2a88617c7"></script>
+</body></html>

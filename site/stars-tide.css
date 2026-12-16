@@ -1,0 +1,231 @@
+.tideOpen :is(.starTop,.skySpace,.skyFoot,.ageLight,.starStage,.starFoot){display:none!important}
+.starShell.tideOpen{display:block;height:100dvh;min-height:300px}
+.tideOpen .ageMoon{opacity:.52}
+.tideBook{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100%;isolation:isolate;background:linear-gradient(#00091c70,#0311250d 28%,#00092333 52%,#000818d9);color:#ffedc5;text-align:center;outline:none}
+.tideBook .tideHeader,.tideBook .tideNav,.tideControls,.tideCaption>div,.tideBook .tideHeader div{display:flex;align-items:center;justify-content:space-between}
+.tideBook .tideHeader,.tideBook .tideFooter{margin:0 var(--side);font-size:clamp(14px,1.22vw,22px)}
+.tideBook .tideHeader{height:clamp(45px,8vh,90px);border-bottom:1px solid var(--border)}
+.tideBook .tideHeader strong{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.35em;text-indent:.35em;font:normal 1.32em var(--song);white-space:nowrap}
+.tideBook button,.tideNames button{justify-content:center;min-height:36px;white-space:nowrap}
+.tideBook button[hidden]{display:none}
+.tideBook .tideHeader div,.tideControls{gap:clamp(12px,2.4vw,48px)}
+.tideBook .tideFooter{border-top:1px solid var(--border);padding:1vh 0 2vh}
+.tideControls{height:clamp(38px,6.2vh,80px)}
+.tideControls input{display:block;flex:1;min-width:0;accent-color:#ffd593;cursor:ew-resize}
+.tideControls [data-play]{width:4em;color:#ffe7aa}
+.tideControls [data-speed]{width:2em;color:#bae2ef}
+.tideBook .tideNav{gap:4px}
+.tideBook .tideNav button{flex-direction:column;gap:3px;color:#c4d7e8;letter-spacing:.1em;font-size:.93em}
+.tideBook .tideNav small{font:normal 1em Georgia;color:#97b2ce}
+.tideBook .tideNav [aria-current=true],.tideBook .tideNav [aria-current=true] small{color:#ffda88;text-shadow:0 0 14px #ffae53}
+.tideStage{position:relative;min-height:0}
+.tideStage canvas{position:absolute;inset:0;width:100%;height:100%}
+.tideCaption{padding:0 3vw 2.6vh;text-shadow:0 2px 9px #000a1c}
+.tideCaption>div{justify-content:center;gap:clamp(13px,2vw,38px)}
+.tideCaption time{color:#ffdb97;font:normal clamp(22px,4.6vh,66px) Georgia,var(--song);letter-spacing:.04em}
+.tideCaption h2{font:normal clamp(27px,5.6vh,82px)/1.28 var(--song);letter-spacing:.18em;margin:0;color:#fff4dc}
+.tideCaption p{font:normal clamp(15px,2.2vh,28px)/1.65 var(--song);letter-spacing:.08em;color:#d1e2eb;margin:1vh auto 0;text-wrap:balance}
+.tideNames{display:flex;flex-wrap:wrap;gap:.6em}
+.tideNames button{border:1px solid var(--border);padding:0 .65em}
+.tideQuiet{display:block;background:#0014331a;cursor:pointer}
+.tideQuiet :is(.tideHeader,.tideCaption,.tideFooter){display:none}
+.tideQuiet .tideStage{height:100%}
+.skyOpen .skyKey [data-tide]{color:#ffda92;white-space:nowrap}
+@media(max-width:1360px){.skyOpen .skyKey span{display:none}}
+@media(max-width:580px){
+ .skyOpen:not(.ageFilm) .skyKey{gap:1.6vw;white-space:nowrap}
+ .skyOpen:not(.ageFilm) .skyKey button{min-width:0!important;padding-inline:0;font-size:clamp(10px,2.95vw,13px);letter-spacing:0}
+ .skyOpen:not(.ageFilm) .skyKey small{display:none}
+ .tideBook .tideHeader,.tideBook .tideFooter{margin-inline:4vw;font-size:13px}
+ .tideBook .tideHeader strong{letter-spacing:.15em}
+ .tideBook .tideNav button{font-size:clamp(10px,2.95vw,14px);letter-spacing:0}
+ .tideCaption h2{font-size:clamp(25px,7vw,39px)}
+ .tideCaption time{font-size:clamp(22px,6vw,32px)}
+ .tideCaption p{min-height:3.3em;margin:1vh 5vw 0;font-size:15px;letter-spacing:.025em}
+}
+@media(max-height:480px){
+ .tideBook .tideHeader{height:38px;font-size:12px}
+ .tideBook .tideFooter{padding:0 0 4px;font-size:12px}
+ .tideBook .tideNav button{flex-direction:row;gap:4px;min-height:24px}
+ .tideCaption{padding:0 0 4px}
+ .tideCaption p{display:none}
+ .tideCaption h2,.tideCaption time{font-size:21px}
+}
+.tideHeader strong{display:flex;align-items:center;gap:1.5em}
+.tideHeader strong [data-song]{font-size:.72em;letter-spacing:.08em;color:#9ce0e7}
+.poemMode .tideCaption p{min-height:1.65em}
+.poemMode .tideNav{padding:0 3vw}
+.poemMode .tideNav small{font:normal .92em var(--song)}
+.poemMode .tideNav [aria-current=true] small{color:#ffbb79}
+@media(max-width:580px){
+ .tideBook .tideHeader strong{font-size:14px;letter-spacing:0;text-indent:0;gap:7px}
+ .tideHeader strong [data-song]{font-size:12px;letter-spacing:0}
+ .poemMode .tideCaption h2{font-size:clamp(19px,6.1vw,32px);letter-spacing:.11em}
+ .poemMode .tideCaption p{min-height:3.3em;margin-inline:2vw;font-size:14px}
+}
+@media(max-width:355px){
+ .tideBook .tideHeader strong{left:46%}
+ .tideBook .tideHeader div{gap:7px}
+}
+.poemMode:not(.tideQuiet) .tideStage{mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.poemMode[data-verse="2"]:not(.tideQuiet){background:linear-gradient(#070d1c,#06102333 44%,#060e20 67%)}
+.poemMode[data-verse="4"]:not(.tideQuiet){background:linear-gradient(#070d1c,#06102333 44%,#090c22 69%)}
+
+@media(max-height:480px) and (min-width:500px){
+ .poemMode .tideCaption p{display:block;font-size:12px;margin:1px 0 0;min-height:0;line-height:1.33;letter-spacing:0}
+ .poemMode .tideCaption h2,.poemMode .tideCaption time{font-size:19px}
+}
+
+/* One continuous reading surface, including the overhead view. */
+.starShell.journeyOpen{display:block;height:100dvh;min-height:300px}
+.journeyOpen>:not(.jStory){display:none!important}
+.jStory{position:relative;height:100%;overflow:hidden;background:#050e20;isolation:isolate;color:#fff2d7;font:clamp(15px,1.22vw,21px) var(--song);--edge:clamp(20px,6vw,128px)}
+.jStory canvas,.jAtlas,.jNames,.jPins,.jStory:before{position:absolute;inset:0;width:100%;height:100%}
+.jArt{z-index:-3}.jAtlas{z-index:-2}.jStory:before{content:"";pointer-events:none;z-index:-1;background:linear-gradient(#0209198c,transparent 18% 54%,#030c22aa 69%,#020916f2)}
+.jStory button{background:none;color:inherit;padding:0;min-height:40px;border:0;letter-spacing:.08em;white-space:nowrap}
+.jStory :is(header,footer){position:absolute;left:var(--edge);right:var(--edge)}
+.jStory :is(header,header div,.jBar,.jBar div,.jCaption>div){display:flex;align-items:center;gap:clamp(14px,1.8vw,34px)}
+.jStory header,.jBar{justify-content:space-between}
+.jStory header{top:max(1.4vh,env(safe-area-inset-top));border-bottom:1px solid #ffebb026;padding-bottom:1vh}
+.jStory header strong{position:absolute;left:50%;transform:translateX(-50%);font:normal 1.5em Brush,var(--song);color:var(--lit);letter-spacing:.3em}
+.jStory footer{bottom:max(1.45vh,env(safe-area-inset-bottom))}
+.jStory .jNames button,.jStory .jPins button{position:absolute;transform:translate(-50%,-25%);padding:clamp(30px,4vh,60px) 12px 5px;line-height:1.6;text-shadow:0 1px 6px #000,0 0 16px #020a25,0 1px 3px #020822;font-size:1.14em}
+.jNames{pointer-events:none}.jNames button{pointer-events:auto}
+.jStory .jPins button{transform:translate(-50%,-100%);padding:0 3px 16px}
+.jStory .jPins button.below{transform:translate(-50%,0);padding:16px 3px 0}
+.jPins b,.jPins small{display:block}.jPins b{font-weight:normal;color:var(--lit)}.jPins small{font-size:.72em;letter-spacing:0}
+.jCaption{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(9vh + 30px);text-shadow:0 1px 8px #040918}
+.jCaption>div{font-size:.94em;color:#ffdb9c}.jGuide{font-size:.88em;color:#eee4cd;letter-spacing:.09em;border-left:1px solid #ffe0aa6b;padding-left:1.3em}
+.jCaption .jTitle{margin:0 0 .23em;font:normal clamp(30px,min(3.2vw,5.5vh),74px) var(--song);letter-spacing:.12em;color:#fff3d7}
+.jCaption .jLine{margin:0;line-height:1.75;font-size:1.08em;letter-spacing:.05em;text-wrap:pretty}
+.jClock{height:20px;position:relative}
+.jClock:before{position:absolute;content:"";left:0;right:0;top:50%;height:2px;background:linear-gradient(to right,#ffdc94 var(--done),#ffdda455 var(--done))}
+.jClock input{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer;margin:0}
+.jClock:after{content:"";position:absolute;top:50%;left:var(--done);width:8px;height:8px;background:#ffe5a4;transform:translate(-50%,-40%) rotate(45deg);box-shadow:0 0 14px #ffd77b;pointer-events:none}
+.jClock:focus-within{outline:1px dotted var(--lit)}
+.jBar button{min-width:32px}.jBar button:disabled{opacity:.43}.jCount{color:#cfcbba;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.jBar [data-returnstory],.jStory [data-playstory]{color:var(--lit)}
+.jResults{display:flex;gap:10px 18px;flex-wrap:wrap}.jResults button{min-height:36px}.jFind{margin:0 0 15px;background:transparent;border:0;border-bottom:1px solid var(--border);width:100%;color:inherit;padding:.5em 0;font:inherit}
+@media(max-width:760px){
+ .jStory header strong{display:none}.jStory{font-size:14px;--edge:5vw}.jCaption .jTitle{font-size:clamp(21px,5.8vw,32px);letter-spacing:.06em}.jGuide{font-size:12px;letter-spacing:0;padding-left:10px}.jCaption>div{gap:10px;white-space:nowrap}
+ .jCaption{bottom:calc(65px + 3vh)}.jCaption .jLine{line-height:1.65;min-height:5em;letter-spacing:.02em}
+ .jStory .jPins button{font-size:14px}.jStory .jPins small{white-space:normal;width:7em;font-size:12px}
+ .jStory :is(header div,.jBar div){gap:10px}.jBar button{min-width:29px}
+}
+@media(max-height:650px){.jStory{font-size:14px}.jCaption .jTitle{font-size:22px}.jCaption .jLine{line-height:1.5;min-height:0;font-size:14px}.jCaption{bottom:68px}.jStory footer{bottom:2px}.jStory header{top:0;padding:0}}
+@media(max-height:480px){
+ .jStory{--edge:3vw;font-size:13px}.jCaption{bottom:49px}.jCaption .jTitle,.jCaption>div{display:inline-flex;font-size:15px;margin:0 10px 0 0}.jCaption .jLine{line-height:1.4;font-size:13px}.jStory button{min-height:29px}.jGuide,.jStory header strong,.jStory .jPins small{display:none}.jStory .jNames button{padding:20px 10px 0}
+}
+.jStory header,.jStory footer{background:transparent;height:auto;width:auto;padding:0;box-shadow:none;min-height:0;backdrop-filter:none;border:0}
+.jStory header{bottom:auto;padding-bottom:1vh}.jStory footer{display:block;top:auto}
+.jStory .jPins button{display:block}
+.jCount{white-space:nowrap}
+@media(max-width:365px){.jCount{display:none}.jCaption .jGuide{font-size:11px;padding-left:6px}}
+.jAtlas,.jArt{transform-origin:50% 39%}
+.jFrame{position:absolute;inset:0;overflow:clip;isolation:isolate;z-index:-2}
+.jStory button:focus:not(:focus-visible){background:none}
+@media(max-height:480px){.jCaption{bottom:57px}}
+
+/* A low map horizon keeps the stars and the real site visible together. */
+.jStory.panorama .jAtlas canvas{mask-image:linear-gradient(transparent 22%,#000 37%,#000 55%,transparent 75%)}
+.jStory.panorama .jPins{display:none}
+.jStory .jSite{position:absolute;left:50%;top:calc(44.5% + 18px);transform:translateX(-50%);color:#ffe1a2;letter-spacing:.18em;text-shadow:0 2px 6px #000;font-size:1.13em}
+.jStory .jSite:hover{color:white}
+.jStory .jSequence{display:flex;align-items:center;justify-content:flex-start;gap:0;background:none;padding:0;color:#d5dce3;position:static;height:auto;box-shadow:none;overflow:visible;width:auto}
+.jStory .jSequence[hidden],.jStory .jSite[hidden]{display:none}
+.jSequence span{font-size:.86em;letter-spacing:.16em;color:#86c9d7;margin-right:2.1em}
+.jStory .jSequence button{font-size:.92em;display:inline-flex;align-items:center;gap:12px;min-height:33px}
+.jStory .jSequence button+button:before{content:"";display:block;height:1px;width:clamp(14px,3vw,70px);background:#c7deeb50;margin-left:12px}
+.jStory .jSequence button[aria-current=true]{color:#ffdd95;text-shadow:0 0 13px #fcb24a85}
+.jStory .jSequence button[aria-current=true]:after{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor}
+.jStory.hasSequence .jCaption{bottom:calc(9vh + 64px)}
+@media(max-width:760px){
+ .jStory.hasSequence .jCaption{bottom:calc(96px + 3vh)}
+ .jSequence span{margin-right:1em;letter-spacing:.02em}
+ .jStory .jSequence button{letter-spacing:0;gap:5px}
+ .jStory .jSequence button+button:before{margin-left:5px;width:12px}
+ .jStory .jSequence button[aria-current=true]:after{display:none}
+ .jStory .jSequence:has(button:nth-of-type(5)) span{display:none}
+ .jStory .jSequence{justify-content:space-between}
+ .jStory.panorama .jSite{font-size:14px;top:calc(44.5% + 10px)}
+}
+@media(max-width:420px){.jStory .jSequence span{display:none}.jStory .jSequence button{font-size:13px}}
+@media(max-height:650px){.jStory.hasSequence .jCaption{bottom:99px}}
+@media(max-height:480px){.jStory .jSequence{display:none}.jStory.hasSequence .jCaption{bottom:57px}}
+.jStory .jSequence{transform:none;backdrop-filter:none;border:0;border-radius:0}
+.jStory .jPins button{padding:0;transform:translate(-50%,-50%);width:186px;min-height:36px;line-height:1.4}
+.jStory .jPins b{color:#e1f6ff}
+.jStory .jPins [aria-current=true] b{color:#ffdb8b}
+.jStory .jPins small{display:block;width:auto;font-size:clamp(12px,1.03vw,18px);white-space:normal}
+.jStory .jPins [aria-current=true] small{color:#ffe8b3}
+@media(max-width:759px){.jStory .jPins button{width:112px;font-size:14px}}
+@media(max-height:480px){.jStory .jPins button{width:110px;min-height:24px;font-size:13px}.jStory .jPins small{display:none}}
+
+/* The dimmer marginal line is a recollection, never an extra on-stage star. */
+.jStory .jLegacy{position:absolute;right:var(--edge);top:15%;inset-inline-start:auto;width:auto;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:0;background:linear-gradient(90deg,#03162988,#05152624);box-shadow:none;border:0;border-left:1px solid #e1cda145;padding:12px 1.3em;text-shadow:1px 1px 4px #001426}
+.jStory .jLegacy[hidden],.jStory.mapped .jLegacy{display:none}
+.jLegacy span{color:#e8d19d;font-size:.88em;letter-spacing:.28em;margin-bottom:6px}
+.jStory .jLegacy button{display:flex;align-items:center;gap:.72em;min-height:42px;font-size:.94em;color:#d2e3eb}
+.jLegacy small{margin-left:auto;color:#a6c3d4;font-size:.78em;font-variant-numeric:tabular-nums}
+.jLegacy i{position:relative;display:inline-block;width:6px;height:6px;border:1px solid #e6e4cb;transform:rotate(45deg)}
+.jLegacy button:not(:last-child) i:after{content:"";position:absolute;height:28px;border-right:1px dotted #f8e5ad99;transform:rotate(-45deg);top:7px;left:6px;transform-origin:top}
+.jStory .jLegacy .glowing,.jLegacy .glowing small{color:#ffdc97}
+.jLegacy .glowing i{background:#ffe1a3;box-shadow:0 0 12px 3px #ffcd7c99}
+@media(max-width:900px){
+ .jStory .jLegacy{left:50%;right:auto;transform:translateX(-50%);top:34%;width:max-content;max-width:95%;flex-direction:row;gap:1.6em;background:linear-gradient(90deg,transparent,#041530ac 20% 80%,transparent);padding:0 14px;border:none;align-items:center}
+ .jLegacy span{margin:0;font-size:12px;letter-spacing:.05em}
+ .jStory .jLegacy button{flex-direction:column;gap:2px;font-size:13px;position:relative;justify-content:center}
+ .jLegacy small{margin:0;font-size:11px}
+ .jLegacy i{display:none}
+ .jLegacy button+button:before{position:absolute;content:"";width:12px;height:1px;left:-18px;top:35%;background:#ffe6a77a}
+ .jStory.panorama .jLegacy{top:32%}
+}
+@media(max-width:365px){.jStory .jLegacy{gap:1.12em}.jLegacy button+button:before{left:-12px;width:9px}}
+@media(max-height:650px){.jStory .jLegacy{top:38%}.jStory.panorama .jLegacy{top:31%}.jLegacy small{display:none}}
+@media(max-height:480px){.jStory .jLegacy{display:none}}
+.starPopup .starRow.jWalk{flex-wrap:wrap;color:#ffe0a7;gap:8px}
+.starPopup .jWalk small{width:100%;font-size:.86em;color:#b3d2dd;line-height:1.65}
+.jStory .jSequence button{min-width:0}
+@media(max-width:395px){
+ .jStory .jSequence:has(button:nth-of-type(5)) button{font-size:12px;gap:2px}
+ .jStory .jSequence:has(button:nth-of-type(5)) button+button:before{width:7px;margin-left:2px}
+ .jStory .jGuide{max-width:42vw;white-space:normal;text-wrap:balance;line-height:1.3}
+}
+@media(max-width:900px){
+ .jStory:not(.panorama) .jLegacy{top:40%}
+ .jStory .jLegacy button+button:before{top:50%}
+ .jStory.panorama .jNames:has(button:nth-child(3))+.jLegacy{top:33%}
+}
+@media(max-width:900px) and (max-height:680px){
+ .jStory.panorama .jNames:has(button:nth-child(3))+.jLegacy{top:32%}
+ .jStory.panorama .jNames button{padding-top:22px}
+}
+
+/* Local chapter marks are for browsing. The film keeps just one clock. */
+.jStory.inMotion.hasSequence .jCaption{bottom:calc(9vh + 30px)}
+.jStory .jFinal:not([hidden]){display:flex;justify-content:space-between;gap:8px;color:#f6d592;border-top:1px solid #f6d59238}
+.jStory:has(.jFinal:not([hidden])) .jCaption{bottom:calc(9vh + 77px)}
+.jStory .jBar button{letter-spacing:.03em}
+@media(max-width:760px){
+ .jStory.inMotion.hasSequence .jCaption{bottom:calc(63px + 3vh)}
+ .jStory .jBar,.jStory .jBar div{gap:clamp(6px,2.4vw,11px)}
+ .jStory .jBar button{min-width:26px;letter-spacing:0}
+ .jStory:has(.jFinal:not([hidden])) .jCaption{bottom:calc(110px + 3vh)}
+}
+@media(max-height:480px){
+ .jStory.inMotion.hasSequence .jCaption{bottom:52px}
+ .jStory:has(.jFinal:not([hidden])) .jCaption{bottom:89px}
+}
+.jStory [data-sharebeat]{min-width:30px;color:#ffe4b6}
+.jStory [data-sharebeat] svg{vertical-align:middle}
+.jLink{width:100%;box-sizing:border-box;display:block;background:#061725;color:#eadcbc;font:15px/1.5 system-ui;padding:9px 12px;margin:14px 0;border:1px solid #f6d59259}
+@media(max-width:425px){
+ .jStory header div{gap:9px}
+ .jStory header button{letter-spacing:0}
+ .jStory [data-peoplemap]{max-width:26vw;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:760px) and (max-width:1000px){.jStory header strong{display:none}}
+@media(max-height:360px){
+ .jStory.mapped .jFinal{display:none}
+ .jStory.mapped:has(.jFinal:not([hidden])) .jCaption{bottom:52px}
+}

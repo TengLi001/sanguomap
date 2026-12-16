@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+<link rel="icon" href="data:,">
+    <meta charset="UTF-8" />
+    <!-- GAME SOURCE HANDOFF START -->
+    <script>
+      (() => {
+        const q = new URLSearchParams(location.search), p = q.get("p");
+        if (location.hash) return;
+        // Existing letter links remain compatible.
+        if (q.get("from") === "letter" && q.get("r") === "49" && /^c049-p(?:009|012|030)$/.test(p || "")) {
+          history.replaceState(null, "", location.pathname + "#s=4&r=49" + (p === "c049-p030" ? "&rp=chibi-05" : "") + "&p=" + p);
+          return;
+        }
+        const routes = {"cart":{"chapter":1,"paragraphs":["c001-p009","c001-p010","c001-p015"],"era":"huangjin","year":184,"location":"zhuojun","anchor":"c001-p009"},"alleys":{"chapter":6,"paragraphs":["c006-p004","c006-p006","c006-p007"],"era":"zhuhou","year":190,"location":"luoyang","anchor":"c006-p006"},"ferry":{"chapter":30,"paragraphs":["c030-p002","c030-p008","c030-p010"],"era":"guandu","year":200,"location":"guandu","anchor":"c030-p008"},"letter":{"chapter":49,"paragraphs":["c049-p009","c049-p012","c049-p030"],"era":"chibi","year":208,"location":"chibi","anchor":"c049-p009"},"market":{"chapter":85,"paragraphs":["c085-p001","c085-p017","c085-p030"],"era":"sanfen","year":223,"location":"baidicheng","anchor":"c085-p017"},"planks":{"chapter":102,"paragraphs":["c102-p032","c102-p033","c102-p037"],"era":"beifa","year":234,"location":"qishan","anchor":"c102-p032"},"register":{"chapter":120,"paragraphs":["c120-p042","c120-p045"],"era":"guijin","year":280,"location":"jianye","anchor":"c120-p042"}};
+        if (q.get("from") === "side" && Object.hasOwn(routes, q.get("sid"))) {
+          const id=q.get("sid"), g=routes[id];
+          let h=null;
+          try {
+            const key=q.get("back");
+            if(/^[a-z0-9-]{8,80}$/.test(key||"")) {
+              const c=JSON.parse(sessionStorage.getItem("sanguomap-side-return-v1:"+key));
+              if(c?.version===1&&c.id===id&&Date.now()-c.created<86400000&&c.created<=Date.now()+60000&&(function safeHash(value){if(typeof value!=='string'||value.length>2048||value&&value[0]!=='#')return null;const h=new URLSearchParams(value.slice(1));const keys=['m','e','y','i','t','l','f','b','s','su','v','labels','r','rp','p','rf','ru','view','j','js'];for(const [k,v]of h){if(!keys.includes(k)||v.length>160||!/^[\p{L}\p{N}_.:,-]*$/u.test(v))return null;}return h.size?'#'+h:'';})(c.hash)!==null)h=(function safeHash(value){if(typeof value!=='string'||value.length>2048||value&&value[0]!=='#')return null;const h=new URLSearchParams(value.slice(1));const keys=['m','e','y','i','t','l','f','b','s','su','v','labels','r','rp','p','rf','ru','view','j','js'];for(const [k,v]of h){if(!keys.includes(k)||v.length>160||!/^[\p{L}\p{N}_.:,-]*$/u.test(v))return null;}return h.size?'#'+h:'';})(c.hash);
+            }
+          } catch {}
+          if(h===null){const p=new URLSearchParams({m:"era",e:g.era,y:g.year,l:g.location});if(q.get("view")==="reader"||q.get("view")==="back"){p.set("r",g.chapter);p.set("p",g.anchor);}h="#"+p;}
+          history.replaceState(null,"",location.pathname+location.search+h);return;
+        }
+        if (q.get("from") !== "series") return;
+        if (!Object.hasOwn(routes, q.get("g"))) return;
+        const g = routes[q.get("g")], h = new URLSearchParams();
+        if (q.get("view") === "map") {
+          h.set("m", "era"); h.set("e", g.era); h.set("y", g.year); h.set("l", g.location);
+        } else if (q.get("view") === "reader" && g.paragraphs.includes(p)) {
+          h.set("m", "era"); h.set("e", g.era); h.set("y", g.year); h.set("l", g.location);
+          h.set("r", g.chapter); h.set("p", p);
+        } else return;
+        history.replaceState(null, "", location.pathname + "#" + h.toString());
+      })();
+    </script>
+    <!-- GAME SOURCE HANDOFF END -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>三国图志 · 山河之间，读三国</title>
+    <meta
+      name="description"
+      content="一部可以探索的三国历史图册。沿着173处古地、424件大事，读懂百年兴亡。"
+    />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a78371028241" />
+    <link
+      media="print"
+      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=816b85bfcfd5" />
+    <link rel="stylesheet" href="reader.css?v=2e7d08a073d1" />
+    <link rel="stylesheet" href="reader-story.css?v=42d482664dc7" />
+    <link rel="stylesheet" href="story-guide.css?v=8769cc732a6c" />
+    <link rel="stylesheet" href="side-stories.css?v=b98ac1041f04" />
+    <link rel="stylesheet" href="experience.css?v=2c2e331e9b4d" />
+    <link rel="stylesheet" href="frontispiece.css?v=1e52caaa98f2">
+  <link rel="stylesheet" href="notebook.css?v=5d2557b54d3a">
+  <link rel="stylesheet" href="river-scroll.css?v=e7d7bdf1ecff">
+</head>
+  <body>
+    <div id="app">
+      <!-- ═══ 顶部题头：标题 + 搜索 ═══ -->
+      <header id="topbar">
+        <a class="brand" id="btn-welcome" href="#view=home" aria-label="三国图志首页">
+          <span class="brand-seal">三<br />国</span>
+          <div>
+            <span class="brand-kicker">THE THREE KINGDOMS ATLAS</span>
+            <h1>三国图志<span>山河之间，读三国</span></h1>
+          </div>
+        </a>
+        <div class="searchbox">
+          <span class="search-symbol" aria-hidden="true">⌕</span
+          ><input
+            aria-label="搜索地点、人物或事件"
+            id="search-input"
+            type="search"
+            placeholder="寻一座城，一位故人，一段往事"
+            autocomplete="off"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="primary-navigation" aria-label="探索三国">
+        <button
+          id="btn-stories"
+          class="story-library-entry"
+          aria-haspopup="dialog"
+          aria-controls="story-library"
+        >
+          读故事
+        </button>
+        <button id="btn-atlas" aria-current="page" title="纸本地图 · 按回目和地点查原著">纸本地图</button>
+        <a id="atlas-jump" href="atlas.html" title="山河地图 · 看当年天下大势">山河地图 ↗</a>
+        <a href="games/">走进乱世</a>
+        </nav>
+        <button id="btn-home" class="header-link" hidden>
+          赤壁纪事 <span>↗</span></button
+        ><button id="btn-help" aria-label="使用说明" title="使用说明">?</button>
+      </header>
+      <nav id="era-bar" aria-label="历史阶段"></nav>
+
+      <!-- ═══ 主区：地图 + 侧栏 ═══ -->
+      <main id="main">
+        <section id="welcome" hidden aria-labelledby="welcome-title">
+        </section>
+        <div id="map-wrap">
+          <div id="map"></div>
+
+          <!-- 阶段标签（浮在地图左上） -->
+
+          <!-- 图例（浮在地图右下） -->
+          <div class="map-caption">
+            <span class="map-caption-rule"></span
+            ><span>山 河 为 卷 · 兴 亡 入 图</span>
+          </div>
+          <div id="legend" class="map-key">
+            <span><i style="--key: #ad5140"></i>都城</span
+            ><span><i style="--key: #7d735a"></i>城池</span
+            ><span><i style="--key: #547e78"></i>关隘</span
+            ><span><i style="--key: #b47b4e"></i>战场</span>
+          </div>
+          <div class="map-compass" aria-hidden="true">
+            <span>北</span
+            ><svg viewBox="0 0 44 60">
+              <path
+                d="M22 4L32 42L22 33L12 42Z"
+                fill="none"
+                stroke="currentColor"
+              />
+              <path d="M22 4V33L12 42Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div id="faction-key" aria-label="当前势力图例"></div>
+          <div id="story-map-note" hidden></div>
+          <button id="mobile-story" class="mobile-story">
+            <span
+              ><small>建安十三年 · 公元 208</small
+              ><b>一江烽火，走进赤壁</b></span
+            ><span>→</span>
+          </button>
+          <div id="atlas-loading" role="status">山河展卷中…</div>
+          <div class="geography-note">
+            地理底图为现代水系参考 · 疆域含推演示意
+          </div>
+          <!-- 底图图源切换（浮在地图右上） -->
+          <div id="basemap-bar" class="panel"></div>
+
+          <!-- 当前筛选状态浮条 -->
+          <div id="filter-status" class="panel" hidden></div>
+        </div>
+
+        <!-- ═══ 右侧栏：地点大事 / 大事年表 ═══ -->
+        <aside id="sidebar">
+          <div id="sidebar-tabs">
+            <button class="tab active" data-tab="place">山河故事</button>
+            <button class="tab" data-tab="timeline">大事年表</button>
+            <button class="tab" data-tab="chapters">回目</button>
+            <button class="tab" data-tab="figure">人物</button>
+            <button
+              id="sheet-toggle"
+              class="sheet-toggle"
+              aria-label="展开面板"
+              aria-expanded="false"
+              aria-controls="sidebar"
+              title="展开面板"
+            >
+              ▴
+            </button>
+          </div>
+
+          <div id="tab-place" class="tab-body">
+            <div id="place-empty">
+              <section class="home-intro">
+                <div class="eyebrow">
+                  <span class="red-rule"></span
+                  ><span id="era-eyebrow">赤壁鏖兵 · 208—219</span>
+                </div>
+                <h2 id="era-title">大江东去<span>天下三分</span></h2>
+                <p id="era-lede" class="intro-lede">
+                  公元 208 年，曹操挥师南下。<br />荆州易主，孙刘结盟，天下的走向，<br />在长江两岸悄然改变。
+                </p>
+                <button id="btn-story" class="primary-btn">
+                  走进赤壁之战 <span>→</span>
+                </button>
+                <a id="compare-jump" class="story-library-home" href="atlas.html#world=208&vs=219">对比年份 ↗</a>
+                <button id="btn-story-library-home" class="story-library-home">
+                  读故事 · 地图导读 →
+                </button>
+                <div class="home-stats">
+                  <span><b>173</b>处古地</span><span><b>424</b>件大事</span
+                  ><span><b>120</b>回演义</span>
+                </div>
+              </section>
+              <section class="home-chapters">
+                <div class="section-heading">
+                  <span>本阶段 · 从原文读起</span
+                  ><small>EXPLORE THE ATLAS</small>
+                </div>
+                <div id="era-events"></div>
+              </section>
+              <p class="reading-note">
+                据《三国演义》叙事编排<br />古今地名对照，边界仅作示意<br />
+                <a
+                  href="games/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="新页面打开众生小传独立小游戏"
+                  >番外集 · 众生小传 ↗</a
+                >
+              </p>
+            </div>
+            <section id="story-view" hidden aria-label="赤壁故事"></section>
+            <div id="place-detail" hidden>
+              <div class="place-head">
+                <button id="place-close" class="icon-btn" title="關閉">
+                  ×
+                </button>
+                <h2 id="place-name"></h2>
+                <div id="place-modern" class="place-modern"></div>
+                <div id="place-note" class="place-note"></div>
+                <div id="place-meta" class="place-meta"></div>
+              </div>
+              <div id="place-events"></div>
+            </div>
+          </div>
+
+          <div id="tab-timeline" class="tab-body" hidden>
+            <div id="timeline-list"></div>
+          </div>
+
+          <div id="tab-chapters" class="tab-body" hidden>
+            <div id="chap-scope" class="chapter-scope">
+              <small id="chap-time"></small>
+              <div role="group" aria-label="回目范围">
+                <button
+                  class="ghost-btn"
+                  data-chapter-scope="node"
+                  aria-pressed="true"
+                >
+                  当前时间
+                </button>
+                <button
+                  class="ghost-btn"
+                  data-chapter-scope="all"
+                  aria-pressed="false"
+                >
+                  全书目录
+                </button>
+              </div>
+            </div>
+            <div id="chap-list"></div>
+            <div id="chap-detail" hidden>
+              <button id="chap-back" class="ghost-btn fig-back-btn">
+                ← 返回回目目錄
+              </button>
+              <div class="place-head">
+                <h2
+                  id="chap-name"
+                  style="font-size: 19px; letter-spacing: 1px"
+                ></h2>
+                <div id="chap-meta" class="place-meta"></div>
+              </div>
+              <button
+                id="chapter-read-original"
+                class="read-original-btn chapter-full-read"
+                data-read-chapter="1"
+              >
+                读本回全文 <span>↗</span>
+              </button>
+              <div id="chap-events"></div>
+            </div>
+          </div>
+
+          <div id="tab-figure" class="tab-body" hidden>
+            <div id="fig-browse">
+              <input
+                id="fig-filter"
+                type="text"
+                placeholder="篩選人物…"
+                autocomplete="off"
+              />
+              <div id="fig-factions" class="ff-bar"></div>
+              <div id="fig-list"></div>
+            </div>
+            <div id="fig-detail" hidden>
+              <button id="fig-back" class="ghost-btn fig-back-btn">
+                ← 返回人物列表
+              </button>
+              <div class="place-head">
+                <h2 id="fig-name"></h2>
+                <div id="fig-roles" class="place-meta"></div>
+                <div id="fig-bio" class="fig-bio"></div>
+                <div id="fig-meta" class="place-meta"></div>
+              </div>
+              <div id="fig-events"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- ═══ 底部：时间轴控制台 ═══ -->
+      <footer id="time-console">
+        <div class="time-main">
+          <div class="tc-title">
+            <span class="tc-label">公元</span><span id="year-now">208</span
+            ><span id="era-now" class="era-badge"></span>
+          </div>
+          <div class="tc-axis">
+            <div class="tick tick-min">184<small>黄巾</small></div>
+            <div class="tick" style="left: 16.67%">200<small>官渡</small></div>
+            <div class="tick" style="left: 25%">208<small>赤壁</small></div>
+            <div class="tick" style="left: 46.88%">229<small>北伐</small></div>
+            <div class="tick" style="left: 82.29%">263<small>灭蜀</small></div>
+            <div class="tick tick-max">280<small>归晋</small></div>
+            <input
+              aria-label="选择年份"
+              id="year-slider"
+              type="range"
+              min="184"
+              max="280"
+              value="208"
+              step="1"
+            />
+            <div id="density-bar" title="各年份的大事数量"></div>
+          </div>
+          <div class="tc-play">
+            <button id="btn-play" title="播放年份推演">▶ 推演</button
+            ><button
+              id="btn-filters"
+              aria-expanded="false"
+              aria-controls="filter-panel"
+            >
+              筛选 <span>☷</span>
+            </button>
+          </div>
+        </div>
+        <div class="time-meta">
+          <span>一寸山河，一页春秋</span
+          ><span>184—280 · 细柱表示各年大事数量</span>
+        </div>
+        <section id="filter-panel" hidden aria-label="筛选设置">
+          <div class="filter-heading">
+            筛选大事<button id="filter-close" aria-label="关闭筛选">×</button>
+          </div>
+          <div class="tc-importance">
+            <span class="tc-label">大事等级</span
+            ><label class="imp-check"
+              ><input type="checkbox" id="imp-3" checked /><span
+                class="imp imp-3"
+                >★★★ 名场面</span
+              ></label
+            ><label class="imp-check"
+              ><input type="checkbox" id="imp-2" checked /><span
+                class="imp imp-2"
+                >★★ 重要</span
+              ></label
+            ><label class="imp-check"
+              ><input type="checkbox" id="imp-1" checked /><span
+                class="imp imp-1"
+                >★ 一般</span
+              ></label
+            >
+          </div>
+          <div class="tc-mode">
+            <label class="mode-check"
+              ><input type="radio" name="tmode" value="upto" checked />
+              截至此年的大事</label
+            ><label class="mode-check"
+              ><input type="radio" name="tmode" value="window" />
+              前后五年</label
+            ><label class="mode-check"
+              ><input type="radio" name="tmode" value="era" /> 当前阶段</label
+            ><label class="mode-check"
+              ><input type="radio" name="tmode" value="all" /> 全部年代</label
+            >
+          </div>
+          <button id="btn-reset" class="ghost-btn">重置筛选</button>
+          <div class="layer-options">
+            <label
+              ><input type="checkbox" id="toggle-territory" checked />
+              势力疆域</label
+            ><label
+              ><input type="checkbox" id="toggle-labels" checked />
+              古地名</label
+            >
+          </div>
+        </section>
+      </footer>
+    </div>
+
+    <dialog id="story-library" aria-labelledby="story-library-title">
+      <header class="story-library-heading">
+        <div>
+          <span>三国演义 · 故事目录</span>
+          <h2 id="story-library-title">跟着故事看地图</h2>
+        </div>
+        <button data-library-close aria-label="关闭故事目录">×</button>
+      </header>
+      <p class="story-library-intro">从人物和情节出发，边读故事边看地点。</p>
+      <a class="library-short-route" href="journey.html">初次阅读 · 先用九幕看懂赤壁 →</a>
+      <div class="library-filters"><label><span class="sr-only">搜索故事</span><input id="library-search" type="search" placeholder="找人、故事、幕名或原句" autocomplete="off"></label><label><span class="sr-only">历史阶段</span><select id="library-era" aria-label="筛选历史阶段"></select></label></div>
+      <p id="library-count" role="status" aria-live="polite"></p>
+      <div id="library-topics" hidden></div>
+      <div id="story-library-resume"></div>
+      <div id="story-library-items"></div>
+      <div class="story-library-more">
+        <p>已整理的故事会逐步增加。全书 120 回原文都可以阅读。</p>
+        <button data-library-book>打开全书原文与回目 →</button>
+      </div>
+    </dialog>
+    <!-- 帮助弹层 -->
+    <div id="help-modal" class="modal">
+      <div class="modal-card">
+        <button class="modal-close icon-btn">×</button>
+        <h3>展卷须知</h3>
+        <ul>
+          <li>在<b>纸本地图</b>点一座城，查当地的故事、回目和原文。想看这一年的势力分布，点顶部的<b>山河地图</b>，会保留年份和选中的地点。</li>
+          <li>
+            <b>历史图册</b
+            >：默认底图本地加载，呈现海岸、山地与水系。自然地理采用现代资料，不代表汉末河道复原。
+          </li>
+          <li>
+            <b>赤壁纪事</b
+            >：九幕概览串起关键转折，完整导读可逐回展开；虚线仅连接故事发生地点，不代表已考证的行军路线。
+          </li>
+          <li>
+            <b>點擊地點標記</b
+            >：右側顯示該地發生過的《三國演義》大事（按年份排列，帶回目出處）。
+          </li>
+          <li>
+            <b>紀年滑桿</b
+            >：拖動選擇年份；默認「至此年前全部大事」，即只顯示該年之前發生的事件——往右拖可看天下大勢逐步展開。軌道上的細柱是<b>各年大事數量</b>（紅色＝當前篩選範圍內）。
+          </li>
+          <li>
+            <b>播放推演</b>：從 184 年起自動推進年份，觀看群雄如何次第登場。
+          </li>
+          <li>
+            <b>階段標籤</b
+            >：一鍵跳到黃巾之亂、官渡赤壁、六出祁山等經典階段（自動把年份調到該階段範圍）。
+          </li>
+          <li><b>大事等級</b>：★★★ 為改變天下格局的名場面，可按需過濾。</li>
+          <li>
+            <b>人物</b
+            >：在「人物」頁籤中查看某位豪傑捲入的全部大事，按階段排列成一生簡傳；點擊事件卡上的人物名字也可直達。
+          </li>
+          <li>
+            <b>回目</b
+            >：按全書一百二十回瀏覽，點開任意一回看該回發生的所有大事。
+          </li>
+          <li>
+            <b>搜索</b
+            >：支持地點、人物、事件名模糊搜索（地名別名如「虎牢關」「永安」亦可搜到）。
+          </li>
+          <li>
+            <b>勢力版圖</b
+            >：地圖上疊加按年演進的勢力疆域色塊（黃巾→群雄→三國→歸晉，11 個時點）。範圍為手繪示意，懸停色塊可看當年大勢。
+          </li>
+          <li>
+            <b>分享狀態</b
+            >：地圖鏈接會自動帶上年份、篩選與選中對象，刷新或轉發給朋友都能還原畫面。
+          </li>
+        </ul>
+        <p class="modal-note">
+          大事記載以《三國演義》小說為準（非正史），回目出處均標註；座標為今地近似位置。
+        </p>
+      </div>
+    </div>
+
+    <script src="activity.js?v=6f8b27c3a0f1"></script>
+    <script src="landscape.js?v=459015090775"></script>
+    <script src="atlas-data.js?v=762f59378584"></script>
+<script src="voyage.js?v=b82dfd4e2618"></script>
+<script src="river-scroll.js?v=2e3969e89adb"></script>
+<script src="frontispiece.js?v=14ee5b2aec86"></script>
+    <template id="paperResources">
+      <script src="vendor/leaflet/leaflet.js?v=db49d009c841"></script>
+      <script src="data.js?v=166b68047aa2"></script>
+      <script src="editorial.js?v=f25887591291"></script>
+      <script src="search-engine.js?v=1a2451fa7601"></script>
+      <script src="navigation.js?v=9cbad80087ba"></script>
+      <script src="journey-return.js?v=ec728cc327f5"></script>
+      <script src="stars-east.js?v=b7fc24007086"></script>
+      <script src="stars-echoes.js?v=1dfe348e276f"></script>
+      <script src="stars-next.js?v=09eec42a4dfb"></script>
+      <script src="stars-volumes.js?v=29f0d7419822"></script>
+      <script src="stars-witnesses.js?v=123dd86b3101"></script>
+      <script src="stars-folks.js?v=580a816166f3"></script>
+      <script src="stars-expanse.js?v=09785d47db54"></script>
+      <script src="stars-data.js?v=65a83b847d9d"></script>
+      <script src="stars-model.js?v=64916891bb3a"></script>
+      <script src="stars-inheritance.js?v=66e198dab5dd"></script>
+      <script src="stars-journey.js?v=b9ecda04e0f2"></script>
+      <script src="star-index.js?v=dca32e58ecc7"></script>
+      <script src="app.js?v=f8443a397af8"></script>
+      <script src="reader-script.js?v=a3d4e7af378e"></script>
+      <script src="reader-map.js?v=de8af0181dcc"></script>
+      <script src="reader-mobile.js?v=2037c23c0bd2"></script>
+      <script src="side-stories-data.js?v=0d0b6f354c3a"></script>
+      <script src="leaf.js?v=03e371d18d93"></script>
+      <script src="margins.js?v=601287f9a388"></script>
+      <script src="notebook.js?v=a8d47bf00850"></script>
+      <script src="notebook-view.js?v=a0a4acea74f1"></script>
+      <script src="reader.js?v=d41c17c3e139"></script>
+      <script src="side-stories.js?v=25512426afe2"></script>
+      <script src="story-engine.js?v=17013986e620"></script>
+      <script src="story-scenes.js?v=48109424f3f9"></script>
+      <script src="reader-story.js?v=c7b07f5b536a"></script>
+      <script src="story-guide.js?v=22c05417a275"></script>
+      <script src="experience.js?v=f0552aaeca87"></script>
+    </template>
+    <script src="entrance.js?v=e41d9cd0f8a1"></script>
+  </body>
+</html>

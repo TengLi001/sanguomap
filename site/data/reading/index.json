@@ -1,0 +1,856 @@
+{
+  "edition": "pg23950-v1",
+  "label": "《三国志演义》120回电子文本",
+  "language": "原文繁体",
+  "source": {
+    "title": "Project Gutenberg #23950",
+    "url": "https://www.gutenberg.org/ebooks/23950",
+    "textUrl": "https://www.gutenberg.org/cache/epub/23950/pg23950.txt",
+    "sha256": "ed422e10c16c19af7ca7b09ca0320012e60776b3d7cb054769b8f7d9a19aea7d",
+    "credit": "Produced by Jian-Lun Huang",
+    "retrieved": "2026-10-22"
+  },
+  "editorialNote": "保留底本文字与异体字，仅去除电子文件换行、按自然段编号。本电子文本未逐字校勘；阅读注释与本站导读另列，不属于小说原文。",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "宴桃園豪傑三結義，斬黃巾英雄首立功",
+      "paragraphCount": 30,
+      "charCount": 4701,
+      "sha256": "3556b662c08a7966d36bb3a81c34d028a1700a4b6116b78ebd4ea22111c21c67"
+    },
+    {
+      "number": 2,
+      "title": "張翼德怒鞭督郵，何國舅謀誅宦豎",
+      "paragraphCount": 28,
+      "charCount": 5742,
+      "sha256": "4e904c85db7716b973446603e0f43102a80a2bf5dad0ac8bec7253082c283403"
+    },
+    {
+      "number": 3,
+      "title": "議溫明董卓叱丁原，餽金珠李肅說呂布",
+      "paragraphCount": 26,
+      "charCount": 4939,
+      "sha256": "a0de159baf6d5e3bcfe5900f0843915a28bd22047160d2ed0c2a09a9507d9c3a"
+    },
+    {
+      "number": 4,
+      "title": "廢漢帝陳留為皇，謀董賊孟德獻刀",
+      "paragraphCount": 26,
+      "charCount": 4085,
+      "sha256": "9e040a5649bd8776233b300098cad4a80ad36b91b69b6ffdfa0f3ca122cd35ef"
+    },
+    {
+      "number": 5,
+      "title": "發矯詔諸鎮應曹公，破關兵三英戰呂布",
+      "paragraphCount": 26,
+      "charCount": 5593,
+      "sha256": "97fe9ffede9d4cc083b8077cd6b3adb5fddef68f458430bd4b79ff21743c6be4"
+    },
+    {
+      "number": 6,
+      "title": "焚金闕董卓行兇，匿玉璽孫堅背約",
+      "paragraphCount": 20,
+      "charCount": 4132,
+      "sha256": "879e4d2d49e2a0bd1bc77cbfbedd07c4f2f26a1d5c5337b2466e8e2b6e462943"
+    },
+    {
+      "number": 7,
+      "title": "袁紹磐河戰公孫，孫堅跨江擊劉表",
+      "paragraphCount": 28,
+      "charCount": 4582,
+      "sha256": "f2bb945717cabe2bd08955233a3e0a1b9a65ec206b7c991f86cad94089cc8a41"
+    },
+    {
+      "number": 8,
+      "title": "王司徒巧使連環計，董太師大鬧鳳儀亭",
+      "paragraphCount": 26,
+      "charCount": 4185,
+      "sha256": "1f2ae30a007635cc122bdaa6f8c274f0b43fdbb7b85a64cbffb96c5417bbaa50"
+    },
+    {
+      "number": 9,
+      "title": "除暴兇呂布助司徒，犯長安李傕聽賈詡",
+      "paragraphCount": 36,
+      "charCount": 5279,
+      "sha256": "09868909a8ecb3938bcba2e3e5c5034107cb9967bff34ab70cf19eb270c36437"
+    },
+    {
+      "number": 10,
+      "title": "勤王室馬騰舉義，報父讎曹操興師",
+      "paragraphCount": 23,
+      "charCount": 4176,
+      "sha256": "998b09235fd48dfe52616868dce0cc5489b62712bf2ba5c6239d1e2c6892ca17"
+    },
+    {
+      "number": 11,
+      "title": "劉皇叔北海救孔融，呂溫侯濮陽破曹操",
+      "paragraphCount": 33,
+      "charCount": 5733,
+      "sha256": "0c65648093c6338114c66217718eefd5abad26139858ecf85da59ca20bd1e300"
+    },
+    {
+      "number": 12,
+      "title": "陶恭祖三讓徐州，曹孟德大戰呂布",
+      "paragraphCount": 24,
+      "charCount": 4520,
+      "sha256": "ec6c8581b16b7b73691f8dce4f47ebbeee625c5f3a086ff01cd502484b38300c"
+    },
+    {
+      "number": 13,
+      "title": "李傕郭汜大交兵，楊奉董承雙救駕",
+      "paragraphCount": 35,
+      "charCount": 5881,
+      "sha256": "272f523204374d7beaa7d8c555fb06e6d98cf781d90699e1a5e866ae0631ac18"
+    },
+    {
+      "number": 14,
+      "title": "曹孟德移駕幸許都，呂奉先乘夜襲徐郡",
+      "paragraphCount": 41,
+      "charCount": 6256,
+      "sha256": "8fec1e7b485aab15b3fd199d590d4b7ecc5d050d86ce082edb3bd33d795c954d"
+    },
+    {
+      "number": 15,
+      "title": "太史慈酣鬥小霸王，孫伯符大戰嚴白虎",
+      "paragraphCount": 46,
+      "charCount": 7139,
+      "sha256": "216d1ff2dd884f4f01110ed63c6f0d61783176d82eb32e3506f2da4d030ded94"
+    },
+    {
+      "number": 16,
+      "title": "呂奉先射戟轅門，曹孟德拜師淯水",
+      "paragraphCount": 43,
+      "charCount": 6673,
+      "sha256": "70792e1c64865639a68297eff80eaa5560d2b8e421d43995bb92ed93bfcce2ac"
+    },
+    {
+      "number": 17,
+      "title": "袁公路大起七軍，曹孟德會合三將",
+      "paragraphCount": 27,
+      "charCount": 4319,
+      "sha256": "81374662c5a0d6d5bb1d2e2532e9f0fa3a14882232c87e01d709544a31455915"
+    },
+    {
+      "number": 18,
+      "title": "賈文和料敵決勝，夏侯惇拔失啖睛",
+      "paragraphCount": 26,
+      "charCount": 3753,
+      "sha256": "8c27749e797890fdb123d94b1a42deb1ef903cb530d7d1a1ba5e1713c7533ac3"
+    },
+    {
+      "number": 19,
+      "title": "下邳城曹操鏖兵，白門樓呂布殞命",
+      "paragraphCount": 49,
+      "charCount": 6405,
+      "sha256": "c59ac2a3eb152b334f57f6bfc553e398bf4b69dfc9db2992c2d2fb95769cad6d"
+    },
+    {
+      "number": 20,
+      "title": "曹阿瞞許田打圍，董國舅內閣受詔",
+      "paragraphCount": 25,
+      "charCount": 4486,
+      "sha256": "a19e4a429ac99b8a7a38c479557bbfadccd6fcf4622695246490fbe0c2e85f46"
+    },
+    {
+      "number": 21,
+      "title": "曹操煮酒論英雄，關公賺城斬車胄",
+      "paragraphCount": 29,
+      "charCount": 4728,
+      "sha256": "7fae3c221a80835368cace925a750e454b98f91ec2748a39caad8858783bb87d"
+    },
+    {
+      "number": 22,
+      "title": "袁曹各起馬步三軍，關張共擒王劉二將",
+      "paragraphCount": 31,
+      "charCount": 5424,
+      "sha256": "22c325e8a9086c10fb4e4b30961171adecde3c70ba517dffadea7b3e0f1401a1"
+    },
+    {
+      "number": 23,
+      "title": "禰正平裸衣罵賊，吉太醫下毒遭刑",
+      "paragraphCount": 30,
+      "charCount": 5647,
+      "sha256": "1f41a06c6c1afc8bdb97b5d4da746f7eb65bf9a94fdefcc742db4e575512c640"
+    },
+    {
+      "number": 24,
+      "title": "國賊行兇殺貴妃，皇叔敗走投袁紹",
+      "paragraphCount": 19,
+      "charCount": 2755,
+      "sha256": "0e8ef5fe10301feab459eea923b1f48ffa6e4e06b196f14b52f1f0127c56ddc3"
+    },
+    {
+      "number": 25,
+      "title": "屯土山關公約三事，救白馬曹操解重圍",
+      "paragraphCount": 29,
+      "charCount": 4959,
+      "sha256": "93a4ccfc57843d793fc00f90ae51398e3e815986c20ba25d34222b66d40df3c2"
+    },
+    {
+      "number": 26,
+      "title": "袁本初敗兵折將，關雲長挂印封金",
+      "paragraphCount": 26,
+      "charCount": 4080,
+      "sha256": "cb7c348083f49807e7b34e27c4422f1d2fe57dd513645753db5f5a00635175e1"
+    },
+    {
+      "number": 27,
+      "title": "美髯公千里走單騎，漢壽侯五關斬六將",
+      "paragraphCount": 33,
+      "charCount": 5086,
+      "sha256": "d47e6ef548544f55946b2bfc9b65eab85305b26a989e630c8022cae867cc9f16"
+    },
+    {
+      "number": 28,
+      "title": "斬蔡陽兄弟釋疑，會古城主臣聚義",
+      "paragraphCount": 33,
+      "charCount": 5990,
+      "sha256": "9c6fbbb379dcce61314c8a87d787da3b28c2965e8265fd4f68db145f1df0a540"
+    },
+    {
+      "number": 29,
+      "title": "小霸王怒斬于吉，碧眼兒坐領江東",
+      "paragraphCount": 32,
+      "charCount": 4963,
+      "sha256": "203ba10bf0723d9c1cdba85a02adef3de883ccfcaf5f839b1bf3a43f2a936b96"
+    },
+    {
+      "number": 30,
+      "title": "戰官渡本初敗績，劫烏巢孟德燒糧",
+      "paragraphCount": 34,
+      "charCount": 5745,
+      "sha256": "60b55c1307bb26f87c03c781a9e1dffd875fdfafa733fbc6e7838740d231f146"
+    },
+    {
+      "number": 31,
+      "title": "曹操倉亭破本初，玄德荊州依劉表",
+      "paragraphCount": 31,
+      "charCount": 4735,
+      "sha256": "58d2adf69b0c1de7befe5ef43c73a54bb43781b1adb8b4a33e812f8b3f999f61"
+    },
+    {
+      "number": 32,
+      "title": "奪冀州袁尚爭鋒，決漳河許攸獻計",
+      "paragraphCount": 33,
+      "charCount": 5509,
+      "sha256": "787537d6bcff6134e270b22f71a6e1684ab5e34b9eda4f6635b55ef122338223"
+    },
+    {
+      "number": 33,
+      "title": "曹丕乘亂納甄氏，郭嘉遺計定遼東",
+      "paragraphCount": 39,
+      "charCount": 5105,
+      "sha256": "86efd7ce3c0deced729e66fa0cbaaee5347c279b13cea95a142fbdab9b892344"
+    },
+    {
+      "number": 34,
+      "title": "蔡夫人隔屏聽密語，劉皇叔躍馬過檀溪",
+      "paragraphCount": 29,
+      "charCount": 4307,
+      "sha256": "1191b1be469803c081d843df6070aa3eb7ad3f50c349b422387cf017d540c934"
+    },
+    {
+      "number": 35,
+      "title": "玄德南漳逢隱淪，單福新野遇英主",
+      "paragraphCount": 24,
+      "charCount": 3809,
+      "sha256": "5a8d70712a0437e99463dc776d2d19273a3c539c2bb7a90b38d410736387c2a3"
+    },
+    {
+      "number": 36,
+      "title": "玄德用計襲樊城，元直走馬薦諸葛",
+      "paragraphCount": 25,
+      "charCount": 4163,
+      "sha256": "4cd96d6e33fe79fc54c57ae98ba12580724e03bbdf668c5a813ba19a53664ef9"
+    },
+    {
+      "number": 37,
+      "title": "司馬徽再薦名士，劉玄德三顧草廬",
+      "paragraphCount": 31,
+      "charCount": 4716,
+      "sha256": "89bb2f5fd7dd6fb9599e1015e6bc6a34fe9f73a3d5edceea9be87caa5b206f8b"
+    },
+    {
+      "number": 38,
+      "title": "定三分隆中決策，戰長江孫氏報讎",
+      "paragraphCount": 31,
+      "charCount": 4975,
+      "sha256": "7d9b2c2f6f57cf00bd7e49637b076d8d5371ff812cc6dc78696b407f0b16b886"
+    },
+    {
+      "number": 39,
+      "title": "荊州城公子三求計，博望坡軍師初用兵",
+      "paragraphCount": 34,
+      "charCount": 4759,
+      "sha256": "7766af31556f6614fab8fa6633dd9834589a172f0c59341406c85440a7850c75"
+    },
+    {
+      "number": 40,
+      "title": "蔡夫人議獻荊州，諸葛亮火燒新野",
+      "paragraphCount": 34,
+      "charCount": 4478,
+      "sha256": "03a190b7f207aa483cd1a02417a6c9ae0d26392035854d8cc47295b984279315"
+    },
+    {
+      "number": 41,
+      "title": "劉玄德攜民渡江，趙子龍單騎救主",
+      "paragraphCount": 46,
+      "charCount": 6021,
+      "sha256": "7f0b48703b8c9af44e14a5451a7419db3f6b686d2aa95e1d021ebed017c558e3"
+    },
+    {
+      "number": 42,
+      "title": "張翼德大鬧長板橋，劉豫州敗走漢津",
+      "paragraphCount": 28,
+      "charCount": 3699,
+      "sha256": "63b941d9cfb4948a93602b25b1f6404bd5afa009e3eb767c75b700625d081b92"
+    },
+    {
+      "number": 43,
+      "title": "諸葛亮舌戰群儒，魯子敬力排眾議",
+      "paragraphCount": 29,
+      "charCount": 5364,
+      "sha256": "d1da4471efa98c4d1807bca712470f6af7454ea7147ee05b549007f904d3bb48"
+    },
+    {
+      "number": 44,
+      "title": "孔明用智激周瑜，孫權決計破曹操",
+      "paragraphCount": 28,
+      "charCount": 4623,
+      "sha256": "1a0a0b32130a3f357a0724d7ac24919ba8782764091784c8e970d8e15695b45a"
+    },
+    {
+      "number": 45,
+      "title": "三江口曹操折兵，群英會蔣幹中計",
+      "paragraphCount": 38,
+      "charCount": 5496,
+      "sha256": "7f541d7ad3e15504741041a159a5b7a6369a9260b9a9bf39c6aae5bf739ce983"
+    },
+    {
+      "number": 46,
+      "title": "用奇謀孔明借箭，獻密計黃蓋受刑",
+      "paragraphCount": 30,
+      "charCount": 4790,
+      "sha256": "b1afe660f027efabb720b4f473800ddcf6e43a96aa755563092c06f25c21d89a"
+    },
+    {
+      "number": 47,
+      "title": "闞澤密獻詐書，龐統巧授連環計",
+      "paragraphCount": 25,
+      "charCount": 4007,
+      "sha256": "9ec7e93a010cb85e02534438fb0bba258a58394e77396babf5f9f7cc02309452"
+    },
+    {
+      "number": 48,
+      "title": "宴長江曹操賦詩，鎖戰船北軍用武",
+      "paragraphCount": 20,
+      "charCount": 3381,
+      "sha256": "11014361be37d491a15c440223c99432280fe5186636bd25f8aebcc45f1db1d1"
+    },
+    {
+      "number": 49,
+      "title": "七星壇諸葛祭風，三江口周瑜縱火",
+      "paragraphCount": 36,
+      "charCount": 5251,
+      "sha256": "5cb62414341f6b500de1e1cc7f95349fb65ad1f508d53a5676d2a656ee7e5e62"
+    },
+    {
+      "number": 50,
+      "title": "諸葛亮智算華容，關雲長義釋曹操",
+      "paragraphCount": 25,
+      "charCount": 3878,
+      "sha256": "5839b3ab8292225ddc4b6001d041da7566a018d61515bd4cebbb0a2fa9baab05"
+    },
+    {
+      "number": 51,
+      "title": "曹仁大戰東吳兵，孔明一氣周公瑾",
+      "paragraphCount": 33,
+      "charCount": 4430,
+      "sha256": "61df43c8a40ee2f5de765f48ac75189dfe6d8e2412de5291382d8c4f120015b9"
+    },
+    {
+      "number": 52,
+      "title": "諸葛亮智辭魯肅，趙子龍計取桂陽",
+      "paragraphCount": 26,
+      "charCount": 4355,
+      "sha256": "0bd2cceec7eb9d5cc5066355d2e55fda788b88981cdfbcabda29655135dbda91"
+    },
+    {
+      "number": 53,
+      "title": "關雲長義釋黃漢升，孫仲謀大戰張文遠",
+      "paragraphCount": 33,
+      "charCount": 4690,
+      "sha256": "5b1a9ea8e9c073bc8614fa4eb1adf2ed42a07273cebfd99d4d10601b363fd051"
+    },
+    {
+      "number": 54,
+      "title": "吳國太佛寺看新郎，劉皇叔洞房續佳偶",
+      "paragraphCount": 33,
+      "charCount": 5122,
+      "sha256": "7fc0451e0f29ce338c7871eb5fbdebe9deb6fc40cacd264417caf68dcac217ab"
+    },
+    {
+      "number": 55,
+      "title": "玄德智激孫夫人，孔明二氣周公瑾",
+      "paragraphCount": 23,
+      "charCount": 4293,
+      "sha256": "78476f6288ba77dc4adddd259086b43a3d3b33dc91a278252663331a23873a76"
+    },
+    {
+      "number": 56,
+      "title": "曹操大宴銅雀臺，孔明三氣周公瑾",
+      "paragraphCount": 17,
+      "charCount": 4666,
+      "sha256": "3692bb4a6f150049123e7760f7ff3e6d2b083343a0e0b7988914d0298e4f1dc0"
+    },
+    {
+      "number": 57,
+      "title": "柴桑口臥龍弔喪，耒陽縣鳳雛理事",
+      "paragraphCount": 33,
+      "charCount": 5524,
+      "sha256": "69056ac4c72f20c8ab35f68cc6821af90a0960b5a342fd0e9cf63ec557cd2ddd"
+    },
+    {
+      "number": 58,
+      "title": "馬孟起興兵雪恨，曹阿瞞割鬚棄袍",
+      "paragraphCount": 28,
+      "charCount": 5193,
+      "sha256": "000a144b7030f196f00f3ae7f937a28d922ec8b11bc6623cc420aed407219395"
+    },
+    {
+      "number": 59,
+      "title": "許褚裸衣鬥馬超，曹操抹書間韓遂",
+      "paragraphCount": 28,
+      "charCount": 5341,
+      "sha256": "165282ac7d83581fa10ef5b853983ca95cda48d19852ec72114987bf605f4e7a"
+    },
+    {
+      "number": 60,
+      "title": "張永年反難楊脩，龐士元議取西蜀",
+      "paragraphCount": 41,
+      "charCount": 7278,
+      "sha256": "af2997caf2655515f097c4c1c6356a98a81cfe3b946872a653ab583c5bfe2e29"
+    },
+    {
+      "number": 61,
+      "title": "趙雲截江奪阿斗，孫權遺書退老瞞",
+      "paragraphCount": 31,
+      "charCount": 4752,
+      "sha256": "37a833f2f3fd85831d35dd65796cf0b5b9fe931cc76a64b89aeffbec3c5f5fc5"
+    },
+    {
+      "number": 62,
+      "title": "取涪關楊高授首，攻雒城黃魏爭功",
+      "paragraphCount": 31,
+      "charCount": 5419,
+      "sha256": "05ba186d9c3925c46e26dcaf272b9699e43e49ae155bd5bad644b8f37e935ee0"
+    },
+    {
+      "number": 63,
+      "title": "諸葛亮痛哭龐統，張翼德義釋嚴顏",
+      "paragraphCount": 20,
+      "charCount": 5370,
+      "sha256": "9fafebb3da88956d97f27129a041137f22c819cbc714963ee67f2516175c3fc2"
+    },
+    {
+      "number": 64,
+      "title": "孔明定計捉張任，楊阜借兵破馬超",
+      "paragraphCount": 39,
+      "charCount": 5217,
+      "sha256": "33bf37184e488b3094f5f8df1ce587c393feefa77462315c8bd30b5884c46c2b"
+    },
+    {
+      "number": 65,
+      "title": "馬超大戰葭萌關，劉備自領益州牧",
+      "paragraphCount": 33,
+      "charCount": 6045,
+      "sha256": "303e0061505a530437b20bec717fc4ed784edb7b686d8e46379fcc51e23faf4a"
+    },
+    {
+      "number": 66,
+      "title": "關雲長單刀赴會，伏皇后為國捐生",
+      "paragraphCount": 33,
+      "charCount": 5154,
+      "sha256": "642ea88763ac2e9f07f3fa6cbbe66185ead316bf31b874d71463c8b5bdbb1ec2"
+    },
+    {
+      "number": 67,
+      "title": "曹操平定漢中地，張遼威震逍遙津",
+      "paragraphCount": 33,
+      "charCount": 5346,
+      "sha256": "52ea8a1eb1ba03777ff45856f0701a4605e96c77198f6066208314754a750991"
+    },
+    {
+      "number": 68,
+      "title": "甘寧百騎劫魏營，左慈擲盃戲曹操",
+      "paragraphCount": 27,
+      "charCount": 5014,
+      "sha256": "1f87a169d5487d3eba8e0a4c4c779191c7b2481c26aebb32ebdb044113a739c9"
+    },
+    {
+      "number": 69,
+      "title": "卜周易管輅知機，討漢賊五臣死節",
+      "paragraphCount": 27,
+      "charCount": 4907,
+      "sha256": "6ef9e9f2e4b8a544b383e82d59a9689a27b52b0c510281eef9a9b4b10884e8a2"
+    },
+    {
+      "number": 70,
+      "title": "猛張飛智取瓦口隘，老黃忠計奪天蕩山",
+      "paragraphCount": 32,
+      "charCount": 5145,
+      "sha256": "159e1226d467bc7ec7d65f9cdd6fb082768e541e725f507f4c2ab6599abda304"
+    },
+    {
+      "number": 71,
+      "title": "占對山黃忠逸待勞，據漢水趙雲寡勝眾",
+      "paragraphCount": 29,
+      "charCount": 5534,
+      "sha256": "e48eb5b746922c027fc66bc3cb893990a077e9d2e0d7c1aed263b6ea9cbff64e"
+    },
+    {
+      "number": 72,
+      "title": "諸葛亮智取漢中，曹阿瞞兵退斜谷",
+      "paragraphCount": 28,
+      "charCount": 4222,
+      "sha256": "66aab380873abf45e60b370dd5f63f44ecb2e74b9a80c62278436f92ac3a8a90"
+    },
+    {
+      "number": 73,
+      "title": "玄德進位漢中王，雲長攻拔襄陽郡",
+      "paragraphCount": 37,
+      "charCount": 4932,
+      "sha256": "baa470469d274891ea76cb6fca27746c194e98aef39445f73152177e5ebc5ce5"
+    },
+    {
+      "number": 74,
+      "title": "龐令明臺櫬決死戰，關雲長放水渰七軍",
+      "paragraphCount": 27,
+      "charCount": 4428,
+      "sha256": "4cf5dc9630a7bf5cfdb3ec27b597971db6fc30a745d9e90825e176b80b342c92"
+    },
+    {
+      "number": 75,
+      "title": "關雲長刮骨療毒，呂子明白衣渡江",
+      "paragraphCount": 26,
+      "charCount": 3981,
+      "sha256": "515711af285877eea17ee33d235bc0ae6fb0860d572720885abf635894cf4c76"
+    },
+    {
+      "number": 76,
+      "title": "徐公明大戰沔水，關雲長敗走麥城",
+      "paragraphCount": 26,
+      "charCount": 4706,
+      "sha256": "c437b300a10eeeddd7765f9471508a801fccef2fd8340a52a878e2e045d8c64b"
+    },
+    {
+      "number": 77,
+      "title": "玉泉山關公顯聖，洛陽城曹操感神",
+      "paragraphCount": 32,
+      "charCount": 4404,
+      "sha256": "789ecd522f97e2ea874d52f6eab6abb1d76cdeab0749ec7fee5d7e8804c4101a"
+    },
+    {
+      "number": 78,
+      "title": "治風疾神醫身死，傳遺命奸雄數終",
+      "paragraphCount": 24,
+      "charCount": 4018,
+      "sha256": "e5f0fe35f41a36f31fa53b65c481e983f11d0a437896bbbb77d198b2695a9441"
+    },
+    {
+      "number": 79,
+      "title": "兄逼弟曹植賦詩，姪陷叔劉封伏法",
+      "paragraphCount": 29,
+      "charCount": 3858,
+      "sha256": "86df3a1ccdb63bd3db43d0e0206fe337945339b29a54609744e8437a78a05e60"
+    },
+    {
+      "number": 80,
+      "title": "曹丕廢帝篡炎劉，漢王正位續大統",
+      "paragraphCount": 29,
+      "charCount": 4358,
+      "sha256": "26c9ae3935934380c111725ab0b655f10a5c17002c5148e3b1025ea0ff5a0711"
+    },
+    {
+      "number": 81,
+      "title": "急兄讎張飛遇害，雪弟恨先主興兵",
+      "paragraphCount": 24,
+      "charCount": 3961,
+      "sha256": "bfb0fb6db27e7b442a434c7c671ee77fb8f551e67727bfcebe75c595fc1e2481"
+    },
+    {
+      "number": 82,
+      "title": "孫權降魏受九錫，先主征吳賞六軍",
+      "paragraphCount": 24,
+      "charCount": 4358,
+      "sha256": "10824d72531cbc73084cdadc87150e303576d9d75d18cae2e344fb849d6c0070"
+    },
+    {
+      "number": 83,
+      "title": "戰猇亭先主得讎人，守江口書生拜大將",
+      "paragraphCount": 33,
+      "charCount": 5710,
+      "sha256": "560cf251781eea6ecea6385358b85c00b9a96d8867afe5871419ccf256b836e5"
+    },
+    {
+      "number": 84,
+      "title": "陸遜營燒七百里，孔明巧布八陣圖",
+      "paragraphCount": 31,
+      "charCount": 4894,
+      "sha256": "caddce6334ceef387b6204c8e800ad86b04daf1be5f2950b3fab4c9f1425c8ec"
+    },
+    {
+      "number": 85,
+      "title": "劉先主遺詔託孤兒，諸葛亮安居平五路",
+      "paragraphCount": 30,
+      "charCount": 5355,
+      "sha256": "93dae1158c1b2cee4a8376912851b40bfb3806c177a0ba544f606c945887f221"
+    },
+    {
+      "number": 86,
+      "title": "難張溫秦宓逞天辯，破曹丕徐盛用火攻",
+      "paragraphCount": 25,
+      "charCount": 5182,
+      "sha256": "e284d9ae0a5b5dba2706e94c4c61a2955567014b4c6815d6c02b88279319d0ba"
+    },
+    {
+      "number": 87,
+      "title": "征南寇丞相大興師，抗天兵蠻王初受執",
+      "paragraphCount": 14,
+      "charCount": 5651,
+      "sha256": "928592949eb0e707504bdb28c5765c7c1619a68ae049787bc2a6ed632e59a284"
+    },
+    {
+      "number": 88,
+      "title": "渡瀘水再縛番王，識詐降三擒孟獲",
+      "paragraphCount": 13,
+      "charCount": 4872,
+      "sha256": "9056c989029643b3a941315fa057db12b2ff996c4864932c3fce2f16af60f4f6"
+    },
+    {
+      "number": 89,
+      "title": "武鄉侯四番用計，南蠻王五次遭擒",
+      "paragraphCount": 22,
+      "charCount": 5424,
+      "sha256": "696594664a537dc932c635474f59de19e9c040cc1ab4808b42ed5b6cd7331a3b"
+    },
+    {
+      "number": 90,
+      "title": "驅巨獸六破蠻兵，燒藤甲七擒孟獲",
+      "paragraphCount": 48,
+      "charCount": 6689,
+      "sha256": "8439aa12c052eb294b1c4a36bf46f4863610e8718728270f129a9a12325d67f8"
+    },
+    {
+      "number": 91,
+      "title": "祭瀘水漢相班師，伐中原武侯上表",
+      "paragraphCount": 29,
+      "charCount": 5430,
+      "sha256": "78c4d586eb396584057c6fb9c7fff3bbd01a3dea767fa9067706236c27309783"
+    },
+    {
+      "number": 92,
+      "title": "趙子龍力斬五將，諸葛亮智取三城",
+      "paragraphCount": 11,
+      "charCount": 4899,
+      "sha256": "a596b6d99e8ba93c881ebfd0542299e62819e6145d79791e3520d6819f333b83"
+    },
+    {
+      "number": 93,
+      "title": "姜伯約歸降孔明，武鄉侯罵死王朗",
+      "paragraphCount": 14,
+      "charCount": 5399,
+      "sha256": "cdb77440e3a73ce86fe87b1620615a1e9aac79d2e82d3e4dfaaa0fa5683bb5a4"
+    },
+    {
+      "number": 94,
+      "title": "諸葛亮乘雪破羌兵，司馬懿剋日擒孟達",
+      "paragraphCount": 14,
+      "charCount": 5415,
+      "sha256": "92beac313cee6c633f3cf25fe152a2f6985d425c8e07080dc9d96fedef110fa2"
+    },
+    {
+      "number": 95,
+      "title": "馬謖拒諫失街亭，武侯彈琴退仲達",
+      "paragraphCount": 22,
+      "charCount": 5949,
+      "sha256": "0338573a1a0b02df11a6f78e39d9efb4fe18de194269498f41665c36878c50d1"
+    },
+    {
+      "number": 96,
+      "title": "孔明揮淚斬馬謖，周魴斷髮賺曹休",
+      "paragraphCount": 25,
+      "charCount": 4557,
+      "sha256": "c2b57c387cbfcb15b62c72cdde4c7ccb2de264499dc73d5376ff858da9bf7b63"
+    },
+    {
+      "number": 97,
+      "title": "討魏國武侯再上表，破曹兵姜維詐獻書",
+      "paragraphCount": 31,
+      "charCount": 4601,
+      "sha256": "9ea782538920ab6363671116e1c335983bced485c5ca434ccb61e70c0fc373f5"
+    },
+    {
+      "number": 98,
+      "title": "追漢軍王雙受誅，襲陳倉武侯取勝",
+      "paragraphCount": 37,
+      "charCount": 5031,
+      "sha256": "28099d49a113177f555dac79245e5669d1b59d8b75e3c36d465f993ddb035bd2"
+    },
+    {
+      "number": 99,
+      "title": "諸葛亮大破魏兵，司馬懿入寇西蜀",
+      "paragraphCount": 46,
+      "charCount": 5407,
+      "sha256": "9235088d40542e72e9ebdd2d3f2c6e1bab36123f11d278a52e68d358a02c27ab"
+    },
+    {
+      "number": 100,
+      "title": "漢兵劫寨破曹真，武侯鬥陣辱仲達",
+      "paragraphCount": 34,
+      "charCount": 5225,
+      "sha256": "b69868a534c02be9c2b56352de1a6f65269d87488c9b6ca6a6bb1f865d6cefc2"
+    },
+    {
+      "number": 101,
+      "title": "出隴上諸葛妝神，奔劍閣張郃中計",
+      "paragraphCount": 35,
+      "charCount": 5632,
+      "sha256": "f805c53913b8df665ec2f40e1ab0fb76ba4388428c11cd92a97ff2654ee8ab0f"
+    },
+    {
+      "number": 102,
+      "title": "司馬懿戰北原渭橋，諸葛亮造木牛流馬",
+      "paragraphCount": 47,
+      "charCount": 6542,
+      "sha256": "63f5dbb642ddafbd2415f1b55d6598e02b326544326e9916964c41eabbe67db0"
+    },
+    {
+      "number": 103,
+      "title": "上方谷司馬受困，五丈原諸葛禳星",
+      "paragraphCount": 38,
+      "charCount": 5684,
+      "sha256": "29dae3159c669b20e889565c075fb5eb2075db8c06ad6d7d754537aeeed0947c"
+    },
+    {
+      "number": 104,
+      "title": "隕大星漢丞相歸天，見木像魏都督喪膽",
+      "paragraphCount": 30,
+      "charCount": 3780,
+      "sha256": "8966176110752c20dfeba47c9f490a70e07edb26abd3b88d8ee7dc181feea954"
+    },
+    {
+      "number": 105,
+      "title": "武侯預伏錦囊計，魏主拆取承露盤",
+      "paragraphCount": 30,
+      "charCount": 5351,
+      "sha256": "5ccb078a96a4b3511bae8aaf73dd21f398c47d7566ad93809831a051e26a7773"
+    },
+    {
+      "number": 106,
+      "title": "公孫淵兵敗死襄平，司馬懿詐病賺曹爽",
+      "paragraphCount": 29,
+      "charCount": 5051,
+      "sha256": "7928de588fc7a58c60dc8a4413db775492d5d6da73f9f71fe09ae2218f5697aa"
+    },
+    {
+      "number": 107,
+      "title": "魏主政歸司馬氏，姜維兵敗牛頭山",
+      "paragraphCount": 39,
+      "charCount": 5417,
+      "sha256": "469b8de21170f3e474790ceed2d75b012e6f602cedac2d68dcc40576791ba241"
+    },
+    {
+      "number": 108,
+      "title": "丁奉雪中奮短兵，孫峻席間施密計",
+      "paragraphCount": 22,
+      "charCount": 3910,
+      "sha256": "a291bf3734ef420bfa396bb4d5c743455051ff5c0eaf4ba9478a5ac069b2904d"
+    },
+    {
+      "number": 109,
+      "title": "困司馬漢將奇謀，廢曹芳魏家果報",
+      "paragraphCount": 31,
+      "charCount": 4328,
+      "sha256": "fbb3d1b48798008f9d3b90fb2dd786347b615744872c66107a0c05dace34abea"
+    },
+    {
+      "number": 110,
+      "title": "文鴦單騎退雄兵，姜維背水破大敵",
+      "paragraphCount": 29,
+      "charCount": 4519,
+      "sha256": "ed21d0ca296eb103bcbe3a30fc836494b0f401ba89db2a1c53a198b6c4146117"
+    },
+    {
+      "number": 111,
+      "title": "鄧士載智敗姜伯約，諸葛誕義討司馬昭",
+      "paragraphCount": 23,
+      "charCount": 3868,
+      "sha256": "401ade0fb46371bf3e261db35296f81207df393bda20588c828ec5978313a948"
+    },
+    {
+      "number": 112,
+      "title": "救壽春于詮死節，取長城伯約鑿兵",
+      "paragraphCount": 27,
+      "charCount": 3984,
+      "sha256": "7dc282b3b84dc14111cc33be1aebe3fe3e7f61c8f534d3c80190d58c88fc63c0"
+    },
+    {
+      "number": 113,
+      "title": "丁奉定計斬孫綝，姜維鬥陣破鄧艾",
+      "paragraphCount": 29,
+      "charCount": 4517,
+      "sha256": "2a0ecb7e9574ef791d47401d6f0684fceb56ca2bb6749014ea2f651afb6337c2"
+    },
+    {
+      "number": 114,
+      "title": "曹髦驅車死南闕，姜維棄糧勝魏兵",
+      "paragraphCount": 23,
+      "charCount": 3836,
+      "sha256": "e7bcc725a17cda01afbb53cb82ac975dac0501e6a6ac3a37794678e2c65c0efd"
+    },
+    {
+      "number": 115,
+      "title": "詔班師後主信纔，託屯田姜維避禍",
+      "paragraphCount": 23,
+      "charCount": 4079,
+      "sha256": "9d06a6a7722d6298f312c4ddaa6beca0f97e22186975c7daadd495d569f913e1"
+    },
+    {
+      "number": 116,
+      "title": "鍾會分兵漢中道，武侯顯聖定軍山",
+      "paragraphCount": 28,
+      "charCount": 4290,
+      "sha256": "90b1e9b931ca4a0d311e0e16f152526fdf633d4bdfca6cd165b5349293ae6520"
+    },
+    {
+      "number": 117,
+      "title": "鄧士載偷渡陰平，諸葛瞻戰死綿竹",
+      "paragraphCount": 32,
+      "charCount": 4545,
+      "sha256": "45d0586074510c3e3660409196c2622c609a356fcc82aebfc9d6c14e56db5f01"
+    },
+    {
+      "number": 118,
+      "title": "哭祖廟一王死孝，入西川二士爭功",
+      "paragraphCount": 26,
+      "charCount": 3551,
+      "sha256": "4d3b3d496ed67c37e25cb70797ee1f178f749ade0e82e52b7e3ae26b42ebd167"
+    },
+    {
+      "number": 119,
+      "title": "假投降巧計成虛話，再受禪依樣畫葫蘆",
+      "paragraphCount": 41,
+      "charCount": 4863,
+      "sha256": "8802481e478a4d3f6db09008e1c8ece678e1e5e32b14c7ea467f18385f09f5c6"
+    },
+    {
+      "number": 120,
+      "title": "薦杜預老將獻新謀，降孫皓三分歸一統",
+      "paragraphCount": 48,
+      "charCount": 6589,
+      "sha256": "a1bb5845bfeea41244c9c5edddfc2df3ed1ceb58cc8fd4b6cbe8358ad27e1eae"
+    }
+  ]
+}

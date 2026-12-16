@@ -1,0 +1,189 @@
+.river {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #365e52;
+  border-block: 1px solid #c5d5c8;
+  margin: 16px 0;
+  background: #e6ece0;
+  padding: 10px;
+}
+.river > span {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.river svg {
+  width: 100%;
+  height: 76px;
+}
+.boat {
+  transform: translateX(calc(var(--bank) * 360px));
+}
+.crossing .boat {
+  animation: arrive 0.55s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.2;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.ferry-timeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  list-style: none;
+  padding: 0;
+  gap: 6px;
+}
+.ferry-timeline li {
+  text-align: center;
+  border-bottom: 3px solid #d4cbb7;
+  padding: 6px;
+}
+.ferry-timeline b,
+.ferry-timeline span {
+  display: block;
+}
+.ferry-timeline .current {
+  border-color: #a34a37;
+  background: #eee5d2;
+}
+.ferry-timeline .done {
+  border-color: #426557;
+}
+.ferry-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 26px;
+}
+.bank-tabs {
+  display: flex;
+  gap: 8px;
+}
+.bank-tabs button {
+  flex: 1;
+}
+.bank-tabs .selected {
+  background: #d9e1cf;
+}
+.job-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.job {
+  min-height: 90px;
+  background: #fffaf0;
+  border: 1px solid #c9bea4;
+  border-radius: 8px;
+  text-align: left;
+  padding: 12px;
+  color: #293c33;
+  font: inherit;
+}
+.job b {
+  display: flex;
+  justify-content: space-between;
+}
+.job small,
+.job em {
+  display: block;
+  font-style: normal;
+  margin-top: 5px;
+}
+.job small {
+  color: #6a6858;
+}
+.job em {
+  font-size: 13px;
+}
+.job:disabled {
+  opacity: 0.55;
+}
+.job.loaded {
+  border: 2px solid #3a6550;
+  background: #e5eddf;
+}
+.ferry-console {
+  background: #ede6d5;
+  padding: 20px;
+  border-radius: 12px;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+}
+.ferry-message {
+  min-height: 30px;
+  color: #52634e;
+}
+.schedule {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.schedule th,
+.schedule td {
+  text-align: left;
+  padding: 10px 4px;
+  border-bottom: 1px solid #d7ceba;
+}
+.schedule th:first-child {
+  white-space: nowrap;
+}
+.schedule td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  .ferry-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .ferry-console {
+    position: static;
+    grid-row: 1;
+    padding: 14px;
+  }
+  .ferry-console h2 {
+    font-size: 23px;
+    margin: 6px 0;
+  }
+  .ferry-console p {
+    margin: 6px 0;
+  }
+  .ferry-console .fineprint {
+    display: none;
+  }
+  .river {
+    margin: 8px 0;
+    padding: 0 8px;
+  }
+  .river svg {
+    height: 54px;
+  }
+  .ferry-message {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  .ferry-timeline {
+    margin: 10px 0;
+  }
+  .ferry-timeline li {
+    padding: 3px;
+  }
+  .job {
+    min-height: 88px;
+  }
+  .run-head h1 {
+    font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crossing .boat {
+    animation: none;
+  }
+}
+@media(max-width:620px){.ferry-console .eyebrow{display:none}.ferry-console h2{font-size:20px}.ferry-console p{font-size:14px;margin:4px 0}.ferry-console .text-button{font-size:13px;min-height:36px;padding:4px 0}.ferry-console{padding:12px}.ferry-console .primary{min-height:44px;padding:10px}}

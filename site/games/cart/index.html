@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#233f38" />
+    <title>一车家当 · 众生小传</title>
+    <meta
+      name="description"
+      content="黄巾之乱，一名农户长女、一辆小车。装下几件家当，陪家人走过三段路。"
+    />
+    <link rel="stylesheet" href="../series.css?v=40bcb77ab60e" />
+    <script src="../catalog.js?v=022961345b01" defer></script>
+    <script src="../common.js?v=8a395efe15a1" defer></script>
+    <script src="engine.js?v=d52548f4ea2d" defer></script>
+    <script src="game.js?v=9dea635a676d" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#game-main">跳到游戏</a>
+    <header class="masthead">
+      <a href="../">← 众生小传</a><span>第一卷 · 黄巾之乱</span
+      ><button type="button" id="help" class="text-button">玩法</button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <main id="game-main" tabindex="-1">
+      <h1>一车家当</h1>
+      <p>正在取下车上的旧苇席…</p>
+    </main>
+    <noscript
+      ><p class="notice">
+        小游戏需要启用 JavaScript。<a href="../../">仍可返回地图与原文。</a>
+      </p></noscript
+    >
+    <footer class="colophon">
+      据《三国演义》背景创作的假想推演<br />家庭、村路与规则为虚构 ·
+      不作史实或实际行路依据
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-head">
+        <h2 id="panel-title"></h2>
+        <button type="button" id="close-panel" aria-label="关闭面板">✕</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script>
+      addEventListener("load", () => {
+        if (!window.CartGameReady) {
+          const m = document.getElementById("game-main");
+          m.textContent =
+            "故事未能载入，请刷新重试；也可使用上方链接返回众生小传。";
+        }
+      });
+    </script>
+    <script src="../../activity.js?v=6f8b27c3a0f1"></script>
+    <script src="../../side-stories-data.js?v=0d0b6f354c3a"></script>
+    <link rel="stylesheet" href="../story-return.css?v=febc242a2ba1" />
+    <script src="../story-return.js?v=7ea4d0c32a4e" data-story-id="cart"></script>
+  </body>
+</html>

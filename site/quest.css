@@ -1,0 +1,99 @@
+nav{gap:clamp(18px,3vw,65px)}
+nav [data-mode=quest]{color:var(--gold)}
+.tools{gap:14px}
+.tools button{min-width:30px}
+body[data-mode=cover]{display:block}
+body[data-mode=quest] #stage{min-height:calc(100svh - 77px)}
+body[data-mode=quest] #intro{pointer-events:auto;width:min(36vw,580px);padding-block:30px}
+body[data-mode=quest] #intro h1{font:normal clamp(32px,3.5vw,60px)/1.35 var(--song);letter-spacing:.1em;margin:.25em 0 .35em}
+body[data-mode=quest] #intro h1:focus{outline:none}
+body[data-mode=quest] #shade{background:linear-gradient(90deg,#04171e 0%,#04171ef2 23%,#04171ebe 34%,transparent 55%),linear-gradient(#03151e5e,transparent 30%,transparent 70%,#03151e99)}
+body[data-mode=quest] #zoom{display:none}
+body[data-mode=quest] #chart{touch-action:auto;pointer-events:none}
+#targets{position:absolute;inset:0;counter-reset:location}
+.target{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;gap:0;counter-increment:location;filter:drop-shadow(0 4px 5px #021113);padding:0 0 9px}
+.target img{width:clamp(72px,7.5vw,132px);height:clamp(57px,5.5vw,98px);object-fit:contain;object-position:bottom}
+.target span{min-width:96px;line-height:37px;background:#04191eee;border:1px solid #e3bf7e;color:#fff0c9;letter-spacing:.1em;font-size:18px;padding:0 11px;white-space:nowrap;position:relative}
+.target span:before{content:counter(location);font:14px Georgia;color:var(--gold);margin-right:10px}
+.target:enabled:hover span,.target:focus-visible span,.target.found span{background:#98361f;box-shadow:0 0 25px #ffcf7a82}
+.target:disabled{cursor:default}
+.target.tried,.target:disabled:not(.found){filter:saturate(.28);opacity:.6}
+.target.found{filter:drop-shadow(0 0 14px #ffbd5ca8)}
+.traceShelf .covers button{position:relative}
+.traceShelf .covers em{font:15px/1.7 var(--song);color:#eee9d6}
+.traceNote{display:block;font-size:14px;letter-spacing:.04em;margin-top:20px;color:#b8c9c5}
+.traceNote:empty{display:none}
+.march{display:flex;gap:8px;margin:22px 0 40px;font-size:13px;color:#aec3be}
+.march span{flex:1;text-align:center;padding-top:9px;border-top:1px solid #bdb49e55;position:relative}
+.march span:before{content:"";position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%) rotate(45deg);background:#153039;border:1px solid #d5c297;width:6px;height:6px}
+.march .lit{border-color:var(--gold);color:var(--gold)}
+.march .lit:before{background:var(--gold);box-shadow:0 0 9px #fcad51}
+.trailTip{color:#c2d5d1;border-left:2px solid #c7ab73;padding:4px 14px;line-height:1.75;font-size:16px;margin-top:24px;min-height:56px}
+.trailTip strong{font-weight:400;color:var(--gold)}
+.chop{display:inline-flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:.17em;font:normal 22px var(--song);width:43px;height:72px;padding-top:4px;border:3px double currentColor;border-radius:4px;transform:rotate(6deg);opacity:.65}
+.traceShelf .covers .chop{position:absolute;top:24px;left:24px;border:3px double #f1d4a0;letter-spacing:.17em;color:#f1d4a0;padding:0;background:#241f1d96;font-size:22px;opacity:1}
+.traceShelf .covers .earned,.chop.earned{background:#a63621;color:#fff2ca;opacity:1;outline:1px solid #a63621;outline-offset:1px}
+.traceEnd{padding:45px 7vw;width:100%;min-height:inherit;background:linear-gradient(90deg,#06191efa 3%,#06191eef 30%,#06191ea8 50%,transparent 84%),var(--art) center / cover;display:flex;align-items:center}
+.traceEnd>div{width:min(500px,52%);text-shadow:0 1px 6px #04171d}
+.traceEnd h1{font:normal clamp(32px,4vw,60px)/1.35 var(--song)}
+.traceEnd .meta{gap:24px}
+.traceRows{margin-top:20px}
+.traceRows button,.sealRow{display:flex;justify-content:space-between;width:100%;border-bottom:1px solid var(--faint);padding:8px 0;min-height:49px}
+.traceRows small{color:var(--gold)}
+.traceRows b{font-weight:normal;width:3.5em;text-align:left}
+.traceRows span{flex:1;text-align:left}
+.sealRow{border-color:#9b8b6b52;padding:15px 5px;font-size:19px}
+.sealRow span:nth-child(2){flex:1;text-align:left;padding-left:14px}
+.sealRow small{font-size:14px}
+@media(max-width:1120px){nav{gap:1.9vw}nav button{letter-spacing:.05em}.tools{gap:7px}.tools span{display:none}}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+nav{gap:3.7vw}nav button{letter-spacing:0}
+body[data-mode=quest]{display:block}
+body[data-mode=quest] #stage{display:flex;flex-direction:column;min-height:0}
+body[data-mode=quest] #map{width:100%;height:clamp(275px,39svh,410px)}
+body[data-mode=quest] #shade{background:linear-gradient(#03151e3d,transparent 14%,transparent 70%,#071c22)}
+body[data-mode=quest] #intro{width:100%;padding:6px var(--pad) 24px}
+body[data-mode=quest] #intro h1{font-size:29px;margin:.18em 0}
+body[data-mode=quest] #intro .quote{margin-top:6px;font-size:16px}
+body[data-mode=quest] #intro .related{margin-top:6px}
+.traceShelf .covers button{min-height:235px}
+.traceShelf .covers em{font-size:14px}
+.march{margin:10px 0 15px;font-size:12px}
+.trailTip{margin-top:9px;min-height:0;font-size:14px}
+.target{padding-bottom:7px}
+.target img{width:53px;height:39px}
+.target span{font-size:15px;min-width:64px;line-height:30px;padding:0 7px;letter-spacing:.03em}
+.target span:before{font-size:12px;margin-right:5px}
+.traceEnd{padding:140px var(--pad) 28px;background:linear-gradient(transparent,#06191ee6 245px,#06191e 410px),var(--art) 75% top / auto 345px no-repeat}
+.traceEnd>div{width:100%}
+.traceEnd .actions{gap:14px}
+}
+@media(max-width:370px){nav{gap:2.5vw}nav button{font-size:12px}.tools{gap:4px}}
+@media(max-height:530px) and (max-width:950px) and (orientation:landscape){nav{gap:1.65vw}nav button{font-size:13px}#brand{font-size:0;gap:0}}
+@media(prefers-reduced-motion:no-preference){.target.found,.traceEnd .chop{animation:seal .52s ease-out}@keyframes seal{from{scale:1.12;opacity:.4}}}
+
+@media(max-width:830px){
+body[data-mode=quest] #intro .meta:first-child{min-height:34px}
+body[data-mode=quest] #intro .quote{line-height:1.5}
+body[data-mode=quest] #intro .actions{margin-top:10px}
+body[data-mode=quest] .target{padding-bottom:7px}
+body[data-mode=quest] .traceShelf .covers .chop{font-size:16px;height:52px;width:32px;left:20px;top:19px}
+}
+@media(max-width:830px) and (max-height:730px){
+body[data-mode=quest] #map{height:260px}
+body[data-mode=quest] #intro .march{margin:6px 0 8px}
+body[data-mode=quest] #intro p{font-size:15px;line-height:1.65}
+}
+@media(max-width:600px){.target span:before{display:none}}
+@media(min-width:625px) and (max-width:950px) and (max-height:530px) and (orientation:landscape){
+body[data-mode=quest] #stage:has(#targets:not([hidden])){display:grid;grid-template-columns:48% 52%;align-items:start}
+body[data-mode=quest] #map{position:sticky;top:0;grid-area:1/1;height:max(280px,calc(100svh - 58px))}
+body[data-mode=quest] #intro{grid-area:1/2;padding:8px 15px 18px}
+body[data-mode=quest] #intro .meta{font-size:12px}
+body[data-mode=quest] #intro .meta:first-child{min-height:28px}
+body[data-mode=quest] #intro h1{font-size:24px}
+body[data-mode=quest] #intro .march{margin:6px 0 10px}
+body[data-mode=quest] #intro p,body[data-mode=quest] #intro .quote{font-size:14px;line-height:1.6}
+body[data-mode=quest] .trailTip{margin-top:5px;min-height:0;font-size:13px}
+body[data-mode=quest] #intro .related{margin-top:4px;padding-top:0;min-height:35px}
+}

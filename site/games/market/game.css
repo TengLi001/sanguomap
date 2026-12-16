@@ -1,0 +1,155 @@
+.stage-message {
+  color: #5c6755;
+  min-height: 28px;
+}
+.stage-bottom {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-top: 22px;
+}
+.market-bag {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #ede6d5;
+  border: 1px solid #d3c5aa;
+  padding: 14px;
+  border-radius: 9px;
+}
+.market-bag p {
+  margin: 0 0 8px;
+}
+.market-bag > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.market-bag .chosen {
+  background: #3b5f4b;
+  color: #fff;
+}
+.market-needs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+.market-needs article {
+  padding: 16px;
+  background: #f1e6ce;
+  border-radius: 10px;
+  border-top: 3px solid #ac714b;
+}
+.market-needs h2 {
+  font-size: 19px;
+}
+.market-needs p {
+  font-size: 14px;
+  min-height: 60px;
+}
+.market-needs .met {
+  background: #e0e9d9;
+  border-color: #537450;
+}
+.market-section {
+  font-size: 25px;
+}
+.market-stalls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.stall {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: #fffaf0;
+  border: 1px solid #d2c5ab;
+  border-radius: 10px;
+}
+.stall h3 {
+  margin: 0;
+}
+.stall p {
+  font-size: 14px;
+}
+.stall small {
+  color: #72664e;
+}
+.stall-sign {
+  flex-shrink: 0;
+  background: #795340;
+  color: #fff3cf;
+  font-size: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 56px;
+  border-radius: 0 0 20px 20px;
+}
+.stall.visited {
+  background: #e7e9df;
+}
+.stall .actions {
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.stall .secondary {
+  font-size: 14px;
+  padding: 9px;
+}
+.market-needs button:disabled,
+.stall button:disabled {
+  opacity: 0.45;
+}
+.market-needs button {
+  min-height: 44px;
+}
+.review li {
+  margin: 12px 0;
+}
+@media (max-width: 620px) {
+  .market-needs {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin: 16px 0;
+  }
+  .market-needs article {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .market-needs h2 {
+    grid-column: 1/3;
+    font-size: 18px;
+    margin: 0;
+  }
+  .market-needs p {
+    min-height: 0;
+    margin: 0;
+  }
+  .market-needs button {
+    align-self: center;
+    font-size: 13px;
+    padding: 8px;
+  }
+  .market-stalls {
+    grid-template-columns: 1fr;
+  }
+  .market-bag {
+    padding: 10px;
+  }
+  .market-bag button {
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+  .run-head h1 {
+    font-size: 28px;
+  }
+  .stage-message {
+    font-size: 14px;
+  }
+}

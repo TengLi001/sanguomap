@@ -1,0 +1,579 @@
+/* 故事导读共用同一套地图与阅读布局。 */
+body.story-guide-active #era-bar,
+body.story-guide-active #time-console,
+body.story-guide-active #sidebar-tabs,
+body.story-guide-active #legend,
+body.story-guide-active .faction-bar,
+body.story-guide-active .map-caption,
+body.story-guide-active #basemap-bar,
+body.story-guide-active .map-compass {
+  display: none !important;
+}
+body.story-guide-active #sidebar {
+  width: 430px;
+  min-width: 430px;
+}
+body.story-guide-active #tab-place {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body.story-guide-active #story-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+body.story-guide-active #story-view[hidden] {
+  display: none !important;
+}
+body.story-guide-active .city-label {
+  opacity: 0.18 !important;
+  pointer-events: none !important;
+}
+body.story-guide-active .leaflet-territory-pane {
+  opacity: 0.2;
+}
+body.story-guide-active #story-map-note {
+  top: 14px;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 70%;
+  white-space: normal;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+.guide-heading {
+  padding: 19px 26px 12px;
+  border-bottom: 1px solid #ded5c2;
+  background: #f7f3e8;
+  flex-shrink: 0;
+}
+.guide-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a08f71;
+  font: 10px var(--sans);
+}
+.guide-topline button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 28px;
+  font: inherit;
+  color: #927f5e;
+  cursor: pointer;
+}
+.guide-heading h2 {
+  font-size: 29px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: #45604b;
+  margin: 8px 0;
+}
+.guide-heading > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #97866a;
+  margin: 0;
+}
+.guide-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.guide-progress button {
+  flex: 1;
+  border: 0;
+  border-top: 2px solid #dcd2bc;
+  background: none;
+  padding: 8px 0 0;
+  color: #b0a287;
+  font: 10px var(--sans);
+  cursor: pointer;
+  min-height: 32px;
+}
+.guide-progress button[aria-current="step"] {
+  border-color: #6b846c;
+  color: #47674f;
+}
+.guide-body {
+  padding: 24px 26px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.guide-scene-meta {
+  font: 10px var(--sans);
+  letter-spacing: 1px;
+  color: #a08357;
+}
+.guide-body h3 {
+  font-size: 23px;
+  line-height: 1.55;
+  font-weight: 400;
+  color: #3f5b47;
+  margin: 12px 0 16px;
+}
+.guide-background {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #96866a;
+  padding-bottom: 13px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid #e4dbc7;
+}
+.guide-story-text {
+  font-size: 16px;
+  line-height: 2;
+  color: #5a604e;
+  margin: 0 0 18px;
+}
+/* Images are secondary to the story text and never cover the map or controls. */
+.guide-illustration {
+  margin: 0 0 18px;
+}
+.guide-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 154px;
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #ebe4d2;
+}
+.guide-illustration figcaption {
+  margin-top: 5px;
+  color: #978c74;
+  font: 10px var(--sans);
+  letter-spacing: 0.04em;
+}
+.guide-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.guide-people button {
+  border: 1px solid #ddd5bf;
+  background: #f3efdf;
+  color: #64735c;
+  padding: 8px 11px;
+  min-height: 44px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.guide-people b {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+.guide-people span {
+  display: block;
+  font-size: 10px;
+  color: #a09277;
+  margin-top: 3px;
+}
+.guide-people button[aria-pressed="true"] {
+  border-color: #789276;
+  background: #e9eddd;
+}
+.guide-map-explanation {
+  margin: 20px 0;
+  padding-left: 12px;
+  border-left: 2px solid #b9c2a6;
+}
+.guide-map-explanation > span {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #72876d;
+}
+.guide-map-explanation > p {
+  font-size: 13px;
+  line-height: 1.85;
+  color: #79765f;
+  margin: 6px 0 0;
+}
+.guide-source {
+  padding-top: 17px;
+  border-top: 1px solid #e1d7c1;
+}
+.guide-source > div {
+  font-size: 10px;
+  color: #b09b78;
+  letter-spacing: 1px;
+}
+.guide-source blockquote {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #938566;
+  margin: 8px 0;
+}
+.guide-source button {
+  border: 0;
+  border-bottom: 1px solid #c4c9b4;
+  background: none;
+  padding: 9px 0;
+  font: inherit;
+  font-size: 11px;
+  color: #6c7e64;
+  min-height: 40px;
+  cursor: pointer;
+}
+.guide-finish {
+  font-size: 12px;
+  color: #6d8368;
+  line-height: 1.8;
+  margin-top: 18px;
+}
+.guide-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: 14px 26px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid #ded5c2;
+  background: #f7f3e8;
+}
+.guide-navigation button {
+  min-height: 45px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #d6c8aa;
+  background: transparent;
+  color: #9a896a;
+}
+.guide-navigation button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.guide-navigation .guide-next {
+  flex: 1;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #4f7158;
+  border-color: #4f7158;
+  color: #fff8e8;
+}
+.guide-pin button {
+  background: none;
+  border: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  font: inherit;
+}
+.guide-pin i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  background: #78816c;
+  border: 2px solid #f9f3e1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #7b886b33;
+}
+.guide-pin .current i {
+  background: #45765b;
+  box-shadow: 0 0 0 5px #47775b25;
+}
+.guide-pin-label {
+  position: absolute;
+  white-space: normal;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  min-width: 68px;
+  padding: 6px 10px;
+  border: 1px solid #c6cbb4;
+  background: #faf6e9f5;
+  text-align: left;
+  color: #596a52;
+  box-shadow: 0 2px 8px #3b53340a;
+}
+.guide-pin b {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.guide-pin small {
+  display: block;
+  font-size: 10px;
+  color: #9b8b6c;
+  margin-top: 3px;
+  line-height: 1.3;
+}
+.guide-pin .picked .guide-pin-label {
+  border-color: #597f5b;
+  background: #f0f0dc;
+}
+.guide-pin button:focus-visible {
+  outline: 2px solid #50795c;
+  outline-offset: 6px;
+}
+#reader-guide-context {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  background: #edeedc;
+  border-bottom: 1px solid #d6ddc7;
+  color: #6a7b5f;
+  font-size: 11px;
+}
+#reader-guide-context[hidden] {
+  display: none !important;
+}
+#reader-guide-context button {
+  background: none;
+  border: 0;
+  color: #54714e;
+  font: inherit;
+  padding: 5px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#reader.reader-immersive #reader-guide-context {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  body.story-guide-active #topbar {
+    height: 56px;
+    min-height: 56px;
+    padding: 8px 18px;
+  }
+  body.story-guide-active .brand-kicker,
+  body.story-guide-active .searchbox,
+  body.story-guide-active #btn-home {
+    display: none !important;
+  }
+  body.story-guide-active .brand-seal {
+    font-size: 12px;
+    padding: 4px;
+    height: 32px;
+    min-width: 26px;
+  }
+  body.story-guide-active .brand h1 {
+    font-size: 23px;
+    letter-spacing: 2px;
+  }
+  body.story-guide-active #sidebar,
+  body.story-guide-active.sb-open #sidebar {
+    position: fixed;
+    top: 39dvh;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto !important;
+    width: 100%;
+    min-width: 0;
+    transition: none;
+    border-radius: 12px 12px 0 0;
+  }
+  .guide-heading {
+    padding: 12px 22px 6px;
+  }
+  .guide-heading h2 {
+    font-size: 23px;
+    letter-spacing: 2px;
+    margin: 3px 0;
+  }
+  .guide-heading > p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+  .guide-topline {
+    font-size: 9px;
+  }
+  .guide-topline button {
+    min-height: 26px;
+  }
+  .guide-progress {
+    margin-top: 5px;
+    gap: 5px;
+  }
+  .guide-progress button {
+    padding-top: 5px;
+    min-height: 24px;
+  }
+  .guide-body {
+    padding: 16px 22px;
+  }
+  .guide-body h3 {
+    font-size: 20px;
+    margin: 7px 0 11px;
+  }
+  .guide-story-text {
+    font-size: 15px;
+    line-height: 1.95;
+    margin-bottom: 13px;
+  }
+  .guide-background {
+    font-size: 11px;
+    line-height: 1.8;
+    padding-bottom: 10px;
+    margin-bottom: 11px;
+  }
+  .guide-map-explanation {
+    margin: 15px 0;
+  }
+  .guide-map-explanation > p {
+    font-size: 12px;
+  }
+  .guide-navigation {
+    padding: 10px 22px max(10px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .guide-navigation button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .guide-pin-label {
+    padding: 5px 8px;
+    min-width: 52px;
+  }
+  .guide-pin b {
+    font-size: 12px;
+  }
+  body.story-guide-active .leaflet-bottom {
+    bottom: 62dvh;
+  }
+  #reader-guide-context {
+    padding: 7px 18px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  body.story-guide-active #sidebar,
+  body.story-guide-active.sb-open #sidebar {
+    top: 36dvh;
+  }
+  .guide-heading {
+    padding-inline: 18px;
+  }
+  .guide-body {
+    padding-inline: 18px;
+  }
+  .guide-navigation {
+    padding-inline: 18px;
+  }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  body.story-guide-active #sidebar,
+  body.story-guide-active.sb-open #sidebar {
+    left: 48vw;
+    right: 0;
+    top: 56px;
+    bottom: 0;
+    width: 52vw;
+    min-width: 0;
+    border-radius: 0;
+  }
+  .guide-heading {
+    padding: 8px 16px 4px;
+  }
+  .guide-heading h2 {
+    font-size: 21px;
+  }
+  .guide-heading > p {
+    display: none;
+  }
+  .guide-body {
+    padding: 12px 16px;
+  }
+  .guide-navigation {
+    padding: 8px 16px;
+  }
+  .guide-topline {
+    font-size: 9px;
+  }
+  body.story-guide-active .leaflet-bottom {
+    bottom: 0;
+  }
+}
+
+body.story-guide-active #faction-key,
+body.story-guide-active #filter-status,
+body.story-guide-active .geography-note {
+  display: none !important;
+}
+body.story-guide-active.story-active #story-map-note,
+body.story-guide-active.story-active.sb-open #story-map-note {
+  bottom: auto !important;
+  height: auto !important;
+  width: max-content;
+  max-width: calc(100% - 120px);
+  max-height: 56px;
+  box-sizing: border-box;
+}
+.guide-people-heading {
+  margin: 0 0 7px;
+  font: 10px var(--sans);
+  color: #9a987c;
+}
+
+body.story-guide-active.story-active #story-map-note,
+body.story-guide-active.story-active.sb-open #story-map-note {
+  font-size: 10px !important;
+  line-height: 1.5;
+  padding: 6px 8px !important;
+  max-height: 60px;
+}
+
+/* 只占可见地图左下角；手机故事面板不再挡住地形失败的重试入口。 */
+body.story-guide-active #atlas-loading {
+  position: fixed;
+  inset: auto;
+  left: 8px;
+  bottom: var(--guide-atlas-bottom, 8px);
+  display: block;
+  font-size: 0;
+  letter-spacing: 0;
+}
+body.story-guide-active #atlas-loading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  font-size: 0;
+  line-height: 1;
+}
+body.story-guide-active #atlas-loading > span::before {
+  content: "地形暂缺";
+  font: 10px var(--sans);
+}
+body.story-guide-active #atlas-loading br {
+  display: none;
+}
+body.story-guide-active #atlas-retry {
+  font: 10px var(--sans);
+  margin: 0;
+  padding: 4px 6px;
+  min-height: 28px;
+}
+
+.guide-progress {
+  overflow-x: auto;
+}
+.guide-progress button {
+  min-width: 26px;
+}

@@ -1,0 +1,797 @@
+/* The portrait keeps its original flow when the star reader is closed. */
+.castTag .starEnter{color:#ffe1a2;gap:7px;border:1px solid #c5995c88;background:linear-gradient(118deg,#263745,#103134);padding:0 12px;min-height:37px;letter-spacing:.12em}
+.starEnter svg{width:22px;height:22px;stroke:#ffe4a2}
+.castTag .starEnter:hover{background:#395452;color:white}
+.castStory .castTag:has(.starEnter){gap:6px 10px}
+html:has(.starBook[open]){overflow:hidden}
+.starBook{isolation:isolate;position:fixed;inset:0;width:100%;max-width:none;height:100dvh;margin:0;background:linear-gradient(165deg,#020915 3%,#0c1d34 47%,#144456 76%,#061319);color:#fff0d6;--lit:#f7d493;--border:#f6d7a04d;--side:clamp(22px,5.7vw,120px);font:16px/1.6 var(--song);overflow:auto;overscroll-behavior:contain}
+.starBook::backdrop{background:#03101a}
+.starBook :is(button,a):hover{color:#fff0bc}
+.starBook button{font:inherit}
+.starBook [data-gold]{color:var(--lit)}
+.starNight,.starMist,.starNight canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.starNight{z-index:-1;overflow:hidden}
+.starMist{background:linear-gradient(90deg,#030d19dc,transparent 66%),linear-gradient(#08152a00 36%,#0c233974 67%,#031521 96%),var(--hills) center 64%/cover;mask-image:linear-gradient(transparent 46%,#000 81%);opacity:.92}
+.starNight:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04101ee0,transparent 59%),linear-gradient(transparent 68%,#041423e0)}
+.starShell{position:relative;min-height:100%;display:grid;grid-template-rows:auto 1fr auto;isolation:isolate}
+.starTop,.starControls,.starNav,.starHead,.starActions,.starFoot,.starFilters{display:flex;align-items:center}
+.starTop{margin:0 var(--side);justify-content:space-between;border-bottom:1px solid var(--border);height:clamp(66px,10svh,94px);letter-spacing:.1em}
+.starHead{gap:26px}
+.starHead strong{font:normal clamp(23px,2.1vw,35px) Brush,var(--song);letter-spacing:.18em;color:var(--lit)}
+.starHead strong:before{content:"";display:inline-block;height:19px;border-left:1px solid var(--border);margin-right:26px}
+.starFilters{gap:24px}
+.starFilters button{gap:7px}
+.starFilters svg{width:19px}
+.starStage{display:grid;grid-template-columns:44% 56%;align-items:stretch;min-height:415px}
+.starCopy{padding:42px 1vw 42px var(--side);margin:auto 0;text-shadow:0 3px 13px #000a}
+.starDate{display:flex;align-items:center;gap:15px;color:var(--lit);letter-spacing:.12em}
+.starDate b{font:normal clamp(23px,2.2vw,39px) Georgia;letter-spacing:.05em}
+.starDate span{border-left:1px solid var(--border);padding-left:14px;font-size:clamp(14px,1.28vw,22px)}
+.starCopy h2{font:normal clamp(44px,5.5vw,98px)/1.3 var(--song);letter-spacing:.12em;margin:12px 0 18px}
+.starCopy p{max-width:25em;line-height:1.95;color:#e4e5df;letter-spacing:.06em;font-size:clamp(16px,1.34vw,24px)}
+.starActions{margin-top:26px;gap:22px;flex-wrap:wrap}
+.starActions button{padding:6px 0;border-bottom:1px solid #c8a9668a;color:var(--lit);letter-spacing:.08em}
+.starMap{position:relative;align-self:stretch;min-width:0;isolation:isolate}
+.starNet{position:absolute;inset:5% 9% 18% 1%}
+.starNet>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.starNet line{vector-effect:non-scaling-stroke;stroke:#f6d593;stroke-width:1.5;filter:drop-shadow(0 0 5px #f3a53a)}
+.starNet .starHit{stroke:transparent;stroke-width:26;pointer-events:stroke;cursor:pointer;filter:none}
+.starNet .starHit:hover{stroke:#ffe59822}
+.starHelp{position:absolute;bottom:4%;width:90%;text-align:center;font-size:14px;letter-spacing:.13em;color:#dbd9cb;text-shadow:0 1px 5px #001122}
+.starDot{position:absolute;transform:translate(-50%,-50%);width:86px;height:66px;overflow:visible;display:grid;place-items:center;isolation:isolate}
+.starDot i{display:block;width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 0 6px 3px var(--light),0 0 28px 12px var(--light),0 0 76px 21px var(--light);position:absolute}
+.starDot i:before,.starDot i:after{content:"";position:absolute;inset:-34px;background:linear-gradient(white,var(--light));clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%)}
+.starDot i:after{transform:rotate(45deg) scale(.46)}
+.starDot b{position:absolute;top:calc(50% + 25px);padding:1px 9px;border-radius:4px;white-space:nowrap;color:#fff6de;background:radial-gradient(ellipse,#051729cc,transparent 75%);font:normal clamp(19px,1.75vw,34px)/1.55 var(--song);letter-spacing:.14em;text-shadow:0 1px 4px #000,0 1px 10px #000}
+.starDot small{display:block;font:13px/1.6 var(--song);letter-spacing:.04em;color:var(--lit)}
+.starDot:before{content:"";position:absolute;width:52px;height:52px;transform:rotate(45deg);border:1px solid transparent}
+.starDot:is(:hover,:focus-visible,[aria-pressed=true]):before{border-color:var(--light)}
+.starDot[data-quiet] i{box-shadow:0 0 16px 2px var(--light);border:1px solid var(--light);background:#15293e}
+.starDot[data-quiet] i:before,.starDot[data-quiet] i:after{display:none}
+.starDot[data-quiet] b{color:#dfdcd2}
+.starDot[data-kind=death] i{background:#f3e6ca;box-shadow:0 0 23px 2px var(--light)}
+.starDot[data-kind=death] i:before{inset:-16px}
+.starDot[data-kind=death] i:after{clip-path:none;background:linear-gradient(transparent,var(--light));inset:auto auto 50% 50%;width:2px;height:clamp(54px,12vh,125px);transform-origin:bottom;transform:rotate(36deg)}
+.starFoot{margin:0 var(--side);border-top:1px solid var(--border);gap:4%;padding:20px 0 max(24px,env(safe-area-inset-bottom))}
+.starControls,.starNav{gap:18px;flex:none}
+.starFoot button{min-width:40px;color:var(--lit)}
+.starFoot .starRun{border:1px solid #edd6a594;border-radius:50%;width:48px;height:48px;font:19px system-ui}
+.starFoot button:disabled{opacity:.4;cursor:default}
+.starNav button{font-size:23px}
+.starMeter{flex:1;min-width:0}
+.starRail{position:relative;height:43px}
+.starRail:before{content:"";position:absolute;inset:21px 8px auto;height:1px;background:linear-gradient(to right,#efd08b var(--played),var(--border) var(--played))}
+.starRail input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.starRail:focus-within{outline:1px solid var(--lit)}
+.starTicks{position:absolute;inset:0 8px}
+.starTicks i{position:absolute;top:18px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:#193142;border:1px solid #deb977}
+.starTicks i.on{background:#ffda87;box-shadow:0 0 13px #ffd17e;outline:1px solid #ffdb98;outline-offset:4px}
+.starScale{display:flex;justify-content:space-between;font:14px Georgia,var(--song);letter-spacing:.09em;color:#e3dfcf}
+.starCount{color:#e3dfcf;font:16px Georgia;white-space:nowrap}
+.starPopup{position:fixed;inset:0;margin:auto;max-height:86dvh;width:min(580px,92vw);height:fit-content;border:1px solid #deb97680;background:#0c202e;color:#f1e9d6;padding:clamp(18px,3vw,36px);overscroll-behavior:contain;line-height:1.9}
+.starPopup::backdrop{background:#020b16bd}
+.starPopup .starClose{position:absolute;right:12px;top:10px;font:26px system-ui;width:42px}
+.starPopup h3{padding-right:32px;font-weight:normal;font-size:22px;letter-spacing:.09em;color:var(--lit);margin:0 0 12px}
+.starPopup p{margin:9px 0 16px}
+.starPopup small{font-size:14px;color:#ccceb9}
+.starPopup .starRow{display:flex;gap:14px;justify-content:flex-start;border-top:1px solid var(--border);padding:10px 0;min-height:48px;width:100%;text-align:left}
+.starPopup .starRow span{margin-left:auto;font-size:14px;color:var(--lit)}
+.starPopup .starRow[aria-current=true]{color:var(--lit)}
+.starPopup mark{background:#e8b85921;color:#ffe192;text-decoration:underline;text-underline-offset:5px}
+.starPopup article{max-height:42dvh;overflow:auto;overscroll-behavior:contain;font-size:18px;line-height:2.1;margin:16px 0;scrollbar-color:#957f58 transparent}
+.starPopup .starSearch{display:block;background:#102e40;width:100%;border:1px solid var(--border);padding:8px;margin-bottom:14px}
+@media(prefers-reduced-motion:no-preference){
+ .starDot i{animation:starBreathe 4s ease-in-out infinite alternate}
+ @keyframes starBreathe{to{transform:scale(.79);opacity:.82}}
+ .starNet line:not(.starHit){animation:drawLink .6s .34s ease-out both}
+ @keyframes drawLink{from{opacity:0}to{opacity:.84}}
+ .starDot{animation:starRise .65s ease-out}
+ @keyframes starRise{from{opacity:.2;translate:0 -12px}}
+}
+.starHelp button{margin:auto}
+@media(max-width:960px){
+ .starBook{--side:4vw}
+ .starFoot,.starNav,.starControls{gap:12px}
+ .starCopy h2{font-size:40px}
+ .starCopy p{font-size:15px}
+ .starDate{gap:9px}
+ .starDate span{padding-left:9px}
+ .starNet{inset:7% 6% 23% 1%}
+ .starDot b{font-size:18px;top:calc(50% + 18px)}
+ .starDot i{width:9px;height:9px}
+ .starDot i:before{inset:-23px}
+ .starDot:before{width:38px;height:38px}
+ .starActions{gap:7px 16px;font-size:14px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .starBook{--side:5.3vw}
+ .starTop{height:60px;letter-spacing:.02em;margin:0 4vw;font-size:14px}
+ .starHead,.starFilters{gap:13px}
+ .starHead strong{font:17px var(--song);letter-spacing:.06em}
+ .starHead strong:before{height:14px;margin-right:13px}
+ .starFilters svg{display:none}
+ .starStage{display:flex;flex-direction:column-reverse;min-height:0}
+ .starMap{flex:1;min-height:clamp(248px,39svh,490px)}
+ .starNet{inset:4% 2% 27%}
+ .starHelp{width:100%;bottom:0;font-size:12px;letter-spacing:.07em}
+ .starCopy{padding:18px var(--side) 14px;background:linear-gradient(transparent,#04121ddd 55%);margin:0}
+ .starCopy h2{font-size:clamp(28px,8.5vw,42px);margin:3px 0 7px}
+ .starCopy p{line-height:1.7;letter-spacing:.03em;max-width:none}
+ .starActions{margin-top:8px;gap:6px 14px}
+ .starActions button{letter-spacing:0;min-height:34px;padding:3px 0}
+ .starDate b{font-size:20px}
+ .starDate span{font-size:14px}
+ .starFoot{gap:12px;padding:6px 0 max(16px,env(safe-area-inset-bottom))}
+ .starNav{gap:3px}.starNav button{min-width:32px}
+ .starFoot .starRun{width:40px;height:40px}
+ .starCount,.starScale span:nth-child(2){display:none}
+ .starControls:has([hidden]){display:none}
+ .starScale{font-size:12px}
+ .starNight:after{background:linear-gradient(transparent 48%,#031426c7 80%)}
+ .starMist{mask-image:linear-gradient(transparent 26%,#000 63%)}
+ .starDot{width:66px;height:52px}
+ .starDot b{font-size:17px}
+ .starDot small{font-size:12px}
+ .starDot i{box-shadow:0 0 5px 1px var(--light),0 0 20px 6px var(--light),0 0 50px 15px var(--light)}
+}
+@media(max-width:375px) and (orientation:portrait){
+ .starHead strong,.starHead strong:before{display:none}
+ .starStage{min-height:430px}
+ .starMap{min-height:218px}
+ .starCopy{padding:8px 5vw}
+ .starCopy p{font-size:14px}
+ .starActions{font-size:13px;gap:4px 10px}
+ .starTop{height:49px}
+ .starFoot{padding-bottom:8px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .starTop{height:47px;font-size:14px}
+ .starHead strong{font:18px var(--song)}
+ .starStage{min-height:230px}
+ .starCopy{padding-block:10px}
+ .starCopy h2{font-size:30px;margin:1px 0 4px}
+ .starCopy p{font-size:14px;line-height:1.5}
+ .starActions{margin-top:6px}
+ .starDate b{font-size:18px}
+ .starFoot{padding:4px 0 8px}
+ .starScale{font-size:12px}
+ .starHelp{font-size:12px;bottom:0}
+ .starDot b{font-size:15px;top:calc(50% + 13px)}
+ .starDot small{font-size:11px}
+ .starNet{inset:4% 4% 27% 0}
+ .starFoot .starRun{width:38px;height:38px}
+}
+
+.starBook .starNote{font-size:14px;color:#d3d9da}
+.starDot[data-kind=death] i:after{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .starDot[data-kind=death] i{animation:starFall 1.3s cubic-bezier(.16,.72,.3,1) both}
+ @keyframes starFall{from{translate:42px -64px;opacity:0}45%{opacity:1}to{translate:0 0;opacity:.86}}
+}
+@media(max-width:420px){.castStory .castTag:has(.starEnter){gap:4px}.castTag .starEnter{padding-inline:7px;font-size:13px}.starEnter svg{width:17px}}
+@media(max-width:375px) and (orientation:portrait){
+ .starHead strong{display:inline;font-size:15px}
+ .starHead,.starFilters{gap:8px}
+ .starTop{font-size:13px}
+}
+.starFilters [data-volume]{color:#ffdb97}
+@media(max-width:730px) and (orientation:portrait){
+ .starHead strong{display:none}
+ .starFilters{gap:clamp(9px,3vw,16px)}
+}
+/* Year dial. This uses the same sky and document as the scene reader. */
+.starFilters [data-sky]{color:#a8e1e4}
+.skyOpen :is(.starStage,.starFoot,[data-volume]){display:none}
+.skyOpen .starMist{opacity:.52}
+.skySpace{display:grid;grid-template-columns:38% 62%;min-height:470px}
+.skyInfo{margin:auto 0;padding:26px 0 28px var(--side);text-shadow:0 3px 10px #0008}
+.skyKicker{color:#c5e6e6;font-size:17px;letter-spacing:.24em}
+.skyDate{display:flex;align-items:baseline;gap:12px;color:var(--lit);margin:16px 0}
+.skyDate b{font:normal clamp(57px,6.4vw,114px)/1.05 Georgia;letter-spacing:.025em}
+.skyDate button{font-size:14px;color:#ffefd1;border-bottom:1px solid var(--border);margin-left:9px;white-space:nowrap}
+.skyDate button:disabled{cursor:default;border:none;color:#bfcbc8}
+.skyStory h2{font:normal clamp(27px,3vw,52px)/1.45 var(--song);letter-spacing:.14em}
+.skyStory p{font-size:clamp(16px,1.2vw,22px);letter-spacing:.06em;line-height:1.9;color:#e2e1db;max-width:25em;margin:12px 0 24px}
+.skyStory button{color:var(--lit);letter-spacing:.08em;padding:7px 15px;background:#04182882;border:1px solid #f9cf8670}
+.skyStory button:hover{background:#2a3c42}
+.skyStory div{display:flex;gap:9px;flex-wrap:wrap}
+.skyStory div button{padding:6px 11px;font-size:14px}
+.skyArea{position:relative;min-width:0}
+.skyPlot{position:absolute;inset:3% 7% 16% 2%}
+.skyPlot svg{width:100%;height:100%;pointer-events:none;overflow:visible}
+.skyPlot line{stroke:#ffdb88;stroke-width:1.4px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #ffa04c)}
+.skyPlot button{position:absolute;transform:translate(-50%,-50%);width:76px;height:52px;display:grid;place-items:center;gap:0;isolation:isolate}
+.skyPlot b{position:absolute;top:calc(50% + 14px);font:normal clamp(16px,1.35vw,25px)/1.45 var(--song);text-shadow:0 0 3px #000,0 1px 6px #030e1b,0 0 12px #030e1b;letter-spacing:.08em;white-space:nowrap}
+.skyPlot i{position:absolute;width:9px;height:9px;transform:rotate(45deg);background:var(--light);box-shadow:0 0 16px 3px var(--light)}
+.skyPlot [data-phase=off] b{color:#c9dbe0}
+.skyPlot [data-phase=off] i{opacity:.68}
+.skyPlot [data-phase=future] i{background:none;border:1px solid #94abc0;box-shadow:none;width:7px;height:7px}
+.skyPlot [data-phase=future] b{color:#9bafbe}
+.skyPlot [data-phase=fallen] i{background:#73828d;box-shadow:none;clip-path:polygon(0 0,50% 25%,100% 0,75% 50%,100% 100%,50% 75%,0 100%,25% 50%);width:14px;height:14px}
+.skyPlot [data-phase=fallen] b{color:#9dabb4}
+.skyPlot :is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{top:calc(50% + 20px);font-weight:600;color:#ffebb9}
+.skyPlot :is([data-phase=present],[data-phase=indirect],[data-phase=death]) i{background:#fffceb;box-shadow:0 0 8px 3px var(--light),0 0 32px 12px var(--light);border-radius:50%;width:12px;height:12px;transform:none}
+.skyPlot :is([data-phase=present],[data-phase=death]) i:before{content:"";position:absolute;inset:-22px;background:#ffe6b7;clip-path:polygon(50% 0,55% 45%,100% 50%,55% 55%,50% 100%,45% 55%,0 50%,45% 45%)}
+.skyPlot [data-phase=indirect] i{background:#05131b;border:2px solid var(--light);box-shadow:0 0 10px var(--light);width:15px;height:15px}
+.skyPlot [data-phase=death] i:after{content:"";position:absolute;bottom:50%;left:5px;width:2px;height:80px;transform-origin:bottom;transform:rotate(40deg);background:linear-gradient(transparent,var(--light))}
+.skyPlot button:hover b{color:#ffe4a0}
+.skyKey,.skyFoot,.skySteps{display:flex;align-items:center}
+.skyKey{position:absolute;bottom:3%;inset-inline:0;justify-content:center;gap:2vw;color:#d5e4e4;font-size:14px}
+.skyKey button{color:var(--lit)}
+.skyFoot{margin:0 var(--side);border-top:1px solid var(--border);padding:22px 0 28px;gap:4vw}
+.skySteps{gap:11px;font:21px system-ui;color:var(--lit)}
+.skySteps button{width:44px;height:44px}
+.skySteps button:disabled{opacity:.33}
+.skySteps [data-runsky]{border:1px solid var(--border);border-radius:50%;font-size:18px}
+.skyYears{flex:1;margin:0 17px;min-width:0}
+.skyAxis{position:relative;height:38px}
+.skyAxis:before{content:"";position:absolute;inset:20px 0 auto;height:1px;background:linear-gradient(90deg,#e2bc7c var(--now),#617079 var(--now))}
+.skyMarks i{display:block;position:absolute;bottom:18px;width:2px;background:linear-gradient(#f3d290,#c69e5b)}
+.skyAxis:after{content:"";position:absolute;top:14px;left:var(--now);transform:translateX(-50%) rotate(45deg);width:11px;height:11px;background:#ffde92;box-shadow:0 0 16px #ffd477;outline:1px solid #ffde92;outline-offset:3px}
+.skyAxis input{position:absolute;width:calc(100% + 16px);height:100%;margin:0;left:-8px;opacity:0;cursor:ew-resize;z-index:1;touch-action:pan-y}
+.skyAxis:focus-within{outline:1px solid var(--lit)}
+.skyLabels{position:relative;height:27px}
+.skyLabels button{position:absolute;top:-6px;transform:translateX(-50%);font:15px Georgia;color:#f5ddae;min-width:40px}
+@media(prefers-reduced-motion:no-preference){
+ .skyPlot i{transition:box-shadow .55s,background .45s}
+ .skyPlot b{transition:color .45s}
+ .skyPlot line{animation:drawLink .65s ease-out both}
+}
+@media(max-width:990px){
+ .starTop{font-size:14px;letter-spacing:.03em}
+ .starFilters,.starHead{gap:14px}
+ .starHead strong:before{margin-right:14px}
+ .skySpace{grid-template-columns:41% 59%}
+ .skyPlot{inset:4% 4% 16% 0}
+ .skyInfo{padding-left:4vw}
+ .skyKicker{font-size:14px}
+ .skyDate{gap:6px}
+ .skyDate b{font-size:47px}
+ .skyStory p{font-size:15px}
+ .skyKey{font-size:13px}
+ .skySteps{gap:2px}
+ .skyLabels button{font-size:13px}
+}
+@media(max-width:760px){
+ .starHead strong{display:none}
+ .starFilters{gap:2.6vw}
+ .starFilters button{white-space:nowrap}
+ .skyLabels [data-atyear="200"],.skyLabels [data-atyear="234"]{display:none}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .skySpace{display:flex;flex-direction:column-reverse;min-height:0}
+ .skyArea{min-height:clamp(275px,41svh,510px);flex:1}
+ .skyPlot{inset:2% 4% 15%}
+ .skyPlot button{width:57px;height:45px}
+ .skyPlot b{font-size:15px;letter-spacing:.02em;top:calc(50% + 10px)}
+ .skyPlot :is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{top:calc(50% + 14px)}
+ .skyPlot :is([data-phase=present],[data-phase=death]) i:before{inset:-12px}
+ .skyKey{bottom:0;font-size:12px;gap:3vw}
+ .skyDate{margin:2px 0 5px}
+ .skyDate b{font-size:37px}
+ .skyDate button{min-height:34px;font-size:13px}
+ .skyInfo{padding:5px var(--side) 11px;position:relative;background:linear-gradient(transparent,#031321bd)}
+ .skyKicker{font-size:12px;letter-spacing:.12em}
+ .skyStory h2{font-size:22px}
+ .skyStory p{font-size:14px;margin:5px 0;line-height:1.65;letter-spacing:.03em;max-width:none}
+ .skyStory>button{position:absolute;right:var(--side);top:25px;border:none;border-bottom:1px solid var(--border);font-size:13px;padding:0 3px}
+ .skyStory div button{font-size:12px;padding:3px 7px;min-height:35px}
+ .skyFoot{padding:5px 0 15px;gap:2vw}
+ .skySteps button{width:32px;height:38px;font-size:17px}
+ .skySteps [data-runsky]{width:36px;height:36px;font-size:15px}
+ .skyLabels button{font-size:12px;top:-8px;min-height:32px}
+ .skyLabels{height:20px}
+ .skyLabels [data-atyear="223"],.skyLabels [data-atyear="252"]{display:none}
+}
+@media(max-width:375px){
+ .starTop{font-size:12px}
+ .starFilters{gap:1.5vw}
+ .skyKey{gap:7px}
+ .skyInfo{padding-top:0}
+ .skyArea{min-height:252px}
+ .skyKicker{display:none}
+ .skyDate b{font-size:31px}
+ .skyDate button{margin-left:0}
+ .skyStory p{font-size:13px;line-height:1.55}
+ .skyLabels [data-atyear="208"]{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .skySpace{min-height:260px}
+ .skyPlot{inset:2% 3% 17%}
+ .skyPlot button{width:54px;height:38px}
+ .skyPlot b{font-size:14px;top:calc(50% + 9px)!important}
+ .skyPlot :is([data-phase=present],[data-phase=death]) i:before{inset:-13px}
+ .skyKicker{display:none}
+ .skyInfo{padding-block:8px}
+ .skyStory h2{font-size:23px}
+ .skyDate{margin:0}
+ .skyDate b{font-size:34px}
+ .skyStory p{font-size:13px;line-height:1.5;margin:5px 0}
+ .skyFoot{padding:0 0 7px}
+ .skyKey{font-size:11px;bottom:0}
+ .skyLabels{height:20px}
+}
+.skyOpen .starMist{background-image:linear-gradient(90deg,#030d19db,transparent 70%),linear-gradient(#08152a00 36%,#0c233974 67%,#031521 96%),var(--panorama)}
+.skyPlot b{background:radial-gradient(ellipse,#08192bdd,transparent 72%);padding-inline:3px}
+.skyPlot [data-phase=present][data-above] b{top:auto;bottom:calc(50% + 16px)}
+@media(max-width:730px) and (orientation:portrait){
+ .skyPlot [data-phase=present][data-above] b{bottom:calc(50% + 12px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .skySpace{min-height:213px}
+ .skyPlot{inset:1% 3% 15%}
+ .skyPlot [data-phase=present][data-above] b{top:auto!important;bottom:calc(50% + 11px)}
+ .skyFoot{padding:0}
+ .skyLabels button{min-height:25px;top:-4px}
+ .skySteps button{width:36px;height:36px}
+ .skyAxis{height:31px}
+ .skyMarks i{bottom:11px}
+ .skyKey button{min-height:30px}
+ .skyInfo{padding-block:4px}
+ .skyStory button{padding-block:3px;min-height:32px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ .skyOpen .starTop{height:42px}
+ .skyOpen .skyPlot b{font-size:12px}
+ .skyOpen .skyKey{gap:9px;font-size:10px}
+ .skyStory div{gap:4px}
+ .skyStory div button{font-size:12px;padding-inline:6px}
+ .skyStory p{line-height:1.4}
+}
+.starActions [data-pair]{color:#a8e1e4;border-color:#9ed8db85}
+.starPopup.starPair{width:min(960px,94vw);background:radial-gradient(ellipse at top left,#143443,#081924 72%);padding:clamp(16px,3.2vw,45px)}
+.starPair h3{font-size:clamp(20px,2.3vw,33px);margin:0;line-height:1.5}
+.starPair .starDetail>p{color:#d5dfd9;line-height:1.75}
+.starPages{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--border);padding:16px 0}
+.starPages section{padding-inline:0 2vw;min-width:0}
+.starPages section+section{border-left:1px solid var(--border);padding-inline:2vw 0}
+.starPages small{font-size:13px;letter-spacing:.08em;color:#a8e1e4}
+.starPages h4{font-size:21px;font-weight:normal;letter-spacing:.12em;margin:0;color:#fce4b5}
+.starPages article{padding-right:9px;font-size:17px;line-height:2;max-height:32dvh;margin:9px 0}
+.starPages button,.starPairNav button{color:var(--lit);font-size:15px}
+.starPairNav{display:flex;justify-content:space-between;margin-top:10px}
+@media(max-width:680px){
+ .starPopup.starPair{max-height:94dvh}
+ .starPages{display:block;padding:6px 0}
+ .starPages section{padding:2px 0}
+ .starPages section+section{border-left:none;border-top:1px solid var(--border);padding:9px 0 0}
+ .starPages small{font-size:12px;letter-spacing:.02em}
+ .starPages article{font-size:15px;line-height:1.85;max-height:18dvh;margin:5px 0}
+ .starPages h4{font-size:17px;line-height:1.55}
+ .starPair .starDetail>p{font-size:14px;line-height:1.5;margin:6px 0}
+ .starPairNav{margin-top:3px}
+ .starPages button,.starPairNav button{min-height:34px;font-size:14px}
+}
+.skyPlot [data-pinned] b{border-bottom:2px solid #83e9e1}
+.skyMarks i[data-match]{background:#83e9e1;width:3px;box-shadow:0 0 7px #79e6ed}
+.starBook .starVolume{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;padding-block:20px}
+.starVolume b{font-weight:normal;color:#ffe2a1}
+.starVolume small{font-variant-numeric:tabular-nums;color:#b7d2d9}
+/* The sky keeps its full width for star names. Scene filters share the year dial. */
+.skyCamps{display:flex;position:absolute;inset:1.5% 4% auto 0;align-items:center;justify-content:center;gap:clamp(14px,2vw,36px);color:#bed1d9;font-size:15px}
+.skyCamps button{letter-spacing:.12em;line-height:2.2;border-bottom:1px solid transparent;min-height:34px}
+.skyCamps button[aria-pressed=true]{color:#ffdc95;border-color:currentColor}
+.skyCamps small{color:#bdced6;font:14px var(--song);white-space:nowrap}
+.skyPlot{inset:11% 5% 13% 1%}
+.skyPlot b{top:calc(50% + 10px);white-space:nowrap}
+.skyPlot [data-star]:is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{top:calc(50% + 14px);background:radial-gradient(ellipse,#07192dfd 20%,transparent 74%)}
+.skyArea{overflow:clip}
+.skyWide button{width:67px;height:46px}
+.skyWide b{font-size:clamp(14px,1.12vw,20px);letter-spacing:.04em}
+.skyWide [data-phase=off] b{color:#c2d3dc}
+.skyWide [data-phase=future] b,.skyWide [data-phase=fallen] b{color:#91a7b8}
+.skyWide [data-star]:is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{font-size:clamp(16px,1.3vw,23px)}
+.skyWide [data-phase=future] i{width:6px;height:6px}
+.skyWide [data-phase=off] i{width:7px;height:7px}
+.skyWide [data-phase=present] i:before,.skyWide [data-phase=death] i:before{inset:-16px}
+.skyPlot [data-pinned] b{color:#a8ffef}
+.skyPlot [data-phase=present],.skyPlot [data-phase=death],.skyPlot [data-phase=indirect]{z-index:1}
+@media(max-width:979px),(max-height:669px){
+ .skyCamps{inset:0 0 auto;gap:clamp(8px,2.6vw,24px);font-size:13px}
+ .skyCamps small{font-size:12px}
+ .skyPlot{inset:15% 4% 15%}
+ .skyPlot button{width:54px;height:40px}
+ .skyPlot b{font-size:14px;letter-spacing:.02em}
+}
+@media(max-width:375px),(max-height:430px){
+ .skyCamps{font-size:12px;gap:9px}
+ .skyCamps button{letter-spacing:.04em;min-height:30px}
+ .skyCamps small{font-size:11px}
+ .skyPlot{inset:17% 4% 16%}
+ .skyPlot [data-star] b{font-size:13px;top:calc(50% + 9px)!important}
+}
+
+@media(max-width:420px){
+ .starBook:not(:has(.skyOpen)) .starTop{font-size:clamp(11px,3.35vw,14px);margin:0 3vw}
+ .starBook:not(:has(.skyOpen)) .starFilters{gap:2vw}
+}
+.skyPlot [data-phase=death] i:after{pointer-events:none}
+.skyCamps [data-roster]{letter-spacing:0;white-space:nowrap;color:#a6dbde}
+.skyCamps [data-roster] small{color:inherit}
+.starPopup:has(.skyRoster){width:min(790px,94vw)}
+.skyRoster section{display:flex;gap:16px;align-items:baseline;border-top:1px solid var(--border);padding:10px 0}
+.skyRoster section h4{font-weight:400;color:var(--lit);white-space:nowrap}
+.skyRoster section div{display:grid;flex:1;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:4px}
+.skyRoster button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;color:#dceaf2}
+.skyRoster button:hover,.skyRoster button:focus-visible{background:#194153}
+.skyRoster b{font:normal 16px var(--song)}
+.skyRoster button small{font-size:12px;color:#97b3c1}
+.skyRoster [data-phase=future],.skyRoster [data-phase=fallen]{color:#afbece}
+.skyRoster :is([data-phase=present],[data-phase=death],[data-phase=indirect]){background:linear-gradient(transparent,#ecd29e17);border-bottom:1px solid var(--light)}
+.skyRoster :is([data-phase=present],[data-phase=death],[data-phase=indirect]) :is(b,small){color:var(--light)}
+@media(max-width:570px){
+ .skyRoster section{display:block;padding:3px 0}
+ .skyRoster section div{grid-template-columns:repeat(4,1fr);gap:3px}
+ .skyRoster button{min-height:47px}
+ .skyRoster b{font-size:14px}
+ .skyRoster button small{font-size:11px;line-height:1.4}
+ .skyCamps [data-roster]{gap:1px}
+}
+.starShell:focus{outline:none}
+.starFind{display:flex;gap:9px;margin-bottom:14px}
+.starFind .starSearch{margin:0;min-width:0}
+.starFind select{background:#102e40;font:inherit;color:#ffe7af;border:1px solid var(--border);padding:6px}
+.skyRoster section h4{margin:4px 0}
+@media(min-width:730px){.skyRoster section div{grid-template-columns:repeat(8,1fr)}}
+/* Deep sky · layer the figures over a graduated brass dial and the river. */
+.skyOpen .starNight:after{background:linear-gradient(90deg,#020c19e8,transparent 53%),linear-gradient(transparent 58%,#0213206b)}
+.skyOpen .starMist{opacity:.68}
+.skyOpen .skyKicker{display:flex;gap:14px;align-items:center;color:#f2d7a4;font-size:17px;letter-spacing:.3em}
+.skyKicker em{font:16px/1.12 Brush,var(--song);background:#a13b28;padding:5px;color:#ffe1bb;letter-spacing:.04em;outline:1px solid #ffdec595;outline-offset:-3px}
+.skyKicker:after{content:"";height:1px;width:92px;background:linear-gradient(90deg,#d4af76a1,transparent)}
+.skyDate b{color:#f9d9a0;text-shadow:0 2px 24px #ffa24333}
+.skyStory h2{font:normal clamp(32px,3.45vw,61px)/1.25 Brush,var(--song);color:#ffedc8;letter-spacing:.11em}
+.skyStory button[data-detail]{border-color:#e6bd7880;background:linear-gradient(100deg,#95723f31,#061423a3);color:#ffdb9d}
+.skyStory button.skyCite{display:block;margin-top:25px;text-align:left;line-height:1.8;font-size:14px;letter-spacing:.08em;color:#aad1d6;background:transparent;border:0;border-left:1px solid #7da5a780;padding:1px 0 1px 16px;max-width:min(100%,29em)}
+.skyCite q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;quotes:none;color:#d5d9cf;font-size:16px;line-height:1.7;margin-top:4px}
+.skyStory .skyCite:hover q{color:#ffe5b2}
+.skyCamps button[aria-pressed=true]{text-shadow:0 0 15px #ffaf66ab}
+.skyPlot:before,.skyPlot:after{content:'';position:absolute;width:98%;height:97%;top:47%;left:50%;transform:translate(-50%,-50%);border:1px solid #cadde22e;border-radius:50%;pointer-events:none}
+.skyPlot:after{width:62%;height:64%;border:1px dashed #eecc9133}
+.skyPlot line{stroke:#ffe29b;stroke-width:1.7px;filter:drop-shadow(0 0 4px #ffb650)}
+.skyPlot [data-phase=present] i:after{position:absolute;inset:-7px;border:1px solid #fff4c16e;border-radius:50%;content:''}
+@media(prefers-reduced-motion:no-preference){
+ .skyPlot [data-phase=present] i:after{animation:heroPulse 3.8s ease-in-out infinite}
+ .skyStory h2{animation:turnStar .46s ease-out}
+ @keyframes heroPulse{50%{transform:scale(1.5);opacity:.17}}
+ @keyframes turnStar{from{opacity:.15;transform:translateY(5px)}}
+}
+@media(min-width:1120px) and (min-height:740px){
+ .skySpace{grid-template-columns:34% 66%}
+ .skyInfo{padding-left:4.8vw;padding-block:14px}
+ .skyOpen .skyPlot{inset:11% 6% 13% 3%}
+ .skyOpen .skyCamps{top:.6%}
+ .skyOpen .skyStory p{font-size:clamp(16px,1.22vw,21px);margin-block:11px 20px}
+ .skyWide [data-star]{width:60px;height:39px}
+ .skyWide [data-star] b{top:calc(50% + 7px);font-size:clamp(13px,1.06vw,19px);letter-spacing:.03em}
+ .skyWide [data-star]:is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{top:calc(50% + 10px);font-size:clamp(15px,1.26vw,22px);text-shadow:0 1px 4px #021323,0 0 7px #021323}
+ .skyWide [data-star][data-phase=future] b{color:#869cae}
+ .skyWide [data-star]:hover b{color:#ffecb4}
+ .skyWide [data-star]:hover{z-index:2}
+ .skyWide [data-star][data-pinned] b{color:#97f5ec}
+ .skyOpen .skyFoot{padding-block:16px 19px}
+ .skyOpen .skyKey{bottom:1.5%}
+}
+@media(max-width:1119px),(max-height:739px){
+ .skyOpen .skyCite{display:none}
+ .skyOpen .skyKicker{font-size:13px}
+ .skyOpen .skyStory h2{font-size:clamp(23px,3.25vw,34px)}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .skyOpen .starNight:after{background:linear-gradient(transparent 52%,#031321a6)}
+ .skyOpen .skyKicker{display:none}
+ .skyOpen .skyStory>button{top:10px}
+ .skyPlot:before{height:106%;width:95%;top:45%}
+}
+@media(max-height:560px){.skyOpen .skyKicker{display:none}}
+@media(max-width:849px),(max-height:675px){
+ .skyOpen .skyStory button.skyCite{display:none}
+}
+@media(min-width:850px) and (max-width:1119px){
+ .skyOpen .skyStory button.skyCite{margin-top:16px}
+ .skyStory .skyCite q{font-size:14px}
+ .skyMedium [data-star] b{font-size:14px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .skyOpen .skyStory h2{font-size:25px}
+ .skyOpen .skyStory>button[data-detail]{top:6px}
+}
+.skyOpen .skyStory h2{font-family:var(--song)}
+/* Person-to-person reading. The star chart beneath keeps its own year and filter. */
+.starShell:not(.skyOpen) [data-network],.circleOpen :is(.skySpace,.skyFoot,[data-network],[data-index]){display:none}
+.starFilters [data-network]{color:#ffd695}
+.starCircle{display:grid;grid-template-columns:41% 59%;grid-template-rows:1fr auto;align-items:center;min-width:0;grid-row:2 / 4;--aqua:#9ce3df}
+.starCircle article{padding:22px 0 22px var(--side);z-index:1;text-shadow:0 2px 8px #020b14}
+.arcAbout,.arcActions,.arcFoot,.arcTimes,.circlePager,.arcNode,.arcHub{display:flex;align-items:center}
+.arcAbout{gap:15px;letter-spacing:.2em;color:#f5d49c}
+.arcAbout small{color:#adc6cf;letter-spacing:.08em}
+.starCircle h2{margin:24px 0 6px;font:normal clamp(26px,3.1vw,59px)/1.32 var(--song);letter-spacing:.05em;text-wrap:balance}
+.starCircle em{font:normal .55em var(--song);color:#d9cba7;margin:0 .65em}
+.arcYears{color:var(--aqua);letter-spacing:.07em;font-size:15px}
+.starCircle h3{font:normal clamp(18px,1.62vw,30px) var(--song);margin:28px 0 10px;color:#f6ca88}
+.starCircle p{color:#f3efe4;line-height:1.9;font-size:clamp(16px,1.24vw,22px);max-width:25em;margin:6px 0 16px;text-wrap:pretty}
+.arcActions{gap:20px}
+.arcActions button,.starCircle [data-recenter],.starCircle [data-lone]{padding:4px 0;min-height:35px;color:#f5d49c;border-bottom:1px solid #e6c48063}
+.starCircle [data-recenter]{margin-top:17px;color:var(--aqua);border:0}
+.circleRight{position:relative;height:100%;min-height:444px}
+.circlePlot{position:absolute;inset:4% 7% 12% 0}
+.circlePlot:before,.circlePlot:after{display:block;content:'';position:absolute;left:50%;top:48%;width:78%;height:76%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #efca814d;pointer-events:none}
+.circlePlot:after{height:80%;width:82%;border-style:dashed;border-color:#cadfec2b}
+.circlePlot svg{position:absolute;width:100%;height:100%;fill:none}
+.circlePlot path{stroke:#90d0e18c;stroke-width:1.2px}
+.circlePlot .lit{stroke:#ffdc90;stroke-width:2px;filter:drop-shadow(0 0 4px #ffae2d)}
+.circlePlot button{position:absolute;transform:translate(-50%,-50%);justify-content:center;flex-direction:column}
+.circlePlot .arcHub{width:clamp(95px,10vw,160px);aspect-ratio:1;left:50%;top:48%;border-radius:50%;font-size:clamp(20px,2vw,36px);letter-spacing:.08em;background:radial-gradient(ellipse,#19364b 20%,#06202ff9 67%,#b4e3ef);box-shadow:0 0 0 5px #112635,0 0 0 6px #edbf7588,0 0 56px #8cdde474;border:1px solid #efc284;color:#ffe3a7}
+.arcHub:before,.arcHub:after{content:"✧";font:20px Georgia;color:var(--light)}
+.arcNode{min-width:85px;min-height:76px;gap:3px;text-shadow:0 0 9px #020d14,1px 1px 3px #020d14}
+.arcNode i{width:11px;height:11px;background:var(--light);transform:rotate(45deg);box-shadow:0 0 14px 3px var(--light);margin-bottom:6px}
+.arcNode b{font:normal clamp(16px,1.4vw,25px) var(--song);letter-spacing:.1em}
+.arcNode small{font-size:13px;color:#bfdae5}
+.arcNode:is(:hover,[aria-pressed=true]){color:#ffdf95;background:radial-gradient(ellipse,#bd804635,transparent 70%)}
+.arcNode[aria-pressed=true] i{background:white;border-radius:50%;box-shadow:0 0 20px 6px #ffd16b;transform:none}
+.arcNode[aria-pressed=true] i:before{content:"";position:absolute;inset:-13px;background:#ffdf9c;clip-path:polygon(50% 0,55% 45%,100% 50%,55% 55%,50% 100%,45% 55%,0 50%,45% 45%)}
+.circlePager{position:absolute;bottom:2%;left:0;right:7%;justify-content:center;gap:16px;font-size:14px;color:#c8e1e9}
+.circlePager button,.arcFoot>button{color:var(--lit);font-size:22px;width:44px;flex-shrink:0}
+.arcFoot{grid-column:1/-1;border-top:1px solid var(--border);margin:0 var(--side);min-width:0;padding:13px 0 19px;gap:8px}
+.arcFoot button:disabled{opacity:.3}
+.arcTimes{flex:1;position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#8b7655 transparent}
+.arcTimes button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;min-width:104px;color:#c4d6dd;padding:7px 10px;line-height:1.7;border-bottom:1px solid #ffd49338}
+.arcTimes b{font:normal 18px Georgia}
+.arcTimes button[aria-current=true]{border-color:#ffe5a2;background:linear-gradient(transparent,#f9be5a1f);color:#ffda89}
+@media(max-width:1060px){
+ .circlePlot{inset:4% 5% 12% 2%}
+ .starCircle article{padding-left:4vw}
+ .arcNode{min-width:62px}
+ .arcAbout{gap:9px;letter-spacing:.05em;font-size:14px}
+ .starCircle h2{font-size:24px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .starCircle{display:flex;flex-direction:column;align-items:stretch;--side:4.6vw}
+ .circleRight{order:-1;min-height:clamp(286px,44svh,480px);flex:1}
+ .circlePlot{inset:2% 3% 12%}
+ .circlePlot .arcHub{width:78px;font-size:17px}
+ .arcHub:before,.arcHub:after{font-size:13px}
+ .arcNode{min-width:58px;min-height:53px}
+ .arcNode b{font-size:14px}
+ .arcNode i{width:8px;height:8px;margin-bottom:2px}
+ .arcNode small{font-size:11px;line-height:1}
+ .circlePager{right:0;bottom:0;font-size:12px}
+ .circlePager button{min-height:32px}
+ .starCircle article{padding:6px var(--side);position:relative;background:linear-gradient(transparent,#051824cc)}
+ .starCircle .arcAbout{display:none}
+ .starCircle h2{font-size:21px;margin:0 0 3px}
+ .starCircle h3{font-size:16px;margin:8px 0 3px}
+ .starCircle p{font-size:14px;line-height:1.65;margin:4px 0}
+ .arcYears,.arcActions{font-size:13px}
+ .starCircle [data-recenter]{position:absolute;right:var(--side);bottom:6px;font-size:12px}
+ .arcFoot{padding:6px 0 12px;gap:1px}
+ .arcFoot>button{width:26px;font-size:17px}
+ .arcTimes b{font-size:15px}
+ .arcTimes button{min-width:80px;font-size:14px;padding:5px}
+ .arcActions{gap:11px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .circleRight{min-height:226px}
+ .circlePlot{inset:6% 2% 13%}
+ .circlePlot .arcHub{width:65px;font-size:14px}
+ .arcNode{min-height:45px;gap:1px}
+ .arcNode b{font-size:13px}
+ .arcNode small{font-size:10px}
+ .arcNode i{width:7px;height:7px;margin-bottom:1px}
+ .arcHub:before,.arcHub:after{font-size:12px}
+ .circlePager{bottom:0;font-size:11px}
+ .circlePager button{font-size:16px;min-height:26px}
+ .arcAbout{display:none}
+ .starCircle article{padding:7px 0 7px 4vw;font-size:12px}
+ .starCircle h2{margin:0;font-size:19px}
+ .starCircle h3{margin:4px 0;font-size:15px}
+ .starCircle p{margin:3px 0;font-size:13px;line-height:1.43}
+ .arcYears{font-size:11px}
+ .starCircle [data-recenter]{margin-top:0}
+ .arcFoot{padding:0}
+ .arcTimes button{font-size:13px;min-width:86px;padding:4px}
+ .arcTimes b{font-size:14px}
+}
+.arcNode i{position:relative}
+.arcNode[aria-pressed=true] i:before{inset:-8px}
+.arcNode b,.arcNode small{position:relative}
+.arcNode{background:radial-gradient(ellipse,#051524c4 10%,transparent 72%)}
+@media(max-width:375px) and (orientation:portrait){
+ .circleRight{min-height:253px}
+ .starCircle p{font-size:13px}
+ .arcActions{gap:8px;font-size:12px}
+ .starCircle [data-recenter]{font-size:11px}
+}
+.skyOpen .skyFoot{gap:clamp(12px,2.5vw,42px)}
+.skyFoot [data-trails]{white-space:nowrap;color:#eecf93;font-size:15px;min-height:34px;letter-spacing:.07em}
+.skyTour [data-trails]{color:#a3ede3}
+.skyTip{position:absolute;top:-27px;white-space:nowrap;z-index:5;border:1px solid #c9ab7566;padding:3px 8px;background:#071b2aef;color:#ffd999;pointer-events:none;font-size:13px}
+.skyTour .skyMarks i{height:8px;width:8px;bottom:14px;transform:translate(-50%,0) rotate(45deg);border:1px solid #ffda99;background:#0e2431}
+.skyTour .skyMarks i[data-match]{background:#fecc77}
+.skyTour .skyLabels button{font-size:13px}
+.starPopup .trailOption{align-items:baseline}
+.trailOption div{color:#ffe1a3}
+.trailOption small{display:block;margin-top:3px;line-height:1.55}
+.trailOption span{white-space:nowrap}
+@media(max-width:900px){
+ .skyTour .skyLabels [data-atstop]:not(:first-child,:last-child){display:none}
+ .skyFoot [data-trails]{font-size:13px;letter-spacing:0}
+}
+@media(max-width:730px){
+ .skyOpen .skyFoot{gap:7px}
+ .skyFoot .skyYears{margin:0 12px}
+ .skyLabels [data-atyear="208"]{display:none}
+ .skyTour [data-trails]{max-width:69px;white-space:normal;line-height:1.4}
+ .skyTip{right:0;left:auto!important}
+ .skyOpen .starFilters{gap:2.1vw}
+ .skyOpen .starTop{font-size:clamp(11px,3.2vw,14px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .skyTour .skyMarks i{bottom:7px}
+}
+
+/* A slow orbit and an ink landscape beneath the reading plane. */
+.ageNight,.skyOpen:not(.circleOpen) .starNight>:is(canvas,.starMist){display:none}
+.skyOpen:not(.circleOpen) .ageNight{display:block;position:absolute;inset:0;background:#061124}
+.starNight .ageNight canvas{opacity:0}
+.ageMoon{position:absolute;width:clamp(46px,6vw,102px);aspect-ratio:1;left:var(--sweep);top:calc(26% + var(--rise));border-radius:50%;background:radial-gradient(circle at 27% 40%,#fffce6,var(--luna));box-shadow:0 0 14px var(--luna),0 0 60px 14px color-mix(in srgb,var(--luna) 63%,transparent);overflow:hidden}
+.ageMoon:after{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--shade);transform:translate(var(--phase),-5%)}
+.ageVault{position:absolute;left:66%;top:46%;width:min(72vw,97vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--arc));background:repeating-conic-gradient(#ffe0ac88 0deg .085deg,transparent .12deg 2.5deg);mask-image:radial-gradient(closest-side,transparent 92%,#000 92% 96%,transparent 96%);border:1px solid #f8e2b58c}
+.ageVault:before{content:"";position:absolute;inset:2.6%;border-radius:50%;border:3px double #ffe2ad6e}
+.skyOpen:not(.circleOpen) .starNight:after{background:linear-gradient(90deg,#020916f5, #030b1acc 27%,#030b1a22 60%),linear-gradient(#020916d6,#02091650 23%,#0209163d 71%,#010b1be3 92%)}
+.eraName{font-size:.84em;letter-spacing:.13em;margin-left:.6em;color:#c0e2ec}
+.skyOpen .skyPlot [data-phase=off] b,.skyOpen .skyPlot [data-phase=future] b,.skyOpen .skyPlot [data-phase=fallen] b{text-shadow:0 1px 3px #000,0 0 5px #020a14,0 0 3px #020a14}
+.skyOpen .skyPlot [data-phase=future] b{color:#9eafbe}
+@media(max-width:730px) and (orientation:portrait){
+ .ageVault{left:50%;top:32%;width:115vw}
+ .skyOpen:not(.circleOpen) .starNight:after{background:linear-gradient(#010b18cf,#010c1a36 26%,#010c1a42 52%,#031223e6 76%,#020d1c)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ageNight canvas:not(.immediate){transition:opacity 1.4s ease}
+ .ageMoon,.ageMoon:after,.ageVault{transition:top 2s,left 2s,transform 2s,box-shadow 1s}
+}
+.ageLight{position:absolute;inset:0;width:100%;height:100%;z-index:2;mix-blend-mode:screen;pointer-events:none}
+.circleOpen .ageLight{display:none}
+.skyOpen .skyPlot [data-debut] i:after{inset:-13px;border:3px double #ffdd97a8;box-shadow:0 0 14px #fdd67561}
+.skyOpen .skyPlot [data-phase=death] i{background:#ffcca5;box-shadow:0 0 8px 3px #ffd4a1,0 0 32px 12px #f05c27}
+.skyOpen .skyPlot [data-phase=death] i:after{width:3px;transform:rotate(36deg);background:linear-gradient(transparent,#ff8844aa,#ffe4ab);height:clamp(70px,14vh,160px)}
+@media(prefers-reduced-motion:no-preference){
+ .skyPlot [data-phase=death] i{animation:starGoodbye 2.4s ease-out forwards}
+ @keyframes starGoodbye{20%{scale:1.55}100%{scale:.75;opacity:.83}}
+}
+
+/* Full-width projection. The gold pointer shows elapsed time. Each ring light is one person. */
+.skyOpen [data-ages]{color:#ffdf95;letter-spacing:.11em;padding:2px 6px;border-bottom:1px solid #fbc67b80}
+.ageDial{display:none}
+.ageFilm:not(.circleOpen) .starNight:after{background:linear-gradient(#020714ce,transparent 29%,transparent 47%,#020b1a7a 68%,#04152820 82%,#010c1cfa 92%)}
+.ageFilm .skySpace{grid-template-columns:1fr;grid-template-rows:60% 40%;min-height:465px}
+.ageFilm .skyArea{grid-area:1/1;isolation:isolate;min-height:0}
+.ageFilm .skyInfo{grid-area:2/1;text-align:center;align-self:start;margin:0;padding:0 6%;z-index:1;text-shadow:0 2px 6px #010b18,0 0 20px #000}
+.ageFilm .skyCamps,.ageFilm .skyKey>:not([data-ages]),.ageFilm .skyDate button,.ageFilm .skyKicker em,.ageFilm .skyStory .skyCite,.ageFilm .skyPlot:before,.ageFilm .skyPlot:after{display:none}
+.ageFilm .skyKicker{display:inline-flex;letter-spacing:.18em;font-size:15px;vertical-align:middle}
+.ageFilm .eraName{border-left:1px solid #eed29c88;padding-left:19px;font-size:1em;color:#ffe7b7}
+.ageFilm .skyDate{display:inline-block;vertical-align:middle;margin:0 0 0 19px;padding-left:19px;border-left:1px solid #eed29c88;font-size:14px}
+.ageFilm .skyDate b{font-size:25px}
+.ageFilm .skyStory h2{font-size:clamp(36px,6.5vh,86px);letter-spacing:.22em;padding-left:.22em;line-height:1.35;margin:8px 0;text-shadow:0 2px 10px #000,0 0 22px #592e14}
+.ageFilm .skyStory p{margin:0 auto 12px;max-width:39em;font-size:clamp(15px,2vh,24px);color:white;text-wrap:balance;line-height:1.65}
+.ageFilm .skyStory>button[data-detail]{position:static;font-size:14px;min-height:32px;background:#03172c88;border-color:#efdebb61}
+.ageFilm .skyKey{inset:4% 6% auto auto;z-index:3}
+.ageFilm .skyPlot{inset:10% 18% 5%}
+.ageFilm .skyPlot [data-star]{width:86px;height:64px}
+.ageFilm .skyPlot [data-star] b{font:normal clamp(21px,3.1vh,36px)/1.4 var(--song);top:calc(50% + 23px);letter-spacing:.17em;color:#ffebc1}
+.ageFilm .skyPlot [data-star] small{position:absolute;white-space:nowrap;bottom:calc(50% + 30px);letter-spacing:.18em;color:#e2f9ff;text-shadow:0 0 5px #000,0 0 3px #000;font-size:14px}
+.ageFilm .skyPlot [data-phase=death] small{color:#ffcb92}
+.ageFilm .skyPlot [data-star] i{scale:1.55}
+.ageFilm .skyPlot [data-star][data-phase=indirect] i{scale:1.18}
+.ageFilm .skyPlot line{stroke-width:1.15px}
+.ageFilm .skyTour .skyLabels [data-atstop]:not(:first-child,:last-child){display:none}
+.ageFilm .ageVault,.ageFilm .ageDial{display:block;position:absolute;top:59%;left:50%;width:min(67vw,68vh);aspect-ratio:1;border-radius:50%;pointer-events:none}
+.ageFilm .ageVault{top:35.5%;width:min(64vw,65vh)}
+.ageFilm .ageDial{transform:translate(-50%,-50%);border:1px solid #fff0cc52;box-shadow:inset 0 0 30px #ffeecc0f}
+.ageDial:before,.ageDial:after{content:'';position:absolute;border:1px solid #eddaac54;border-radius:50%;inset:9%}
+.ageDial:after{inset:24% -48%;transform:rotate(-12deg);border-color:#ffe2ab45}
+.ageFilm .ageDial i{position:absolute;left:calc(50% - 2px);top:0;width:4px;height:50%;transform-origin:bottom;transform:rotate(var(--a))}
+.ageDial i:before{content:"";position:absolute;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--light);box-shadow:0 0 9px 2px var(--light)}
+.ageDial [data-light=future]:before{background:#a4bfde66;box-shadow:none}
+.ageDial [data-light=fallen]:before{background:transparent;border:1px solid #a0958877;box-shadow:none}
+.ageDial [data-light=present]:before,.ageDial [data-light=death]:before{scale:2;background:#fff3c1}
+.ageFilm .ageMoon{left:calc(6% + var(--sweep)*.12);top:calc(37% + var(--rise));width:min(9vw,14vh)}
+.ageFilm .skyMarks i{width:6px;height:6px}
+@media(prefers-reduced-motion:no-preference){
+ .ageFilm .skyPlot [data-star] b,.ageFilm .skyPlot [data-star] small,.ageFilm .skyStory p{animation:ageWord .9s both}
+ .ageDial i:before{transition:all 1.45s}
+ @keyframes ageWord{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+}
+@media(max-width:850px){
+ .ageFilm .skyPlot{inset-inline:8%}
+ .ageFilm .ageDial{width:min(68vw,55vh)}
+ .ageFilm .skyStory p{font-size:15px;margin-bottom:6px}
+ .ageFilm .skyStory h2{font-size:34px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .ageFilm .skySpace{display:grid;grid-template-rows:55% 45%;min-height:430px}
+ .ageFilm .skyKey{inset:1% 4% auto auto;font-size:12px}
+ .ageFilm .skyPlot{inset:18% 6% 4%}
+ .ageFilm .skyPlot [data-star] b{font-size:18px;top:calc(50% + 17px)!important;letter-spacing:.08em}
+ .ageFilm .skyPlot [data-star] small{font-size:12px;bottom:calc(50% + 20px)}
+ .ageFilm .skyPlot [data-star] i{scale:1.15}
+ .ageFilm .skyPlot [data-star]{width:48px;height:54px}
+ .ageFilm .skyKicker{display:inline-flex;font-size:12px;gap:6px}
+ .ageFilm .eraName,.ageFilm .skyDate{margin-left:6px;padding-left:12px}
+ .ageFilm .skyDate b{font-size:21px}
+ .ageFilm .ageDial{width:min(80vw,40vh);top:55%}
+ .ageFilm .ageVault{width:min(75vw,37vh);top:33%}
+ .ageFilm .ageMoon{top:17%;width:12vw;left:7%}
+ .ageFilm .skyStory p{font-size:14px}
+ .ageFilm .skyStory h2{font-size:clamp(25px,4.7vh,39px)}
+ .ageFilm .skyMarks i{width:2px;height:6px;border:none;background:#7791a4;transform:translateX(-50%)}
+}
+@media(max-height:670px) and (orientation:landscape){
+ .ageFilm .skySpace{display:grid;grid-template-columns:41% 59%;grid-template-rows:auto;min-height:213px}
+ .ageFilm .skyArea{grid-area:1/2}
+ .ageFilm .skyInfo{grid-area:1/1;align-self:center;padding:0 3% 0 10%}
+ .ageFilm .skyPlot{inset:15% 4% 8%}
+ .ageFilm .skyPlot [data-star] b{font-size:15px;top:calc(50% + 12px)!important}
+ .ageFilm .skyPlot [data-star] i{scale:1}
+ .ageFilm .skyPlot [data-star] small{font-size:11px;bottom:calc(50% + 14px)}
+ .ageFilm .skyPlot [data-star]{width:40px;height:37px}
+ .ageFilm .ageMoon,.ageFilm .ageVault,.ageFilm .skyKicker{display:none}
+ .ageFilm .skyDate{margin:0;border:0;padding:0}
+ .ageFilm .skyStory h2{font-size:23px;margin:3px 0}
+ .ageFilm .skyStory p{font-size:13px;line-height:1.45}
+ .ageFilm .skyKey{top:0}
+}
+.starCircle .arcBio{display:inline-flex;margin:8px 0 0;color:#f8d49b;letter-spacing:.1em;font-size:15px;border-bottom:1px solid #e7b76a66}
+.ageFilm .skyStory>button[data-detail]{margin-inline:auto;display:inline-flex;align-items:center}
+.ageFilm .skyKicker:after{display:none}
+.ageFilm .skyPlot [data-star] small,.ageFilm .skyPlot [data-star] b{text-shadow:0 0 3px #000,0 1px 4px #000,0 0 11px #010913}
+.ageFilm .ageDial{overflow:visible}
+.ageFilm .ageDial:after{inset:24% -18%}
+.ageFilm .skyArea{clip-path:inset(-30% 0 -18%)}
+@media(max-width:730px) and (orientation:portrait){
+ .starCircle .arcBio{font-size:12px;margin:0 0 5px}
+ .ageFilm .ageMoon{top:12%;width:9vw}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .starCircle .arcBio{font-size:12px;margin:0}
+ .ageFilm .ageDial:after{inset:24% -6%}
+}
+@media(min-width:1120px) and (max-width:1260px){
+ .skyWide [data-star] b{padding-inline:0;letter-spacing:0;font-size:13px}
+ .skyWide [data-star]:is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{font-size:14px}
+}
+@media(max-height:655px) and (orientation:portrait){
+ .ageFilm .skyPlot{inset:23% 7% 4%}
+ .ageFilm .skyPlot [data-star] small{font-size:10px;bottom:calc(50% + 15px)}
+ .ageFilm .skyPlot [data-star] b{top:calc(50% + 13px)!important;font-size:16px}
+ .ageFilm .skyKey{top:0}
+}
+.ageFilm.circleOpen :is(.skySpace,.skyFoot){display:none}
+.skyOpen .ageNight{overflow:hidden}
+.ageFilm .skyKey button{background:#03102269;padding:4px 10px;min-height:30px}
+.ageFilm .skyKey button:hover{background:#081525bf}
+.ageFilm .skyKicker{font-size:0;gap:0}
+.ageFilm .eraName{border:none;margin:0;padding:0;font-size:15px}
+.ageDial .ageHand{position:absolute;left:calc(50% - 4px);top:-2%;height:52%;width:8px;transform-origin:bottom center;transform:rotate(var(--cursor))}
+.ageHand:after{content:"";position:absolute;width:8px;height:8px;transform:rotate(45deg);background:#ffefa6;outline:1px solid #ffeac7;outline-offset:3px;box-shadow:0 0 14px 2px #ffbd67}
+.ageSparks{position:absolute;inset:0;overflow:hidden}
+.ageSparks i{position:absolute;width:2px;height:2px;background:#ffeeaa;border-radius:50%;box-shadow:0 0 4px #ffe788;opacity:.52}
+@media(prefers-reduced-motion:no-preference){
+ .ageHand{transition:transform 2.6s ease-in-out}
+ .ageFilm .ageSparks{animation:skyBreeze 21s linear infinite alternate}
+ .ageFilm .ageSparks i{animation:skyShine 4s ease-in-out infinite alternate}
+ @keyframes skyBreeze{from{transform:translate(-3%,3%)}to{transform:translate(2%,-3%)}}
+ @keyframes skyShine{0%{opacity:.03}52%{opacity:.9}100%{opacity:.12}}
+}
+@media(max-width:730px){
+ .ageFilm .eraName{font-size:13px}
+ .skyKey button[data-ages]{padding-inline:2px;letter-spacing:.04em}
+}
+@media(min-width:1200px){
+ .skyWide [data-star][data-long]:is([data-phase=present],[data-phase=indirect],[data-phase=death]) b{font-size:clamp(14px,1.09vw,20px);letter-spacing:0;padding-inline:0}
+}
+.starPopup a.starRow{align-items:center;color:inherit;text-decoration:none}
+.starPopup a.starRow:hover{color:var(--lit)}
+.starPopup:has(a.starRow) article{max-height:clamp(115px,35dvh,420px)}
+.starPopup:has(a.starRow) .starRow{min-height:42px;padding:7px 0}
+@media(max-width:400px){.starPopup:has(a.starRow) .starRow{font-size:14px;gap:6px}}

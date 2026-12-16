@@ -1,0 +1,205 @@
+.stage-message {
+  color: #606b56;
+  font-size: 14px;
+  min-height: 28px;
+}
+.stage-bottom {
+  display: flex;
+  gap: 16px;
+  padding-top: 20px;
+}
+.register-axis {
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #6d715b;
+}
+.register-houses {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  padding-top: 12px;
+}
+.house {
+  border: 1px solid #cbbca2;
+  background: #eee2c9;
+  color: #433e30;
+  padding: 14px 8px 12px;
+  border-radius: 3px 3px 9px 9px;
+  position: relative;
+  min-height: 145px;
+  text-align: center;
+  font: inherit;
+}
+.house .roof {
+  position: absolute;
+  top: -12px;
+  left: -3px;
+  right: -3px;
+  height: 14px;
+  background: #687764;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+.house b {
+  display: block;
+  font-size: 18px;
+  padding-bottom: 8px;
+}
+.house > span:not(.roof) {
+  display: block;
+  font-size: 12px;
+  margin: 6px 0;
+  color: #776b55;
+}
+.house strong {
+  font-size: 15px;
+  color: #3e4e3e;
+  display: block;
+}
+.house.confirmed {
+  background: #dce7cd;
+}
+.house em {
+  font-size: 12px;
+  font-style: normal;
+}
+.register-control {
+  position: sticky;
+  top: 0;
+  background: #f5eddb;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #c9bda5;
+}
+.register-control p {
+  font-size: 14px;
+  margin: 0;
+}
+.register-control button {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px;
+}
+.register-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.evidence {
+  min-height: 175px;
+  text-align: left;
+  background: #fffaf0;
+  border: 1px solid #c8baa0;
+  border-radius: 8px;
+  font: inherit;
+  padding: 14px;
+  color: #3d4637;
+}
+.evidence > span {
+  font-size: 11px;
+  color: #84765e;
+}
+.evidence > b {
+  display: block;
+  font-size: 22px;
+  margin: 6px 0;
+}
+.evidence p {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.7;
+}
+.evidence.chosen {
+  border: 2px solid #53724c;
+  background: #e3e9d5;
+}
+.audit {
+  background: #ece7d6;
+  padding: 12px 12px 12px 28px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.audit .conflict {
+  color: #a04c32;
+}
+.register-heading {
+  font-size: 23px;
+}
+.review .register-houses {
+  margin-top: 26px;
+}
+@media (max-width: 620px) {
+  .register-houses {
+    gap: 5px;
+  }
+  .house {
+    min-height: 130px;
+    padding: 8px 3px;
+  }
+  .house b {
+    font-size: 14px;
+  }
+  .house strong {
+    font-size: 13px;
+  }
+  .house > span:not(.roof) {
+    font-size: 10px;
+    margin: 5px 0;
+  }
+  .register-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .evidence {
+    min-height: 150px;
+    padding: 12px;
+  }
+  .evidence > b {
+    font-size: 20px;
+  }
+  .evidence p {
+    font-size: 13px;
+  }
+  .register-control p {
+    font-size: 12px;
+  }
+  .register-control button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .run-head h1 {
+    font-size: 28px;
+  }
+  .house em {
+    font-size: 10px;
+  }
+}
+.register-desk {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f6efdf;
+  padding-top: 1px;
+}
+.register-desk .register-control {
+  position: static;
+}
+.audit {
+  scroll-margin-top: 240px;
+}
+.register-desk .register-axis {
+  margin: 4px 0 14px;
+}
+@media (max-height: 500px) {
+  .register-desk {
+    position: static;
+  }
+  .audit {
+    scroll-margin-top: 10px;
+  }
+}
+@media(max-width:620px){.result .actions{display:grid;grid-template-columns:1fr 1fr}.result .actions .primary{grid-column:1/-1}.result .actions button{width:100%}}

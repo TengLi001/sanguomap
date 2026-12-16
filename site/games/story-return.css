@@ -1,0 +1,117 @@
+.story-game-return {
+  max-width: 1080px;
+  margin: 0 auto 10px;
+  border-block: 1px solid #d8cbb2;
+  padding: 10px 0;
+  font-size: 12px;
+  color: #827154;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.story-game-return.is-playing {
+  display: none;
+}
+.story-masthead-caption {
+  max-width: 52%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.masthead .story-masthead-caption a {
+  font-size: inherit;
+  text-decoration: none;
+}
+.story-game-return > div {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.story-game-return a {
+  color: #3d624d;
+  text-underline-offset: 4px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+.story-game-echo {
+  background: #ece7d5;
+  border-left: 3px solid #916f45;
+  padding: 24px;
+  margin: 30px 0;
+  color: #3b503d;
+  line-height: 1.9;
+}
+.story-game-echo h2 {
+  font-size: 25px;
+  font-weight: 500;
+}
+.story-echo-kicker {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #867653;
+}
+.story-game-echo > p {
+  font-size: 15px;
+}
+.story-echo-question {
+  font-style: italic;
+  border-top: 1px solid #d0c2a4;
+  padding-top: 12px;
+}
+.story-game-echo > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.story-game-echo a {
+  font-size: 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #3a6249;
+}
+.story-return-primary {
+  padding: 10px 15px;
+  border-radius: 5px;
+  background: #365d48;
+  color: #fff6df !important;
+  text-decoration: none;
+}
+.story-game-echo small {
+  display: block;
+  margin-top: 18px;
+  color: #8b7b5f;
+  font-size: 11px;
+}
+@media (max-width: 620px) {
+  .story-game-return {
+    display: block;
+    padding: 8px 0;
+    margin-bottom: 8px;
+  }
+  .story-game-return > span {
+    font-size: 11px;
+  }
+  .story-game-return > div {
+    gap: 16px;
+  }
+  .story-game-return a {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .story-game-echo {
+    padding: 18px;
+  }
+  .story-game-echo > div {
+    display: block;
+  }
+  .story-game-echo a {
+    margin-right: 10px;
+  }
+  .story-game-echo h2 {
+    font-size: 22px;
+  }
+}

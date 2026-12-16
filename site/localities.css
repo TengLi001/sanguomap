@@ -1,0 +1,127 @@
+/* A selected place stays put as the reader turns the year dial. */
+body[data-mode=world].visiting:not(.comparing) #intro{padding-block:26px;width:min(35vw,550px);pointer-events:auto}
+body[data-mode=world].visiting #shade:before{opacity:.32;height:34%}
+.visiting #shade{background:linear-gradient(90deg,#04181e 0%,#04181ef9 21%,#04181ebe 32%,transparent 52%),linear-gradient(#04192180,transparent 20%,transparent 77%,#041921a6)}
+.near-map #chart{touch-action:pan-y pinch-zoom;cursor:default}
+#modernKey{display:none;position:absolute;top:22px;right:32px;min-height:44px;padding:0 15px;background:#051a20d9;border:1px solid #d6ba8169;color:#f4d293;font-size:15px;border-radius:3px}
+.near-map #modernKey{display:flex}
+#modernKey:hover{border-color:var(--gold)}
+@media(max-width:830px),(max-width:950px) and (max-height:530px){
+  #modernKey{right:10px;top:10px;font-size:13px;min-height:36px;padding:0 10px}
+}
+.near-map #north,.near-map #zoom{display:none}
+#vicinity{position:absolute;inset:0;pointer-events:none}
+#vicinity button{pointer-events:auto;position:absolute;display:flex;flex-direction:column;gap:3px;filter:drop-shadow(0 3px 4px #00151b);padding:0 4px 4px;min-width:100px}
+.neighbor img{width:72px;height:58px;object-fit:contain;object-position:bottom;transition:transform .25s}
+.neighbor b{font-size:20px;line-height:1.3;letter-spacing:.1em;font-weight:600;color:#fff2d4;text-shadow:0 2px 5px #02151b,1px 1px 1px #071e24}
+.neighbor small{font:14px/1.4 Georgia,var(--song);letter-spacing:.04em;color:#f5dcaa;text-shadow:1px 1px 3px #071e24;white-space:nowrap}
+.neighbor.origin img{width:104px;height:89px}
+.neighbor.origin b{padding:3px 15px 4px;background:#923627;outline:1px solid #fbcb89;outline-offset:-3px;font-size:23px}
+.neighbor:hover b,.neighbor:focus-visible b{color:#ffce72}
+.neighbor:focus-visible{outline-color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){.neighbor:enabled:hover img{transform:translateY(-5px)}}
+.visiting #legend{font-size:13px}
+.returnStrip,.townTitle,.townActs,.cityYears,.placeGates{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.returnStrip{justify-content:space-between;border-bottom:1px solid var(--faint);margin-bottom:21px;color:var(--gold);font-size:14px;padding-bottom:4px}
+.returnStrip button{letter-spacing:.04em}
+.townTitle{gap:14px}
+#intro .townTitle h1{font:normal clamp(36px,4.5vw,77px)/1.2 var(--song);letter-spacing:.08em;margin:0}
+.townTitle span{writing-mode:vertical-rl;font:14px/1 var(--song);padding:6px 5px;background:#9d3927;outline:1px solid #ffe4a4;outline-offset:-3px;letter-spacing:.12em}
+.townTitle .twins{color:var(--gold);font-size:15px}
+.modern{font-size:15px;letter-spacing:.06em;color:#edc987;margin:12px 0 18px}
+.visiting #intro p{font-size:clamp(16px,1.18vw,21px);line-height:1.88}
+.placeClock{margin-top:23px;padding:0 0 12px;border-block:1px solid var(--faint)}
+.cityYears{display:grid;grid-template-columns:1fr 2fr 1fr;min-height:50px;text-align:center}
+.cityYears strong{font:21px Georgia,var(--song);color:var(--gold);letter-spacing:.08em}
+.cityYears button{font:15px Georgia,var(--song);color:#ebd9b4;white-space:nowrap}
+.cityYears button:hover{color:white}
+.cityYears button:first-child{justify-content:start}
+.cityYears button:last-child{justify-content:end}
+.placeClock [data-event]{width:100%;justify-content:space-between;min-height:36px;text-align:left;line-height:1.5;padding-block:5px}
+.placeClock [data-event] span{color:var(--gold)}
+.placeClock small{display:block;color:#c3cdc8;font-size:15px;line-height:1.6}
+.townActs{margin-top:21px;gap:4px 18px}
+.townActs .primary{min-height:47px;padding-inline:15px;font-size:15px}
+.townActs button:not(.primary){font-size:14px;color:var(--gold)}
+.localHero{background:linear-gradient(130deg,#ead9b259,transparent);margin:0 -12px;padding:2px 12px 14px}
+#body .localNote{font-size:14px;line-height:1.7;color:#6a553b}
+.placeGates{clear:both}
+.placeGates button,.quickLocal{padding:0 13px;font-size:15px;min-height:43px;border:1px solid #a78757}
+.placeGates button:first-child,.quickLocal{color:#fff2d8;background:#8e3824;border-color:#934530}
+.placeGates button:hover,.quickLocal:hover{color:#fff8e2;background:#993e29}
+.quickLocal{margin-top:16px}
+.localAround{margin:20px 0;border-block:1px solid #a8845045}
+.localAround summary{cursor:pointer;padding-block:14px;font-size:16px;color:#8e432d}
+.localAround .row:last-of-type{border-bottom:none}
+@media(max-width:1100px){.visiting #layers button{padding-inline:13px}.townActs{gap:2px 10px}.placeClock{margin-top:14px}.returnStrip{margin-bottom:12px}}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+body[data-mode=world].visiting:not(.comparing) #intro{padding:6px var(--pad) 21px;width:100%}
+.visiting #shade{background:linear-gradient(transparent 82%,#071c22)}
+.visiting #legend{font-size:11px;bottom:5px}
+.visiting #layers button{padding-inline:11px}
+#vicinity button{min-width:69px;padding:0 2px;gap:1px}
+.neighbor img{width:37px;height:29px}
+.neighbor b{font-size:15px;letter-spacing:.02em}
+.neighbor small{font-size:11px;letter-spacing:0}
+.neighbor.origin img{width:54px;height:41px}
+.neighbor.origin b{font-size:16px;padding:4px 9px}
+.returnStrip{font-size:13px;padding:0;border:none;margin:0 0 3px}
+.returnStrip button{min-height:34px}
+.townTitle{gap:10px}
+#intro .townTitle h1{font-size:34px}
+.townTitle span{font-size:12px}
+.modern{margin:6px 0 10px;font-size:14px}
+.visiting #intro p{line-height:1.7;font-size:15px}
+.placeClock{margin-top:12px;padding-bottom:8px}
+.cityYears{min-height:38px}
+.cityYears strong{font-size:19px}
+.placeClock [data-event]{font-size:15px;min-height:33px}
+.townActs{margin-top:12px;gap:3px 13px}
+.townActs .primary{padding-inline:13px;min-height:44px;font-size:14px}
+.townActs button:not(.primary){font-size:13px}
+.near-map #map{height:clamp(268px,36svh,430px)}
+}
+@media(max-width:360px){
+.visiting #layers button{padding-inline:8px}
+.townActs{gap:2px 9px}
+.townActs .primary{padding-inline:9px}
+.placeGates{gap:6px}
+.placeGates button{font-size:14px;padding-inline:9px}
+}
+#intro .fromWorld{color:#f1d497;border-bottom:1px solid #d9ae6b75}
+.placeClock .allHere{font-size:14px;color:var(--gold)}
+#intro .townActs button{white-space:nowrap}
+@media(max-width:1250px){body[data-mode=world] #intro .actions{gap:5px 15px}}
+@media(max-width:830px),(max-width:950px) and (max-height:530px){
+  body[data-mode=world].visiting #track{position:relative;bottom:auto}
+  body[data-mode=world].visiting #intro{display:flex;flex-direction:column}
+  .visiting .townActs{order:1}
+  .visiting .placeClock{order:2;border-bottom:0}
+  .visiting #intro .townActs{justify-content:flex-start;gap:2px 13px}
+  .visiting .placeClock button[data-event]{min-height:40px;border-bottom:1px solid #d9c58b30}
+  .visiting .townActs .primary{font-size:14px;padding:0 10px;letter-spacing:0}
+  body[data-mode=world]:not(.visiting) #intro .actions{gap:3px 13px}
+  body[data-mode=world]:not(.visiting) #intro .actions button{font-size:13px;white-space:nowrap}
+  body[data-mode=world]:not(.visiting) #intro .actions .primary{padding-inline:10px;font-size:14px;letter-spacing:0}
+}
+@media(max-width:370px){
+  body[data-mode=world] #intro .actions{justify-content:space-between}
+  .visiting #intro .townActs{gap:2px 8px}
+  .visiting .townActs button:not(.primary){font-size:12px}
+  .visiting .townActs .primary{padding-inline:8px;font-size:13px}
+}
+@media(min-width:640px) and (max-width:950px) and (max-height:530px) and (orientation:landscape){
+  body[data-mode=world].visiting{display:block}
+  body[data-mode=world].visiting #stage{display:grid;grid-template-columns:49% 51%;align-items:start}
+  body[data-mode=world].visiting #map{grid-area:1/1;position:sticky;top:0;height:max(276px,calc(100svh - 58px))}
+  body[data-mode=world].visiting #intro{grid-area:1/2;padding-inline:15px}
+  .visiting #intro .townTitle h1{font-size:28px}
+  .visiting .modern{font-size:13px;margin-block:4px}
+  .visiting #intro p{font-size:14px}
+  .visiting #intro .townActs{gap:2px 8px}
+}
+/* In the close view keep the town and its map together on short phones too. */
+@media(max-width:830px) and (max-height:779px){
+  body[data-mode=world].visiting #intro{grid-row:3}
+  body[data-mode=world].visiting #track{grid-row:4}
+}

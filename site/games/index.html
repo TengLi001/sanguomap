@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>众生小传 · 三国图志</title>
+    <meta
+      name="description"
+      content="从普通人的眼睛看三国。逐阶段展开的短篇小游戏，与小说和地图相连。"
+    />
+    <link rel="stylesheet" href="series.css?v=40bcb77ab60e" />
+    <script src="catalog.js?v=022961345b01" defer></script>
+    <script src="../side-stories-data.js?v=0d0b6f354c3a" defer></script>
+  </head>
+  <body class="collection">
+    <header class="masthead">
+      <a href="../#view=home">← 三国图志</a><a href="../atlas.html">天下大势 ↗</a><span>山河之间 · 普通人的一程</span>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <p class="eyebrow">从原著情节出发 · 普通人的一页番外</p>
+        <h1>
+          众生小传<span
+            style="display: block; font-size: 22px; margin-top: 12px"
+            >三国图志 · 番外集</span
+          >
+        </h1>
+        <p class="lead">乱世里，日子也要一程程地过。</p>
+        <p class="copy">
+          推车的人，渡水的人，修路的人，等人归来的人。<br />从他们的眼睛看三国，用不同的办法，走进同一卷山河。
+        </p>
+      </section>
+      <p class="hub-note"><a class="primary" href="../atlas.html#homes=">江上人家　·　连读白帝小集与归家名簿 →</a></p>
+      <p class="hub-note">
+        各关独立游玩，不必按顺序，也不需通关解锁。先从原著读一段番外，再替故事里的人走一程；也可直接体验，已有存档保留。
+      </p>
+      <section id="games" class="game-list" aria-label="各阶段小游戏">
+        <p>正在翻开小传目录…</p>
+      </section>
+      <noscript
+        ><p>
+          目录需要启用 JavaScript，也可以<a href="letter/"
+            >直接打开《一封军报》</a
+          >。
+        </p></noscript
+      >
+    </main>
+    <footer class="colophon">
+      人物与玩法为据《三国演义》背景创作的假想推演<br />原文与地图可分别查阅 ·
+      不把游戏图示作为史实或实际路线
+    </footer>
+    <script>
+      addEventListener("DOMContentLoaded", () => {
+        const c = window.AtlasGameCatalog;
+        if (!c) {
+          document.getElementById("games").textContent =
+            "目录未能载入，请刷新重试。";
+          return;
+        }
+        document.getElementById("games").innerHTML = c.games
+          .map(
+            (g, i) =>
+              `<article class="game-card ${g.ready ? "" : "planned"}"><img class="vignette" alt="" src="../images/landscape/${[5,1,3,7,6,4,2][i]}.webp"><div class="card-top"><span>${String(i + 1).padStart(2, "0")} · ${g.eraName} · ${g.year}</span><span class="badge">${g.ready ? "可游玩" : "逐关筹备中"}</span></div><h2>${g.title}</h2><p class="mechanic">${g.role} / ${g.mechanic}</p><p>${g.description}</p>${g.ready ? `<a class="primary" href="${window.AtlasSideData?.get(g.id) ? "../" + AtlasSideData.url(AtlasSideData.get(g.id)) : g.path}">${window.AtlasSideData?.get(g.id) ? "从原著走进番外" : "直接走进这一程"} →</a><a class="text-button" href="${g.path}">直接体验 · ${g.title} ↗</a>` : '<p class="card-footer">设计草案，完成验收后开放。</p>'}</article>`,
+          )
+          .join("");
+      });
+    </script>
+  </body>
+</html>

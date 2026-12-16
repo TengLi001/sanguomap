@@ -1,0 +1,106 @@
+/* Two map samples above a shared reading strip. */
+body[data-mode=world].comparing{display:block}
+body[data-mode=world].comparing #stage{display:block;min-height:0}
+.comparing #map{position:relative;height:max(390px,calc(100svh - 318px))}
+.comparing #track{position:relative;bottom:auto}
+#swapYears{position:absolute;top:24px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:auto;background:#041a20ed;border:1px solid #eacf8e9e;color:var(--gold);width:48px;min-height:48px;border-radius:50%;font:25px Georgia,var(--song)}
+#swapYears:hover{background:#803929}
+.comparing #shade{background:linear-gradient(#04151bb0,transparent 30%,transparent 65%,#04191fe0)}
+.comparing #legend{bottom:15px}
+.comparing #rightYear{border-color:#f5c36c96}
+.comparing .rail .line{background:#dec2825c}
+.comparing .rail .line:before{content:'';position:absolute;top:-2px;left:var(--range-start);width:var(--range-length);height:4px;background:#efbe6ec2}
+.comparing .rail .line:after{content:'';position:absolute;left:var(--left-pos);top:0;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);background:#10242b;border:2px solid #ffe9bf;z-index:1;pointer-events:none}
+#duet{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(18px,3vw,60px);min-height:131px;border-top:1px solid #bc9d63a6;background:radial-gradient(ellipse at 0% 120%,#204143,transparent 58%),#071d23;padding:14px var(--pad)}
+#duetCity{gap:16px;justify-content:flex-start}
+#duetCity img{height:85px;width:106px;object-fit:contain;filter:drop-shadow(0 5px 6px #021317)}
+#duetCity strong{font:normal clamp(27px,2.7vw,46px)/1.3 var(--song);letter-spacing:.1em;max-width:5em}
+#duetText{border-left:1px solid var(--faint);padding-left:clamp(18px,3vw,60px)}
+.sideKeys{display:flex;gap:16px;align-items:center;color:#d2d9cf;font-size:16px;flex-wrap:wrap}
+.sideKeys button{min-height:38px;gap:12px;border-bottom:1px solid #b9985e5e;white-space:nowrap}
+.sideKeys button:hover{border-color:var(--gold)}
+.sideKeys i{height:1px;background:#e6c58e82;width:40px}
+.inkKey{color:var(--ink-color);white-space:nowrap}
+.inkKey:before{content:'';display:inline-block;margin-right:8px;width:9px;height:9px;transform:rotate(45deg);background:var(--ink-color)}
+#duetText p{margin-top:10px;line-height:1.65;font-size:clamp(16px,1.25vw,22px)}
+.duetActions{display:flex;align-items:center;gap:22px}
+.duetActions .primary{min-height:48px}
+.duetActions button:nth-child(2){color:var(--gold)}
+.duetActions button{white-space:nowrap}
+.compareHead{display:flex;justify-content:space-evenly;background:#102a30;color:var(--gold);padding:15px 0;font-size:20px}
+.compareHead small{display:block;color:#eee6d6;font-size:14px;margin-top:5px}
+.pairShelf{display:grid;gap:10px;margin:14px 0}
+.pairShelf button{align-items:flex-start;flex-direction:column;background-position:center 37%;background-size:cover;padding:15px 20px;color:#ffefd1;min-height:106px;text-shadow:0 2px 4px #001522}
+#body .pairShelf button:hover{color:#ffdf9e;box-shadow:inset 0 0 0 2px #edb460}
+.pairShelf small{font-size:15px;color:#efc584;letter-spacing:.06em}
+.pairShelf strong{font-size:23px;font-weight:normal;letter-spacing:.12em}
+#body .duetRead{margin:4px 0 0;border-block:1px solid #9f572860;padding:17px 0}
+#body .duetRead small{font-size:14px;color:#82401d}
+#body .duetRead h3{font-size:26px;color:#292b1f;margin:8px 0}
+#body .duetRead button{font-size:18px;line-height:1.8;text-align:left;justify-content:start;color:#962e17}
+#body .duetRead p,#body .sampleWarning{font-size:16px;line-height:1.8;margin:9px 0 0}
+#body .sampleWarning{background:#e9dfc3;padding:12px 16px;margin:0 0 18px;border-left:3px solid #a8442b}
+.sampleWarning button,.yearList button[data-until]{color:#933823;font-size:15px}
+.yearList{list-style:none;border-left:1px solid #b58b56;padding:0 0 0 20px;margin:22px 0 30px 6px}
+.yearList li{position:relative;margin:20px 0}
+.yearList li:before{content:'';width:9px;height:9px;position:absolute;left:-25px;top:15px;transform:rotate(45deg);background:#a7402b;outline:3px solid #f5efdc}
+.yearList li div{display:flex;align-items:center;min-height:40px;gap:4px 14px;flex-wrap:wrap}
+.yearList b{font:20px Georgia,var(--song)}
+.yearList div>span{background:#123134;color:#efe6d3;padding:5px 9px;font-size:14px}
+.yearList button[data-event]{width:100%;justify-content:space-between;border-bottom:1px solid #a983523c;text-align:left;min-height:46px}
+.yearList button[data-until]{margin-left:auto}
+#body .yearList button:hover{color:#8b2e1f}
+@media(max-width:1100px){
+  .duetActions{gap:0;flex-direction:column}
+  .duetActions .primary{padding-inline:15px}
+  #duetCity{gap:8px}
+  #duetCity img{width:76px}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px){
+  .comparing #map{height:clamp(295px,calc(100svh - 410px),580px);min-height:0}
+  .comparing #leftYear,.comparing #rightYear{padding:5px 8px;top:9px}
+  .comparing #leftYear{left:10px}
+  .comparing #rightYear{right:10px}
+  #compare small{font-size:12px;display:block;text-align:center;margin:0}
+  #swapYears{width:41px;min-height:41px;top:17px;font-size:21px}
+  #compare select{font-size:16px}
+  .comparing #changes{bottom:43px;left:10px;font-size:13px;padding:0 10px}
+  .comparing #zoom{bottom:43px;top:auto;right:10px}
+  .comparing #legend{bottom:6px;left:8px;right:8px;gap:3px 10px;max-width:none;justify-content:center;font-size:11px}
+  #duet{padding:10px 17px 14px;min-height:0;grid-template-columns:auto 1fr;gap:4px 12px}
+  #duetCity{gap:7px}
+  #duetCity img{height:44px;width:47px}
+  #duetCity strong{font-size:23px;letter-spacing:.02em}
+  #duetText{display:contents}
+  .sideKeys{font-size:13px;gap:0;justify-content:end;flex-direction:column;align-items:end}
+  .sideKeys button{min-height:36px;gap:8px;justify-content:flex-end}
+  .sideKeys i{display:none}
+  .sideKeys .inkKey{display:inline-block;min-width:5.3em}
+  #duetText p{grid-column:1/-1;font-size:15px;margin:1px 0 5px;line-height:1.6}
+  .duetActions{grid-column:1/-1;flex-direction:row;gap:20px}
+  .duetActions button{font-size:14px}
+  .duetActions .primary{min-height:43px}
+  .yearList button[data-until]{font-size:14px}
+}
+@media(max-width:360px){
+  #duet{padding-inline:12px;column-gap:6px}
+  #duetCity img{width:38px}
+  #duetCity strong{font-size:20px}
+  .sideKeys{font-size:12px}
+}
+@media(max-width:950px) and (max-height:530px) and (orientation:landscape){
+  .comparing #map{height:max(265px,calc(100svh - 136px))}
+  #duet{grid-template-columns:auto 1fr auto;gap:8px 25px;padding-inline:24px}
+  #duetText{display:block}
+  #duetText p{font-size:14px}
+  .sideKeys{flex-direction:row;justify-content:start;gap:10px}
+  .duetActions{grid-column:auto;flex-direction:column;gap:1px}
+}
+
+@media(max-width:360px) and (max-height:640px){
+  .comparing #map{height:278px}
+  #duet{padding-block:6px;row-gap:2px}
+  #duetText p{font-size:14px;line-height:1.5;margin:2px 0 4px}
+  .sideKeys button{min-height:33px}
+}
+.comparing #legend{background:linear-gradient(90deg,transparent,#061a20b8 12%,#061a20b8 88%,transparent);padding-block:2px}
