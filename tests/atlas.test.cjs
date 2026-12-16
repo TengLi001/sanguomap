@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {life,stories,eras}=require('../site/atlas-data');
-const {snapshots,regions}=require('../site/data/territory.json');
+const {snapshots,regions}=require('../site/data/territory_gis.json');
 const links=require('../site/data/reading/event-links.json');
 const {chapters}=require('../site/data/reading/index.json');
 global.window={};require('../site/data.js');
@@ -16,7 +16,7 @@ function verbatim(ref,s){
   assert(a.text.includes(s),ref+' '+s);
 }
 test('图志所有时点有底图，图形及地点引用完整',()=>{
-  assert.equal(snapshots.length,11);
+  assert.equal(snapshots.length,38);
   assert.equal(snapshots[0].year,184);
   assert.equal(snapshots.at(-1).year,280);
   const ids=new Set(regions.map(r=>r.id));

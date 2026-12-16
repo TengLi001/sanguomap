@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readings,create}=require('../site/duet');
-const {snapshots}=require('../site/data/territory.json');
+const {snapshots}=require('../site/data/territory_gis.json');
 global.window={};require('../site/data.js');
 const {locations,events}=require('../site/editorial').correct(window.SANGUO_DATA);
 const local=require('../site/localities').create(locations,events);

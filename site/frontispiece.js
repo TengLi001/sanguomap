@@ -66,7 +66,7 @@
       '<div class="volumes"><section class="riverScroll" aria-label="江行六泊"></section><div class="section-cap">入画选读<span>循着人物与江水，读一段往事</span></div><div class="tomes">'+
       chapters.map(([id,title,detail,to],i)=>'<a class="tome '+(id==='city'?'jz-feature':'')+'" href="'+(id==='city'?(portable?'#stories=city':'jingzhou.html'):path+'#'+to)+'"><img '+(deferArt?'data-src':'src')+'="'+art(id)+'" alt=""><span><small>'+detail+'</small><b>'+title+'</b></span></a>').join('')+
       '</div><div class="colophon">'+(portable?'<button data-act="about">图例与资料</button>':'<button data-start-chibi>赤壁九幕 ↗</button><button data-explore-atlas>纸本地图 · 查地名与原文 ↗</button>')+
-      '<span>据《三国演义》选编　·　手绘势力范围　·　地理示意</span></div></div>';
+      '<span>据《三国演义》选编　·　地理示意　·　研究用</span></div></div>';
     if(deferArt){
       const approaching=new IntersectionObserver(entries=>{
         for(const entry of entries)if(entry.isIntersecting){

@@ -210,6 +210,8 @@ let figFaction = null; // 当前人物列表的势力筛选
 /* ─────────── 势力版图 ─────────── */
 
 const TERR_COARSE = DATA.territory || { snapshots: [] }; // 手绘粗多边形（兜底，file:// 下也可用）
+let TERR_GIS = null; // data/territory_gis.json?v=e4399753cea8 —— CHGIS 真实边界（懒加载）
+let terrRegionById = null; // GIS region id -> {f, rings:[[lng,lat]...]}
 let terrVisible = true; // 版图叠层开关（默认开）
 
 /* 版图层专用势力色（在六大势力之上补充演义前期主角集团） */
@@ -220,8 +222,27 @@ const TERR_FACTIONS = Object.assign({}, FACTIONS, {
   lzn: { n: "益州刘氏", c: "#cfa15e" }, // 劉焉·劉璋
 });
 
+/* CHGIS 真实边界（约 38 个时点）；获取失败（如 file:// 直开）则用粗多边形 */
+fetch("data/territory_gis.json?v=e4399753cea8")
+  .then((r) =>
+    r.ok ? r.json() : Promise.reject(new Error("http " + r.status)),
+  )
+  .then((j) => {
+    TERR_GIS = j;
+    terrRegionById = new Map(j.regions.map((rg) => [rg.id, rg]));
+    terrSnapYear = null;
+    refreshTerritory();
+    refreshFactionKey();
+    console.log(
+      `[三國沙盤] CHGIS 版圖就緒：${TERR_GIS.snapshots.length} 時點 / ${TERR_GIS.regions.length} 區域`,
+    );
+  })
+  .catch(() =>
+    console.log("[三國沙盤] 未找到 territory_gis.json，使用簡化版圖"),
+  );
+
 function terrSnapshotFor(year) {
-  const list = TERR_COARSE.snapshots || [];
+  const list = (TERR_GIS ? TERR_GIS.snapshots : TERR_COARSE.snapshots) || [];
   let cur = null;
   for (const sn of list) {
     if (sn.year <= year) cur = sn;
@@ -242,6 +263,53 @@ function refreshTerritory() {
   }
   if (!want) return;
 
+  if (TERR_GIS && typeof want.regions[0] === "string") {
+    /* 相邻时点复用相同区域，只替换真正改变的边界。 */
+    const wanted = new Set(want.regions);
+    for (const [id, layer] of territoryRegions) {
+      if (!wanted.has(id)) {
+        territoryLayer.removeLayer(layer);
+        territoryRegions.delete(id);
+      }
+    }
+    // Coarse fallback layers have no shared region id.
+    if (!territoryRegions.size) territoryLayer.clearLayers();
+    want.regions.forEach((rid, i) => {
+      const reg = terrRegionById.get(rid);
+      if (!reg) return;
+      const fac = TERR_FACTIONS[reg.f] || FACTIONS.qun;
+      const tip =
+        `<span class="loc-label">${fac.n} · ${want.year}年` +
+        (i === 0 && want.note
+          ? `<br><small>${esc(want.note)}</small><br><small>疆域據 CHGIS 數字化，僅示意</small></span>`
+          : "</span>");
+      const existing = territoryRegions.get(rid);
+      if (existing) {
+        existing.setTooltipContent(tip);
+        existing.bringToFront();
+        return;
+      }
+      const layer = L.polygon(
+        reg.rings.map((ring) => ring.map(([ln, la]) => toDisplay(la, ln))),
+        {
+          pane: "territory",
+          color: fac.c,
+          weight: 0.8,
+          opacity: 0.38,
+          fillColor: fac.c,
+          fillOpacity: state.basemap==="atlas" ? 0.24 : 0.16,
+          interactive: true,
+          noClip: true,
+        },
+      )
+        .bindTooltip(tip, { sticky: true, className: "loc-label" })
+        .addTo(territoryLayer);
+      territoryRegions.set(rid, layer);
+    });
+    return;
+  }
+
+  /* ---- 兜底：手绘粗多边形 ---- */
   territoryRegions.clear();
   territoryLayer.clearLayers();
   for (const r of want.regions) {
@@ -1984,7 +2052,7 @@ function refreshFactionKey() {
     seen = new Set();
   if (terrVisible && snap)
     for (const r of snap.regions) {
-      const f = r.f;
+      const f = typeof r === "string" ? terrRegionById?.get(r)?.f : r.f;
       if (f) seen.add(f);
     }
   $("#faction-key").innerHTML = [...seen]

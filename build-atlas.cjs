@@ -17,7 +17,7 @@ for(const key of ['study','baidi-fair','jianye-lane','farewell','grove','snow','
   archive.pics[key]='data:image/webp;base64,'+read('images/'+(key==='city'?'jingzhou/':'atlas/')+key+'.webp','base64');
 }
 for(const key of ['road','camp','outside'])archive.pics[key]='data:image/webp;base64,'+read('images/jingzhou/'+key+'.webp','base64');
-for(const key of ['atlas','territory','reading/event-links','reading/index',...Array.from({length:120},(_,i)=>'reading/'+String(i+1).padStart(3,'0'))]){
+for(const key of ['atlas','territory_gis','reading/event-links','reading/index',...Array.from({length:120},(_,i)=>'reading/'+String(i+1).padStart(3,'0'))]){
   archive[key]=JSON.parse(read('data/'+key+'.json'));
 }
 archive.dream=require('./creative/embed-dream.cjs')(read);

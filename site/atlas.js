@@ -15,7 +15,7 @@ async function load(key){
   return res.json();
 }
 let geo,territory,links,library;
-try{[geo,territory,links,library]=await Promise.all(['atlas','territory','reading/event-links','reading/index'].map(load))}
+try{[geo,territory,links,library]=await Promise.all(['atlas','territory_gis','reading/event-links','reading/index'].map(load))}
 catch{intro.innerHTML='<p>地图资料未能加载。请刷新，或打开单文件离线版。</p>';return}
 const chart=PaintedMap.create(geo,territory,locations,(id,ids)=>{
   if(mode==='river'&&id!==river[station][1]){
@@ -542,14 +542,7 @@ function nearby(){
 }
 function about(){
   const guide=off?'':'<p>在<b>山河地图</b>看各方势力怎样消长。想查一座城在原著中出现在哪几回，选中地点，再点顶部的<b>纸本地图</b>。切换时会保留年份和地点。</p>';
-  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看纪事。左右箭头及播放依次停靠 11 幅示意图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点「选地」或按 G，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。势力范围为手绘示意，取所选年份或此前最近的图，不代表精确边界。</p><p><a href="https://github.com/TengLi001/sanguomap" target="_blank" rel="noopener">源码 · GPL-3.0-only</a></p>');
-  if(off?.notices){
-    const a=document.createElement('a');
-    a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(off.notices);
-    a.download='sanguomap-notices.txt';
-    a.textContent='下载授权与资料说明';
-    drawer.querySelector('a[href^="https://github.com/"]')?.after(' · ',a);
-  }
+  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看纪事。左右箭头及播放依次停靠 38 幅版图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点「选地」或按 G，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。势力示意沿用本站 CHGIS V5 郡级多边形资料（Harvard / Fudan，学术研究用途）。本版供本地研究与体验。</p>');
 }
 function forward(d){
   if(step===3&&d>0)return openFilm(story.id==='letter'?'oldfriend':'city');

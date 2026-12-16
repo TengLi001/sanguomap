@@ -7,6 +7,5 @@ baseline/
 *.tar.gz
 *.zip
 __pycache__/
-site/data/territory_gis.json
 site/release.json
 site/SHA256SUMS
