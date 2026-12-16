@@ -1,4 +1,4 @@
-[![三国图志 · 一百二十回演义，一卷可游的山河](media/cover.jpg)](https://github.com/user-attachments/assets/eb89dda5-2629-4e8a-9312-fc2503cc981f)
+![三国图志 · 一百二十回演义，一卷可游的山河](media/cover.jpg)
 
 <h1 align="center">三国图志 · Sanguomap</h1>
 
@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/TengLi001/sanguomap/releases/latest/download/sanguomap.html"><b>下载离线图志</b></a>　 · 　
-  <a href="https://github.com/user-attachments/assets/eb89dda5-2629-4e8a-9312-fc2503cc981f">▶ 33 秒宣传片</a>　 · 　
+  <a href="https://github.com/TengLi001/sanguomap/releases/latest/download/sanguomap.mp4">下载短片</a>　 · 　
   <a href="#本地运行">本地运行</a>
 </p>
 
