@@ -2,6 +2,8 @@
 (function(){
 'use strict';
 const colors={
+  biao:['刘表','#494c40','#c4bf94'],guest:['刘备驻军','#913f32','#ffa372'],
+  shen:['申氏','#494c40','#c4bf94'],meng:['孟达事变','#494c40','#c4bf94'],
   wei:['曹氏','#244d6b','#93c7ef'],shu:['刘备','#913f32','#ffa372'],wu:['孙氏','#146052','#73d8ae'],
   han:['汉','#815c29','#efc072'],jin:['晋','#665484','#d1b9fe'],qun:['群雄','#494c40','#c4bf94'],
   zhuo:['西北军','#875338','#ed9660'],ysn:['河北袁氏','#3d7583','#8de0eb'],ysh:['袁术','#924669','#fa92c3'],lzn:['益州刘氏','#744434','#efa578']
@@ -40,7 +42,8 @@ function create(geo,territory,places,select){
   // Query the exact same polygons used for fills, independent of zoom and device scale.
   const lookup=document.createElement('canvas').getContext('2d'), owners=new Map();
   function owner(t,p){
-    const key=t.year+'/'+p.id;
+    if(t.cities?.[p.id])return t.cities[p.id];
+    const key=(t.base??t.year)+'/'+p.id;
     if(!owners.has(key)){
       const region=t.regions.map(i=>areas[i]).reverse().find(a=>lookup.isPointInPath(a.path,(p.lng-111)*.85,33-p.lat,'evenodd'));
       owners.set(key,region?.f);
@@ -166,7 +169,7 @@ function create(geo,territory,places,select){
     }
     const years=[model.other,model.snap].filter(Boolean);
     const factions=new Set(years.flatMap(y=>y.regions.map(id=>areas[id].f)));
-    legend.innerHTML=(!model.other&&model.year!==model.snap.year?'<b>版图 '+model.snap.year+'</b>':'')+[...factions].map(f=>{
+    legend.innerHTML=(!model.other&&model.year!==model.snap.base?'<b>版图 '+model.snap.base+'</b>':'')+[...factions].map(f=>{
       const names=new Set(years.filter(y=>y.regions.some(id=>areas[id].f===f)).map(y=>label(f,y.year)));
       return '<span style="--color:'+colors[f][2]+'">'+[...names].join('/')+'</span>';
     }).join('');
@@ -465,7 +468,8 @@ function create(geo,territory,places,select){
         c.beginPath();c.arc(0,0,eventRadius,0,2*Math.PI);c.fill();c.stroke();
         c.shadowBlur=0;c.fillStyle='#fff8db';c.font='bold 14px Georgia';c.fillText(number,0,0);
       }else{
-        c.rotate(Math.PI/4);c.fillStyle=lit?'#ffe195':'#10242b';c.strokeStyle=lit?'#fff6c4':'#eddaac';c.lineWidth=1.2;c.fillRect(-r,-r,r*2,r*2);c.strokeRect(-r,-r,r*2,r*2);
+        const marked=model.layer==='realm'&&(other&&x<w*split/100?other:snap).cities?.[p.id];
+        c.rotate(Math.PI/4);c.fillStyle=marked?colors[marked][2]:lit?'#ffe195':'#10242b';c.strokeStyle=lit?'#fff6c4':'#eddaac';c.lineWidth=1.2;c.fillRect(-r,-r,r*2,r*2);c.strokeRect(-r,-r,r*2,r*2);
       }
       c.restore();
       if(drawArt){
@@ -586,6 +590,9 @@ function create(geo,territory,places,select){
       if(!match||e.pointerType==='touch'){tip.hidden=true;return}
       const id=match[4],where=byId[id],ev=model.activity[id]||[];
       tip.textContent=match[5]?.length>1?match[5].map(k=>byId[k].name).join('、'):where.name+'　·　'+(ev.length?model.year+' 年 '+ev.length+' 件纪事':where.modern);
+      const visible=model.other&&e.offsetX<w*split/100?model.other:model.snap;
+      const city=model.layer==='realm'&&visible?.cities?.[id];
+      if(city)tip.textContent=where.name+' · '+visible.year+' 年 · '+label(city,visible.year);
       tip.hidden=false;tip.style.left=clamp(e.offsetX-tip.offsetWidth/2,6,w-tip.offsetWidth-6)+'px';
       tip.style.top=(e.offsetY>90?e.offsetY-tip.offsetHeight-24:e.offsetY+32)+'px';return;
     }
@@ -633,7 +640,7 @@ function create(geo,territory,places,select){
     },
     ownership(t,id){
       const group=owner(t,byId[id]);
-      return group?{group,name:label(group,t.year),color:colors[group][2]}:{group:null,name:'未标注',color:'#beb9ac'};
+      return group?{group,name:label(group,t.year),color:colors[group][2],city:!!t.cities?.[id]}:{group:null,name:'未标注',color:'#beb9ac'};
     },
     changes(){
       return sorted.map(p=>{

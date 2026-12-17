@@ -14,8 +14,8 @@ async function load(key){
   if(!res.ok)throw Error(key);
   return res.json();
 }
-let geo,territory,links,library;
-try{[geo,territory,links,library]=await Promise.all(['atlas','territory_gis','reading/event-links','reading/index'].map(load))}
+let geo,territory,links,library,annual;
+try{[geo,territory,links,library,annual]=await Promise.all(['atlas','territory_gis','reading/event-links','reading/index','annual'].map(load))}
 catch{intro.innerHTML='<p>地图资料未能加载。请刷新，或打开单文件离线版。</p>';return}
 const chart=PaintedMap.create(geo,territory,locations,(id,ids)=>{
   if(mode==='river'&&id!==river[station][1]){
@@ -32,7 +32,10 @@ function setLayer(value){
   layer=value;
   for(const b of document.querySelectorAll('[data-layer]'))b.setAttribute('aria-pressed',b.dataset.layer===value);
 }
-const duet=Duet.create(territory.snapshots,local,chart.ownership),snap=duet.snap;
+const framesByYear=Duet.annualFrames(territory.snapshots,annual);
+const duet=Duet.create(framesByYear,local,chart.ownership),snap=duet.snap;
+const historyByYear=new Map(annual.map(([y,name,title,summary])=>
+  [y,{title,summary,id:locations.find(p=>p.name===name)?.id}]));
 let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
 const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importance);
@@ -156,7 +159,7 @@ function stop(){
 const yearLabel=y=>'<b>'+y+'</b> 年';
 const years=Array.from({length:97},(_,i)=>184+i);
 function chooser(y,label,id){
-  return '<label>'+label+' <select aria-label="'+label+'" id="'+id+'">'+years.map(t=>'<option '+(t===y?'selected':'')+' value="'+t+'">'+t+' 年</option>').join('')+'</select><small>版图 '+snap(y).year+'</small></label>';
+  return '<label>'+label+' <select aria-label="'+label+'" id="'+id+'">'+years.map(t=>'<option '+(t===y?'selected':'')+' value="'+t+'">'+t+' 年</option>').join('')+'</select><small>版图 '+snap(y).base+'</small></label>';
 }
 function rail(){
   const biog=itinerary(),max=biog?biog.length-1:96;
@@ -255,12 +258,12 @@ function render(full=false){
   }else if(focus){
     data.active=focus;data.local=vicinity(focus);
   }else{
-    const [start,heading,id,lead]=era(year), list=records(year),pt=year===start?id:list[0]?.locationId;
+    const [start,heading,id,lead]=era(year), list=records(year),entry=historyByYear.get(year);
+    const pt=year===start?id:entry.id;
     data.active=pt;
     const here=places[pt];
-    const title=year===start?heading:list[0]?.title||heading;
-    const copy=year===start?lead:list[0]?.summary||
-      (year===data.snap.year?cn(data.snap.note):'这一年暂无独立纪事。最近一幅版图记录于 '+data.snap.year+' 年。');
+    const title=year===start?heading:entry.title;
+    const copy=year===start?lead:entry.summary;
     const related=year===208?'letter':year===219?'city':null;
     const index=life.findIndex(a=>a[0]===year);
     intro.innerHTML='<div class="meta"><i></i>公元 '+yearLabel(year)+'</div>'+
@@ -269,9 +272,9 @@ function render(full=false){
         '<p>吕蒙入城，关羽的使者带着家书回营。</p>'+
         '<button class="jTeaser" data-starscene="homemail" data-direct data-letterpair>家书到了，军心为何散了？ <span>▶ 连看两幕</span></button>':
         '<p>'+copy+'</p>')+
-      '<div class="actions"><button class="primary" data-act="events">'+(list.length?'本年纪事 · '+list.length:'附近年份')+'　→</button>'+
+      '<div class="actions"><button class="primary" data-act="events">'+(list.length?'史事与演义 · '+list.length:'本年史事')+'　→</button>'+
       (here?'<button class="fromWorld" data-visit="'+pt+'">'+here.name.split('（')[0]+'四邻 ↗</button>':'')+
-      (year===219?'<button data-pair="0">何时变色 ↗</button>':'<button data-act="about">版图 '+data.snap.year+' ⓘ</button>')+'</div>'+
+      '<button data-act="timeline">编年表 ↗</button></div>'+
       (fromRun!==null?'<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>':related?'<button class="related" data-film="'+related+'">入画　·　'+(related==='letter'?'降书先到了哪里？':'荆州，谁的家？')+' ↗</button>':index>=0?'<button class="related" data-life="'+index+'">此时的刘备　↗</button>':'');
   }
   const closeup=biog&&station>=5&&station<=10;
@@ -473,7 +476,8 @@ function results(q){
   const scenes=hits.length?'<h3>英雄如星 · 选幕</h3>'+hits.map(h=>
     '<button class="row" data-starhit="'+h.id+'"><small>'+(h.main?'长卷':'单幕')+'</small><strong>'+text(h.title)+
     '<em>'+text(h.detail)+'</em></strong><span>›</span></button>').join(''):'';
-  const featured=(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
+  const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(term)||n.includes(term)):[];
+  const featured=(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'')+cast.match(word,year)+
     (word==='刘备'||word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
     (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
@@ -526,23 +530,40 @@ function readingRow(){
   return '<button class="leafResume" data-continue="'+saved.ref+'"><small>续读　·　第 '+n+' 回　第 '+p+' 段'+
     (Leaf.temporary()?'　仅本页':'')+'</small><strong>'+text(cn(library.chapters[n-1].title))+'</strong></button>';
 }
+function timeline(){
+  const phases=[[184,'汉廷与州牧'],[190,'群雄割据'],[200,'官渡至北征'],[208,'赤壁与入蜀'],[215,'荆州与汉中'],[220,'三国相持'],[228,'北伐与辽东'],[239,'托孤与政变'],[250,'淮南与陇右'],[263,'蜀亡与晋兴'],[272,'长江最后的防线']];
+  panel('三国编年 · 184—280',
+    '<p class="localNote">选一年回到山河地图。◆ 表示这一年有独立底图，其余年份沿用前图。史事按史书系年，演义另读。</p>'+
+    phases.map(([start,title],i)=>{
+      const end=(phases[i+1]?.[0]??281)-1;
+      return '<details class="yearRoute" '+(start<=year&&year<=end?'open':'')+'><summary>'+start+'–'+end+'　'+title+'</summary>'+
+        annual.filter(([y])=>start<=y&&y<=end).map(([y,,heading])=>
+          row('data-world="'+y+'"',y+(snap(y).base===y?' ◆':''),(y===year?'当前 · ':'')+heading)).join('')+'</details>';
+    }).join('')+row('data-act="about"','读图','版图、城池与纪事'));
+}
 function nearby(){
+  const entry=historyByYear.get(year),base=snap(year).base;
+  const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+
+    '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'彩色菱形表示单独考订的地点，周边底色仅示大势。</p>'+
+    (year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'')+
+    row('data-act="timeline"','184–280','打开编年表');
+
   const list=records(year);
   const stars=cast.stars.match({year});
   const sky=stars?row('data-starscene="'+stars.id+'"','英雄如星','看 '+year+' 年的群星'):'';
   if(!list.length){
-    const prev=events.filter(e=>e.year<year).at(-1),next=events.find(e=>e.year>year);
-    panel(year+' 年',sky+'<p>此年暂无收录。以下是前后最近的纪事。</p>'+[prev,next].filter(Boolean).map(eventRow).join(''));return;
+    const prev=events.filter(e=>e.year<year).sort((a,b)=>b.year-a.year)[0],next=events.filter(e=>e.year>year).sort((a,b)=>a.year-b.year)[0];
+    panel(year+' 年',historyNote+sky+'<h3>演义 · 邻年纪事</h3><p>这一年没有单列的小说纪事。</p>'+[prev,next].filter(Boolean).map(eventRow).join(''));return;
   }
   const films=year===208?filmRow('letter')+filmRow('oldfriend'):year===219?filmRow('city'):'';
   const stops=life.filter(([y])=>y===year).length;
   const journey=lifeRows(y=>y===year);
   const related=sky+films+(stops>1?'<details class="yearRoute"><summary>刘备一生 · 本年 '+stops+' 站</summary>'+journey+'</details>':journey);
-  panel(year+' 年 · '+list.length+' 件纪事',related+(related?'<h3>本年纪事</h3>':'')+list.map(eventRow).join(''));
+  panel(year+' 年 · '+list.length+' 件纪事',historyNote+'<h3>演义 · 本年纪事</h3>'+related+list.map(eventRow).join(''));
 }
 function about(){
   const guide=off?'':'<p>在<b>山河地图</b>看各方势力怎样消长。想查一座城在原著中出现在哪几回，选中地点，再点顶部的<b>纸本地图</b>。切换时会保留年份和地点。</p>';
-  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看纪事。左右箭头及播放依次停靠 38 幅版图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点「选地」或按 G，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。势力示意沿用本站 CHGIS V5 郡级多边形资料（Harvard / Fudan，学术研究用途）。本版供本地研究与体验。</p>');
+  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看史事，在「编年表」按阶段跳转。彩色菱形为单独考订的地点，优先于底色。其余地点由色块推测。左右箭头及播放依次停靠 38 幅版图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点「选地」或按 G，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。编年提要与城池归属由《三国图志》团队考订。势力轮廓仅示大势。本版供本地研究与体验。</p>');
 }
 function forward(d){
   if(step===3&&d>0)return openFilm(story.id==='letter'?'oldfriend':'city');
@@ -568,11 +589,11 @@ function renderDuet(){
   for(const [id,y,label,field] of [['leftYear',compare,'左图','vs'],['rightYear',year,'右图','current']]){
     if(!$(field))$(id).innerHTML=chooser(y,label,field);
     $(field).value=y;
-    $(id).querySelector('small').textContent=(y!==snap(y).year?'沿用 ':'版图 ')+snap(y).year;
+    $(id).querySelector('small').textContent=(y!==snap(y).base?'沿用 ':'版图 ')+snap(y).base;
     $(field).onchange=e=>{stop();if(field==='vs'){compare=+e.target.value;save();render()}else change(+e.target.value)};
   }
   $('time').setAttribute('aria-label','调整右图年份');
-  $('time').setAttribute('aria-valuetext',year+' 年，版图 '+right.sample+' 年');
+  $('time').setAttribute('aria-valuetext',year+' 年，版图 '+right.base+' 年');
   track.style.setProperty('--left-pos',100*(compare-184)/96+'%');
   track.style.setProperty('--range-start',100*(info.start-184)/96+'%');
   track.style.setProperty('--range-length',100*(info.end-info.start)/96+'%');
@@ -594,7 +615,7 @@ function pairs(){
 }
 function chronicle(){
   const info=duet.read(lens,compare,year);
-  const {p,start,end,story,events:list,path,same,caution,next}=info;
+  const {p,start,end,story,events:list,path,same,winter,next}=info;
   const years=[...new Set([start,...path.slice(1).map(x=>x.sample),...list.map(e=>e.year),end])].sort((a,b)=>a-b);
   const passage=story?'<section class="duetRead"><small>演义对读　·　第 '+story.ref.split('.')[0]+' 回</small><h3>'+story.title+'</h3><button data-passage="'+Duet.readings.indexOf(story)+'">「'+text(cn(story.quote))+'」 ↗</button><p>'+story.note+'</p></section>':'';
   const rows=years.map(y=>{
@@ -602,23 +623,23 @@ function chronicle(){
     const tag=path.find(x=>x.sample===y);
     const notes=list.filter(e=>e.year===y);
     const index=y===start||y===end||tag;
-    return '<li><div><b>'+y+' 年</b>'+(index?'<span>'+(point.sample===y?'版图':'沿用 '+point.sample+' 年版图')+'　'+caption(point)+'</span>':'')+
+    return '<li><div><b>'+y+' 年</b>'+(index?'<span>'+(point.city?'城池考订':point.base===y?'版图':'沿用 '+point.base+' 年版图')+'　'+caption(point)+'</span>':'')+
       (y!==start&&y!==end?'<button data-until="'+y+'">对照此年 ↗</button>':'')+'</div>'+
       notes.map(e=>'<button data-event="'+e.id+'">'+e.title+' <span>›</span></button>').join('')+'</li>';
   }).join('');
   panel(p.name+' · '+(start===end?start:start+' — '+end),
-    (caution?'<div class="sampleWarning">219 年的荆州图上仍标刘备。《演义》本年纪事已写吕蒙入城。下一幅底图到 221 年才标孙氏。<button data-until="221">改看 '+start+' 与 221 年 →</button></div>':'')+
+    (winter?'<div class="sampleWarning">219 年取冬季，孙军已入公安、江陵。关羽北攻樊城发生在此前。</div>':'')+
     passage+'<h3>依年读图　·　'+list.length+' 件纪事</h3><p class="localNote">'+(compare>year?'右图在先，以下按时间从早到晚排列。':'')+
-    (same?'左右沿用同一幅版图。':'')+'列出两端与中间标注变化的底图。色块只表示采样时的图上分组，无法确定易手日期。纪事按本站演义系年。</p>'+
+    (same?'左右沿用同一幅版图。':'')+'列出两端与中间归属或称谓变化的年份。城池考订优先，其余依底色推测。纪事按本站演义系年。</p>'+
     '<ol class="yearList">'+rows+'</ol>'+
     (!list.length?'<p class="localNote">此时段未收录这里的独立纪事。</p>':'')+
-    (!caution&&next?row('data-until="'+next+'"','下一次变色','对照 '+start+' 与 '+next+' 年'):'')+
+    (next?row('data-until="'+next+'"','下一次变色','对照 '+start+' 与 '+next+' 年'):'')+
     row('data-visit="'+lens+'"','看四邻',p.name+' · '+year+' 年')+row('data-act="pairs"','六处选读','换一组对读'));
 }
 
 const actions={
   castShelf(){cast.shelf()},
-  pairs,chronicle,
+  pairs,chronicle,timeline,
   swap(){stop();[compare,year]=[year,compare];save(true);render()},
   recenter(){chart.locate(lens);$('map').scrollIntoView({block:'nearest'})},
   whole(){transition('world',{y:year});$('browse').focus({preventScroll:true})},
@@ -636,12 +657,12 @@ const actions={
   },
   changes(){
     const changes=chart.changes(),a=snap(compare),b=snap(year);
-    panel('左右图对照 · '+changes.length+' 地变色',
-      '<div class="compareHead"><div>左图 '+compare+' 年<small>版图 '+a.year+'</small></div><div>右图 '+year+' 年<small>版图 '+b.year+'</small></div></div>'+
+    panel('左右图对照 · '+changes.length+' 地归属变化',
+      '<div class="compareHead"><div>左图 '+compare+' 年<small>版图 '+a.base+'</small></div><div>右图 '+year+' 年<small>版图 '+b.base+'</small></div></div>'+
       row('data-act="chronicle"','正在看',places[lens].name+' · 逐年读')+
-      '<p class="localNote">按两幅底图的色块比较地点，边界附近可能有偏差。只列两图都有标注、势力分组不同的地点。国号变化另见逐年记录。</p>'+
+      '<p class="localNote">有城池考订的地点按当年归属比较，其余按底色推测。只列两图都有标注、势力分组不同的地点。国号变化另见逐年记录。</p>'+
       (changes.length?'<h3>点地名，回图上对照</h3>'+changes.map(x=>row('data-locate="'+x.id+'"',x.name,x.left+'　／　'+x.right)).join(''):
-      '<p>'+(a.year===b.year?'这两年沿用同一幅版图。':'两图均有标注的地点中，没有发现跨分组变化。')+'</p>')+
+      '<p>'+(a.base===b.base?'这两年沿用同一幅版图。':'两图均有标注的地点中，没有发现跨分组变化。')+'</p>')+
       row('data-act="pairs"','六处选读','换一组对读'));
   },
   pop(){

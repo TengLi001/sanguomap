@@ -210,7 +210,7 @@ let figFaction = null; // 当前人物列表的势力筛选
 /* ─────────── 势力版图 ─────────── */
 
 const TERR_COARSE = DATA.territory || { snapshots: [] }; // 手绘粗多边形（兜底，file:// 下也可用）
-let TERR_GIS = null; // data/territory_gis.json?v=e4399753cea8 —— CHGIS 真实边界（懒加载）
+let TERR_GIS = null; // data/territory_gis.json?v=c08f64c4994a —— 图志势力示意（懒加载）
 let terrRegionById = null; // GIS region id -> {f, rings:[[lng,lat]...]}
 let terrVisible = true; // 版图叠层开关（默认开）
 
@@ -222,8 +222,8 @@ const TERR_FACTIONS = Object.assign({}, FACTIONS, {
   lzn: { n: "益州刘氏", c: "#cfa15e" }, // 劉焉·劉璋
 });
 
-/* CHGIS 真实边界（约 38 个时点）；获取失败（如 file:// 直开）则用粗多边形 */
-fetch("data/territory_gis.json?v=e4399753cea8")
+/* 图志势力示意（约 38 个时点）；获取失败（如 file:// 直开）则用粗多边形 */
+fetch("data/territory_gis.json?v=c08f64c4994a")
   .then((r) =>
     r.ok ? r.json() : Promise.reject(new Error("http " + r.status)),
   )
@@ -234,7 +234,7 @@ fetch("data/territory_gis.json?v=e4399753cea8")
     refreshTerritory();
     refreshFactionKey();
     console.log(
-      `[三國沙盤] CHGIS 版圖就緒：${TERR_GIS.snapshots.length} 時點 / ${TERR_GIS.regions.length} 區域`,
+      `[三國沙盤] 勢力版圖就緒：${TERR_GIS.snapshots.length} 時點 / ${TERR_GIS.regions.length} 區域`,
     );
   })
   .catch(() =>
@@ -281,7 +281,7 @@ function refreshTerritory() {
       const tip =
         `<span class="loc-label">${fac.n} · ${want.year}年` +
         (i === 0 && want.note
-          ? `<br><small>${esc(want.note)}</small><br><small>疆域據 CHGIS 數字化，僅示意</small></span>`
+          ? `<br><small>${esc(want.note)}</small><br><small>勢力範圍僅示大勢</small></span>`
           : "</span>");
       const existing = territoryRegions.get(rid);
       if (existing) {

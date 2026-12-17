@@ -30,6 +30,43 @@
       lead:'晋兵进建业，吴臣劝孙皓效仿的，竟是十七年前的刘禅。',
       note:'当年成都的降书到了这里，成了吴臣劝降的先例。再往下读，王濬又怎样迎接孙皓？'}
   ];
+  // A place is narrower than a polygon. Inclusive year ranges describe the
+  // selected stage of a year. The same facts feed captions, markers and comparisons.
+  const rulings=[
+    ['xiapi',198,198,'wei','武帝纪·建安三年'],
+    ['xiapi',199,199,'shu','先主传·车胄'],
+    ['wancheng',199,199,'wei','武帝纪·建安四年十一月'],
+    ['hefei',200,220,'wei','刘馥传、张辽传；通鉴卷63、卷67'],
+    ['xinye',201,207,'guest','先主传·屯新野；刘表辖下驻地'],
+    ['xiangyang fancheng',190,207,'biao','通鉴卷59·刘表治襄阳；樊城按邻近防区推定'],
+    ['xiangyang fancheng',208,264,'wei','武帝纪、关羽传、曹仁传；按魏方守备阶段。陈邵短据襄阳未另拆年'],
+    ['xiangyang fancheng',265,280,'jin','晋书·武帝纪、羊祜传'],
+    ['jingzhou nanjun jiangling',208,208,'wei','周瑜传·曹仁留守'],
+    ['jingzhou nanjun jiangling',209,209,'wu','周瑜传·屯据江陵'],
+    ['jingzhou nanjun jiangling',210,218,'shu','鲁肃传、先主传；通鉴卷66、67'],
+    ['jingzhou nanjun jiangling gongan yidu',219,279,'wu','吕蒙传、陆逊传；通鉴卷68'],
+    ['changsha guiyang lingling wuling',208,214,'shu','先主传；通鉴卷65，赤壁后南徇'],
+    ['changsha guiyang',215,218,'wu','先主传·建安二十年'],
+    ['gongan',209,214,'shu','通鉴卷66·油口改公安，刘备驻营'],
+    ['lingling wuling gongan',215,218,'shu','先主传·建安二十年'],
+    ['shangyong',209,218,'shen','刘封传注引魏略·申氏地方势力，曾受曹操授职'],
+    ['shangyong',219,219,'shu','刘封传·申耽降'],
+    ['shangyong',220,226,'wei','刘封传、文帝纪；通鉴卷69'],
+    ['shangyong',227,227,'meng','通鉴卷70、71；孟达谋反，年际过渡'],
+    ['shangyong',228,262,'wei','通鉴卷71；司马懿破新城'],
+    ['zigui',221,221,'shu','先主传·军次秭归'],
+    ['yiling',221,221,'wu','先主传、陆逊传·次年春进至夷陵']
+  ];
+  function annualFrames(samples,annual){
+    return annual.map(([year])=>{
+      const base=samples.findLast(t=>t.year<=year);
+      const cities={};
+      for(const [ids,start,end,group] of rulings){
+        if(year>=start&&year<=end)for(const id of ids.split(' '))cities[id]=group;
+      }
+      return {...base,year,base:base.year,cities};
+    });
+  }
   function create(samples,local,owner){
     const first=samples[0].year,last=samples.at(-1).year;
     const byYear=Array.from({length:last-first+1},(_,i)=>samples.filter(s=>s.year<=i+first).at(-1));
@@ -37,7 +74,7 @@
     const labels=new Map();
     function point(id,t){
       const key=id+'-'+t.year;
-      if(!labels.has(key))labels.set(key,{sample:t.year,...owner(t,id)});
+      if(!labels.has(key))labels.set(key,{sample:t.year,base:t.base??t.year,...owner(t,id)});
       return labels.get(key);
     }
     function read(id,a,b){
@@ -53,20 +90,20 @@
       const next=samples.find(t=>t.year>end&&point(id,t).group!==path.at(-1).group);
       const story=readings.find(r=>r.id===id&&r.a===start&&r.b===end)||
         readings.find(r=>r.id===id&&events.some(e=>e.id===r.event)&&r.id!=='hanzhong');
-      const same=left.sample===right.sample;
-      const caution=id==='jingzhou'&&events.some(e=>e.id==='e258')&&end<=220;
+      const same=left.base===right.base;
+      const winter=['jingzhou','nanjun','jiangling','gongan'].includes(id)&&start<=219&&end>=219;
       let lead;
-      if(same)lead=a===b?'两侧选了同一年。拨动下方年尺，换一换右图。':
-        '两年沿用同一幅 '+left.sample+' 年版图。'+(events.length?'这段时间，此地仍有 '+events.length+' 件纪事可读。':'这段时间本站未收录此地纪事。');
-      else if(caution)lead='219 年图上仍标刘备，演义已写吕蒙入城。可对照 221 年图。';
+      if(same&&path.length===1)lead=a===b?'两侧选了同一年。拨动下方年尺，换一换右图。':
+        '两年沿用同一幅 '+left.base+' 年版图。'+(events.length?'这段时间，此地仍有 '+events.length+' 件纪事可读。':'这段时间本站未收录此地纪事。');
+      else if(winter)lead='219 年取冬季。关羽北攻樊城时，江陵还在刘备一方。吕蒙袭取公安、江陵后，两城转归孙权。';
       else if(story)lead=story.lead;
       else if(!left.group||!right.group)lead='有一侧缺少此地的色块记录。可另查这段时间的纪事。';
       else if(path.length>2)lead='中间还出现过「'+path[1].name+'」的标注。展开逐年看一看。';
       else if(events.length)lead=events[0].year+' 年，'+events[0].title+'。'+(events.length>1?'再读这段时间的另外 '+(events.length-1)+' 件纪事。':'');
       else lead=next?'下一次图上分组变化在 '+next.year+' 年。':'这段时间本站未收录此地纪事。试着点图上的另一座城。';
-      return {p,id,a,b,start,end,left,right,events,path,story,same,caution,lead,next:next?.year};
+      return {p,id,a,b,start,end,left,right,events,path,story,same,winter,lead,next:next?.year};
     }
     return {snap,read};
   }
-  return {create,readings};
+  return {create,readings,annualFrames,rulings};
 });
