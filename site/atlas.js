@@ -64,7 +64,7 @@ try{remembered=clamp(localStorage.getItem('atlas-life'),0,life.length-1)}catch{}
 if(off){$('brand').href='#cover=';$('brand').title='回到卷首'}
 const picture=id=>off?off.pics[id]:'images/'+(['city','camp','road','outside'].includes(id)?'jingzhou/':'atlas/')+id+'.webp';
 const itinerary=()=>mode==='river'?river:mode==='life'?life:null;
-let volume=-1,fromRun=null,returnPlace=null;
+let volume=-1,fromRun=null,fromChibi=null,returnPlace=null;
 function go(hash,replace=false,state=null){
   trail.savePosition();close(true);history[replace?'replaceState':'pushState'](state,'','#'+hash);parse();window.scrollTo(0,0);
 }
@@ -91,6 +91,7 @@ function parse(){
   const a=new URLSearchParams(location.hash.slice(1));
   returnLeaf=Leaf.check(a.get('leaf'),library.chapters)?a.get('leaf'):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
+  fromChibi=!off&&/^[0-8]b?$/.test(a.get('fromChibi'))?a.get('fromChibi'):null;
   year=clamp(a.get('world')||208,184,280);
   station=clamp(a.get('life'),0,life.length-1);
   story=null;
@@ -165,6 +166,7 @@ function routeHash(){
   if(mode==='world'&&port!==null)hash+='&port='+port;
   if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf;
   if(compare&&lens)hash+='&lens='+lens;
+  if(mode==='world'&&fromChibi!==null)hash+='&fromChibi='+fromChibi;
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
   if(mode==='world'&&!compare&&(focus?layer!=='near':layer!=='realm'))hash+='&layer='+layer;
   return hash;
@@ -184,6 +186,7 @@ function save(push=false){
 function transition(next,options={}){
   if(next==='quest')return go('quest=');
   trail.savePosition();close(true);stop();compare=0;focus=returnPlace=null;story=null;step=0;view=0;
+  if(next!=='world'||mode!=='world')fromChibi=null;
   fromRun=options.fromRun??(mode==='world'&&next==='world'?fromRun:null);
   port=next==='world'?(mode==='river'?String(station)+(byBook?'b':''):mode==='world'?port:null):null;
   byBook=false;
@@ -325,6 +328,13 @@ function render(full=false){
       (here?'<button class="fromWorld" data-visit="'+pt+'">'+here.name.split('（')[0]+'四邻 ↗</button>':'')+
       '<button data-act="timeline">编年表 ↗</button></div>'+
       (fromRun!==null?'<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>':related?'<button class="related" data-film="'+related+'">入画　·　'+(related==='letter'?'降书先到了哪里？':'荆州，谁的家？')+' ↗</button>':index>=0?'<button class="related" data-life="'+index+'">此时的刘备　↗</button>':'');
+  }
+  if(mode==='world'&&fromChibi!==null&&!compare){
+    const back=document.createElement('button');
+    back.className='related returnChibi';
+    back.textContent='← 回到赤壁九幕 · 第 '+(+fromChibi[0]+1)+' 幕';
+    back.onclick=()=>location.href='journey.html#step='+fromChibi[0]+(fromChibi.endsWith('b')?'&phase=before':'')+'&part=map';
+    intro.prepend(back);
   }
   const closeup=biog&&station>=5&&station<=10;
   chart.display(data,biog?(closeup?data.active:null):full?focus:undefined);

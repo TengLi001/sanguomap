@@ -51,3 +51,24 @@
 
 @media(max-width:760px){.route-heading h1{font-size:clamp(29px,8vw,40px)}}
 .map-connections{display:flex;gap:6px 22px;flex-wrap:wrap;margin:12px 24px 0;color:#eccb8e;font:13px/1.65 system-ui}
+
+/* Pin icon and label move as one. The small circle stays on the geographical position. */
+.scene-map{container-type:inline-size}
+.map-place .halo{fill:#0a2321aa;stroke:#eed293aa;stroke-width:1.5}
+.map-place .pin{stroke-width:2.5}
+.map-place:is(:focus-within,:hover) .halo{stroke:#ffe5a1;fill:#af522c;stroke-width:3}
+.map-place a:focus-visible rect{fill:#712f22;stroke:#f5d293;stroke-width:3}
+.map-place a:focus{outline:none}
+.map-place a rect{stroke-width:1.3}
+.map-place .place-name{font-size:24px;transform:none}
+.map-place .place-state{font:15px/1.4 "Songti SC",serif}
+.relation-line{filter:drop-shadow(0 1px 2px #082c3d)}
+#journey[data-map-phase=before] :is(.map-arrows,.map-connections){display:none}
+@container(max-width:490px){
+ .map-place .place-state{display:none}
+ .map-place .place-name{font-size:28px;transform:translate(3px,13px)}
+ .map-place .place-ink{transform:translateY(10px)}
+ .map-actors{display:grid;gap:6px;margin:12px 20px 14px;font:14px/1.65 "Songti SC",serif}
+ .map-actors div{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:9px}
+ .map-actors dd{margin:0}
+}

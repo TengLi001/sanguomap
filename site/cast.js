@@ -14,7 +14,7 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
       params.delete('find');
     }
     const route=params.toString();
-    if(route.length>500||!/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(route))return '';
+    if(route.length>500||!/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|fromChibi|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(route))return '';
     return route+(q===null?'':'&find='+encodeURIComponent(q));
   }
   function route(s,from){

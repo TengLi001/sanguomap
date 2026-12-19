@@ -3,6 +3,7 @@
   const p = new URLSearchParams((window.AtlasNavigation?.initialHash || location.hash).slice(1));
   const step = Number(p.get('js'));
   const hasJourney = p.get('j') === 'chibi' && p.has('js') && Number.isInteger(step) && step >= 0 && step <= 8;
+  const before=hasJourney&&p.get('jp')==='before';
   const hasLetter = p.get('j') === 'jingzhou' && /^[0-4]$/.test(p.get('js'));
   const atlasMode=p.get('j');
   const atlasLimit={quest:2,world:280,life:16,river:5,letter:3,oldfriend:3};
@@ -23,6 +24,7 @@
   const fromReflection = q.get('from') === 'reflection' && q.get('game') === 'letter';
   if (!hasJourney && !hasLetter && !fromReflection && !hasAtlas) return;
   if (hasJourney || hasLetter || hasAtlas) window.AtlasJourneyReturn = { writeHash(params) { params.set('j',p.get('j')); params.set('js',String(step)); if(at)params.set('ja',at.id);
+    if(before)params.set('jp','before');
     if(readingOrder)params.set('jo','book');
     if(home||hasRiddle||hasVisits||hasPerson)params.set('jp',person);
     if(vs){params.set('jv',String(vs));if(lens)params.set('jc',lens.id)}
@@ -50,7 +52,7 @@
         a.textContent = '← 回到《荆州，谁的家？》';
         return a;
       }
-      a.href = fromReflection ? 'games/letter/?resume=1' : 'journey.html#step=' + step;
+      a.href = fromReflection ? 'games/letter/?resume=1' : 'journey.html#step=' + step+(before?'&phase=before':'');
       a.textContent = fromReflection ? '← 返回《一封军报》' : `← 回到赤壁九幕 · 第 ${step + 1} 幕`;
       return a;
     };
