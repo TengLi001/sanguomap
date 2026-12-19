@@ -1191,7 +1191,7 @@ function endRoom(keepRoute=false){
 function book(ref,highlight,readOn=false,offset){
   if(!Leaf.check(ref,library.chapters))return;
   const current=itinerary()?itinerary()[station].slice(4):story?story.steps[step].slice(3,5):null;
-  const plate=!drawer.open&&riverReading();
+  const plate=drawer.open?null:riverReading();
   const quote=highlight||(plate?.active.ref===ref?plate.line:null)||(!readOn&&current?.[0]===ref?current[1]:null);
   let back=mode==='quest'?'&j=quest&js='+volume:'&j='+(story?.id||mode)+'&js='+(story?step:itinerary()?station:year);
   if(mode==='river'&&byBook)back+='&jo=book';
