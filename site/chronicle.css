@@ -82,3 +82,52 @@
   #courseKey{top:3px;left:6px;transform:none;font-size:11px;border:none;padding:2px 5px}
   .courseSpan.water{stroke-width:2}
 }
+
+/* A question and two readings, set in the existing night sky. */
+.starCopy.twoVoices{padding-block:clamp(12px,4svh,38px)}
+.twoVoices h2{font-size:clamp(30px,3.15vw,58px);letter-spacing:.045em;line-height:1.35;text-wrap:balance}
+.twoVoices .starDate{letter-spacing:.04em;font-size:clamp(14px,1.2vw,20px)}
+.voiceNames{display:flex;gap:15px;align-items:center}
+.voiceNames i{font:18px Georgia;color:#9fbaae}
+.voiceNames [data-voice-pick]{border-bottom:1px solid #dcd9c333;min-width:4.2em;font-size:clamp(18px,1.5vw,28px);min-height:42px;color:#c1d3d8;letter-spacing:.15em}
+.voiceNames [aria-pressed=true]{color:var(--lit);border-color:currentColor;background:linear-gradient(transparent 20%,#ffe3a210)}
+.starCopy .voiceQuote{display:block;padding:16px 0 10px;color:#ffe1a8;letter-spacing:.04em;line-height:1.75;font-size:clamp(17px,1.6vw,26px);text-align:left;text-indent:-.48em}
+.twoVoices .starActions{gap:6px 17px;margin-top:14px}
+@media(max-width:980px){
+ .twoVoices .starDate{font-size:14px}
+ .twoVoices h2{font-size:28px}
+ .twoVoices .starActions{font-size:14px;gap:6px 12px}
+ .twoVoices .voiceQuote{padding-block:10px 6px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .starCopy.twoVoices{padding-block:9px 12px}
+ .twoVoices h2{font-size:clamp(23px,6.6vw,31px);margin:4px 0 2px}
+ .twoVoices .starActions{margin-top:6px}
+ .starCopy.twoVoices+.starMap{min-height:clamp(210px,33svh,390px)}
+ .voiceNames{gap:11px}
+ .twoVoices .starDate{letter-spacing:.01em}
+ .twoVoices .voiceQuote{font-size:17px;padding-block:7px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .twoVoices .starDate{font-size:13px}
+ .twoVoices h2{font-size:23px}
+ .voiceNames [data-voice-pick]{min-height:32px;font-size:16px}
+ .twoVoices .voiceQuote{font-size:15px;padding-block:4px}
+ .twoVoices .starActions{font-size:13px;margin-top:2px}
+}
+.courseLinks{display:flex;align-items:center;gap:inherit}
+.courseLinks button{min-height:38px}
+.readingCourse .actions [data-voices]{order:3;flex-basis:100%;margin-top:10px;font-size:16px;color:#ebd4a6}
+@media(max-width:830px){
+  .readingCourse .actions [data-voices]{order:0;flex-basis:auto;min-height:44px;margin:0;font-size:15px}
+  .courseLinks{gap:19px}
+}
+@media(max-width:600px){
+  .courseNext[data-voices] span{display:none}
+  .courseNext[data-voices] small{border:0;padding:0;color:inherit;font-size:inherit}
+  .courseNext[data-voices] small:after{content:"　↗"}
+}
+@media(max-width:360px){
+  .readingCourse .actions [data-voices]{font-size:14px}
+  .courseNext[data-voices] small:after{content:" ↗"}
+}

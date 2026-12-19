@@ -43,8 +43,10 @@ window.StarView=function({events,picture,load,text,go}){
     const via=params.get('via');
     const backToPaper=!push&&['library','paper','reader'].includes(via);
     const fromHome=!push&&params.get('via')==='home';
-    const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
-    let focus=filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
+    const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|voices|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
+    const route=push?state.route:params;
+    let voice=!filter&&!volume&&ChronicleVoices.read(route?.get('voices'),model,scene);
+    let focus=voice?.id||filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
     let timer=0,version=0;
     const modal=document.createElement('dialog');
     modal.className='starBook';modal.setAttribute('aria-label','英雄如星');
@@ -91,7 +93,7 @@ window.StarView=function({events,picture,load,text,go}){
     }
     const context=push?{event:button?.dataset.origin,q:document.querySelector('#query')?.value}:history.state?.starContext;
     function save(initial=false){
-      const url=(base?base+'&':'#')+'stars='+scene.id+(filter?'&follow='+filter:'')+(volume?'&volume='+volume.id:'')+sky.route()+circle.route()+journey.route();
+      const url=(base?base+'&':'#')+'stars='+scene.id+(voice?'&voices='+voice.value:'')+(filter?'&follow='+filter:'')+(volume?'&volume='+volume.id:'')+sky.route()+circle.route()+journey.route();
       history[initial?'pushState':'replaceState']({...history.state,starContext:context,starsParent:initial?base:history.state?.starsParent},'',url);
     }
     function stop(){
@@ -134,6 +136,26 @@ window.StarView=function({events,picture,load,text,go}){
       const a=2*Math.PI*i/n;
       return [50+36*Math.sin(a),46-35*Math.cos(a)];
     }
+    function chooseVoice(value){
+      const next=ChronicleVoices.read(value,model);
+      if(!next)return;
+      stop();closePanel();
+      voice=next;scene=voice.scene;focus=voice.id;filter='';volume=null;
+      paint();save();
+      get('[data-voice-pick][aria-pressed=true]').focus({preventScroll:true});
+    }
+    function reading(){
+      const {pair,index,name,note,group}=voice;
+      const place=group.place||kinds[group.kind];
+      const date=scene.recalled?'旧事 · 未系年':scene.year+' 年';
+      return '<div class="starDate">演义 · '+date+'<span>'+text(place)+'</span></div>'+
+        '<h2>'+text(pair.title)+'</h2><div class="voiceNames" role="group" aria-label="从谁读起">'+
+        pair.sides.map(([,who],i)=>'<button data-voice-pick="'+pair.key+'-'+i+'" aria-pressed="'+(i===index)+'">'+text(who)+'</button>').join('<i aria-hidden="true">⇄</i>')+'</div>'+
+        '<button data-voice-proof class="voiceQuote">「'+text(group.quote)+'」</button><p>'+text(note)+'</p>'+
+        '<div class="starActions"><button data-voice-proof>第 '+group.ref.split('.')[0]+' 回 · 查原段 ↗</button>'+
+        '<button data-id="'+voice.id+'">'+text(name)+'的往事</button>'+
+        '<button data-jump="'+scene.id+'">看整幕</button></div>';
+    }
     function paint(){
       if(plate!==scene.art){
         plate=scene.art;
@@ -151,8 +173,11 @@ window.StarView=function({events,picture,load,text,go}){
       get('[data-volume]').title=volume?.title||'选择主题卷';
       get('[data-people]').textContent=(filter?'跟随'+name(filter):'群星 · '+model.people.size+' 人')+' ⌄';
       const pairing=model.pairs.findIndex(pair=>pair.panes.some(p=>p.scene===scene));
-      get('.starCopy').innerHTML='<div class="starDate"><b>'+scene.year+'</b> 年<span>'+text(location)+'</span></div><h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p>'+
+      const pairValue=!filter&&!volume&&ChronicleVoices.byScene.get(scene.id);
+      get('.starCopy').classList.toggle('twoVoices',!!voice);
+      get('.starCopy').innerHTML=voice?reading():'<div class="starDate"><b>'+scene.year+'</b> 年<span>'+text(location)+'</span></div><h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p>'+
         '<div class="starActions"><button data-proof="'+scene.groups.indexOf(selected)+'">第 '+ref[0]+' 回 · 读原段 ↗</button>'+
+        (pairValue?'<button data-voice-pick="'+pairValue+'">换个角度读</button>':'')+
         (pairing>=0?'<button data-pair="'+pairing+'">两段对读</button>':'')+
         (scene.groups.length>1?'<button data-members>逐人查证</button>':'')+
         (scene.groups.some(g=>g.kind==='echo')?'<button data-jump="'+model.scenes[0].id+'">回到'+text(model.scenes[0].title)+'</button>':'')+'</div>';
@@ -163,7 +188,7 @@ window.StarView=function({events,picture,load,text,go}){
         const [x,y]=coords.get(id),g=scene.roles.get(id),p=person(id);
         const desc=g.kind==='meet'?'':g.kind==='solo'?g.place.split(' · ')[0]:kinds[g.kind];
         const status=['death','meet','solo'].includes(g.kind)?'':' data-quiet';
-        return '<button class="starDot" data-id="'+id+'" aria-label="'+text(p.name+' · '+(desc||kinds[g.kind]))+'" aria-pressed="'+(id===filter)+'" data-kind="'+g.kind+'"'+status+' style="left:'+x+'%;top:'+y+'%;--light:'+p.color+'"><i></i><b>'+text(p.name)+(desc?'<small>'+text(desc)+'</small>':'')+'</b></button>';
+        return '<button class="starDot" data-id="'+id+'" aria-label="'+text(p.name+' · '+(desc||kinds[g.kind]))+'" aria-pressed="'+(id===(voice?.id||filter))+'" data-kind="'+g.kind+'"'+status+' style="left:'+x+'%;top:'+y+'%;--light:'+p.color+'"><i></i><b>'+text(p.name)+(desc?'<small>'+text(desc)+'</small>':'')+'</b></button>';
       }).join('');
       if(animate){
         // Continue a returning star from its last screen position. New names rise in.
@@ -177,20 +202,21 @@ window.StarView=function({events,picture,load,text,go}){
       }
       get('.starHelp').innerHTML=scene.roles.size>ids.length?'<button data-members>本幕共 '+scene.roles.size+' 人 · 查看全部 ↗</button>':edges.length?'点星读人　·　点线读相聚的原段':scene.groups.some(g=>g.kind==='echo')?'空心星为回望，未在此处相聚':scene.roles.size>1?'点星查出处　·　此幕不作同场连线':'点星回看此人往事';
       slider.max=all.length-1;slider.value=i;slider.disabled=all.length===1;
-      slider.setAttribute('aria-valuetext',scene.year+' 年 '+scene.title);
+      slider.setAttribute('aria-valuetext',(scene.recalled?'旧事':scene.year+' 年')+' '+scene.title);
       const pct=j=>j/Math.max(1,all.length-1)*100+'%';
       get('.starRail').style.setProperty('--played',pct(i));
       // Limit visual ticks only. Keyboard, range and list still reach every entry.
       const stride=Math.max(1,Math.ceil(all.length/22));
       get('.starTicks').innerHTML=all.map((s,j)=>j===i||j===all.length-1||j%stride===0?
         '<i class="'+(i===j?'on':'')+'" style="left:'+pct(j)+'"></i>':'').join('');
-      get('.starScale').innerHTML='<span>'+all[0].year+'</span><span>'+scene.year+' 年 · '+text(scene.title)+'</span><span>'+all.at(-1).year+'</span>';
+      get('.starScale').innerHTML='<span>'+all[0].year+'</span><span>'+(scene.recalled?'旧事':scene.year+' 年')+' · '+text(scene.title)+'</span><span>'+all.at(-1).year+'</span>';
       get('.starCount').textContent=(volume?volume.title+'　':'')+number(i+1)+' / '+number(all.length);
       get('[data-prev]').disabled=i===0;get('[data-next]').disabled=i===all.length-1;
       run.hidden=motion.matches||all.length===1;
     }
     function jump(s,auto=false){
       if(!auto)stop();
+      voice=null;
       closePanel();if(sky.state){sky.hide();get('[data-sky]').textContent='纵览群星'}scene=s;
       if(!s.roles.has(filter))filter='';
       if(!volume?.items.includes(s))volume=null;
@@ -360,7 +386,15 @@ window.StarView=function({events,picture,load,text,go}){
       if('follow'in d)return follow(d.follow);
       if('pair'in d)return compare(+d.pair);
       if('proof'in d)return proof(scene.groups[d.proof]);
-      if(d.id)return profile(d.id);
+      if(d.voicePick)return chooseVoice(d.voicePick);
+      if('voiceProof'in d&&voice)return proof(voice.group,scene,voice.name+' · 演义选读');
+      if(d.id){
+        if(voice&&d.id!==voice.id){
+          const i=voice.pair.sides.findIndex(([src,who])=>src===scene.id&&who===name(d.id));
+          if(i>=0)return chooseVoice(voice.pair.key+'-'+i);
+        }
+        return profile(d.id);
+      }
       if(d.jump)return jump(model.byId.get(d.jump));
       if('dismiss'in d||el.classList.contains('starClose'))closePanel();
     };
@@ -409,7 +443,6 @@ window.StarView=function({events,picture,load,text,go}){
     if(push)save(true);
     paint();modal.showModal();
     const disconnect=StarSky(get('.starNight'));
-    const route=push?state.route:params;
     // Keep paired reading and off-stage mentions at their source. A single
     // portrait may enter its own journey only at an attested appearance.
     if(push&&!state.origin&&!state.partner&&who&&scene.event===state.e.id&&scene.roles.get(who)?.place){

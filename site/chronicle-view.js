@@ -68,13 +68,15 @@
       track.querySelector('[data-act=next]').disabled=!next;
       track.querySelector('.compareBtn span').textContent=number(t.page+1)+' / '+steps.length;
       track.querySelectorAll('[data-turn]').forEach((b,i)=>b.setAttribute('aria-current',i===t.i?'step':'false'));
+      const pair=ChronicleVoices.byPage.get(t.key);
+      const reading=pair?'<button class="courseNext" data-voices="'+t.key+'"><small>演义 · '+pair.names+'</small><span>'+pair.title+' ↗</span></button>':'';
       const main=next?'<button class="primary" data-act="next">下一页　→</button>':'<button class="primary" data-turn="'+steps[0].key+'">回到开篇　↺</button>';
       intro.innerHTML='<div class="courseTop"><button data-act="chapters">天下大势　卷'+numerals[t.i]+' · '+t.title+'　⌄</button>'+
         '<button data-act="freeMap">自由看图</button></div>'+
         '<div class="meta"><i></i>公元 <b>'+t.year+'</b> 年</div><h1 tabindex="-1">'+t.heading+'</h1>'+
         '<p>'+t.body+'</p>'+
-        '<div class="actions">'+main+'<button data-act="sources">据何而说？</button><button data-act="events">本年纪事</button></div>'+
-        (next?'<button class="courseNext" data-turn="'+next.key+'"><small>'+(next.number===t.number?'接着看':'下一章')+
+        '<div class="actions">'+main+reading+'<span class="courseLinks"><button data-act="sources">据何而说？</button><button data-act="events">本年纪事</button></span></div>'+
+        (reading&&next?'':next?'<button class="courseNext" data-turn="'+next.key+'"><small>'+(next.number===t.number?'接着看':'下一章')+
           '</small><span>'+(next.number===t.number?next.heading:next.question)+'</span></button>':
           '<button class="courseNext" data-full data-ref="120.47">读《三国演义》末诗　↗</button>');
     }

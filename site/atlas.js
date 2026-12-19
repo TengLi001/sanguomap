@@ -141,7 +141,9 @@ function parse(){
     const q=ctx?.q||a.get('find');
     if(q&&!drawer.open)search(q.slice(0,80),false);
     if(ctx?.event&&!a.has('open')&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
-    cast.stars.fromAtlas(intro.querySelector('[data-starscene],[data-act=events]'),a.get('stars'),mode==='life'?'行迹':'地图',{push:false});
+    const origin=drawer.open?drawer:intro;
+    cast.stars.fromAtlas(origin.querySelector('[data-voices],[data-starscene],[data-act=events]'),a.get('stars'),
+      mode==='life'?'行迹':drawer.open?'纪事':turn?'大势':'地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
   if(!drawer.open&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
@@ -868,7 +870,9 @@ function nearby(){
 
   const list=records(year);
   const stars=cast.stars.match({year});
-  const sky=stars?row('data-starscene="'+stars.id+'"','英雄如星','看 '+year+' 年的群星'):'';
+  const pair=ChronicleVoices.yearly(course,year,turn);
+  const sky=(pair?row('data-voices="'+pair.key+'"','对读',pair.names+' · '+pair.title):'')+
+    (stars?row('data-starscene="'+stars.id+'"','英雄如星','看 '+year+' 年的群星'):'');
   if(!list.length){
     const prev=events.filter(e=>e.year<year).sort((a,b)=>b.year-a.year)[0],next=events.filter(e=>e.year>year).sort((a,b)=>a.year-b.year)[0];
     panel(year+' 年',historyNote+sky+'<h3>演义 · 邻年纪事</h3><p>这一年没有单列的小说纪事。</p>'+[prev,next].filter(Boolean).map(eventRow).join(''));return;
@@ -1060,6 +1064,13 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.turn)return openTurn(d.turn);
+  if(d.voices){
+    const item=ChronicleVoices.byPage.get(d.voices);
+    if(!item)return;
+    trail.savePosition();stop();
+    const route=new URLSearchParams({stars:item.sides[0][0],voices:item.key+'-0'});
+    return cast.stars.fromAtlas(b,route.get('stars'),drawer.open?'纪事':'大势',{route});
+  }
   if(turn&&b.closest('#intro')&&d.act==='next'){
     stop();advance(1);
     if($('map').getBoundingClientRect().top<0)window.scrollTo(0,0);
