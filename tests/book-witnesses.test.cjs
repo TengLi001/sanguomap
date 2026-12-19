@@ -147,3 +147,32 @@ test('每个原著入口都按同场、同幕不同组、同段和同篇分读�
   }
   assert(count>=9511&&reads>=812&&located>300&&parallel.size>=11);
 });
+test('两人合读区分正在读的段落和同篇选幕，并核对两个人各自的引句',()=>{
+  let meet=0,apart=0,nearby=0,exact=0;
+  for(const part of book.byId.values()){
+    const names=Object.keys(part.proofs).map(id=>model.people.get(id).name);
+    for(const [i,a] of names.entries())for(const b of names.slice(i+1)){
+      const s=book.both(a,b,part.id,208,null);
+      if(!s)continue;
+      s.period=cal.resolve(s);
+      const pair=book.pairStage(s);
+      if(!pair)continue;
+      const {groups}=pair;
+      assert.equal(s.scene.year,s.period.year);
+      assert.equal(pair.exact,groups.every((g,i)=>g.ref===s.spans[i].ref));
+      for(const [j,g] of groups.entries()){
+        const role=model.byName.get(s.names[j]),q=s.scene.roles.get(role);
+        assert.equal(g.g,q);
+        assert(g.at.physical&&!g.at.reported);
+        const [n,start,len]=part.proofs[role][s.scene.id];
+        assert.equal(g.ref,part.ch+'.'+n);
+        assert.equal(q.quote,library.get(part.ch).paragraphs[n-1].text.slice(start,start+len));
+      }
+      if(pair.meet){assert.equal(groups[0],groups[1]);assert.equal(groups[0].g.kind,'meet');meet++}
+      else{assert.notEqual(groups[0],groups[1]);apart++}
+      if(pair.exact)exact++;else nearby++;
+      assert.equal(book.pairStage({...s,period:{year:s.period.year+1}}),null);
+    }
+  }
+  assert(meet>=410&&apart>=16&&nearby>=180&&exact>=240,[meet,apart,nearby,exact].join(' / '));
+});

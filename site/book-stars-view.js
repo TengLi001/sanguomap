@@ -86,7 +86,21 @@
     function labelFor(n,span){
       return span.speaker?'据导读，「'+n.at(-1)+'曰」指'+n:n;
     }
-    function both(s,origin){
+    function pairNote(s,plate){
+      const {pairStage:stage,witnesses:w,geography:g,names}=s;
+      if(plate)return copy(plate.item.summary);
+      const place=g.page?'图中段号标出原句提到的地名。'+(g.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':''):'';
+      if(stage){
+        const [a,b]=stage.groups;
+        const at=q=>q.g.place?.includes('据纪事')?'':q.g.place;
+        const where=w?.city.name||at(a);
+        const line=stage.meet?'第 '+a.n+' 段'+(where?'在'+where:'')+'同场。':
+          [a,b].map((q,i)=>names[i]+'在第 '+q.n+' 段'+(at(q)?'（'+at(q)+'）':'')).join('，')+'，分属两组引文。';
+        return copy((stage.exact?'':'另看同篇，')+line)+(place|| (w?'点图中人名读原句。':''));
+      }
+      return (place||'图上标出导读涉及的地点。')+'提及未必同场。';
+    }
+    function both(s,origin,plate){
       const {part,names,spans,count}=s;
       const title=names.map(n=>'<button data-book-peer="'+n+'" aria-label="留在这一篇，单读'+n+'">'+n+'</button>').join('<small>与</small>');
       const branch=s.branch?'<button class="nameBranch" data-act="bookNames">'+s.branch.label+' · 同名分读 ⌄</button>':'';
@@ -98,21 +112,20 @@
       const refs=count?'<button data-refs="'+references.token(names)+'">姓名同段 '+count+' 处　⌄</button>':'';
       const together=s.shared?(spans.some(p=>p.verified||p.speaker)?'同段选读':'同段提及'):
         s.common?'分读两段。<button data-twin="'+names.join('.')+'" data-twin-part="'+part.id+'" data-twin-ref="'+s.common+'">'+(s.inferred?'据导读，':'')+'合读第 '+s.common.split('.')[1]+' 段 ↗</button>':'同篇不同段';
-      const to=s.mapPair;
-      const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+to.point.key+'">'+
-        to.point.year+' 年 · '+PairReading.labels[to.point.kind]+' ↗</button>';
-      const w=s.witnesses;
-      const guidance=s.geography.page?'点段号查原句。'+(s.geography.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':'')+'提及未必同场。':
-        w?'第 '+w.n+' 段在'+w.city.name+'同场。点图中人名读原句。':'图上标出导读涉及的地点。提及未必同场。';
+      const to=s.mapPair,p=to?.point;
+      const here=p?.scene&&p.scene===s.scene&&p.year===s.period.year;
+      const caption=here?'两人年表 · '+to.items.length+' 处':p?'另读 '+p.year+' 年 · '+(p.actor?'同年史事':copy(p.title)):'';
+      const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+p.key+'">'+caption+' ↗</button>';
+      const guidance=pairNote(s,plate);
       intro.innerHTML=lead(s,origin)+
         '<h1 class="actorHeading pairNames" tabindex="-1">'+title+'</h1>'+branch+
         '<h2 class="bookHeading">'+copy(part.title)+'</h2>'+marks+
-        '<p class="anchorNote">'+together+'。'+guidance+'</p>'+
+        '<p class="anchorNote">'+(s.pairStage?.exact&&(s.shared||!s.common)?'':together+'。')+guidance+'</p>'+
         '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
     }
     function draw(s,origin,plate){
-      if(s.partner)return both(s,origin);
+      if(s.partner){host.replaceChildren();return both(s,origin,plate)}
       const {name,part,span,land,scene,who}=s;
       host.hidden=land;
       const others=land?book().peers(s):[],same=others.filter(p=>p.same);

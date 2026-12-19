@@ -325,6 +325,15 @@
       if(!main?.people.some(p=>p.role===who))return null;
       return {scene,groups,main};
     }
+    // A verified scene in the same guide can be several paragraphs away.
+    // Keep its references separate from the two passages currently on screen.
+    function pairStage(s,stage=staging(s)){
+      if(!stage||!s.partner||s.names?.length!==2||s.spans?.length!==2)return null;
+      const groups=s.names.map(n=>stage.groups.find(g=>g.people.some(p=>p.name===n)));
+      if(!groups.every(Boolean))return null;
+      const meet=groups[0]===groups[1]&&groups[0].g.kind==='meet';
+      return {groups,meet,exact:groups.every((g,i)=>g.ref===s.spans[i].ref)};
+    }
     function witnesses(s,stage=staging(s)){
       if(!stage)return null;
       const {scene,main:{at,people,n,ref}}=stage;
@@ -351,7 +360,7 @@
       const state=s.geography;
       return base(s)+(s.brief?'&brief=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,readingList,choose,both,sample,address,nearest,listed,atLine,readable,literalPeers,peers,staging,sky,witnesses};
+    return {byId,byName,byChapter,readingList,choose,both,sample,address,nearest,listed,atLine,readable,literalPeers,peers,staging,pairStage,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
@@ -389,7 +398,7 @@
     // At most four marks go into a portable reader citation.
     const size=4-spans.length;
     const max=Math.ceil(mentions.length/size);
-    const initial=s.partner&&max?1:0;
+    const initial=s.partner&&max&&!s.preferSetting?1:0;
     const page=/^(?:0|[1-9]\d?)$/.test(request)&&+request<=max?+request:initial;
     const visible=page?mentions.slice((page-1)*size,page*size):[];
     return {page,max,initial,mentions,visible};

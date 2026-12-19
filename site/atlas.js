@@ -81,6 +81,8 @@ function alignReading(s,choice){
   s.witnesses=byAuthor().witnesses(s,s.staging);
   year=s.period.year;
   if(s.partner){
+    s.pairStage=byAuthor().pairStage(s,s.staging);
+    s.preferSetting=!!(s.pairStage?.exact&&(s.witnesses||riverReading({...s,geography:null})));
     const pair=pairIndex().choose(s.names,year,s.scene?.id);
     s.mapPair=pair||pairIndex().choose(s.names,year);
   }
@@ -1199,7 +1201,7 @@ function book(ref,highlight,readOn=false,offset){
   if(!Leaf.check(ref,library.chapters))return;
   const current=itinerary()?itinerary()[station].slice(4):story?story.steps[step].slice(3,5):null;
   const plate=drawer.open?null:riverReading();
-  const quote=highlight||(plate?.active.ref===ref?plate.line:null)||(!readOn&&current?.[0]===ref?current[1]:null);
+  const quote=highlight||(!hero?.partner&&plate?.active.ref===ref?plate.line:null)||(!readOn&&current?.[0]===ref?current[1]:null);
   let back=mode==='quest'?'&j=quest&js='+volume:'&j='+(story?.id||mode)+'&js='+(story?step:itinerary()?station:year);
   if(mode==='river'&&byBook)back+='&jo=book';
   if(mode==='riddle')back='&j=riddle&js=0&jp='+riddle.code();
@@ -1572,11 +1574,13 @@ document.addEventListener('click',e=>{
     const next=plate?.item.roles.find(r=>r.id===d.plateRole);
     if(!next)return;
     stop();
+    if(plate.readers?.includes(next))return book(next.ref);
     if(next===plate.active)return book(next.ref,plate.line);
     if(hero){
       const s=byAuthor().choose(next.name,hero.part.id,hero.year,true,next.ref,null,null,plate.item.id);
       if(!s)return;
       s.geography=BookStars.geography(s,0);
+      if(hero.partner)return go(readingAddress(s),false,{heroFrom:hero.names.join('与')+' · 合读'});
       hero=s;alignReading(hero);
     }else moment=thread().moment(plate.item.id,next.id);
     save();render();

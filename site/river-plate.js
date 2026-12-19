@@ -35,9 +35,11 @@
     const scene=hero?.staging?.scene||moment?.scene;
     const item=plates[scene?.id];
     if(!item||item.year!==scene.year||scene.recalled)return null;
-    if(hero&&(!hero.land||hero.partner||hero.geography?.page||hero.part.id!==item.part||hero.period.year!==item.year))return null;
+    if(hero&&(!hero.land||hero.geography?.page||hero.part.id!==item.part||hero.period.year!==item.year))return null;
     const active=item.roles.find(r=>r.id===(hero?.who||moment?.who));
     if(!active||hero&&hero.span.ref!==active.ref)return null;
+    const readers=hero?.partner?hero.names?.map((n,i)=>item.roles.find(r=>r.name===n&&hero.spans?.[i]?.ref===r.ref)):null;
+    if(hero?.partner&&(!hero.pairStage?.exact||readers?.length!==2||readers[0]!==active||readers[1]?.name!==hero.partner))return null;
     for(const r of item.roles){
       const g=scene.roles.get(r.id);
       if(g?.ref!==r.ref||!['solo','meet'].includes(g.kind)||r.line&&!g.quote.includes(r.line))return null;
@@ -50,7 +52,7 @@
       p.scene===scene&&p.id===active.id&&p.ref===active.ref);
     const line=active.line||pane?.quote;
     if(!line)return null;
-    return {item,active,line,note:speaker?.[3]||active.note};
+    return {item,active,readers,line,note:speaker?.[3]||active.note};
   }
   function map(view,places){
     if(!view)return null;
@@ -95,7 +97,7 @@
       if(host.firstChild){host.replaceChildren();delete host.dataset.plate}
       return;
     }
-    const {item,active}=view;
+    const {item,active,readers}=view;
     if(host.dataset.plate!==item.id){
       host.dataset.plate=item.id;
       host.setAttribute('aria-label',item.summary);
@@ -108,7 +110,7 @@
     }
     const svg=host.querySelector('svg');
     for(const r of item.roles){
-      const el=host.querySelector('[data-plate-role="'+r.id+'"]'),here=r===active;
+      const el=host.querySelector('[data-plate-role="'+r.id+'"]'),here=readers?readers.includes(r):r===active;
       el.setAttribute('aria-current',String(here));
       el.setAttribute('aria-label',(here?'读原句':'换到')+' · '+r.name+' · '+r.at+' · 第 '+r.ref.split('.')[1]+' 段');
     }

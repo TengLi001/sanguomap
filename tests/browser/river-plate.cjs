@@ -136,6 +136,39 @@ async function inspect(b,width,height,offline=false){
       await plate(fog,fog.roles[2]);
       assert.equal(p.url(),end);
     }
+    // The boat game hands off to a two-person reading. A different
+    // viewpoint must still let the reader recover both original marks.
+    await go('hero=诸葛亮&with=鲁肃&part='+fog.part);
+    await plate(fog,fog.roles[0]);
+    assert.equal(await p.locator('#riverPlate [aria-current=true]').count(),2);
+    assert.match(await p.locator('#intro .anchorNote').innerText(),/同舟/);
+    assert.doesNotMatch(await p.locator('#intro .anchorNote').innerText(),/提及未必/);
+    const both=p.url();
+    await click('[data-plate-role=su]');
+    for(const repeat of [false,true]){
+      if(repeat)await p.reload();
+      await p.waitForSelector('#chapter mark');
+      assert.deepEqual(await p.locator('#chapter mark').allTextContents(),['孔明','魯肅']);
+    }
+    await click('#drawer [data-act=close]');await plate(fog,fog.roles[0]);
+    await click('[data-plate-role=cao]');await plate(fog,fog.roles[2]);
+    assert.equal(query().get('within'),'46.9');
+    await click('[data-hero-back]');await plate(fog,fog.roles[1]);
+    assert.equal(p.url(),both);
+    await go('hero=鲁肃&with=曹操&part='+fog.part);
+    await p.locator('#intro .anchorNote').filter({hasText:'曹营'}).waitFor();
+    assert.equal(await p.locator('#riverPlate:visible').count(),0);
+    await go('hero=黄盖&with=曹操&part='+s.part);
+    await plate(s,gai);
+    await click('[data-book-marks="1"]');
+    await p.waitForSelector('#yearMarks [data-book-read]');
+    assert.equal(query().get('marks'),'1');
+    await p.reload();
+    await click('[data-book-marks="0"]');await plate(s,cao);
+    await click('#intro [data-twin-ref="49.33"]');
+    await p.waitForSelector('#intro .anchorNote');
+    assert.equal(query().get('within'),'49.33');
+    assert.equal(await p.locator('#riverPlate:visible').count(),0);
     assert.deepEqual(errors,[]);
     console.log('ok',width,height,offline?'offline':'web');
   }catch(e){console.error(width,decodeURI(p.url()),errors);throw e}
