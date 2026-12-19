@@ -27,7 +27,7 @@
     el("map-wrap").inert = true;
     el("sidebar").inert = true;
     window.refreshResume();
-    AtlasNavigation.write("#view=home");
+    AtlasNavigation.write(Frontispiece.coverHash(welcome.dataset.year,false));
     requestAnimationFrame(() => { map.invalidateSize(); if (focus) el("welcome-title").focus({ preventScroll: true }); });
   }
   function explore() {

@@ -53,7 +53,8 @@ window.StarView=function({events,picture,load,text,go,references}){
     const via=params.get('via');
     const backToPaper=!push&&['library','paper','reader'].includes(via);
     const fromHome=!push&&params.get('via')==='home';
-    const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|voices|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
+    const parent=hash=>'#'+hash.slice(1).split('&').filter(k=>!/^(stars|voices|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
+    const base=push?location.hash:parent(location.hash);
     let voice=!filter&&!volume&&ChronicleVoices.read(route?.get('voices'),model,scene);
     let focus=voice?.id||filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
     let timer=0,version=0;
@@ -205,7 +206,7 @@ window.StarView=function({events,picture,load,text,go,references}){
       const location='<span>'+text(place)+'</span>';
       if(scene.recalled)return '<div class="starDate">追叙 · 未系年'+location+'</div>';
       return '<button class="starDate toAtlas" data-moment>'+(
-        novel?'演义 · '+scene.year:'<b>'+scene.year+'</b>')+' 年'+location+'<small>地图 ↗</small></button>';
+        novel?'演义 · '+scene.year:'<b>'+scene.year+'</b>')+' 年'+location+'<small>看地点 ↗</small></button>';
     }
     function reading(){
       const {pair,index,name,note,group}=voice;
@@ -460,6 +461,9 @@ window.StarView=function({events,picture,load,text,go,references}){
     document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();journey.pause()}sky.duo.refresh()},options);
     // Only explicit entries from the sky get a checkpoint. Scrubbing never adds history.
     modal.onAtlasBack=()=>{
+      // A pasted link can replace both the star and its underlying map at once.
+      // Only reuse the existing camera and drawer if their complete address still matches.
+      if(parent(location.hash)!==base){teardown();return false}
       if(reelBase&&location.hash===reelBase){
         const target=landing;
         landing=null;reelBase=null;

@@ -65,7 +65,7 @@
     }
   }
   function reload(e) {
-    if(e?.type==='hashchange'&&Frontispiece.isCover(e.oldURL)&&Frontispiece.isCover(e.newURL))return;
+    if(e?.type==='hashchange'&&Frontispiece.isCover(e.oldURL)&&Frontispiece.isCover(e.newURL))return welcome.showSeason?.();
     location.reload();
   }
   function activate(event) {

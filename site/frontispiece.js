@@ -1,10 +1,14 @@
 // One entrance for the static site and the portable edition. No remote assets.
 (function(){
   const scenes=[
-    ['spring',184,'涿郡','桃园结义','张飞庄后，桃花正盛。三个人焚香再拜，立下同生共死的誓言。','life=0','去赴桃园之约'],
-    ['river',208,'赤壁','赤壁鏖兵','一簇帆影，自江南而来。此刻，曹操还以为黄盖是来投降的。','river=3','登船看赤壁'],
-    ['dusk',223,'白帝城','白帝托孤','当年，孔明在隆中展开一幅图。如今，刘备握住了那双手。','life=16','听白帝遗言']
+    ['spring',184,'涿郡','桃园结义','张飞庄后，桃花正盛。三个人焚香再拜，立下同生共死的誓言。','刘关张','oath','liu',1,14],
+    ['river',208,'赤壁','赤壁鏖兵','一簇帆影，自江南而来。此刻，曹操还以为黄盖是来投降的。','曹操与黄盖','sails','cao',49,33,'fire-1'],
+    ['dusk',223,'白帝城','白帝托孤','当年，孔明在隆中展开一幅图。如今，刘备握住了那双手。','刘备与孔明','trust','liu',85,14]
   ];
+  const seasonIndex=year=>scenes.findIndex(s=>year===String(s[1]));
+  function coverHash(year,portable){
+    return (portable?'#cover=':'#view=home')+(seasonIndex(String(year))>=0?'&season='+year:'');
+  }
   const chapters=[
     ['snow','三顾草庐','入画寻访 · 一封信的回音','visits='],
     ['spring','刘备一生','十七站 · 从桃园到白帝','life=0'],
@@ -14,9 +18,9 @@
     ['city','荆州，谁的家？','五幕 · 一个使者的选择','city']
   ];
   // Both editions and the atlas search open the same first scene.
-  const sky='people=刘备&item=e002&stars=oath&sky=184&look=oath';
+  const sky='world=184&stars=oath&sky=184&look=oath';
   const starRoutes={sky,journey:sky+'&journey=oath&flow=1',reel:sky+'&reel=oath',ages:sky+'&trail=ages',tide:sky+'&tide=184&flow=1',echoes:sky+'&riverbook=menu',
-    duo:'people=刘备&item=e002&stars=oath&sky=208&look=debate&duo=chibi'};
+    duo:'world=208&stars=debate&sky=208&look=debate&duo=chibi'};
   const starSearch=[
     ['journey','英雄如星','从桃园出发 · 44 幕',['山河与星空']],
     ['sky','纵览群星','在星图上找人',['星图','星空','群星']],
@@ -47,25 +51,25 @@
     host.classList.add('folio-home');
     host.innerHTML='<div class="overture"><div class="vista"></div>'+
       '<div class="mast"><span class="imprint"><i>三国<br>图志</i>山河卷</span><div class="shelves">'+
-      (portable?'<button data-act="contents">原著</button><button data-act="search">查找</button>':'<button data-open-book>读原著</button><button data-open-stories>故事目录</button><a href="games/" title="走进乱世 · 普通人的三国番外">众生小传</a>')+
+      (portable?'<button data-act="contents">原著</button><button data-act="search">查找</button>':'<button data-open-book>读原著</button><button data-open-stories>故事目录</button>')+
       '<a href="'+path+'#desk=">我的书斋</a></div></div>'+
       '<div class="front-copy"><div class="folio-date">公元 184 — 280 年</div><h2 id="welcome-title" tabindex="-1">三国图志</h2>'+
       '<p>一百二十回演义，一卷可游的山河。</p>'+
-      '<div class="threshold"><div class="gate"><a class="atlas-feature"><span>山河地图<small>看天下局势</small></span><span aria-hidden="true">→</span></a>'+
-      '<a class="stars-entry" href="'+path+'#'+starRoutes.journey+'&via=home">'+
+      '<div class="threshold"><div class="gate"><a class="atlas-feature"><span>山河地图<small></small></span><span aria-hidden="true">→</span></a>'+
+      '<a class="stars-entry">'+
       '<svg aria-hidden="true" viewBox="0 0 44 44"><path d="M8 26 25 8 35 31Z" fill="none" stroke="currentColor" stroke-opacity=".62"/>'+
       '<path d="M25 0 27 6 33 8 27 10 25 16 23 10 17 8 23 6Z M8 20 10 24 14 26 10 28 8 32 6 28 2 26 6 24Z M35 24 37 29 42 31 37 33 35 38 33 33 28 31 33 29Z" fill="currentColor"/></svg>'+
-      '<span>英雄如星<small>看百年聚散</small></span></a></div>'+
+      '<span>英雄如星<small></small></span></a></div>'+
       '<form class="coverFind" role="search"><input aria-label="查人物、地点、年代或故事" type="search" maxlength="80" placeholder="查人物、地点、年代或故事" required><button type="submit" aria-label="查找"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>'+
       '<div class="screenings">'+
       '<button class="dream-entry" aria-haspopup="dialog" aria-label="入梦，播放山河一梦，时长一分三十秒"><i aria-hidden="true"></i><span>山河一梦<small>入梦　01:30</small></span></button>'+
-      '<a class="seek-entry" href="'+path+'#quest="><svg aria-hidden="true" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><path d="M20 6 16 16 7 22 12 11Z M12 11 16 16"/></svg><span>山河寻踪<small>读线索找城</small></span></a></div></div>'+
+      '<a class="scroll-entry" href="'+path+'#'+starRoutes.journey+'&via=home"><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M4 6h18a3 3 0 1 1 0 6h-2M4 6a3 3 0 0 1 3 3v13m13-13v13a3 3 0 0 1-3 3H5a3 3 0 1 1 0-6h11M4 6a2 2 0 0 0 0 4h3M12 11v5m3-5v5"/></svg><span>百年长卷<small>从桃园起 · 44 幕</small></span></a></div></div>'+
       '<div id="welcome-resume"></div></div>'+
-      '<div class="season"><a class="stop" aria-live="polite"></a><div class="dates" role="group" aria-label="换一幅画">'+
+      '<div class="season"><a class="stop" aria-live="polite"></a><div class="dates" role="group" aria-label="换一年看山河、人物与原文">'+
       scenes.map(([,year,place],i)=>'<button data-season="'+i+'"><b>'+year+'</b>'+place+'</button>').join('')+'</div></div></div>'+
       '<div class="volumes"><section class="riverScroll" aria-label="江行六泊"></section><div class="section-cap">入画选读<span>循着人物与江水，读一段往事</span></div><div class="tomes">'+
       chapters.map(([id,title,detail,to],i)=>'<a class="tome '+(id==='city'?'jz-feature':'')+'" href="'+(id==='city'?(portable?'#stories=city':'jingzhou.html'):path+'#'+to)+'"><img '+(deferArt?'data-src':'src')+'="'+art(id)+'" alt=""><span><small>'+detail+'</small><b>'+title+'</b></span></a>').join('')+
-      '</div><div class="colophon">'+(portable?'<button data-act="about">图例与资料</button>':'<button data-start-chibi>赤壁九幕 ↗</button><button data-explore-atlas>纸本地图 · 查地名与原文 ↗</button>')+
+      '</div><div class="colophon"><a class="seek-entry" href="'+path+'#quest=">山河寻踪 ↗</a>'+(portable?'<button data-act="about">图例与资料</button>':'<a href="games/">众生小传 ↗</a><button data-start-chibi>赤壁九幕 ↗</button><button data-explore-atlas>纸本地图 · 查地名与原文 ↗</button>')+
       '<span>据《三国演义》选编　·　地理示意　·　研究用</span></div></div>';
     if(deferArt){
       const approaching=new IntersectionObserver(entries=>{
@@ -77,26 +81,34 @@
     }
     const get=s=>host.querySelector(s);
     function show(i){
-      const [id,year,place,title,lead,to,cta]=scenes[i];
+      const [id,year,place,title,lead,names,scene,who,ch,n,voice]=scenes[i];
       const img=document.createElement('img');img.src=art(id);img.alt='';
       get('.vista').replaceChildren(img);
       host.dataset.scene=id;
       host.dataset.year=year;
-      get('.atlas-feature').href=path+'#world='+year;
-      get('.atlas-feature').title='看 '+year+' 年的山河与势力';
-      const stop=get('.stop');stop.href=path+'#'+to;
-      stop.innerHTML='<span>'+title+'　↗</span><small>'+lead+'</small>';
-      stop.setAttribute('aria-label',cta+'，'+lead);
+      const world=path+'#world='+year;
+      get('.atlas-feature').href=world;
+      get('.atlas-feature small').textContent=year+' 年 · '+place;
+      get('.stars-entry').href=world+'&stars='+scene+(voice?'&voices='+voice:'');
+      get('.stars-entry small').textContent=names;
+      const stop=get('.stop');
+      stop.href=world+'&scene='+scene+'&role='+who+'&open=read-'+ch+'-'+n;
+      stop.innerHTML='<span>'+title+'</span><em>第 '+ch+' 回原文 ↗</em><small>'+lead+'</small>';
       host.querySelectorAll('[data-season]').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
     }
     host.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
       const season=+b.dataset.season;
-      history.replaceState({...history.state,season},'');
+      history.replaceState({...history.state,season},'',coverHash(scenes[season][1],portable));
       show(season);
     });
     hintSearch(get('.coverFind'),q=>path+'#world='+host.dataset.year+'&find='+encodeURIComponent(q));
     get('.dream-entry').onclick=e=>openDream(e.currentTarget);
-    show(scenes[history.state?.season]?history.state.season:1);
+    host.showSeason=()=>{
+      const i=seasonIndex(new URLSearchParams(location.hash.slice(1)).get('season'));
+      const chosen=i>=0?i:scenes[history.state?.season]?history.state.season:1;
+      if(host.dataset.year!==String(scenes[chosen][1])||!get('.vista img'))show(chosen);
+    };
+    host.showSeason();
     RiverScroll.mount(host,path);
   };
   // Show syntax only when the reader is looking for it. These links work without a search index.
@@ -174,8 +186,7 @@
     const host=cover.querySelector('#welcome-resume');
     host.replaceChildren();
     const recent = window.AtlasActivity?.list() || [];
-    const stars=cover.querySelector('.stars-entry small');
-    if (stars) stars.textContent=recent.some(x=>x.key==='journey:stars')?'从桃园重看':'看百年聚散';
+    cover.showSeason?.();
     if (recent.length) {
       const make = (item) => {
         const a = document.createElement('a'); a.className = 'welcome-resume';
@@ -202,6 +213,7 @@
     }
     return false;
   };
+  Frontispiece.coverHash=coverHash;
   Frontispiece.starRoutes=starRoutes;
   Frontispiece.discover=discover;
   Frontispiece.backHome=function(){
@@ -221,7 +233,7 @@
   const valid=t=>t!==null&&/^(?:0|[1-9]\d?)(?:\.\d{1,2})?$/.test(t)&&Number(t)<=90;
   Frontispiece.isCover=url=>{
     const p=args(url);
-    return p.get('view')==='home'&&[...p.keys()].every(k=>k==='view'||k==='dream');
+    return p.get('view')==='home'&&[...p.keys()].every(k=>k==='view'||k==='dream'||k==='season');
   };
   window.openDream=function(button,at=0,resume=false){
     if(screen)return;

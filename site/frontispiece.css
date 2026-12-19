@@ -25,6 +25,10 @@
 .folio-home .season{justify-self:end;align-self:end;width:clamp(310px,26vw,450px);padding-bottom:46px;text-shadow:0 2px 8px #01101a,0 1px 3px #01101a}
 .folio-home .stop{display:block;padding:18px 0}
 .folio-home .stop span{font-size:22px;letter-spacing:.17em}
+.folio-home .stop em{display:inline-block;color:#fada9c;margin-left:14px;font:14px/1.6 var(--serif-home);letter-spacing:.06em}
+.folio-home .stop:hover em{text-decoration:underline;text-underline-offset:5px}
+.folio-home .colophon{flex-wrap:wrap}
+.folio-home .colophon :is(a,button){display:inline-flex;align-items:center;min-height:40px}
 .folio-home .stop small{display:block;line-height:1.85;font-size:15px;margin-top:8px;letter-spacing:.06em}
 .folio-home .dates{justify-content:space-between;border-top:1px solid #fed2908a}
 .folio-home .dates button{position:relative;color:#d8d9c9;font-size:14px;gap:8px;padding-top:12px}
@@ -71,8 +75,8 @@
 .folio-home .shelves{font-size:14px;gap:4vw}
 .folio-home .overture{display:block;min-height:0}
 .folio-home .vista img{object-position:62% center}
-.folio-home[data-scene=spring] .vista img,.folio-home[data-scene=dusk] .vista img{object-position:84% center}
-.folio-home .vista:after{background:linear-gradient(#03171ed9,#05182177 35%,transparent 53%,#05192198 67%,#06191e 99%)}
+.folio-home[data-scene=spring] .vista img,.folio-home[data-scene=dusk] .vista img{object-position:69% center}
+.folio-home .vista:after{background:linear-gradient(#03171ed1,#05182130 35%,transparent 43%,#051921a3 66%,#06191e 99%),linear-gradient(90deg,#0413108a,transparent 82%)}
 .folio-home .front-copy{padding:clamp(32px,6svh,80px) 0 0}
 .folio-home #welcome-title{font-size:clamp(56px,16.9vw,98px);margin:10px 0 6px}
 .folio-home .folio-date{font-size:13px;gap:12px}

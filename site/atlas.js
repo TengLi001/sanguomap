@@ -268,6 +268,7 @@ function rail(){
 }
 function render(full=false){
   endScan();
+  $('brand').href=(off?'':'./')+Frontispiece.coverHash(year,!!off);
   document.body.classList.toggle('readingCourse',!!turn);
   if(!turn)$('courseMap').hidden=true;
   if(mode!=='world'||compare||focus||turn){actor=null;moment=null;$('yearMarks').hidden=true}
