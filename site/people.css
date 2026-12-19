@@ -181,3 +181,16 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
  .endTitle strong{font-size:19px}
  .endTitle>div{gap:10px}
 }
+
+#results .findExamples{margin:22px 0 18px}
+#results .findExamples p{color:#835236;margin:0 0 6px;letter-spacing:.12em;font-size:15px}
+.findExamples [data-find]{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:14px;text-align:left;width:100%;min-height:65px;border-bottom:1px solid #9873474a;padding:12px 1px;font:18px/1.65 var(--song);color:#30251e}
+.findExamples [data-find]:hover,.findExamples [data-find]:focus-visible{color:#84381c;background:#d0b06b12}
+.findExamples [data-find] small{font-size:14px;color:#76533c}
+.findExamples [data-find] span{text-wrap:pretty}
+.findExamples [data-find] i{font:20px Georgia;color:#93663c}
+@media(max-width:440px){
+ #results .findExamples{margin:14px 0}
+ .findExamples [data-find]{font-size:16px;gap:9px;min-height:57px}
+ .findExamples [data-find] small{font-size:13px}
+}

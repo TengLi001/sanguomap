@@ -63,7 +63,7 @@ const annualPeople=YearPeople.create(annual,locations);
 let worldThread,yearSky,storyPages;
 const pages=()=>storyPages??=StoryMap.create(Annals,places,cast.stars.library(),thread(),Voyage.leads);
 const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook?'b':'');
-const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations);
+const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations,annualPeople);
 const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text);
 let turn=null,actor=null,moment=null,hero=null;
 let originalIndex,readingCalendar;
@@ -364,7 +364,7 @@ function save(push=false){
     try{localStorage.setItem('atlas-life',station)}catch{}
   }
   window.AtlasActivity?.record({key:'journey:atlas-'+mode,kind:'journey',title,
-    detail:moment?year+' 年 · 演义 · '+moment.city.name:actor?[actor.where,actor.action].filter(Boolean).join(' · '):compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?places[focus].name+' · '+year+' 年':itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+(historyByYear.get(year)?.title||era(year)[1]),href:'atlas.html#'+hash});
+    detail:moment?year+' 年 · 演义 · '+(moment.certainty==='scene'||moment.page?moment.city.name:moment.title):actor?[actor.where,actor.action].filter(Boolean).join(' · '):compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?places[focus].name+' · '+year+' 年':itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+(historyByYear.get(year)?.title||era(year)[1]),href:'atlas.html#'+hash});
 }
 function transition(next,options={}){
   if(next==='quest')return go('quest=');
@@ -998,7 +998,7 @@ function eventInfo(id){
 }
 function search(q='',saveRoute=true){
   if(saveRoute)trail.startFind(q);
-  panel('查找','<input type="search" id="query" maxlength="80" placeholder="试试「关羽 曹操」或「208 刘备」" aria-label="搜索"><div id="results"></div>');
+  panel('查找','<input type="search" id="query" maxlength="80" placeholder="查人物、地点、年份或原文" aria-label="搜索"><div id="results"></div>');
   $('query').value=q;$('query').focus();results(q);
 
 }
@@ -1066,8 +1066,12 @@ function results(q){
   if(spot?.dates.length){out.innerHTML=placeAnswer(spot);return}
   const raw=cn(q.normalize('NFKC').trim()).replace(/\s+/g,'');
   if(!raw){
-    out.innerHTML=row('data-act="contents"','原著','《三国演义》全 120 回')+
-      '<h3>试着找一找</h3>'+['关羽 曹操','208 刘备 曹操 孙权','219 荆州','江陵 209 219','赤壁','诸葛亮','英雄如星','史传对读','两句相证'].map(s=>'<button class="tag" data-find="'+s+'">'+s+'</button>').join('');
+    const priority=co?.names||together?.names||hero?.names||[hero?.name,actor?.name,moment?.name];
+    const samples=Inquiry.examples({year,priority,place:focus||moment?.city.id||actor?.id||hero?.geography?.visible?.[0]?.id,
+      annual:annualPeople,model:cast.stars.library(),groups:groups(),ends:ends(),duet:Duet,locations,normalize:findName,cn});
+    out.innerHTML='<div class="findExamples"><p>从这张图问起</p>'+samples.map(([label,q])=>
+      '<button data-find="'+text(q)+'"><small>'+label+'</small><span>'+text(q)+'</span><i>›</i></button>').join('')+
+      '</div>'+row('data-act="contents"','原著','《三国演义》全 120 回');
     return;
   }
   const term=raw.replace(/^(?:公元)?(\d{3})年?$/,'$1');

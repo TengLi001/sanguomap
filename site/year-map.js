@@ -84,7 +84,7 @@
     function draw(data,viewport,project,ctx,spots,add){
       const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action].join(':')).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>r.step!==undefined?
@@ -93,6 +93,7 @@
           '<div class="yearLabel">'+
           '<div>'+r.actors.map(a=>{
             const link=a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
+              a.speaker?'data-story-person="'+a.speaker+'"':a.actorName?'data-story-history="'+a.actorName+'"':
               a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
             return '<button '+link+' aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>';
           }).join('<i aria-hidden="true">·</i>')+'</div>'+

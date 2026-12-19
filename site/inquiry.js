@@ -85,5 +85,45 @@
     return '<p class="localNote">'+message+'</p>'+list+
       who.map(n=>row('data-find="'+n+'"','单独查',n)).join('');
   }
-  return {parse,locate,answer,parallel,separate};
+  // The examples are real queries. Prefer the selected year and people,
+  // never fill an empty map year by borrowing an unmarked person's name.
+  function examples({year,priority=[],place,annual,model,groups,ends,duet,locations,normalize,cn}){
+    const subjects=annual.get(year).actors;
+    const fromScenes=(model.years.get(year)||[]).flatMap(s=>[...s.roles.keys()].map(k=>model.people.get(k).name));
+    const selected=priority.filter(Boolean);
+    const featured=year===208?['刘备','曹操','孙权']:[];
+    const names=[...new Set([...selected,...featured,...subjects.map(a=>a.name),...fromScenes])];
+    const limit=Math.min(4,Math.max(2,selected.length,featured.length));
+    const marked=[];
+    for(const n of names){
+      if(marked.length===limit)break;
+      if(!groups.index(n).get(year)?.some(p=>p.id))continue;
+      if(!model.byName.has(n)&&!ends.entry(n))continue;
+      const test=parse(year+' '+n,{normalize},cn);
+      if(test?.who.length===1&&test.who[0]===n)marked.push(n);
+    }
+    const joined=marked.length>1;
+    const when=joined?year+' 年'+marked.join('、')+'分别在哪里？':
+      marked.length?year+' 年'+marked[0]+'在哪里？':year+' 年';
+    // A character's chapter and the map year may be far apart. Say so in
+    // the row's label. Prefer a witnessed scene over a name-only record.
+    const subject=selected.find(n=>ends.entry(n))||
+      names.find(n=>ends.entry(n)?.scene)||names.find(n=>ends.entry(n))||
+      model.scenes.filter(s=>!s.recalled).sort((a,b)=>Math.abs(a.year-year)-Math.abs(b.year-year))
+        .map(s=>model.people.get(s.roles.keys().next().value)?.name).find(n=>ends.entry(n)?.scene)||'关羽';
+    const which=[place,...subjects.map(a=>a.id)].filter(Boolean);
+    const candidates=[...duet.readings];
+    for(const id of new Set(which)){
+      const {stages,current}=duet.evidence(id,year);
+      if(!current)continue;
+      const other=stages.filter(p=>p.group!==current.group).sort((a,b)=>Math.abs(a.start-year)-Math.abs(b.start-year))[0];
+      if(other)candidates.push({id,a:Math.min(other.start,year),b:Math.max(other.start,year)});
+    }
+    const rank=p=>(which.includes(p.id)?which.indexOf(p.id)*4:22)+Math.min(Math.abs(p.a-year),Math.abs(p.b-year));
+    const {id,a,b}=candidates.sort((a,b)=>rank(a)-rank(b))[0];
+    const city=locations.find(p=>p.id===id).name;
+    return [[joined?'同图':marked.length?'当年':'编年',when],['全书',subject+'最后一次出现在哪里？'],
+      ['对照',city+'从 '+a+' 年到 '+b+' 年归谁？']];
+  }
+  return {parse,locate,answer,parallel,separate,examples};
 });

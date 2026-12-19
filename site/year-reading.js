@@ -119,12 +119,20 @@
         track?'<button class="actorBack" data-end-trace>← '+year+' 年　<span>'+entry.title+'</span></button>':
         fromStar?'<button class="actorBack returnStar" data-story-return>← 英雄如星　<span>'+scene.title+'</span></button>':
         '<button class="actorBack" data-story-star="'+who+'">← 英雄如星　<span>'+scene.title+'</span></button>';
-      const role=k=>({named:'书中提及',letter:'来信',reader:'收信',memory:'被追念',echo:'回望'})[k]||'';
-      const status=role(g.kind);
-      const explanation=certainty==='scene'?'小说写到 '+where:'纪事关联地 '+where;
-      const note=certainty==='event'?'<p class="anchorNote">'+(
-        status?name+'在这段中的身份为「'+status+'」，不据此判断其所在。':
-        (g.place?'原段场景为「'+g.place+'」。':'')+'星点标示「'+context.title+'」所涉地点。')+'</p>':'';
+      const roleNote=m.reported?'这段记下了'+name+'的身后消息。':({
+        named:'这一段提到了'+name+'。',letter:'这里读到的是'+name+'的来信。',reader:name+'是收信人。',
+        memory:'这段写的是对'+name+'的追忆。',echo:'这段回望了'+name+'的往事。'
+      })[g.kind]||'';
+      const dated=context.year!==year?context.year+' 年':'';
+      const explanation=certainty==='scene'?'小说写到 '+where:
+        m.witness?'同段 · '+m.witness.name+'在 '+where:
+        m.annualPoint?'当年史事相关地 '+where:dated+'纪事关联地 '+where;
+      const note=certainty==='scene'?'':'<p class="anchorNote">'+(
+        m.witness?roleNote+'图上标的是'+m.witness.name+'的场景。':
+        m.annualPoint?m.annualPoint.note||roleNote+'年图在此记录'+name+m.annualPoint.action+'。':
+        (roleNote||(g.place?'原段场景为「'+g.place+'」。':''))+
+          (dated?'图上参照'+dated+'「'+context.title+'」所涉地点。':
+          roleNote?'不能据此确定其所在。':'星点标示「'+context.title+'」所涉地点。'))+'</p>';
       const beside=peers.filter(p=>p.id!==who);
       let summary;
       if(certainty==='scene'&&g.quote){

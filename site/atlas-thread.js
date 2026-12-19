@@ -26,7 +26,7 @@
     '224曹丕':['86.23','望見江南一帶皆是連城','雾散以后'],
     '224徐盛':['86.23','原來徐盛束縛蘆葦為人','假城楼上的人']
   };
-  function create(model,events,places){
+  function create(model,events,places,annual){
     const locate=journey.geography(events,places);
     const byEvent=new Map(events.map(e=>[e.id,e]));
     const readings=new Map();
@@ -104,14 +104,35 @@
       const at=anchor(s,group);
       const name=model.people.get(who).name;
       const peers=[...s.roles.keys()].map(id=>({id,name:model.people.get(id).name}));
-      const certainty=!at.physical||at.approx?'event':'scene';
-      const label=certainty==='scene'?name:'纪事';
-      const sites=[{id:at.city.id,where:at.city.name,actors:[{
-        name:label,story:certainty==='scene'?who:'',event:certainty==='event'?s.event:'',
-        action:certainty==='scene'?s.title:at.context.title
-      }]}];
-      sites.push(...beside(s.year,group.ref,s.event,at.city));
-      return {...at,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
+      // A person mentioned or remembered can share a paragraph with a
+      // witness. The marker belongs to the witness alone. Require one place
+      // in this scene and paragraph, never infer travel between two mentions.
+      let certainty=at.physical&&!at.approx?'scene':'event';
+      let city=at.city,witness=null,annualPoint=null;
+      if(certainty==='event'&&(!at.physical||s.year!==at.context.year)){
+        const candidates=[];
+        for(const g of s.groups){
+          if(g===group||g.ref!==group.ref)continue;
+          const other=anchor(s,g);
+          const id=g.ids.find(id=>s.roles.get(id)===g);
+          if(id&&other.physical&&!other.approx)candidates.push({city:other.city,id,name:model.people.get(id).name});
+        }
+        if(new Set(candidates.map(p=>p.city.id)).size===1){
+          witness=candidates[0];city=witness.city;certainty='passage';
+        }
+      }
+      if(certainty==='event'&&s.year!==at.context.year){
+        const sameYear=annual?.find(s.year,name);
+        if(sameYear?.id===city.id){certainty='annual';annualPoint=sameYear}
+      }
+      const later=at.context.year!==s.year;
+      const marker=certainty==='scene'?{name,story:who,action:s.title}:
+        witness?{name:witness.name,speaker:witness.id,action:s.title}:
+        annualPoint?{name:'年图',actorName:name,action:annualPoint.action}:
+        {name:later?at.context.year+' 年纪事':'纪事',event:s.event,action:at.context.title};
+      const sites=[{id:city.id,where:city.name,actors:[marker]}];
+      sites.push(...beside(s.year,group.ref,s.event,city));
+      return {...at,city,witness,annualPoint,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
     }
     return {fromActor,route,anchor,moment,beside};
   }
