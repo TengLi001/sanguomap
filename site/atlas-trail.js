@@ -1,4 +1,4 @@
-// Only identifiers travel in a link. Rebuild each panel from local data on reload.
+// Rebuild panels from local identifiers. A search is a single parent, independent of typing.
 // Scroll/focus live in the current browser history entry, never in shared URLs.
 (function(root,factory){
   const api=factory();
@@ -15,29 +15,38 @@
   function create(drawer,context){
     let replay=false;
     const read=()=>new URLSearchParams(location.hash.slice(1));
-    const eligible=p=>context().world&&!['find','desk','read','stars'].some(k=>p.has(k));
+    const eligible=p=>context().world&&!['desk','read','stars'].some(k=>p.has(k));
+    const depth=(p,list=tokens(p))=>list.length+Number(p.has('find'));
+    const details=()=>Array.from(drawer.querySelectorAll('#body details'));
     const controls=()=>Array.from(drawer.querySelectorAll('#body input,#body button,#body a,#body select'));
     function position(){
-      return {top:drawer.scrollTop,index:controls().indexOf(document.activeElement)};
+      const expanded=details().flatMap((d,i)=>d.open?[i]:[]);
+      return {top:drawer.scrollTop,index:controls().indexOf(document.activeElement),expanded};
     }
     function savePosition(){
       const p=read();
-      if(replay||!drawer.open||!eligible(p)||!tokens(p).length)return;
+      if(replay||!drawer.open||!eligible(p)||!depth(p))return;
       history.replaceState({...history.state,atlasPoint:position()},'');
+    }
+    function startFind(q){
+      const p=read();
+      if(replay||!eligible(p)||drawer.open||p.has('find')||p.has('open'))return;
+      p.set('find',q);
+      history.pushState({...history.state,atlasSteps:1,atlasPoint:null},'','#'+p);
     }
     function enter(token){
       if(replay)return;
       const p=read(),list=tokens(p);
-      if(!eligible(p)||list.length>=limit||list.length!==context().depth)return;
+      if(!eligible(p)||list.length>=limit||depth(p,list)!==context().depth)return;
       savePosition();
       p.set('open',[...list,token].join('.'));
-      const depth=(history.state?.atlasSteps||0)+1;
-      history.pushState({...history.state,atlasSteps:depth,atlasPoint:null},'','#'+p);
+      const steps=(history.state?.atlasSteps||0)+1;
+      history.pushState({...history.state,atlasSteps:steps,atlasPoint:null},'','#'+p);
     }
     function restore(p,show){
       if(!eligible(p))return;
       const list=tokens(p);
-      if(!list.length)return;
+      if(!depth(p,list))return;
       replay=true;
       try{
         for(const [i,token] of list.entries()){
@@ -45,6 +54,7 @@
         }
         const at=history.state?.atlasPoint;
         if(at&&drawer.open){
+          if(Array.isArray(at.expanded))details().forEach((d,i)=>{d.open=at.expanded.includes(i)});
           controls()[at.index]?.focus({preventScroll:true});
           drawer.scrollTop=at.top;
         }
@@ -52,12 +62,14 @@
     }
     function leave(all=false){
       const p=read(),list=tokens(p);
-      if(!list.length||!eligible(p)||(!all&&list.length!==context().depth))return false;
+      const count=depth(p,list);
+      if(!count||!eligible(p)||(!all&&(!list.length||count!==context().depth)))return false;
       const steps=history.state?.atlasSteps;
-      if(steps>0&&steps<=list.length&&steps<history.length&&(!all||steps===list.length)){
+      if(steps>0&&steps<=count&&steps<history.length&&(!all||steps===count)){
         history.go(all?-steps:-1);
         return true;
       }
+      if(all)p.delete('find');
       if(all||list.length===1)p.delete('open');
       else p.set('open',list.slice(0,-1).join('.'));
       history.replaceState({...history.state,atlasSteps:0,atlasPoint:null},'','#'+(p.toString()||'world=208'));
@@ -81,7 +93,7 @@
     }
     function replaceStep(before,next){
       const p=read(),list=tokens(p);
-      if(!eligible(p)||list.length!==context().depth||list.at(-1)!==before)return;
+      if(!eligible(p)||depth(p,list)!==context().depth||list.at(-1)!==before)return;
       list[list.length-1]=next;
       p.set('open',list.join('.'));
       history.replaceState({...history.state,atlasPoint:null},'','#'+p);
@@ -95,7 +107,7 @@
         origin=location.hash;
       };
     }
-    return {enter,restore,leave,trackReader,savePosition,replaceStep};
+    return {startFind,enter,restore,leave,trackReader,savePosition,replaceStep};
   }
   return {create,tokens};
 });

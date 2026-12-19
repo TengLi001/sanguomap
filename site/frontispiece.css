@@ -170,3 +170,16 @@ iframe.dream-screen{position:absolute;inset:0;width:100%;height:100%;border:0;di
 }
 @media(max-width:355px){.folio-home .shelves{font-size:13px;gap:2.5vw}}
 .folio-home .recent-activities summary{color:#e4deca;text-shadow:0 1px 4px #001216}
+.folio-home .coverFind{position:relative}
+.folio-home #coverHints{position:absolute;z-index:5;inset:calc(100% + 5px) 0 auto;background:#0b252bf7;border:1px solid #bca4739e;box-shadow:0 12px 30px #020e13a6;overflow-y:auto;overscroll-behavior:contain;text-shadow:none}
+.folio-home #coverHints.above{top:auto;bottom:calc(100% + 5px)}
+.folio-home #coverHints a{display:flex;width:100%;min-height:47px;gap:12px;padding:9px 13px;justify-content:space-between;text-align:left;font-size:16px;color:#ffebc4;border-bottom:1px solid #d9b77830}
+.folio-home #coverHints a:last-child{border:0}
+.folio-home #coverHints small{font-size:13px;color:#ddd4bc;text-align:right}
+.folio-home #coverHints a:is(:hover,:focus-visible){color:white;background:#44605c77;outline-offset:-3px}
+@media(max-width:420px){
+ .folio-home #coverHints a{gap:5px;padding-inline:10px;font-size:15px}
+ .folio-home #coverHints small{font-size:12px}
+}
+@media(max-width:350px){.folio-home #coverHints a{font-size:14px;padding-inline:7px}.folio-home #coverHints small{font-size:11px}}
+.folio-home #coverHints.compact a{min-height:38px;padding-block:5px}

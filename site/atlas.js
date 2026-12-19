@@ -122,18 +122,21 @@ function parse(){
     back.onclick=()=>history.back();
     intro.prepend(back);
   }
-  trail.restore(a,restoreStep);
+  // A shared link may have a result list under a panel and a star above it.
+  const parent=new URLSearchParams(a);
+  parent.delete('stars');
+  if(a.has('find')&&!a.has('desk')&&!a.has('read'))search(a.get('find').slice(0,80),false);
+  trail.restore(parent,restoreStep);
   if(a.has('desk'))desk();
-  if(a.has('find')&&!a.has('stars'))search(a.get('find').slice(0,80));
   if(a.has('stars')&&(mode==='world'||mode==='life')){
     const ctx=history.state?.starContext;
     const q=ctx?.q||a.get('find');
-    if(q&&!$('query'))search(q.slice(0,80));
-    if(ctx?.event&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
+    if(q&&!drawer.open)search(q.slice(0,80),false);
+    if(ctx?.event&&!a.has('open')&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
     cast.stars.fromAtlas(intro.querySelector('[data-starscene],[data-act=events]'),a.get('stars'),mode==='life'?'行迹':'地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
-  if(Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
+  if(!room&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
   if(mode==='stories'&&a.get('stories')==='city')openFilm('city');
 }
 function restoreStep(token,last,previous){
@@ -388,12 +391,25 @@ function displayPanel(title,body){
   drawer.scrollTop=0;
   if($('inkQuery'))study.mount();
   if($('query')){
-    $('query').oninput=e=>results(e.target.value);
-    $('query').onchange=e=>{
+    const field=$('query');
+    const commit=()=>{
+      if(!field.isConnected)return;
       const params=new URLSearchParams(location.hash.slice(1));
-      if(params.has('stars')||!params.has('find'))return;
-      params.set('find',e.target.value.slice(0,80));
-      history.replaceState(history.state,'','#'+params);
+      if(params.has('stars')||!params.has('find')||params.has('open')||params.get('find')===field.value)return;
+      params.set('find',field.value.slice(0,80));
+      history.replaceState({...history.state,atlasPoint:null},'','#'+params);
+    };
+    let pending;
+    field.oninput=()=>{
+      results(field.value);clearTimeout(pending);
+      pending=setTimeout(commit,200);
+    };
+    field.onchange=commit;
+    field.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing){
+        e.preventDefault();commit();
+        $('results').querySelector('button,a,summary')?.focus();
+      }
     };
   }
 }
@@ -588,7 +604,8 @@ function eventInfo(id){
     '<h3>从这一件看人物</h3>'+e.figures.map(f=>'<button class="tag" data-who="'+text(f)+'" data-item="'+id+'">'+text(f)+' ↗</button>').join('')+
     '<p class="localNote">点人名切换视角。纪事所列人物可能身在不同地方。</p>');
 }
-function search(q=''){
+function search(q='',saveRoute=true){
+  if(saveRoute)trail.startFind(q);
   panel('查找','<input type="search" id="query" maxlength="80" placeholder="试试「关羽 曹操」或「208 刘备」" aria-label="搜索"><div id="results"></div>');
   $('query').value=q;$('query').focus();results(q);
 
@@ -946,6 +963,7 @@ document.addEventListener('click',e=>{
     const route=new URLSearchParams(new URL(AtlasActivity.url(item.href)).hash.slice(1));
     return cast.stars.fromAtlas(b,route.get('stars'),'书斋',{route});
   }
+  if(d.starhit||d.starscene||d.skyroute)trail.savePosition();
   if(d.starhit){
     const hit=StarIndex.get(cn).byId.get(d.starhit);
     if(!hit)return;
@@ -1015,9 +1033,10 @@ document.addEventListener('click',e=>{
     return;
   }
   if(d.collate||d.event){
-    const prev=AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1)));
+    const params=new URLSearchParams(location.hash.slice(1));
+    const prev=AtlasTrail.tokens(params);
     const target=d.collate?'study-'+d.collate:'event-'+d.event;
-    if(stack.length&&prev.length===stack.length+1&&prev.at(-2)===target)return actions.pop();
+    if(stack.length&&prev.length+Number(params.has('find'))===stack.length+1&&prev.at(-2)===target)return actions.pop();
   }
   if(d.collate||d.literal){
     const leaf=Collation.leaves.find(x=>x.id===(d.collate||d.literal));

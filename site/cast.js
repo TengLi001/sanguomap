@@ -6,7 +6,17 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
   let state,back;
   const aliases=n=>AtlasSearch.aliases[n]||[];
   const short=e=>places[e.locationId].name.split('（')[0];
-  const safeBack=value=>/^world=\d{3}&find=(?:%[0-9A-F]{2}|[0-9]){1,180}$/.test(value)?value:/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(value)&&value.length<=500?value:'';
+  function safeBack(value){
+    if(!value||value.length>1500)return '';
+    const params=new URLSearchParams(value),q=params.get('find');
+    if(q!==null){
+      if(!params.has('world')||q.length>80||/[<>\u0000-\u001f]/.test(q))return '';
+      params.delete('find');
+    }
+    const route=params.toString();
+    if(route.length>500||!/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(route))return '';
+    return route+(q===null?'':'&find='+encodeURIComponent(q));
+  }
   function route(s,from){
     const h=new URLSearchParams({people:s.who,item:s.e.id});
     if(s.partner)h.set('peer',s.partner);
@@ -22,8 +32,9 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
     const s=index.select(who,item,peer,y);
     const typed=$('query')?.value;
     const query=typed&&Inquiry.parse(typed,index,cn);
-    const from=query?'world='+y+'&find='+encodeURIComponent([query.year,...query.who].filter(Boolean).join(' ')):
-      active?back:safeBack(location.hash.slice(1));
+    const origin=safeBack(location.hash.slice(1));
+    const from=active?back:query&&!new URLSearchParams(origin).has('find')?
+      'world='+y+'&find='+encodeURIComponent([query.year,...query.who].filter(Boolean).join(' ')):origin;
     const h=route(s,from);
     go(h,replace);
     root.AtlasActivity?.record({key:'journey:atlas-people',kind:'journey',title:'人物 · '+s.who,

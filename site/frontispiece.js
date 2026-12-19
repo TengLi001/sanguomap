@@ -94,15 +94,82 @@
       history.replaceState({...history.state,season},'');
       show(season);
     });
-    get('.coverFind').onsubmit=e=>{
-      e.preventDefault();
-      const q=get('.coverFind input').value.trim();
-      if(q)location.href=path+'#world='+host.dataset.year+'&find='+encodeURIComponent(q);
-    };
+    hintSearch(get('.coverFind'),q=>path+'#world='+host.dataset.year+'&find='+encodeURIComponent(q));
     get('.dream-entry').onclick=e=>openDream(e.currentTarget);
     show(scenes[history.state?.season]?history.state.season:1);
     RiverScroll.mount(host,path);
   };
+  // Show syntax only when the reader is looking for it. These links work without a search index.
+  function hintSearch(form,link){
+    const input=form.querySelector('input');
+    const hints=document.createElement('div');
+    hints.id='coverHints';hints.hidden=true;
+    hints.setAttribute('role','group');hints.setAttribute('aria-label','组合查找示例');
+    input.setAttribute('aria-controls',hints.id);
+    const examples=[
+      ['关羽 曹操','在哪几幕同场？'],
+      ['208 刘备 曹操 孙权','这一年身在何处？'],
+      ['江陵 209 219','两年间变过几次？'],
+      ['两句相证','凭原文推理']
+    ];
+    for(const [q,why] of examples){
+      const a=document.createElement('a');
+      a.innerHTML='<span>'+q+'</span><small>'+why+'　›</small>';
+      hints.append(a);
+    }
+    form.append(hints);
+    const items=Array.from(hints.children);
+    let listeners;
+    function position(){
+      const screen=window.visualViewport;
+      const r=form.getBoundingClientRect(),top=screen?.offsetTop||0;
+      const above=r.top-top,below=(screen?.height||innerHeight)+top-r.bottom;
+      const up=below<205&&above>below;
+      hints.classList.toggle('above',up);
+      const space=Math.max(90,Math.floor((up?above:below)-14));
+      hints.classList.toggle('compact',space<192);
+      hints.style.maxHeight=space+'px';
+    }
+    function hide(){
+      hints.hidden=true;
+      listeners?.abort();listeners=null;
+    }
+    function suggest(){
+      if(input.value.trim())return hide();
+      if(!hints.hidden)return;
+      items.forEach((a,i)=>a.href=link(examples[i][0]));
+      hints.hidden=false;position();
+      listeners=new AbortController();
+      const options={signal:listeners.signal};
+      window.visualViewport?.addEventListener('resize',position,options);
+      window.visualViewport?.addEventListener('scroll',position,options);
+      window.addEventListener('resize',position,options);
+      window.addEventListener('pagehide',hide,options);
+      window.addEventListener('popstate',hide,options);
+      document.addEventListener('pointerdown',e=>{if(!form.contains(e.target))hide()},options);
+    }
+    input.onfocus=input.onclick=input.oninput=suggest;
+    form.onfocusout=e=>{
+      if(e.relatedTarget&&!form.contains(e.relatedTarget))hide();
+      else if(!e.relatedTarget)setTimeout(()=>{if(!form.contains(document.activeElement))hide()},150);
+    };
+    form.onkeydown=e=>{
+      if(e.isComposing||input.value.trim())return;
+      if(e.key==='Escape'&&!hints.hidden){
+        e.preventDefault();e.stopPropagation();input.focus();hide();return;
+      }
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();suggest();
+      const next=items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+      (items[next]||(next===-2?items.at(-1):input)).focus();
+    };
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const q=input.value.trim();
+      if(q){hide();location.href=link(q)}
+      else suggest();
+    };
+  }
   Frontispiece.resume=function(cover){
     const host=cover.querySelector('#welcome-resume');
     host.replaceChildren();
