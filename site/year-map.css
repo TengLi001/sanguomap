@@ -132,3 +132,29 @@ body[data-mode=world] #track.personRail .names button[aria-current]{color:#ffdaa
  .yearLabel.traceHere{animation:traceLit .6s ease-out both}
  @keyframes traceLit{from{filter:brightness(1.7);opacity:.55}}
 }
+
+/* The year stays fixed until a dated comparison is deliberately followed. */
+.readingActor:not(.tracing) #yearSky{opacity:.44}
+body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
+#intro .actorLocation{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap;margin:0 0 9px;color:#d3d8d2;font-size:15px}
+#intro .actorLocation button{font:inherit;min-height:34px;color:var(--gold)}
+#intro .actorLocation button[data-act],#intro .actorLocation .actorBooks{color:#d6dbd0}
+#intro .actorEarlier{display:block;width:100%;border-left:1px solid #e1c89175;padding:3px 0 3px 15px;margin-block:15px;text-align:left}
+#intro .actorEarlier small{display:block;font-size:14px;color:#e8c991;letter-spacing:.06em}
+#intro .actorEarlier span{display:block;margin-top:4px;font-size:clamp(15px,1.12vw,19px);line-height:1.75;letter-spacing:.035em;color:#d4d9d1}
+#intro .actorChoices .actorHero{color:#ffe0a1}
+#intro .actorEarlier:hover small,#intro .actorLocation button:hover{color:#fff;text-decoration:underline;text-underline-offset:.24em}
+@media(max-width:830px){
+ #intro .actorEarlier{padding-left:10px;margin-block:8px}
+ #intro .actorLocation{gap:0 14px;font-size:14px;margin:0 0 5px}
+}
+
+/* Keep the rail with the map on taller touch screens, too. A long passage
+   can then scroll freely without a sticky footer hiding its last line. */
+@media(max-width:830px) and (min-height:780px){
+ body[data-mode=world]:not(.comparing,.readingCourse,.visiting){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+ body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #stage{display:contents}
+ body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #map{grid-row:2;height:clamp(290px,38svh,500px)}
+ body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #track{grid-row:3;position:relative;bottom:auto;border-bottom:1px solid var(--faint)}
+ body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #intro{grid-row:4;padding-top:12px}
+}

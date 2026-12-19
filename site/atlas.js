@@ -1016,7 +1016,8 @@ function nearby(){
     pairedReading(Collation.find(year))+(year===221?nameLink(PlaceReadings.get('chang')):'')+support;
   const studyMore=caseEntry(Collation.find(year)?.id)+(year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'');
   const list=records(year);
-  const stars=cast.stars.library()?.years.get(year)?.find(s=>!s.recalled);
+  const selected=actor||annualPeople.get(year).actors.find(a=>a.id===entry.id)||annualPeople.get(year).actors[0];
+  const stars=thread().fromActor(selected)?.scene||cast.stars.library()?.years.get(year)?.find(s=>!s.recalled);
   const pair=ChronicleVoices.yearly(course,year,turn);
   const sky=pair?row('data-voices="'+pair.key+'"','演义对读',pair.names+' · '+pair.title):
     stars?row('data-starscene="'+stars.id+'"','英雄如星',stars.title+' · '+year+' 年'):'';
@@ -1324,11 +1325,11 @@ document.addEventListener('click',e=>{
     if(target)return go('world='+target.year+'&scene='+target.scene.id+'&role='+target.who);
     return cast.stars.fromAtlas(b,d.personScene,'人物',{route:new URLSearchParams({stars:d.personScene,follow:d.role})});
   }
-  if(d.actor){
-    const subject=annualPeople.find(+d.atYear||year,d.actor);
+  if(d.actor||d.yearLead){
+    const subject=annualPeople.find(+d.atYear||year,d.actor||d.yearLead);
     if(!subject)return;
     stop();
-    if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero){
+    if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||subject.year!==year){
       const from=drawer.open?$('drawerTitle')?.textContent:turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
       return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{actorFrom:from});
     }

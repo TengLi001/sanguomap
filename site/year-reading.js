@@ -24,31 +24,63 @@
     function overview(year,count){
       const heading=historyByYear.get(year).title,summary=narrative(year);
       const later=course.nearest(year),hasSame=later.year===year;
+      const choices=catalog.get(year).actors;
+      const lead=choices.find(a=>a.id===historyByYear.get(year).id)||choices[0];
+      const primary=hasSame?'<button class="primary" data-turn="'+later.key+'" title="'+year+' 年 · '+later.heading+'">读大势　→</button>':
+        '<button class="primary" data-year-lead="'+lead.name+'">从'+lead.name+'看　→</button>';
       return date(year)+'<h1 class="plain">'+heading+'</h1><p>'+summary+'</p>'+
-        '<div class="actions overviewActions"><button class="primary" data-turn="'+later.key+'" title="'+later.year+' 年 · '+later.heading+'">'+
-        (hasSame?'读大势':'大势 · '+later.year+' 年')+'　→</button><button data-act="events">'+(count?'纪事 · '+count:'史事与出处')+'</button></div>';
+        '<div class="actions overviewActions">'+primary+'<button data-act="events">'+(count?'本年纪事 · '+count:'史事与出处')+'</button></div>';
+    }
+    // A comparison has its own visible year and its own pointer. Do not let
+    // a second year change the map unless the reader follows the citation.
+    function compare(a){
+      if(a.note!==a.entry[3])return null;
+      const peers=catalog.people.get(a.name).filter(p=>p!==a);
+      const before=peers.filter(p=>p.year<a.year);
+      const after=peers.filter(p=>p.year>a.year);
+      const nearby=before.at(-1)||after[0];
+      return nearby?{actor:nearby,label:nearby.year<a.year?'前事':'后事'}:null;
+    }
+    function excerpt(a){
+      const sentences=a.entry[3].match(/[^。！？]+[。！？]?/g)||[];
+      const named=sentences.filter(s=>s.includes(a.name));
+      const chosen=named.find(s=>a.where&&s.includes(a.where))||named[0];
+      if(!chosen||/^(他|这时|随后|此时|其后|同年|当时|次年|于是)/.test(chosen))return a.entry[3];
+      return chosen;
+    }
+    function related(a){
+      const lead=compare(a);
+      if(!lead)return '';
+      const p=lead.actor;
+      return '<button class="actorEarlier" data-actor="'+p.name+'" data-at-year="'+p.year+'"><small>'+lead.label+'　'+p.year+' 年 · '+(p.where||'交趾')+' ↗</small>'+
+        '<span>'+excerpt(p)+'</span></button>';
     }
     function actorPage(a,from,track){
       const {name,year,where,id}=a;
       const entry=historyByYear.get(year);
       const place=where?'<button data-city="'+id+'">'+where+' ↗</button>':'<span>交趾 · 底图以南</span>';
-      const companions=catalog.get(year).actors.filter(p=>p!==a);
-      const inText=companions.filter(p=>a.note.includes(p.name));
-      let note=a.note;
-      for(const actor of inText)note=note.replace(actor.name,button(actor));
+      const own=a.note!==a.entry[3];
+      const note='<p>'+withNamesExcept(a,own?a.note:excerpt(a))+'</p>'+related(a);
       const count=references.count(name);
-      const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button> · <button class="actorBooks" data-refs="'+references.token([name])+'">原著 '+count+' 段</button>':'<span>英雄如星</span>';
+      const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>':'';
       const result=thread().fromActor(a);
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
         result.kind==='scene'?'演义 · '+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
         '演义纪事 · '+result.title)+'　↗</button>':'';
-      const direction=track?PersonTrack.next(track):'';
-      return '<button class="actorBack" data-actor-back>← '+(from||year+' 年　<span>'+entry.title+'</span>')+'</button>'+
-        '<h1 tabindex="-1" class="actorHeading">'+name+'<small>史事 · '+a.action+'</small></h1>'+
-        '<div class="actorMeta">'+refs+' · '+place+'</div><p>'+note+'</p>'+
-        '<div class="actorChoices">'+bridge+
-          '<button data-act="events">纪事与出处</button></div>'+direction;
+      const direction=track&&!bridge&&!compare(a)?PersonTrack.next(track):'';
+      const bookIndex=count&&!track?'<button class="actorBooks" data-refs="'+references.token([name])+'">查原著 '+count+' 段</button>':'';
+      const summary=bridge||refs?'<div class="actorChoices">'+bridge+refs+'</div>':'';
+      const record='<button data-act="events" aria-label="'+year+' 年纪事与出处">史事 · '+year+' 年　⌄</button>';
+      const head=from||year+' 年　<span>'+entry.title+'</span>';
+      return '<button class="actorBack" data-actor-back>← '+head+'</button>'+
+        '<h1 tabindex="-1" class="actorHeading">'+name+'<small>'+a.action+'</small></h1>'+
+        '<div class="actorLocation">'+record+place+bookIndex+'</div>'+note+
+        summary+direction;
+    }
+    function withNamesExcept(a,note){
+      for(const actor of catalog.get(a.year).actors)if(actor!==a)note=note.replace(actor.name,button(actor));
+      return note;
     }
     function episodePage(m){
       const {page:p,city,year,name}=m;
@@ -100,7 +132,7 @@
         '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+
         (track&&!joined?'':history)+'</div>'+more;
     }
-    return {overview,narrative,withNames,actorPage,scenePage};
+    return {overview,narrative,withNames,compare,excerpt,actorPage,scenePage};
   }
   if(typeof module==='object')module.exports={create};
   else root.YearReading={create};

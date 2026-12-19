@@ -54,3 +54,28 @@ test('每一个年图人物都能直接由摘要读到，地图之外仍可访�
     assert.equal(html.match(/data-actor=/g).length,actors.length);
   }
 });
+test('年图第一步不离开本年，前后事只取同一人的编年原句',()=>{
+  const history=new Map(Array.from(book.years,([y,{actors:[a]}])=>[y,{title:a.entry[2],summary:a.entry[3],id:a.id}]));
+  const course=require('../site/chronicle').create(locations);
+  const reader=require('../site/year-reading').create(book,course,null,history);
+  let active=0,linked=0;
+  for(const [y,{actors}] of book.years){
+    const page=reader.overview(y,0),next=page.match(/data-turn="(.+?)"/)?.[1];
+    if(next)assert.equal(course.find(next).year,y);
+    else{
+      const name=page.match(/data-year-lead="(.+?)"/)?.[1];
+      assert(actors.some(a=>a.name===name),y+' '+name);active++;
+    }
+    for(const a of actors){
+      const link=reader.compare(a);
+      if(!link)continue;
+      const p=link.actor;assert.equal(p.name,a.name);assert.notEqual(p.year,a.year);
+      assert(p.entry[3].includes(reader.excerpt(p)));linked++;
+    }
+  }
+  assert(active>45&&linked>=100);
+  const taken=reader.compare(book.find(198,'吕布')),loss=reader.compare(book.find(198,'曹操'));
+  assert.equal(taken.actor.year,196);assert.match(reader.excerpt(taken.actor),/下邳/);
+  assert.equal(loss.actor.year,197);assert.match(reader.excerpt(loss.actor),/宛城/);
+  assert.equal(reader.compare(book.find(186,'赵慈')),null);
+});

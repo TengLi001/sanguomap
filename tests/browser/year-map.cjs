@@ -61,6 +61,22 @@ async function walk(b,width,height,offline=false){
   assert.equal(await p.getByRole('button',{name:'选地',exact:true}).count(),0);
   await p.keyboard.press('g');await p.waitForSelector('#pointName');
   await p.keyboard.press('Escape');
+  await p.goto(url.replace('world=224','world=198'));
+  await click('#intro [data-year-lead="吕布"]');
+  await p.waitForSelector('#intro .actorEarlier');
+  assert.match(await p.innerText('#intro .actorEarlier'),/196.*下邳/);
+  assert(!p.url().includes('world=196'));
+  await click('#yearMarks [data-actor=曹操]');
+  assert.match(await p.innerText('#intro .actorEarlier'),/197.*宛城/);
+  await click('#intro .actorEarlier');
+  assert(p.url().includes('world=197'));
+  await click('#intro [data-actor-back]');
+  await p.waitForURL(/world=198&actor=/);
+  await p.waitForSelector('#intro .actorEarlier');
+  assert.match(await p.innerText('#intro .actorHeading'),/曹操/);
+  if(width<=830)assert(await p.evaluate(()=>document.querySelector('#track').getBoundingClientRect().bottom<=document.querySelector('#intro').getBoundingClientRect().top+1));
+  await click('#intro [data-act=events]');
+  await p.waitForSelector('#yearEvents');
   await p.close();
   assert.deepEqual(errors,[]);assert.deepEqual(problems,[]);
 }
