@@ -14,14 +14,21 @@
  function create(canvas){
   const ctx=canvas.getContext('2d',{alpha:false}),mirror=document.createElement('canvas'),land=document.createElement('canvas'),sky=document.createElement('canvas');
   let w,h,u,dpr,level,key,stars=[],moonX,moonY,city,clouds,points=[];
+  let mirrorTop=0;
   function resize(){
-   w=canvas.clientWidth;h=canvas.clientHeight;
-   if(!w||!h)return;
-   dpr=Math.min(devicePixelRatio||1,2,2100/w);u=Math.max(.55,Math.min(w/1050,h/720,1.7));
-   for(const a of [canvas,land,sky,mirror]){
+   const width=canvas.clientWidth,height=canvas.clientHeight;
+   if(!width||!height)return false;
+   const scale=Math.min(devicePixelRatio||1,2,2100/width);
+   if(w===width&&h===height&&dpr===scale)return false;
+   w=width;h=height;dpr=scale;u=Math.max(.55,Math.min(w/1050,h/720,1.7));
+   for(const a of [canvas,land,sky]){
     a.width=Math.round(w*dpr);a.height=Math.round(h*dpr);a.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
    }
    level=h*(w<h?.596:.649);key=null;
+   // Reflections sample only the strip above the shore. Copy in device pixels.
+   mirrorTop=Math.max(0,Math.floor((level-(h-level)*1.015-4)*dpr));
+   mirror.width=canvas.width;mirror.height=Math.ceil(level*dpr)+1-mirrorTop;
+   return true;
   }
   function dot(c,x,y,r,color,a){
    c.globalAlpha=a;c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
@@ -149,12 +156,12 @@
   }
   function water(t){
    // Mirror the actual skyline. Each horizontal strip samples a different wave phase.
-   mirror.getContext('2d').drawImage(canvas,0,0,w,h);
+   mirror.getContext('2d').drawImage(canvas,0,mirrorTop,mirror.width,mirror.height,0,0,mirror.width,mirror.height);
    ctx.save();ctx.globalAlpha=.78;
    for(let y=0;y<h-level;y+=2){
     const q=y/(h-level),a=sin(y*.81+2*t)+.6*sin(y*.29-t*1.6)+.38*cos(2*y+t);
     const offset=a*u*(1+q*12);
-    ctx.drawImage(mirror,0,Math.max(0,(level-y*1.015-3)*dpr),canvas.width,3*dpr,offset-2,level+y,w+4,2.1);
+    ctx.drawImage(mirror,0,Math.max(0,(level-y*1.015-3)*dpr-mirrorTop),canvas.width,3*dpr,offset-2,level+y,w+4,2.1);
    }
    const g=ctx.createLinearGradient(0,level,0,h);g.addColorStop(0,'#04162a65');g.addColorStop(1,'#020815fb');
    ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,level,w,h-level);

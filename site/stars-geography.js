@@ -18,13 +18,17 @@ window.StarGeography=function(canvas,load,redraw){
  function warm(){
   if(started)return;
   started=true;
+  resize();
   load('atlas').then(geo=>{
    paths=['land','lakes','rivers'].map(k=>geo[k].map(shape));key=null;redraw();
   }).catch(()=>{}); // The place pins still work if the map layer is unavailable.
   relief.onload=()=>{key=null;redraw()};relief.src=Mountains.source('relief');
  }
  function resize(){
-  w=canvas.clientWidth;h=canvas.clientHeight;d=Math.min(devicePixelRatio,2,2100/w);
+  if(!started)return;
+  const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2,2100/width);
+  if(!width||!height||w===width&&h===height&&d===scale)return;
+  w=width;h=height;d=scale;
   for(const a of [canvas,base]){
    a.width=Math.round(w*d);a.height=Math.round(h*d);a.getContext('2d').setTransform(d,0,0,d,0,0);
   }

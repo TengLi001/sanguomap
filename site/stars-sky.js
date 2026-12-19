@@ -75,6 +75,7 @@ window.StarSky=function(layer){
     }
     ctx.rotate(-.36);ctx.beginPath();ctx.ellipse(0,0,1.62*r,.56*r,0,0,Math.PI*2);ctx.stroke();
   }
-  const observer=new ResizeObserver(draw);observer.observe(layer);draw();
+  // The initial resize runs after the journey has hidden the unused overview.
+  const observer=new ResizeObserver(draw);observer.observe(layer);
   return ()=>observer.disconnect();
 };

@@ -320,15 +320,15 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   const origin=new URLSearchParams(location.hash.slice(1)).get('via');
   get('[data-exit]').textContent='← '+(origin==='home'?'首页':origin==='library'?'目录':origin==='paper'?'纸本地图':origin==='reader'?'原著':'返回');
   art=StarLandscape.create(get('.jArt'));map=StarGeography(get('.jAtlas canvas'),load,render);
-  art.resize();map.resize();
-  observer=new ResizeObserver(()=>{if(view){art.resize();map.resize();render()}});observer.observe(view);
+  art.resize();
+  observer=new ResizeObserver(()=>{if(view&&art.resize()){map.resize();render()}});observer.observe(view);
   get('input').oninput=e=>{index=+e.target.value;if(!hero)home=now().scene.id;paint(false)};
   choose(id,key,flow&&!motion.matches);
  }
  function close(){
   if(!view)return;
   observer.disconnect();music.close();cancelAnimationFrame(frame);pending=playing=false;
-  shell.classList.remove('journeyOpen');view.remove();view=null;
+  shell.classList.remove('journeyOpen');view.remove();view=null;art=null;map=null;
  }
  function key(e){
   if(e.target.type==='range')return;
