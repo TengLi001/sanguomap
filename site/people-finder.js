@@ -26,7 +26,7 @@
     return [(left>0&&left===i-15?'…':'')+before,raw.slice(i,i+n),
       raw.slice(i+n,last)+(last<raw.length&&end<0?'…':'')];
   }
-  function create({index,references,book,groups,load,cn,text,places,row,eventRow}){
+  function create({index,references,book,calendar,groups,load,cn,text,places,row,eventRow}){
     const info=(attrs,head,title,description)=>'<button class="groupPrompt findPerson" '+attrs+'><small>'+text(head)+'</small><strong>'+text(title)+'</strong>'+
       '<span>'+text(description)+'</span><i aria-hidden="true">→</i></button>';
     function origin(point,wanted){
@@ -35,6 +35,15 @@
         (point.actor?'史事相关地':'演义第 '+point.ref.split('.')[0]+' 回');
       return info('data-find-person="'+point.name+'" data-at-year="'+point.year+'" data-reading-key="'+point.key+'"',
         from,point.name+where,point.actor?point.actor.note:cn(point.quote));
+    }
+    function nearby(name,point){
+      return row('data-find-person="'+name+'" data-at-year="'+point.year+'" data-reading-key="'+point.key+'"',
+        point.actor?'近年史事':'近年选幕',point.year+' 年 · '+(point.where||point.title));
+    }
+    function sameYear(name,item){
+      const {part,span,year,basis}=item;
+      return info('data-hero="'+name+'" data-hero-part="'+part.id+'" data-hero-year="'+year+'" data-year-reading',
+        year+' 年读图 · '+(item.echo?'身后提及':basis.label)+' · 演义',name+' · 第 '+part.ch+' 回第 '+span.n+' 段',cn(part.title));
     }
     function original(s,y){
       const head='英雄如星 · 第 '+s.part.ch+' 回 · 第 '+s.span.n+' 段';
@@ -85,20 +94,21 @@
       const tagged=index.names.has(name)&&index.select(name,'',null,year);
       if(!reading&&!position&&!tagged)return false;
       const branch=reading?.groups?.length>1;
-      const mapped=position&&(!explicit||position.year===year||!tagged?.all.some(a=>a.year===year));
+      const same=position?.year!==year&&reading&&!branch&&calendar().suggestion(book(),reading,year,place);
+      const mapped=!same&&position&&(!explicit||position.year===year||!tagged?.all.some(a=>a.year===year));
       const standalone=!branch&&!mapped&&reading;
-      const missing=explicit&&position?.year!==year?'<p class="localNote">'+year+' 年图暂未标出'+name+'。'+
+      const missing=explicit&&!same&&position?.year!==year?'<p class="localNote">'+year+' 年图暂未标出'+name+'。'+
         (standalone?'下方按原著回次查阅。':'')+'</p>':'';
-      const head=branch?contexts(name,reading,year):mapped?origin(position,year):
+      const head=same?sameYear(name,same):branch?contexts(name,reading,year):mapped?origin(position,year):
         standalone?original(reading,year):info('data-who="'+name+'" data-item="'+tagged.e.id+'"',tagged.e.year+' 年 · 演义纪事',name,tagged.e.title);
-      const profile=mapped&&reading&&!branch?row('data-hero="'+name+'" data-hero-part="'+reading.part.id+'" data-hero-year="'+year+'"',
+      const profile=same&&position?nearby(name,position):mapped&&reading&&!branch?row('data-hero="'+name+'" data-hero-part="'+reading.part.id+'" data-hero-year="'+year+'"',
         '英雄如星',(references.count(name)?'沿原著读':'限定选段')+' · '+reading.corpus.length+' 篇'):'';
       const pair=reading&&references.count(name)&&!branch?row('data-partners="'+name+'"','两人合读','与谁同场，又和谁同篇'):'';
       const entries=tagged&&(mapped||reading)&&!branch?row('data-who="'+name+'" data-item="'+tagged.e.id+'"',
         '关联纪事',tagged.all.length+' 件 · 从 '+tagged.e.year+' 年读起'):'';
       const ref=reading?references.entry([name],row):'';
       host.innerHTML=missing+head+profile+pair+entries+ref;
-      if(standalone)witness(host.querySelector('.findPerson span'),reading);
+      if(standalone)witness(host.querySelector('.findPerson span'),same||reading);
       const extras=(name==='刘备'?row('data-life="0"','行迹','刘备一生'):name==='关羽'?row('data-mode="stories"','画卷','关羽三篇'):'')+featured;
       more(host,list,hits,dates,extras,year,literal);
       return true;

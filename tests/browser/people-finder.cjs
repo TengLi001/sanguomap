@@ -52,6 +52,24 @@ async function run(b,width,height,offline){
   await hit('.profileMore [data-event]');
   await p.goBack();await see('.profileMore[open]');
   assert.equal(await at('.profileMore .choiceQuery').inputValue(),'白门楼');
+  for(const name of ['张飞','208年张飞在哪里']){
+    await p.goto(src+'#world=208&find='+name);await see('[data-year-reading]');
+    await see('.findPerson b');
+    assert.match(await at('.findPerson').innerText(),/208 年读图[\s\S]*长板桥/);
+    await hit('.findPerson');await see('#intro [data-hero-back]');
+    assert.equal(key('world'),'208');assert.equal(key('land'),'1');
+    assert.equal(key('part'),'changban-bridge');
+    await hit('#intro [data-hero-back]');await see('#query');assert.equal(await at('#query').inputValue(),name);
+  }
+  await p.goto(src+'#world=263&find=诸葛亮');await see('.findPerson b');
+  assert.match(await at('.findPerson').innerText(),/身后提及/);
+  await hit('.findPerson');await see('.bookEcho button');
+  const origin=p.url();await p.reload();await see('.bookEcho button');
+  await hit('.bookEcho button');await see('[data-story-return]');
+  assert.equal(key('world'),'234');assert.equal(key('scene'),'wind');
+  await hit('[data-story-return]');await see('.bookEcho');assert.equal(p.url(),origin);
+  await hit('#intro [data-hero-back]');await see('#query');
+  await p.goto(src+'#world=198&find=陈宫');await see('[data-find-person=陈宫]');
   const cases=offline?roster:roster.filter(([name,count])=>count||['王粲','刘备','牧童','李氏','陈宫'].includes(name));
   const result=await p.evaluate(async list=>{
     const input=document.getElementById('query'),out=document.getElementById('results'),panel=document.getElementById('drawer');

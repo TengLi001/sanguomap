@@ -108,7 +108,64 @@
       const key=stamp.ref?[unit.ch,n,index,stamp.literal.length].join('.'):unit.opening;
       return book.sample(print.parse(key),s.period.year);
     }
-    return {resolve,timeline,neighbors,follow};
+    // Index a reading under one map year only when both extremes of the
+    // year slider agree. This classifies text, never where a person stood.
+    const readings=new WeakMap();
+    function yearsFor(book,s){
+      if(!s||s.sample||s.partner)return new Map();
+      const items=s.branch?.items||s.corpus;
+      if(readings.has(items))return readings.get(items);
+      const years=new Map();
+      for(const part of items){
+        const entry=book.choose(s.name,part.id,184);
+        if(!entry||entry.aside)continue;
+        const first=resolve(entry);
+        if(!first.current||['prior','later'].includes(first.current.kind))continue;
+        const year=first.year;
+        if(resolve(book.choose(s.name,part.id,280)).year!==year)continue;
+        // A scene chosen by the requested year can change which mention
+        // is read. Require that opening the exact destination agrees too.
+        const actual=book.choose(s.name,part.id,year);
+        const period=resolve(actual);
+        if(period.year!==year||!period.current||['prior','later'].includes(period.current.kind))continue;
+        const tagged=actual.context.some(e=>e.year===year&&e.figures.includes(s.name));
+        const span=actual.span;
+        const terms=part.terms.filter(t=>t.ref===span.ref);
+        const ranking=(part.title.includes(s.name)?10:part.summary.includes(s.name)?3:0)+
+          (tagged?8:0)+(period.current.kind==='dated'?5:0)+(terms.length?2:0);
+        if(!years.has(year))years.set(year,[]);
+        years.get(year).push({part,span,terms,year,ranking,tagged,basis:period.current});
+      }
+      readings.set(items,years);
+      return years;
+    }
+    // Later mentions of a dead person are useful precisely because they
+    // are not another stop on that person's journey. Require both clocks
+    // (the edition's paragraph order and the selected year) to agree.
+    function afterword(s,year){
+      if(!s||s.sample||s.partner||s.groups?.length>1)return null;
+      const who=model.byName.get(s.name),scene=model.deaths.get(who);
+      if(!scene||!(scene.year<year))return null;
+      const g=scene.roles.get(who);
+      if(g.kind!=='death')return null;
+      const [ch,n]=g.ref.split('.').map(Number);
+      if(s.part.ch<ch||s.part.ch===ch&&s.span.n<=n)return null;
+      return {scene,who,ref:g.ref};
+    }
+    function suggestion(book,s,year,place){
+      if(s?.groups?.length>1)return null;
+      const readings=yearsFor(book,s).get(year)||[];
+      let best=null,score=-1;
+      for(const r of readings){
+        if(r.basis.kind==='chapter'&&!r.tagged)continue;
+        const match=place&&r.terms.some(t=>t.id===place)?60:
+          place&&r.part.points.some(p=>p.id===place)?30:0;
+        const value=r.ranking+match;
+        if(value>score){score=value;best=r}
+      }
+      return best?{...best,echo:afterword({name:s.name,part:best.part,span:best.span},year)}:null;
+    }
+    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,afterword};
   }
   // A world link with no via is an existing bookmark. The reader can still
   // go back to that map after the chapter has been aligned to its sources.

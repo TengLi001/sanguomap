@@ -77,6 +77,8 @@ function riverReading(s=hero){
 }
 function alignReading(s,choice){
   s.period=calendar().resolve(s,choice);
+  const echo=calendar().afterword(s,s.period.year);
+  s.echo=echo&&thread().moment(echo.scene.id,echo.who);
   s.staging=byAuthor().staging(s);
   s.witnesses=byAuthor().witnesses(s,s.staging);
   year=s.period.year;
@@ -1150,7 +1152,7 @@ function searchList(title,items,render,limit){
 }
 let peopleFinder;
 function profiles(){
-  return peopleFinder??=PeopleFinder.create({index:cast.index,references,book:byAuthor,groups,load,cn,text,places,row,eventRow});
+  return peopleFinder??=PeopleFinder.create({index:cast.index,references,book:byAuthor,calendar,groups,load,cn,text,places,row,eventRow});
 }
 const findName=word=>cast.index.normalize(word)||references.normalize(word)||
   (annualPeople.people.has(word)||cast.stars.library().byName.has(word)?word:null);
@@ -1782,7 +1784,7 @@ document.addEventListener('click',e=>{
   if(d.hero){
     const ref=d.heroRef||moment?.ref;
     const event=d.heroEvent&&events.find(e=>e.id===d.heroEvent);
-    const s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,false,ref,event?.locationId||focus||moment?.city.id,event?.id);
+    const s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,'yearReading' in d,ref,event?.locationId||focus||moment?.city.id,event?.id);
     if(!s)return;
     const from=drawer.open?$('drawerTitle').textContent:actor?year+' 年 · '+actor.name:screenTitle();
     return go(readingAddress(s),false,{heroFrom:from,heroTopic:!drawer.open&&turn?.topic?turn.key:null});
@@ -1909,6 +1911,7 @@ document.addEventListener('click',e=>{
     const target=thread().moment(d.personScene,d.role);
     if(target)return go('world='+target.year+'&scene='+target.scene.id+'&role='+target.who,false,
       drawer.open?{personFrom:$('drawerTitle').textContent}:
+      hero?.echo&&d.personScene===hero.echo.scene.id?{personFrom:year+' 年 · '+hero.name+'身后'}:
       along&&focus?{personFrom:year+' 年 · '+waters().route(along).name+'沿线'}:null);
     return cast.stars.fromAtlas(b,d.personScene,'人物',{route:new URLSearchParams({stars:d.personScene,follow:d.role})});
   }

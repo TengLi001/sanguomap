@@ -149,6 +149,7 @@
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
         '<button data-book-read><span>读原段</span><small>'+(s.aside?asideLabel(s):span.speaker?labelFor(name,span):span.verified&&!s.reported?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
+        (s.echo?'<div class="bookEcho">身后提及　<button data-person-scene="'+s.echo.scene.id+'" data-role="'+s.echo.who+'">回看 '+s.echo.year+' 年 · '+s.echo.city.name+' ↗</button></div>':'')+
         reading+(land?'<div class="bookPlaces">'+location+'</div>':'')+
         (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(plate?.note||part.summary)+'</p>':'')+
         (sceneLink||refs?'<div class="bookActions">'+sceneLink+refs+'</div>':'');

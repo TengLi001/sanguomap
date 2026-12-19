@@ -62,3 +62,49 @@ test('刘氏按上下文分成三人，排除泛称和宗族',()=>{
     assert.deepEqual(other.items,g.items);
   }
 });
+test('两端年尺都指向本年才推荐导读。日后读到同一个名字能回到身故原段',t=>{
+  const calendar=require('../site/book-calendar').create(model);
+  const track=require('../site/person-track').create(annual,model,thread);
+  const groups=require('../site/year-group').create(track,()=>true);
+  const fallback=new Set(),echoes=new Set();
+  let additions=0,count=0;
+  for(const name of book.byName.keys()){
+    const s=book.choose(name,null,208);
+    if(s.groups.length>1){
+      for(const branch of s.groups){
+        const item=book.choose(name,branch.items[0].id,208);
+        assert.equal(calendar.suggestion(book,item,208),null);
+        for(const list of calendar.yearsFor(book,item).values())assert(list.every(r=>branch.items.includes(r.part)));
+      }
+      continue;
+    }
+    for(const [y,list] of calendar.yearsFor(book,s)){
+      for(const {part,basis,span} of list){
+        assert(!['prior','later'].includes(basis.kind));
+        assert.equal(calendar.resolve(book.choose(name,part.id,184)).year,y);
+        assert.equal(calendar.resolve(book.choose(name,part.id,280)).year,y);
+        const memory=calendar.afterword({name,span,part},y);
+        if(memory){
+          echoes.add(name);count++;
+          const here=thread.moment(memory.scene.id,memory.who);
+          assert(here?.city&&here.year<y);
+          assert.equal(here.ref,memory.ref);
+          assert.equal(calendar.afterword({name,span,part},here.year),null);
+        }
+      }
+      const best=calendar.suggestion(book,s,y);
+      if(!best)continue;
+      const actual=book.choose(name,best.part.id,y,true);
+      assert.equal(actual.span.ref,best.span.ref);
+      assert.equal(calendar.resolve(actual).year,y);
+      if(best.basis.kind==='chapter')assert(actual.context.some(e=>e.year===y&&e.figures.includes(name)));
+      if(!groups.index(name).has(y)){additions++;fallback.add(name)}
+    }
+  }
+  t.diagnostic(JSON.stringify({additions,names:fallback.size,mentions:count,echoes:echoes.size}));
+  assert(additions>=1000&&fallback.size>=450&&count>=170&&echoes.size>=30);
+  const at=(name,y)=>calendar.suggestion(book,book.choose(name,null,y),y);
+  assert.equal(at('张飞',208).span.ref,'41.27');
+  assert.equal(at('诸葛亮',263).echo.scene.id,'wind');
+  assert.equal(at('关羽',280),null);
+});
