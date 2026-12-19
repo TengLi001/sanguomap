@@ -168,6 +168,9 @@ function create(geo,territory,places,select){
     if(model.river){
       legend.innerHTML='<b>长江　·　现代水系示意</b>';return;
     }
+    if(model.course?.topic){
+      legend.innerHTML='<b>'+model.year+' 年</b><span>现代地形与河道示意</span>';return;
+    }
     if(model.layer==='relief'){
       const group=model.subjects?.sourceLabel;
       legend.innerHTML=(group?'<b>'+model.year+' 年 · '+group+'</b>':'')+'<span class="terrain-note">'+(model.subjects?.regional?'现代地形与水系示意':'现代地形参考　·　山脊与河谷')+'</span>';return;
@@ -366,11 +369,38 @@ function create(geo,territory,places,select){
     if(model.course){
       const view=ChronicleMap.frame(course.pointsFor(model.course),w,h,mobile,zoom,panX,panY);
       s=view.s;ox=view.ox;oy=view.oy;
+      regionalCenter=view.center;
       land();flat(c);c.drawImage(layer,0,0,w,h);regions(snap);
       hits=[];tip.hidden=signal.hidden=true;
-      const boxes=course.draw(model.course,w,h,mobile,toScreen,view.left);
+      let highlighted;
+      if(model.course.topic){
+        rivers??=ReadingRegion.channels(geo.rivers);
+        highlighted=new Map(model.course.topic.rivers.map(n=>[n,rivers.get(n)||[]]));
+      }
+      const boxes=course.draw(model.course,w,h,mobile,toScreen,view.left,highlighted);
       c.save();c.textAlign='center';c.textBaseline='middle';
+      if(highlighted){
+        const labels=ReadingRegion.labels(highlighted,{w,h,left:view.left,mobile,project:toScreen,
+          collide:(x,y,u,v)=>boxes.some(b=>Math.abs(x-b.x)<u+b.w/2+5&&Math.abs(y-b.y)<v+b.h/2+4),
+          add:(x,y,u,v)=>boxes.push({x,y,w:u*2,h:v*2})});
+        for(const [name,lines] of highlighted){
+          c.beginPath();
+          for(const line of lines)line.forEach((p,i)=>{
+            const [x,y]=toScreen(p);
+            if(!i)c.moveTo(x,y);else c.lineTo(x,y);
+          });
+          c.save();c.lineCap=c.lineJoin='round';
+          c.strokeStyle='#26798995';c.lineWidth=mobile?4:7;c.stroke();
+          c.strokeStyle='#abe4e7';c.lineWidth=(name==='长江'?2.8:1.9)*(mobile?.72:1);c.stroke();c.restore();
+        }
+        for(const {title,x,y,angle,size} of labels){
+          c.save();c.translate(x,y);c.rotate(angle);c.font=size+'px "Songti SC",serif';
+          c.shadowColor='#051821';c.shadowBlur=5;c.fillStyle='#c2f1fb';
+          c.fillText(title,0,0);c.restore();
+        }
+      }
       for(const [name,lng,lat,angle] of rangeNames){
+        if(model.course.topic&&/江|河|水/.test(name))continue;
         const [x,y]=toScreen({lng,lat});
         if(x<view.left+50||x>w-66||y<47||y>h-73)continue;
         if(boxes.some(p=>Math.abs(p.x-x)<p.w/2+46&&Math.abs(p.y-y)<p.h/2+32))continue;
@@ -780,7 +810,7 @@ function create(geo,territory,places,select){
     },
     zoom(act){
       if(act!=='reset'){
-        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.focusSite||model.subjects.sites[0].id]):[];
+        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.focusSite||model.subjects.sites[0].id]):model.course?regionalCenter||[]:[];
         return scale(act==='in'?1.45:1/1.45,x,y);
       }
       focus=model.local?byId[model.active]:null;reset();if(model.local)zoom=2.15;else if(model.other)moveDivider(39);

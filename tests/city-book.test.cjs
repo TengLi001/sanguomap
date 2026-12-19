@@ -52,14 +52,16 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
     }
   }
   const marked=[...annual.people.values()].flat().filter(a=>a.id);
-  assert.equal(historic.size,189);
+  assert.equal(historic.size,191);
   assert.equal(historic.size,marked.length);
   assert.deepEqual(cities.read('ruxukou').dates.get(213).actors.map(a=>a.name),['孙权','曹操']);
   assert.equal(novel.size,424);
-  assert.equal(guides.size,1535);assert.equal(keyed.size,431);
+  assert.equal(guides.size,1535);assert.equal(keyed.size,432);
   assert.deepEqual(empty,['huayin','liucheng','hanmiddle','qingcheng']);
 });
 test('从江陵找年与从下邳看人。江陵、荆州与南郡只在部分地点标注上共用考订',()=>{
+  assert.deepEqual(cities.read('gongan').dates.get(209).actors.map(a=>a.name),['刘备']);
+  assert.deepEqual(cities.read('lukou').dates.get(217).actors.map(a=>a.name),['吕蒙']);
   const city=cities.read('jiangling'),actors=y=>city.dates.get(y).actors.map(a=>a.name);
   assert.deepEqual(actors(209),['周瑜','曹仁']);assert.deepEqual(actors(210),['刘备','鲁肃']);
   assert.deepEqual(actors(219),['吕蒙']);

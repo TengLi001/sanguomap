@@ -18,9 +18,11 @@
     }
     function sources(t){
       return '<h3>'+t.heading+'</h3><p>'+t.body+'</p>'+
-        '<p class="localNote">本页按史事串讲，问题与地理对照为编者解读。引及《三国演义》处另标。点地图上的地名可读当地前后事。</p>'+
-        (t.references.length?'<h3>追到史传</h3>'+t.references.map(([slug,label])=>
-          Collation.source(slug,'《'+(slug.startsWith('晉')?'晋书':'三国志')+'》卷 '+Number(slug.split('卷')[1])+'　'+label)).join(''):'')+
+        (t.topic?'<p>'+t.detail+'</p><p class="localNote">'+t.topic.scope+'</p>'+
+          (t.course?row('data-turn="'+t.course+'"','天下大势','读这一年的前后事'):''):
+          '<p class="localNote">本页按史事串讲，问题与地理对照为编者解读。引及《三国演义》处另标。点地图上的地名可读当地前后事。</p>')+
+        (t.references.length?'<h3>追到史传</h3>'+t.references.map(([slug,label,quote])=>
+          Collation.source(slug,'《'+(slug.startsWith('資')?'资治通鉴':slug.startsWith('晉')?'晋书':'三国志')+'》卷 '+Number(slug.split('卷')[1])+'　'+label,quote)).join(''):'')+
         '<h3>对照编年</h3>'+[...t.years].sort((a,b)=>a-b).map(y=>{
           const entry=annual[y-184];
           return '<h4>'+y+' 年　'+entry[2]+'</h4><p>'+entry[3]+'</p>'+Collation.bibliography(entry);

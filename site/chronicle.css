@@ -131,3 +131,26 @@
   .readingCourse .actions [data-voices]{font-size:14px}
   .courseNext[data-voices] small:after{content:" ↗"}
 }
+
+/* The five views of one region share their scale. */
+.readingQuestion .courseTop span,.geoTheme{font:16px/1.65 var(--song);color:#e2cc9e;letter-spacing:.08em}
+.readingQuestion .courseTop span+span,.readingQuestion .courseTop button+span{font-family:Georgia,serif;letter-spacing:0}
+.readingQuestion #intro .primary{padding-inline:15px;letter-spacing:.04em}
+.readingQuestion #intro .actions{justify-content:flex-start}
+.readingQuestion .geoTheme{margin-top:20px;font-size:15px;color:#d2d5c9}
+.readingQuestion #legend span:before{display:none}
+.readingQuestion #track .names button{display:block;font-size:16px}
+.readingQuestion #courseMap button{background:linear-gradient(#102e37f2,#08222eef);border-color:#e2cfa2ac}
+.readingQuestion #courseMap button:is(:hover,:focus-visible){background:#97452f}
+.readingQuestion .courseSpan.pair{stroke-width:1.6;stroke:#e3c481ad}
+#drawer .questionLink{width:100%;padding:13px 0 14px;border-block:1px solid #a68d6138;color:#793617;font:18px/1.65 var(--song);text-align:left}
+#drawer .questionLink span{display:block;color:#775d40;font-size:14px;letter-spacing:.05em}
+#drawer .questionLink:hover{background:#dcc49126}
+#results .geoAnswer{margin-top:18px}
+@media(max-width:830px){
+ .readingQuestion #track .names button{font-size:14px}
+ .readingQuestion .geoTheme{margin-top:12px}
+ .readingQuestion .courseTop span{font-size:14px}
+ .readingQuestion #intro .primary{font-size:15px}
+ .readingQuestion #intro .actions{gap:8px}
+}

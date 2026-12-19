@@ -9,3 +9,13 @@
 - 本地[第十九回](../site/data/reading/019.json)第 16 段写吕布所恃，第 30 至 31 段读曹军行动与城门。东门只用于点读小说第 31 段。堤口、积水深度与水淹范围均不推算。
 
 `site/geo-sketch.js` 连接同年的地点、纪事、原著和人物。换一面读，分享链接和原句高亮一同变化。以 `node --test tests/geo-sketch.test.cjs` 核对底本，`node tests/browser/geo-sketch.cjs` 核对不同屏幕、重开和返回。
+
+## [江汉之间](http://127.0.0.1:8788/atlas.html#world=208&turn=jing-chase)
+
+五页使用年图的坐标，保持同一范围，换页时保留缩放和平移。图面的汉水和长江是现代河道。箭头只表示方向，虚线用于比较两地。荆州、南郡、江陵按州、郡、城三个层次叙述，归属随年份变化。题目和图解是编辑解读，可在「读图依据」核对以下出处。
+
+- 208 年读[《先主传》](https://zh.wikisource.org/wiki/三國志/卷32)中曹操急追的原因和长坂以后的去向。虚线指向江陵，刘备此时未到江陵。
+- 209 年据[《资治通鉴》卷六十六](https://zh.wikisource.org/wiki/資治通鑑/卷066)建安十四年条系年，[《周瑜传》](https://zh.wikisource.org/wiki/三國志/卷54)将江陵与公安并记。[《先主传》](https://zh.wikisource.org/wiki/三國志/卷32)裴注引《江表传》作油江口。两处标注为地名参照。
+- 210 年据[《鲁肃传》](https://zh.wikisource.org/wiki/三國志/卷54)对曹操的顾虑。南郡交接年份沿用项目编年。东西南北结合[《诸葛亮传》](https://zh.wikisource.org/wiki/三國志/卷35)对荆州的概括，不将整州涂作一家。
+- 217 年用[《资治通鉴》卷六十八](https://zh.wikisource.org/wiki/資治通鑑/卷068)鲁肃卒、严畯辞让、吕蒙接防系年，[《吕蒙传》](https://zh.wikisource.org/wiki/三國志/卷54)说明上游之虑。议论日期未详。陆口卡另注[第六十六回](../site/data/reading/066.json)第 10、11 段与《鲁肃传》中益阳相拒、邀羽相会的差别。
+- 219 年从[《关羽传》](https://zh.wikisource.org/wiki/三國志/卷36)的樊城和后方军资读到[《吕蒙传》](https://zh.wikisource.org/wiki/三國志/卷54)的军中家属。时间跨秋冬。

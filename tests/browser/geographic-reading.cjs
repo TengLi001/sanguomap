@@ -1,0 +1,105 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{chromium}=require('playwright');
+const root=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html',file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
+const inspect=()=>{
+  const rect=e=>e.getBoundingClientRect();
+  const box=rect(document.querySelector('#map'));
+  const areas=[...document.querySelectorAll('#courseMap button')];
+  const marks=[...document.querySelectorAll('#courseMap i')];
+  const legend=document.querySelector('#legend'),zoom=document.querySelector('#zoom');
+  const errors=[];
+  const overlap=(x,y,g=0)=>x.left<y.right+g&&y.left<x.right+g&&x.top<y.bottom+g&&y.top<x.bottom+g;
+  const hidden=x=>x.top<box.top-1||x.left<-1||x.right>box.right+1||x.bottom>box.bottom+1;
+  const stops=[...areas,...marks,zoom,legend,document.querySelector("#courseKey")];
+  for(let i=0;i<areas.length+marks.length;i++){
+    const el=stops[i],a=rect(el);
+    if(!a.height||hidden(a))errors.push('边缘 '+i);
+    for(let j=i+1;j<stops.length;j++){
+      if(overlap(a,rect(stops[j]),-2))errors.push('相碰 '+i+'/'+j);
+    }
+  }
+  const meta=document.querySelector('#intro h1');
+  if(document.documentElement.scrollWidth>innerWidth+1)errors.push('横向溢出');
+  const active=[...document.querySelectorAll('#track .names button')].filter(e=>e.offsetWidth);
+  if(active.some((e,i)=>i>0&&overlap(rect(active[i-1]),rect(e))))errors.push('年签相碰');
+  return [location.hash,meta.textContent,errors];
+};
+async function run(b,width,height,offline){
+  const p=await b.newPage({viewport:{width,height},offline,hasTouch:width<900,reducedMotion:offline?'reduce':'no-preference'});
+  const errors=[],src=offline?file:root;
+  p.setDefaultTimeout(7700);
+  p.on('pageerror',e=>errors.push(e.message));
+  if(offline)p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  const at=s=>p.locator(s).filter({visible:true}).first(),see=s=>at(s).waitFor(),hit=s=>at(s).click();
+  const key=k=>new URLSearchParams(new URL(p.url()).hash.slice(1)).get(k);
+  const titles=['chase','banks','north','upper','rear'],years=[208,209,210,217,219];
+  const query='荆州为什么如此重要？';
+  const mark=(name)=>p.evaluate(id=>{
+    const pins=[...document.querySelectorAll('#courseMap i')],buttons=[...document.querySelectorAll('#courseMap button')];
+    const anchor=pins[buttons.findIndex(b=>b.dataset.city===id)];
+    return [parseFloat(anchor.style.left),parseFloat(anchor.style.top)];
+  },name);
+  const check=async(i)=>{
+    await see('#track [data-turn=jing-'+titles[i]+'][aria-current=step]');
+    await p.waitForTimeout(offline?65:470);
+    const [hash,title,bad]=await p.evaluate(inspect);
+    assert.deepEqual(bad,[],width+' '+title+' '+hash+' '+bad);
+    assert.equal(key('world'),String(years[i]));
+    assert.equal(key('turn'),'jing-'+titles[i]);
+    if([1,3,4].includes(i)){
+      const jiang=await at('#courseMap [data-city=jiangling]').boundingBox();
+      const gong=await at('#courseMap [data-city=gongan]').boundingBox();
+      assert(jiang.y<gong.y,width+' '+title+' 江陵应在公安上方');
+    }
+  };
+  const page=i=>hit('#track [data-turn=jing-'+titles[i]+']');
+  await p.goto(src+'#world=198&find='+encodeURIComponent(query));
+  await hit('#results [data-turn=jing-chase]');await check(0);
+  const first=await mark('jiangling');
+  for(let i=1;i<5;i++){
+    if(i===1)await hit('#intro [data-act=next]');
+    else if(i===3)await at('#time').press('ArrowRight');
+    else await page(i);
+    await check(i);
+    assert.deepEqual(await mark('jiangling'),first);
+  }
+  await hit('[data-act=questionBack]');await see('#results [data-turn=jing-chase]');
+  assert.equal(key('find'),query);assert.equal(key('world'),'198');
+  await hit('#results [data-turn=jing-chase]');await page(1);
+  await hit('#intro [data-actor=刘备]');await see('[data-actor-back]');
+  assert.equal(key('actor'),'刘备');assert.equal(key('world'),'209');
+  await hit('[data-actor-back]');await see('#courseMap [data-city=gongan]');
+  await hit('#zoom [data-act=in]');await p.waitForTimeout(495);
+  const magnified=await mark('jiangling');
+  assert.notDeepEqual(magnified,first);
+  await page(2);await p.waitForTimeout(450);
+  assert.deepEqual(await mark('jiangling'),magnified);
+  await hit('#zoom [data-act=reset]');await page(3);
+  await hit('#courseMap [data-city=lukou]');
+  await see('#drawer [data-actor=吕蒙]');
+  assert.match(await at('#drawer').textContent(),/益阳/);
+  await hit('#drawer [data-actor=吕蒙]');await see('[data-actor-back]');
+  assert.match(await at('#intro').textContent(),/严畯/);
+  await hit('[data-actor-back]');await see('#drawer [data-actor=吕蒙]');
+  await hit('#drawer [data-act=close]');await hit('#track [data-act=sources]');
+  await see('#drawer [href*="068"]');assert.equal(key('open'),'basis');
+  await p.reload();await see('#drawer [href*="068"]');
+  assert.match(await at('#drawer').textContent(),/资治通鉴》卷 68/);
+  await hit('#drawer [data-act=close]');await hit('#intro [data-act=next]');
+  await check(4);
+  if(width===390){
+    await page(3);await hit('#play');
+    await p.waitForSelector('#track [data-turn=jing-rear][aria-current=step]',{timeout:17000});
+    assert.equal(await at('#play').getAttribute('aria-label'),'自动播放');
+  }
+  await hit('#intro [data-act=freeMap]');await see('#intro [data-actor=关羽]');
+  assert.equal(key('turn'),null);assert.equal(key('world'),'219');
+  assert.deepEqual(errors,[]);
+  console.log(width,offline?'单文件':'网页','五页、换人、城卡、读图依据、回到原处');
+  await p.close();
+}
+(async()=>{
+  const b=await chromium.launch({channel:'chrome'});
+  try{await Promise.all([[320,655,true],[390,844],[820,1080],[1440,900]].map(s=>run(b,...s)))}
+  finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

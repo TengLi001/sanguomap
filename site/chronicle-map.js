@@ -17,9 +17,27 @@
     // Keep enough of the surrounding valley or river to read the map in context.
     const s=Math.min(Math.max(90,right-left-padX*2)/Math.max(2.35,maxX-minX),
       Math.max(90,h-padY*2)/Math.max(1.85,maxY-minY),mobile?102:207)*zoom;
-    return {s,ox:(left+right-(maxX+minX)*s)/2+px,oy:h*.478-(maxY+minY)*s/2+py,left};
+    return {s,ox:(left+right-(maxX+minX)*s)/2+px,oy:h*.478-(maxY+minY)*s/2+py,left,center:[(left+right)/2,h*.478]};
   }
-  function layout(points,sizes,bounds,reserved){
+  // Keep names off the two rivers and off the tips of arrows. A river
+  // receives a soft penalty, an actual town or map control a hard one.
+  function inkGuard(points,arrows,lines,where,w,h){
+    const ink=[];
+    function sample(a,b,weight){
+      if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>w||Math.max(a[1],b[1])<0||Math.min(a[1],b[1])>h)return;
+      const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/11));
+      for(let i=0;i<n;i++)ink.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,weight]);
+    }
+    for(const sections of lines.values())for(const line of sections){
+      let prev=where(line[0]);
+      for(let i=1;i<line.length;i++){
+        const next=where(line[i]);sample(prev,next,6);prev=next;
+      }
+    }
+    for(const {from,to,directed} of arrows)sample(points[from],points[to],directed?48:5);
+    return ink;
+  }
+  function layout(points,sizes,bounds,reserved,ink=[],sides=[]){
     const labels=[],taken=[...reserved,...points.map(([x,y])=>box(x,y,18,18))];
     const cx=points.reduce((n,p)=>n+p[0],0)/points.length,cy=points.reduce((n,p)=>n+p[1],0)/points.length;
     const near=(x,y)=>points.reduce((n,[a,b])=>n+1/(Math.hypot(a-x,b-y)+1),0);
@@ -34,7 +52,21 @@
         const length=Math.hypot(p.x-x,p.y-y);
         const penalty=taken.some(q=>crosses(p,q,4))?2000:0;
         const side=(x-cx)*(p.x-x)+(y-cy)*(p.y-y)<0?9:0;
-        const cost=length+penalty+side+.08*Math.min(Math.abs(p.x-x),Math.abs(p.y-y));
+        let cover=0;
+        if(!penalty)for(const [a,b,weight] of ink){
+          if(Math.abs(a-p.x)<w/2+3&&Math.abs(b-p.y)<h/2+3)cover+=weight;
+        }
+        const preference=sides[i];
+        const offset=preference?(preference[0]*(p.x-x)+preference[1]*(p.y-y))/Math.max(1,length):0;
+        // Very close towns on opposite banks need to preserve their
+        // north/south order even when the two captions cannot stack.
+        let flip=0;
+        if(sides.length)for(const [qx,qy] of points){
+          const dy=qy-y;
+          if(Math.abs(qx-x)>28||Math.abs(dy)>76||Math.abs(dy)<4)continue;
+          if(Math.sign(dy)*((y+qy)/2-p.y)<Math.min(13,Math.abs(dy)*.45))flip+=200;
+        }
+        const cost=length+penalty+side+Math.min(580,cover)+flip-offset*23+.08*Math.min(Math.abs(p.x-x),Math.abs(p.y-y));
         if(cost<score){score=cost;best=p}
       }
       for(let k=0;k<5&&score>1000;k++){
@@ -52,7 +84,7 @@
   function create(container,channel){
     let key=null,labels=[],anchors=[],leaders=[],routes=[],sections=[];
     function pointsFor(scene){
-      return scene.pins.concat(...sections.filter(Boolean));
+      return scene.topic?.frame||scene.pins.concat(...sections.filter(Boolean));
     }
     function update(scene){
       if(!scene){container.hidden=true;container.replaceChildren();key=null;return}
@@ -69,7 +101,7 @@
       leaders=[...container.querySelectorAll('.courseLead')];
       routes=[...container.querySelectorAll('.courseSpan')];
     }
-    function draw(scene,w,h,mobile,where,left){
+    function draw(scene,w,h,mobile,where,left,lines){
       const points=scene.pins.map(where);
       const sizes=labels.map(b=>[b.offsetWidth,b.offsetHeight]);
       const nearest=points.map(([x,y],i)=>Math.min(...points.map(([a,b],j)=>i===j?Infinity:Math.hypot(x-a,y-b))));
@@ -78,7 +110,9 @@
         [box(w-52,69,66,103),box(w-52,h-119,60,143)];
       const keyBox=document.getElementById('courseKey').getBoundingClientRect(),origin=container.getBoundingClientRect();
       controls.push(box(keyBox.x-origin.x+keyBox.width/2,keyBox.y-origin.y+keyBox.height/2,keyBox.width,keyBox.height));
-      const positions=layout(points,sizes,{l:left+6,r:w-7,t:8,b:h-(mobile?41:50)},controls);
+      const ink=lines?inkGuard(points,scene.arrows,lines,where,w,h):undefined;
+      const preferred=scene.topic&&scene.pins.map(p=>scene.topic.sides?.[p.id]);
+      const positions=layout(points,sizes,{l:left+6,r:w-7,t:8,b:h-(mobile?41:50)},controls,ink,preferred);
       const visible=points.map(([x,y])=>x>left-5&&x<w+4&&y>0&&y<h-22);
       scene.arrows.forEach(({from,to,directed},i)=>{
         if(sections[i]){
@@ -103,9 +137,9 @@
         anchors[i].style.left=x+'px';anchors[i].style.top=y+'px';
         leaders[i].setAttribute('d',`M${x} ${y}L${p.x} ${p.y}`);
       });
-      return positions;
+      return scene.topic?positions.concat(controls,points.map(([x,y])=>box(x,y,20,20))):positions;
     }
     return {update,draw,pointsFor};
   }
-  return {frame,layout,create};
+  return {frame,layout,inkGuard,create};
 });
