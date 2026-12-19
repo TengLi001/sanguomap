@@ -148,6 +148,7 @@ function restoreStep(token,last,previous){
   else if(token==='years'&&compare)chronicle();
   else if(token==='timeline')timeline();
   else if(type==='study'&&leaf)collate(leaf);
+  else if(type==='names'&&PlaceReadings.get(id))nameReading(PlaceReadings.get(id));
   else if(type==='case'&&Proofs.state(id,n))openCase(Proofs.state(id,n));
   else if(type==='city'&&Object.hasOwn(places,id))place(id);
   else if(type==='proof'&&Object.hasOwn(places,id)&&historyByYear.has(+n))evidencePanel(id,+n);
@@ -155,7 +156,8 @@ function restoreStep(token,last,previous){
   else if(type==='read'&&last&&Leaf.check(id+'.'+n,library.chapters)){
     const ref=id+'.'+n;
     const match=Collation.leaves.find(x=>previous==='study-'+x.id&&x.ref===ref);
-    book(ref,match?.quote,true);
+    const placeLine=previous?.startsWith('names-')&&PlaceReadings.line(previous.slice(6),ref);
+    book(ref,match?.quote||placeLine?.quote,true);
   }else return false;
   return true;
 }
@@ -469,6 +471,27 @@ function playCase(d){
     drawer.querySelector('.fragment').focus({preventScroll:true});
   }else drawer.querySelector('[data-fragment="'+d.fragment+'"]').focus({preventScroll:true});
 }
+function nameLink(topic){
+  return topic?row('data-place-study="'+topic.id+'"','地名小考',topic.title):'';
+}
+function nameReading(topic){
+  trail.enter('names-'+topic.id);
+  window.AtlasActivity?.record({key:'journey:names',kind:'journey',title:'地名小考',detail:topic.title,
+    href:'atlas.html#world='+topic.year+'&open=names-'+topic.id});
+  const chapters=topic.entries.map((e,i)=>{
+    const [chapter,paragraph]=e.ref.split('.');
+    const record=e.record?'<div class="sourceLeaf"><small>史传　·　'+topic.year+' 年</small><blockquote>'+e.record+'</blockquote>'+
+      Collation.source('三國志/卷'+e.volume,'《三国志》卷 '+Number(e.volume)+' · '+e.book,e.record)+'</div>':'';
+    const sources=(e.links||[]).map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('');
+    return '<section class="collation placeReading"><h3><b>'+('一二三'[i])+'</b>'+e.title+'</h3>'+
+      '<button class="novelLeaf" data-place-line="'+topic.id+'" data-line-ref="'+e.ref+'"><small>演义　·　'+e.context+'</small>'+
+      '<span>'+e.quote+'</span><strong>第 '+chapter+' 回 · 第 '+paragraph+' 段　读上下文 ›</strong></button>'+
+      record+'<p>'+e.note+'</p>'+(sources?'<div class="nameSources">'+sources+'</div>':'')+
+      (e.place?row('data-world="'+topic.year+'" data-place="'+e.place+'" data-realm="1"','看山河',topic.year+' 年 · '+places[e.place].name):'')+
+      (e.study?pairedReading(Collation.leaves.find(l=>l.id===e.study)):'')+'</section>';
+  }).join('');
+  panel('地名小考','<div class="collation"><h3>'+topic.title+'</h3><p>'+topic.lead+'</p></div>'+chapters);
+}
 function pairedReading(leaf){
   return leaf?row('data-collate="'+leaf.id+'"','史传对读',leaf.title):'';
 }
@@ -589,7 +612,7 @@ function place(id){
     lifeRows((_,x)=>id===x||x===pair?.id);
   panel(p.name,'<div class="localHero">'+(art==null?'':'<img alt="" class="place-art" src="'+Mountains.source(art)+'">')+
     '<h3>'+p.modern+'</h3><p>'+p.note+'</p>'+alias+names+buttons+study.pin(id,year)+study.related(id)+'</div>'+
-    rulingLink(id,year)+'<h3>'+year+' 年 · 演义纪事 '+now.length+' 件</h3>'+(now.length?now.map(eventRow).join(''):'<p class="localNote">本年未单列此地的演义纪事。</p>')+
+    rulingLink(id,year)+nameLink(PlaceReadings.at(id))+'<h3>'+year+' 年 · 演义纪事 '+now.length+' 件</h3>'+(now.length?now.map(eventRow).join(''):'<p class="localNote">本年未单列此地的演义纪事。</p>')+
     (extras?'<h3>循文入画</h3>'+extras:'')+
     '<details class="localAround"><summary>周围地名与方位</summary>'+nearRows(id)+'</details>'+
     (rest.length?'<h3>其他年份 · '+rest.length+' 件</h3>'+rest.map(eventRow).join(''):''));
@@ -637,6 +660,8 @@ function placeAnswer({id,dates}){
   const mark=Duet.evidence(id,a);
   let note=pair?(via?'两端同色，'+via.at.sample+' 年却标作「'+via.at.name+'」。':info.lead):
     mark.current?'':(info.left.group?'此地仅有 '+info.left.base+' 年区域底色，无法据此断定城内驻军。':'此处没有可用的地点裁定或底色。');
+  const brief=Gazetteer.brief(id,a);
+  if(brief)note=brief+note;
   if(mark.shared)note+='此处只指江陵城，不代表整个荆州或南郡。';
   const source=!pair&&mark.current?'<small class="querySource">据　'+text(mark.current.source)+'</small>':'';
   const action=pair?row('data-compare-place="'+id+'" data-date="'+a+'" data-end="'+b+'"','两图对读',name+' · '+a+' 与 '+b+' 年'):
@@ -644,7 +669,7 @@ function placeAnswer({id,dates}){
   const collation=Collation.leaves.filter(leaf=>leaf.year>=info.start&&leaf.year<=info.end&&Collation.find(leaf.year,id)===leaf);
   return '<section class="queryPlace"><h3>'+name+'　<small>图志标注 · 点年份查依据</small></h3>'+
     evidence(a)+(pair?evidence(b):'')+(note?'<p>'+text(note)+'</p>':'')+source+'</section>'+action+
-    collation.map(pairedReading).join('')+
+    nameLink(PlaceReadings.at(id))+collation.map(pairedReading).join('')+
     (info.events.length?'<h3>演义纪事 · '+info.events.length+'</h3>'+info.events.map(eventRow).join(''):'')+
     row('data-city="'+id+'"','历年纪事',name);
 }
@@ -698,7 +723,7 @@ function results(q){
     (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
   const quick=id=>'<button class="quickLocal" data-visit="'+id+'">'+year+' 年 · '+places[id].name+'与四邻　→</button>';
   const town=spot?quick(spot.id)+row('data-city="'+spot.id+'"','历年纪事',places[spot.id].name+' · '+places[spot.id].modern):'';
-  const featured=puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
+  const featured=PlaceReadings.search(term,spot?.id).map(nameLink).join('')+puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'');
   const direct=portrait+town;
   const rest=loc.filter(p=>p.id!==spot?.id);
@@ -776,7 +801,7 @@ function nearby(){
   const entry=historyByYear.get(year),base=snap(year).base;
   const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+
     '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'彩色菱形表示单独考订的地点，周边底色仅示大势。</p>'+
-    pairedReading(Collation.find(year))+caseEntry(Collation.find(year)?.id)+Collation.bibliography(annual[year-184])+
+    pairedReading(Collation.find(year))+caseEntry(Collation.find(year)?.id)+(year===221?nameLink(PlaceReadings.get('chang')):'')+Collation.bibliography(annual[year-184])+
     (year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'')+
     row('data-act="timeline"','184–280','打开编年表');
 
@@ -1025,6 +1050,18 @@ document.addEventListener('click',e=>{
     return openCase(s);
   }
   if(d.fragment||d.sheetNext)return playCase(d);
+  if(d.placeLine){
+    const e=PlaceReadings.line(d.placeLine,d.lineRef);
+    if(e)return book(e.ref,e.quote);
+    return;
+  }
+  if(d.placeStudy||d.chapterNames){
+    const topic=PlaceReadings.get(d.placeStudy||d.chapterNames);
+    if(!topic)return;
+    if(d.placeStudy)return nameReading(topic);
+    if(AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1))).at(-2)==='names-'+topic.id)return actions.pop();
+    return go('world='+topic.year+'&open=names-'+topic.id);
+  }
   if(d.chapterStudy){
     const leaf=Collation.leaves.find(x=>x.id===d.chapterStudy);
     if(!leaf)return;

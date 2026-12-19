@@ -1,6 +1,6 @@
 // Geographic long shot. Switch layers once the local camera becomes vertical.
 const farMap=document.createElement('canvas'), mapInk=farMap.getContext('2d');
-const P=World.places;
+const P=Gazetteer.film(World.places);
 const endOfFilm=90;
 const markers=[[0,'字成江'],[9,'山河起'],[23,'中原'],[46,'赤壁'],[60,'夷陵'],[71,'星落'],[80,'归晋'],[90,'卷尾']];
 const L=(x,y)=>[(x-113.62)*.85,29.85-y];

@@ -70,10 +70,12 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
   }
   function places(){
     const study=Collation.leaves.find(x=>x.ref.split('.')[0]===String(ch.number));
-    act('names').textContent=study?'史地':'地名';
-    act('names').setAttribute('aria-label',study?'本回史传对读与地名':'卷中地名');
-    placeBox.innerHTML='<div class="namesHead">'+(study?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
+    const topic=PlaceReadings.inChapter(ch.number),hasReading=study||topic;
+    act('names').textContent=hasReading?'史地':'地名';
+    act('names').setAttribute('aria-label',hasReading?'本回史地与地名':'卷中地名');
+    placeBox.innerHTML='<div class="namesHead">'+(hasReading?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
       (study?'<button class="chapterStudy" data-chapter-study="'+study.id+'"><small>史传对读　·　'+study.year+' 年 ↗</small>'+study.title+'</button>':'')+
+      (topic?'<button class="chapterStudy" data-chapter-names="'+topic.id+'"><small>地名小考　·　'+topic.year+' 年 ↗</small>'+topic.title+'</button>':'')+
       '<small>点地名查段落，点箭头看四邻</small>'+
       names.map(({place:p,hits},i)=>'<div class="leafPlace"><div><button data-name="'+i+'" aria-expanded="false">'+
       '<img alt="" src="'+Mountains.source(vignette(p))+'"><span>'+p.name+

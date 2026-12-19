@@ -2,6 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const decks=require('../site/riddle-data'),{plot,margin}=require('../site/riddle-math');
 const stops=require('../site/quest-data').flatMap(v=>v.stops);
 global.window={};require('../site/data');
+require('../site/editorial').correct(window.SANGUO_DATA);
 const places=Object.fromEntries(window.SANGUO_DATA.locations.map(p=>[p.id,p]));
 test('无名图 · 四十八题的两条线索分别留下两个地点，交集唯一',()=>{
   assert.equal(decks.length,12);

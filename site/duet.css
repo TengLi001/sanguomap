@@ -147,3 +147,9 @@ body[data-mode=world].comparing #stage{display:block;min-height:0}
 .yearList .row{padding-block:10px}
 .copyStudy{color:#883d29;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:5px}
 .copyResult{margin-left:12px;color:#246052;font-size:14px}
+#body .placeReading{margin-top:24px;padding-top:14px;border-top:1px solid #b69c7366}
+#body .placeReading h3{font-size:21px}
+.placeReading h3 b{display:inline-grid;place-items:center;background:#8b391f;color:#fff5d9;margin-right:.65em;font-size:16px;font-weight:400;width:1.65em;height:1.65em}
+.placeReading .novelLeaf{border:0;border-left:3px solid #a74e31}
+.nameSources{display:flex;gap:4px 14px;flex-wrap:wrap;margin-bottom:12px}
+.nameSources a{color:#814025;text-underline-offset:.25em;font-size:14px;line-height:1.7;padding:4px 0}

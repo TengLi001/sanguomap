@@ -1,0 +1,44 @@
+// Historical names and modern reference points are a separate editorial layer.
+// Reference points locate a city or region for reading. Never treat one as an excavation pin.
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object')module.exports=api;
+  else root.Gazetteer=api;
+})(globalThis,function(){
+  const edits={
+    jiangling:{modern:'湖北省荆州市荆州区一带',note:'汉末南郡的治所。图上以今荆州古城一带示意古江陵城。'},
+    nanjun:{modern:'湖北省荆州市荆州区一带（取治所）',type:'region',
+      note:'南郡是郡名。图上借治所江陵定位，演义中攻取「南郡」常写到城门与守军。'},
+    jingzhou:{modern:'湖北省荆州市一带（取江陵城）',type:'region',
+      note:'荆州可指一州，也可在小说中指具体城池。这里以江陵城为参照，州境随年代而变。'},
+    jiangxia:{modern:'湖北省武汉市一带（范围示意）',type:'region',alias:['江夏郡'],
+      note:'江夏是郡名。此处只为读赤壁前后刘琦、刘备的故事标出大致方位，不能据此圈定郡界或军营。'},
+    xudu:{modern:'河南省许昌市建安区一带',note:'汉献帝迁都于许，故有许都之称。图上和许昌合读。'},
+    xuchang:{modern:'河南省许昌市建安区一带',alias:['许县','汉魏许都'],
+      note:'黄初二年，许县改名许昌。小说在这以前已使用许昌这个名字。'},
+    // Rounded from GeoNames 1811619, Ezhou, CC BY 4.0. See research/place-names.md.
+    wuchang:{modern:'湖北省鄂州市鄂城区一带',alias:['鄂县','鄂州','吴王城'],lng:114.83,lat:30.40,
+      note:'孙权从公安迁到鄂，改名武昌。这里取今鄂州城区的参考点，吴王城遗址在鄂州。'}
+  };
+  function apply(locations){
+    for(const p of locations){
+      if(!Object.hasOwn(edits,p.id))continue;
+      const {alias,...fields}=edits[p.id];
+      if(alias)p.alias=[...new Set([...(p.alias||[]),...alias])];
+      Object.assign(p,fields);
+    }
+  }
+  function film(points){
+    const copy={...points};
+    for(const [id,p] of Object.entries(edits))if(Number.isFinite(p.lng)&&points[id])
+      copy[id]=[p.lng,p.lat,points[id][2]];
+    return copy;
+  }
+  function brief(id,year){
+    if(id==='wuchang')return year<221?'此时尚称鄂，图上沿用演义地名。':'吴国武昌在今鄂州。';
+    if(['xuchang','xudu'].includes(id))return year<221?'当时县名为许，221 年改称许昌。':'许县在 221 年改称许昌。';
+    if(id==='jiangxia')return '古江夏郡不能与今天的江夏区画等号。';
+    return '';
+  }
+  return {apply,film,brief,edits};
+});

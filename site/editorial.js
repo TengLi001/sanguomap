@@ -1,9 +1,9 @@
 /* Reviewed overlays keep the generated source intact and corrections traceable. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module==='object'&&module.exports?require('./gazetteer'):root.Gazetteer);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else { root.AtlasEditorial = api; api.correct(root.SANGUO_DATA); }
-})(globalThis, function () {
+})(globalThis, function (gazetteer) {
   const correction = {
     canonical: 'e363', duplicate: 'e365', chapter: 101,
     paragraphs: ['c101-p003', 'c101-p025', 'c101-p029', 'c101-p035'],
@@ -44,6 +44,7 @@
       coronation.sourceParagraph='c073-p005';
     }
     for(const e of data.events)if(Object.hasOwn(readings,e.id))Object.assign(e,readings[e.id]);
+    gazetteer.apply(data.locations);
     const ford=data.locations.find(p=>p.id==='xiaoyaojin');
     if(ford)ford.note='第六十七回写孙权兵败，跃马过小师桥。点位仅示合肥附近战场。';
     data.eventAliases = { ...data.eventAliases, [correction.duplicate]: correction.canonical };
