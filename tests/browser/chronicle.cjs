@@ -35,7 +35,7 @@ async function visit(b,width,height,offline=false){
   const click=sel=>p.locator(sel).first().click();
   const url=(offline?portable:base+'atlas.html');
   await p.goto(url+'#world=208');
-  await click('#intro [data-turn]');
+  await click('#intro .primary[data-turn]');
   await p.waitForURL(/turn=flight/);
   await click('#intro [data-act=sources]');
   assert.match(await p.locator('#body').innerText(),/长坂至夏口/);

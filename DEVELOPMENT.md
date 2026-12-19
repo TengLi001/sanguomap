@@ -6,7 +6,7 @@
 
 ## 主线与入口
 
-- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、192 条人物史事、175 处地名。标清实地、相关地、古今水系和证据范围。
+- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、193 条人物史事、175 处地名。标清实地、相关地、古今水系和证据范围。
 - [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。661 种姓名可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
 - [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。两个新游戏含在单文件中。旧独立页用本地站点体验。
 
@@ -37,3 +37,5 @@
 62. [白门楼换读刘备](http://127.0.0.1:8788/atlas.html#world=198&hero=刘备&part=baimenlou-decisions&within=19.44&land=1)　[吕布与董卓同段](http://127.0.0.1:8788/atlas.html#world=198&hero=吕布&with=董卓&part=baimenlou-decisions&within=19.44)。逐段编译多出的 3,566 项，实线在本段，虚线在同篇其他段。新增 5,688 组双人合段，112 组用校读引句。旧双人分读保留。220 项单测，遍历全部 33,665 组，四种宽度验证翻页、切图、冷开、对读和纸本定位。第十周期 47 组浏览器轮测发现单篇入口问题，修复并重跑。另一次离线故事页加载超时，四尺寸重跑通过，后续轮测固定构建版本。下一步读荆州的江汉形势。
 
 63. [荆州为什么如此重要](http://127.0.0.1:8788/atlas.html#world=198&find=荆州为什么如此重要？)　[江汉五图](http://127.0.0.1:8788/atlas.html#world=208&turn=jing-chase)　[读图依据](research/geo-sketches.md)。固定江汉范围，用 208 至 219 年五张图对照人和地点，沿用大势的播放器、年尺、年图、人物、城卡与读图依据。补 209 刘备与 217 吕蒙两条，分清江陵、南郡、荆州以及史传和小说的陆口。222 项单测，Chrome 四尺寸核对自动播放、地名和方向、保留缩放、查找与多层返回。上轮 48 组浏览器脚本在固定快照中全部通过。下一步改从同一年换人读图。
+
+64. [赤壁战前](http://127.0.0.1:8788/atlas.html#world=208&turn=banks-cao)　[孙权与柴桑](http://127.0.0.1:8788/atlas.html#world=208&actor=孙权)　[两军相向](http://127.0.0.1:8788/atlas.html#world=208&turn=banks-yu)。固定 208 年，从曹操、刘备、孙权、周瑜换看同一段长江。补柴桑孙权史事，不增加年图的地点上限。现代河线上的方向标记让开交战点，河名避开汇流处。查找沿用三个问题，年图与大势借地名入图。223 项单测，四种宽度复测 52 页大势、两组读图、291 个年份问题。下一步从地图到赤壁九幕带回人物和来路。

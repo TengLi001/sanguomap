@@ -81,8 +81,26 @@
     }
     return labels;
   }
+  // Two forces may converge on one town. Mark the direction midstream,
+  // selecting a leg with a clear tangent and leaving both endpoints free.
+  function current(leg,where){
+    const a=where(leg.point(0)),b=where(leg.point(1));
+    const distance=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(distance<30)return;
+    let best,score=-Infinity;
+    for(const t of [.55,.44,.66,.33,.73,.26]){
+      const [x,y]=where(leg.point(t)),[x0,y0]=where(leg.point(t-.095)),[x1,y1]=where(leg.point(t+.095));
+      const dx=x1-x0,dy=y1-y0;
+      const n=Math.hypot(dx,dy);
+      if(n<.06*distance)continue;
+      const dev=Math.abs((x-x0)*dy-(y-y0)*dx)/n;
+      const weight=(dx*(b[0]-a[0])+dy*(b[1]-a[1]))/n/distance-2*dev/distance-.33*Math.abs(t-.5);
+      if(weight>score){best={x,y,angle:Math.atan2(dy,dx)*180/Math.PI};score=weight}
+    }
+    return best;
+  }
   function create(container,channel){
-    let key=null,labels=[],anchors=[],leaders=[],routes=[],sections=[];
+    let key=null,labels=[],anchors=[],leaders=[],routes=[],sections=[],legs=[],directions=[];
     function pointsFor(scene){
       return scene.topic?.frame||scene.pins.concat(...sections.filter(Boolean));
     }
@@ -90,16 +108,20 @@
       if(!scene){container.hidden=true;container.replaceChildren();key=null;return}
       if(key===scene.key)return;
       key=scene.key;container.hidden=false;
-      sections=scene.arrows.map(a=>a.water?channel.leg(scene.pins[a.from].id,scene.pins[a.to].id).section():null);
+      legs=scene.arrows.map(a=>a.water?channel.leg(scene.pins[a.from].id,scene.pins[a.to].id):null);
+      sections=legs.map(leg=>leg?.section());
+      const mark=a=>a.water&&a.directed&&scene.topic;
       container.innerHTML=`<svg class="journeyLines" aria-hidden="true">
         <defs><marker id="courseArrow" markerWidth="7" markerHeight="8" viewBox="0 0 7 8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8L2 4Z" fill="#ffdc8d"/></marker></defs>
-        ${scene.arrows.map((a,i)=>`<path class="courseSpan ${a.water?'water '+(a.directed?'move':'trace'):a.directed?'move':'pair'}" style="--n:${i}" pathLength="1" ${a.directed?'marker-end="url(#courseArrow)"':''}/>`).join('')}
-        ${scene.pins.map(()=>'<path class="courseLead"/>').join('')}</svg>`+
+        ${scene.arrows.map((a,i)=>`<path class="courseSpan ${a.water?'water '+(a.directed?'move':'trace'):a.directed?'move':'pair'}" style="--n:${i}" pathLength="1" ${a.directed&&!mark(a)?'marker-end="url(#courseArrow)"':''}/>`).join('')}
+        ${scene.pins.map(()=>'<path class="courseLead"/>').join('')}
+        ${scene.arrows.map((a,i)=>mark(a)?`<path class="courseCurrent" data-leg="${i}" style="--n:${i}" d="M-10 -8 L10 0 L-10 8 L-5 0 Z"/>`:'').join('')}</svg>`+
         scene.pins.map((p,i)=>`<i class="coursePin" aria-hidden="true"></i><button type="button" data-city="${p.id}" style="--n:${i}"><b>${p.name}</b><small>${p.note}</small></button>`).join('');
       labels=[...container.querySelectorAll('button')];
       anchors=[...container.querySelectorAll('i')];
       leaders=[...container.querySelectorAll('.courseLead')];
       routes=[...container.querySelectorAll('.courseSpan')];
+      directions=[...container.querySelectorAll('.courseCurrent')];
     }
     function draw(scene,w,h,mobile,where,left,lines){
       const points=scene.pins.map(where);
@@ -110,6 +132,14 @@
         [box(w-52,69,66,103),box(w-52,h-119,60,143)];
       const keyBox=document.getElementById('courseKey').getBoundingClientRect(),origin=container.getBoundingClientRect();
       controls.push(box(keyBox.x-origin.x+keyBox.width/2,keyBox.y-origin.y+keyBox.height/2,keyBox.width,keyBox.height));
+      for(const sign of directions){
+        const at=current(legs[+sign.dataset.leg],where);
+        sign.style.display=at?'':'none';
+        if(!at)continue;
+        const {x,y,angle}=at;
+        sign.setAttribute('transform',`translate(${x} ${y}) rotate(${angle}) scale(${mobile?.82:1.12})`);
+        controls.push(box(x,y,22,22));
+      }
       const ink=lines?inkGuard(points,scene.arrows,lines,where,w,h):undefined;
       const preferred=scene.topic&&scene.pins.map(p=>scene.topic.sides?.[p.id]);
       const positions=layout(points,sizes,{l:left+6,r:w-7,t:8,b:h-(mobile?41:50)},controls,ink,preferred);
@@ -141,5 +171,5 @@
     }
     return {update,draw,pointsFor};
   }
-  return {frame,layout,inkGuard,create};
+  return {frame,layout,inkGuard,current,create};
 });

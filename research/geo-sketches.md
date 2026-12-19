@@ -19,3 +19,11 @@
 - 210 年据[《鲁肃传》](https://zh.wikisource.org/wiki/三國志/卷54)对曹操的顾虑。南郡交接年份沿用项目编年。东西南北结合[《诸葛亮传》](https://zh.wikisource.org/wiki/三國志/卷35)对荆州的概括，不将整州涂作一家。
 - 217 年用[《资治通鉴》卷六十八](https://zh.wikisource.org/wiki/資治通鑑/卷068)鲁肃卒、严畯辞让、吕蒙接防系年，[《吕蒙传》](https://zh.wikisource.org/wiki/三國志/卷54)说明上游之虑。议论日期未详。陆口卡另注[第六十六回](../site/data/reading/066.json)第 10、11 段与《鲁肃传》中益阳相拒、邀羽相会的差别。
 - 219 年从[《关羽传》](https://zh.wikisource.org/wiki/三國志/卷36)的樊城和后方军资读到[《吕蒙传》](https://zh.wikisource.org/wiki/三國志/卷54)的军中家属。时间跨秋冬。
+
+## [赤壁战前](http://127.0.0.1:8788/atlas.html#world=208&turn=banks-cao)
+
+四图的刻度换成人名，各取 208 年战前不同阶段。箭头表示进军或求援的方向，江上借现代长江干流示意。孙权页只标上下游相通，不把曹军画到柴桑。两军相向图省略中途会合等环节。下列出处分别支持各人的处境，标题和设问为编者解读。
+
+- 曹操进江陵见[《武帝纪》](https://zh.wikisource.org/wiki/三國志/卷01)。曹军得到荆州水军及江东议论见[《周瑜传》](https://zh.wikisource.org/wiki/三國志/卷54)。
+- 刘备从长坂转向夏口据[《先主传》](https://zh.wikisource.org/wiki/三國志/卷32)。[《资治通鉴》卷六十五](https://zh.wikisource.org/wiki/資治通鑑/卷065)另载进驻樊口，图上用江夏标夏口一带，用两支分开的箭头区分撤退和派使。
+- [《诸葛亮传》](https://zh.wikisource.org/wiki/三國志/卷35)记求援、孙权驻军柴桑与派周瑜、程普等人出战。[《周瑜传》](https://zh.wikisource.org/wiki/三國志/卷54)对举迎降一方与主战一方的理由，不将陈述中的兵数或病情预判当作精确统计。

@@ -37,7 +37,12 @@ test('沿水看同年人物，五十五个位置对应五十四处地点。只�
       }
     }
   }
-  assert.equal(ids.length,55);assert.equal(new Set(ids).size,54);assert.equal(subjects.length,19);
+  assert.equal(ids.length,55);assert.equal(new Set(ids).size,54);assert.equal(subjects.length,18);
+  // Chaisang now has a historical lead. Its six novel scenes stay on the card.
+  const chair=water.evidence('chaisang',208);
+  assert.equal(chair.actor,annual.find(208,'孙权'));assert.equal(chair.name,'孙权');
+  assert.equal(chair.source,'史事');assert.equal(chair.events.length,6);
+  assert(chair.events.some(e=>e.id==='e152'));
   assert.deepEqual(water.at('jiangxia').map(w=>w.name),['汉水','长江']);
   assert.equal(water.evidence('wuchang',222).name,'');
   assert.equal(water.evidence('tiandangshan',219).name,'');

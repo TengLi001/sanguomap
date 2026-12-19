@@ -52,7 +52,8 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
     }
   }
   const marked=[...annual.people.values()].flat().filter(a=>a.id);
-  assert.equal(historic.size,191);
+  assert.equal(historic.size,192);
+  assert.equal(cities.read('chaisang').dates.get(208).actors[0].name,'孙权');
   assert.equal(historic.size,marked.length);
   assert.deepEqual(cities.read('ruxukou').dates.get(213).actors.map(a=>a.name),['孙权','曹操']);
   assert.equal(novel.size,424);

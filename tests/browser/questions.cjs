@@ -18,7 +18,7 @@ async function run(b,width,height,offline){
     await p.waitForFunction(y=>document.querySelector('.findExamples span')?.textContent.startsWith(y),String(y));
     const r=await p.evaluate(y=>{
       const one=s=>document.querySelector(s),field=one('#query'),out=one('#results');
-      const expect={'同图':'[data-co]','当年':'[data-find-person]','编年':'[data-world="'+y+'"]','全书':'[data-end-token]','对照':'[data-compare-place]'};
+      const expect={'读图':'#results [data-turn]','同图':'[data-co]','当年':'[data-find-person]','编年':'[data-world="'+y+'"]','全书':'[data-end-token]','对照':'[data-compare-place]'};
       const errors=[],cost=[];
       if(one('#drawer').scrollWidth>one('#drawer').clientWidth+1)errors.push('overflow '+y);
       for(let i=0;i<3;i++){

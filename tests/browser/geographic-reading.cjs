@@ -94,8 +94,40 @@ async function run(b,width,height,offline){
   }
   await hit('#intro [data-act=freeMap]');await see('#intro [data-actor=关羽]');
   assert.equal(key('turn'),null);assert.equal(key('world'),'219');
+  await p.goto(src+'#world=208');
+  await hit('#intro [data-turn=banks-cao]');
+  const views=['cao','bei','quan','yu'];
+  for(const [i,name] of ['曹操','刘备','孙权','周瑜'].entries()){
+    if(i)await hit('#intro [data-act=next]');
+    await see('#track [data-turn=banks-'+views[i]+'][aria-current=step]');
+    assert.equal(key('world'),'208');assert.equal(key('turn'),'banks-'+views[i]);
+    await p.waitForTimeout(offline?60:620);
+    const [hash,title,bad]=await p.evaluate(inspect);
+    assert.deepEqual(bad,[],width+' '+hash+' '+title+' '+bad);
+    assert.equal(await at('#track [aria-current=step]').textContent(),name);
+    assert.equal(await p.locator('#intro [data-actor="'+name+'"]').count(),1);
+    if(i===2){
+      await hit('#intro [data-actor=孙权]');await see('[data-actor-back]');
+      assert.equal(key('actor'),name);assert.match(await at('#intro').textContent(),/柴桑/);
+      await hit('[data-actor-back]');await see('#intro [data-actor=孙权]');
+    }
+  }
+  assert.equal(await p.locator('#courseMap .courseCurrent').count(),2);
+  const overlap=await p.evaluate(()=>{
+    const markers=[...document.querySelectorAll('#courseMap .courseCurrent')].map(s=>s.getBoundingClientRect());
+    const targets=document.querySelectorAll('#courseMap button,#courseMap i,#zoom,#courseKey,#legend');
+    return [...targets].filter(el=>{
+      const r=el.getBoundingClientRect();
+      return markers.some(m=>m.width<6||r.left<m.right&&m.left<r.right&&r.top<m.bottom&&m.top<r.bottom);
+    }).map(t=>t.outerHTML.slice(0,50));
+  });
+  assert.deepEqual(overlap,[],width+' 船队方向应能读到');
+  await hit('#intro [data-turn=fire]');await see('#intro [data-voices=fire]');
+  assert.equal(key('turn'),'fire');
+  await hit('#intro .sketchWord');await see('#track [data-turn=banks-cao][aria-current=step]');
+  await hit('#intro [data-act=questionBack]');await see('#intro [data-voices=fire]');
   assert.deepEqual(errors,[]);
-  console.log(width,offline?'单文件':'网页','五页、换人、城卡、读图依据、回到原处');
+  console.log(width,offline?'单文件':'网页','五期江汉、四方赤壁、城卡、读图依据、回到原处');
   await p.close();
 }
 (async()=>{

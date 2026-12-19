@@ -380,7 +380,7 @@ function create(geo,territory,places,select){
       const boxes=course.draw(model.course,w,h,mobile,toScreen,view.left,highlighted);
       c.save();c.textAlign='center';c.textBaseline='middle';
       if(highlighted){
-        const labels=ReadingRegion.labels(highlighted,{w,h,left:view.left,mobile,project:toScreen,
+        const labels=ReadingRegion.labels(highlighted,{w,h,left:view.left,mobile,separate:true,project:toScreen,
           collide:(x,y,u,v)=>boxes.some(b=>Math.abs(x-b.x)<u+b.w/2+5&&Math.abs(y-b.y)<v+b.h/2+4),
           add:(x,y,u,v)=>boxes.push({x,y,w:u*2,h:v*2})});
         for(const [name,lines] of highlighted){

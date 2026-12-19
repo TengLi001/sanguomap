@@ -154,3 +154,7 @@
  .readingQuestion #intro .primary{font-size:15px}
  .readingQuestion #intro .actions{gap:8px}
 }
+.courseCurrent{fill:#ffdc8d;stroke:#142830;stroke-width:3;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 1px 3px #000a)}
+@media(prefers-reduced-motion:no-preference){
+  .courseCurrent{animation:courseShow .42s ease-out both;animation-delay:calc(.4s + var(--n)*.16s)}
+}

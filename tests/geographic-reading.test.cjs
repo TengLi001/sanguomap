@@ -52,3 +52,34 @@ test('荆州、南郡与江陵分读，陆口的小说回目不当作鲁肃传�
   assert.match(topic.scope,/州域.*一郡.*郡治/);
   assert.match(places.lukou.note,/第六十六回.*陆口.*鲁肃传.*益阳/);
 });
+test('同读赤壁战前，人物可入年表，现代干流上的箭头在战场两侧相向',()=>{
+  const chibi=questions.search('赤壁之战之前，各方分别面临什么局势？');
+  for(const q of ['208年赤壁战前','赤壁之战的背景','赤壁战前各方的处境','赤壁战前形势','赤壁前夜'])
+    assert.equal(questions.search(q),chibi,q);
+  assert(!questions.search('赤壁'));
+  assert.equal(questions.related(208),chibi);
+  assert.equal(questions.related(217).id,'jing');
+  assert.deepEqual(chibi.steps.map(t=>t.tick),['曹操','刘备','孙权','周瑜']);
+  for(const t of chibi.steps){
+    assert.equal(t.year,208);
+    assert(annual.find(t.year,t.tick));
+    assert(t.names.includes(t.tick));
+  }
+  const s=chibi.steps[3],river=require('../site/voyage').channel(require('../site/data/atlas.json'),places);
+  for(const [w,h] of [[320,240],[390,301],[820,550],[1440,761]]){
+    const view=map.frame(s.topic.frame,w,h,w<=830);
+    const project=p=>[(p.lng-111)*.85*view.s+view.ox,(33-p.lat)*view.s+view.oy];
+    const end=project(places.chibi);
+    for(const arrow of s.arrows){
+      assert(arrow.water&&arrow.directed);
+      const point=map.current(river.leg(s.pins[arrow.from].id,s.pins[arrow.to].id),project);
+      assert(Math.cos(point.angle/180*Math.PI)*(end[0]-point.x)>13);
+    }
+  }
+  assert.equal(chibi.after,'fire');
+  for(const key of ['flight','allies','fire','jiangling','public','home']){
+    const text=geo.phrase(key,course.find(key).body);
+    const target=questions.find(text.match(/data-turn="([^"]+)"/)?.[1]);
+    assert.equal(target.year,course.find(key).year);
+  }
+});

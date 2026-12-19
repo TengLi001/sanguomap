@@ -76,8 +76,33 @@
   }
   // Offset water names from a real, visible segment, reserving the same
   // screen rectangles as city names, the main subject and map controls.
-  function labels(rivers,{w,h,left,mobile,project,collide,add,modern=false}){
+  function labels(rivers,{w,h,left,mobile,project,collide,add,modern=false,separate=false}){
     const size=mobile?14:18,selected=[];
+    // At a confluence the usual centre bias can write one name on the
+    // other river. Keep a sparse screen-space strip around each visible line.
+    const strips=new Map();
+    if(separate)for(const [name,lines] of rivers){
+      const points=[];
+      for(const line of lines)for(let i=1;i<line.length;i++){
+        const [x,y]=project(line[i-1]),[a,b]=project(line[i]);
+        if(Math.max(x,a)<left||Math.min(x,a)>w||Math.max(y,b)<0||Math.min(y,b)>h)continue;
+        const count=Math.ceil(Math.hypot(a-x,b-y)/10);
+        for(let j=0;j<count;j++)points.push([x+(a-x)*j/count,y+(b-y)*j/count]);
+      }
+      strips.set(name,points);
+    }
+    function cross(name,x,y,angle,half){
+      if(!separate)return 0;
+      const c=Math.cos(angle),s=Math.sin(angle);
+      for(const [id,points] of strips){
+        if(name===id)continue;
+        for(const [a,b] of points){
+          if(Math.abs(a-x)>half+18||Math.abs(b-y)>half+18)continue;
+          if(Math.abs((a-x)*c+(b-y)*s)<half+9&&Math.abs((b-y)*c-(a-x)*s)<size*1.16)return w+h;
+        }
+      }
+      return 0;
+    }
     for(const [name,lines] of rivers){
       const title=(modern?'今':'')+name;
       const half=(title.length+.5)*size/2;
@@ -93,7 +118,7 @@
             for(const bias of [.5,.25,.75])for(const sign of [1,-1]){
               const x=ax+bias*dx-sign*dy*(size*.99)/len,y=ay+bias*dy+sign*dx*(size*.99)/len;
               if(x<left+u+6||x>w-u-7||y<v+9||y>h-35-v||collide(x,y,u,v))continue;
-              const cost=Math.hypot(x-(left+w)*.5,y-h*.475)-Math.min(90,len)*.65+Math.abs(angle)*28;
+              const cost=Math.hypot(x-(left+w)*.5,y-h*.475)-Math.min(90,len)*.65+Math.abs(angle)*28+cross(name,x,y,angle,half);
               if(!best||cost<best.cost)best={name,title,x,y,u,v,angle,size,cost};
             }
           }

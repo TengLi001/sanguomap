@@ -7,7 +7,12 @@ test('97 年都能从议题找到人和行动，交趾不借无关城点，同�
   assert.equal(book.years.size,97);
   for(let year=184;year<=280;year++){
     const {actors,sites}=book.get(year);
-    assert(actors.length&&actors.length<=4);
+    if(year===208){
+      assert.deepEqual(actors.map(a=>a.name),['刘琮','刘备','曹操','周瑜','孙权']);
+      assert.equal(sites.length,4);
+      assert.equal(book.find(year,'孙权').id,'chaisang');
+    }else assert(actors.length&&actors.length<=4);
+    assert(sites.length<=4);
     assert.equal(actors.length,new Set(actors.map(a=>a.name)).size);
     assert.equal(sites.length,new Set(sites.map(a=>a.id)).size);
     for(const a of actors){

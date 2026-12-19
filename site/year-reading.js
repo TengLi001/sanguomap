@@ -19,9 +19,10 @@
       if(year===267)summary=summary.replace('晋武帝','晋武帝司马炎');
       if(year===275)summary='晋改元咸宁。洛阳人遭逢大疫，史书记载死者以万计。';
       if(year===224)summary='曹丕率水军经寿春到广陵。徐盛沿江布下疑城，江水又涨，魏军未能渡江。';
-      if(year===208)summary='秋，刘琮降曹，刘备经长坂退往夏口。冬，周瑜等人与刘备合力，在赤壁击退曹操。江陵仍由曹仁把守。';
+      if(year===208)summary='秋，刘琮降曹，刘备经长坂退往夏口。孙权从柴桑遣周瑜等人西上。冬，两军合力，在赤壁击退曹操。江陵仍由曹仁把守。';
       if(year===219)summary='春，夏侯渊战死，曹操随后退出汉中。秋，关羽围樊。冬，吕蒙进入江陵。图中版图取冬季局势。';
-      return withNames(year,root.GeoSketch?.phrase(year,null,summary)||summary);
+      const prose=withNames(year,root.GeoSketch?.phrase(year,null,summary)||summary);
+      return root.GeographicReading?.phrase(year,prose)||prose;
     }
     function overview(year,count){
       const heading=historyByYear.get(year).title,summary=narrative(year);

@@ -522,7 +522,7 @@ function render(full=false){
       chart.display({snap:snap(year),layer:'relief',year,course:turn},full?null:undefined);
     }else{
       courseView.draw(turn,track,intro);
-      intro.querySelector('p').innerHTML=annualReader.withNames(year,turn.body);
+      intro.querySelector('p').innerHTML=GeographicReading.phrase(turn.key,annualReader.withNames(year,turn.body));
       chart.display({snap:snap(year),layer:'realm',year,course:turn},null);
     }
     return;
@@ -1085,6 +1085,8 @@ function results(q){
     const priority=co?.names||together?.names||hero?.names||[hero?.name,actor?.name,moment?.name];
     const samples=Inquiry.examples({year,priority,place:focus||moment?.city.id||actor?.id||hero?.geography?.visible?.[0]?.id,
       annual:annualPeople,model:cast.stars.library(),groups:groups(),ends:ends(),duet:Duet,locations,normalize:findName,cn});
+    const perspective=landQuestions.related(year,focus||actor?.id||moment?.city.id);
+    if(perspective&&!turn?.topic&&samples.length===3)samples[2]=['读图',perspective.question];
     out.innerHTML='<div class="findExamples"><p>从这张图问起</p>'+samples.map(([label,q])=>
       '<button data-find="'+text(q)+'"><small>'+label+'</small><span>'+text(q)+'</span><i>›</i></button>').join('')+
       '</div>'+row('data-act="contents"','原著','《三国演义》全 120 回');
