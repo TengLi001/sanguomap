@@ -3,20 +3,51 @@
 (function(root){
   'use strict';
   const unique=arr=>[...new Set(arr)];
-  function create({cn,text,picture,references,printView,index,panel,row,places,events,annual,thread,stars,links,life,river,off,book,calendar}){
+  function create({cn,text,picture,references,printView,index,panel,row,places,events,annual,thread,stars,links,life,river,off,book,starReadings}){
     let localIndex;
     const short=e=>places[e.locationId].name.split('（')[0];
     const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
     const host=id=>document.getElementById(id);
     const summary=(title,body)=>'<details class="yearRoute"><summary>'+title+'</summary>'+body+'</details>';
     const two=(data,name,note)=>'<button '+data+' class="indexEntry"><strong>'+name+'</strong><span>'+note+'</span><i aria-hidden="true">›</i></button>';
+    const byPlace=()=>localIndex??=PlacePeople.create({annual,model:stars.library(),events,thread:thread(),book:book()});
+    function localRow(own,year){
+      const {name}=own;
+      if(own.actor)return two('data-at-year="'+year+'" data-actor="'+name+'"',name,'史事 · '+own.actor.action);
+      if(own.scene)return two('data-person-scene="'+own.scene.id+'" data-role="'+own.who+'"',name,'演义在场 · '+own.scene.title);
+      if(own.part)return two('data-year-reading data-hero="'+name+'" data-hero-year="'+year+'" data-hero-part="'+own.part.id+'"',
+        name,'原著导读 · '+text(cn(own.part.title)));
+      if(own.event)return two('data-who="'+name+'" data-item="'+own.event.id+'"',name,'演义纪事 · '+text(cn(own.event.title)));
+    }
+    function localPeople(year,id){
+      const records=byPlace().read(year,id);
+      if(!places[id]||!records.size)return false;
+      const label=places[id].name.split('（')[0];
+      panel(label+' · '+year+' 年的人物','<div id="localPeople"></div>'+
+        '<button class="localMapLink" data-world="'+year+'" data-realm="1" data-place="'+id+'">在图上看'+label+'　↗</button>'+
+        '<p class="localNote">史事和演义分列。导读和纪事也会提到远方的人。</p>');
+      AtlasChoices.mount(host('localPeople'),{items:[...records.values()],size:5,key:r=>findName(r.name),
+        search:records.size>5,placeholder:'查这里的人物',format:cn,row:r=>localRow(r,year)});
+      return true;
+    }
+    function placeRow(place){
+      const {names,title}=place.card;
+      return two('data-local-people="'+place.id+'"',place.label+'<small>'+place.records.size+' 人</small>',
+        names.join('、')+'<small>'+text(cn(title))+'</small>');
+    }
     function people(year,place,story,actor,hero,co,picker){
       const now=annual.get(year).actors;
       const here=now.filter(a=>a.id===place);
       const readings=events.filter(e=>e.year===year);
       const near=readings.filter(e=>e.locationId===place);
-      const local=place&&!hero&&!co&&!story?
-        (localIndex??=PlacePeople.create({annual,model:stars.library(),events,thread:thread(),book:book(),calendar:calendar()})).read(year,place):null;
+      const local=place&&!hero&&!co&&!story?byPlace().read(year,place):null;
+      const sites=[];
+      if(!place&&!story&&!hero&&!co){
+        for(const [id,records] of byPlace().places(year)){
+          const card=byPlace().card(year,id);
+          if(places[id]&&card)sites.push({id,label:places[id].name.split('（')[0],records,card});
+        }
+      }
       const previous=local&&!local.size?localIndex.closest(year,place):null;
       const localNames=local?[...(previous?.records||local).keys()]:unique([...here.map(a=>a.name),...near.flatMap(e=>e.figures)]);
       const localFirst=!!local?.size&&!actor;
@@ -25,7 +56,7 @@
       const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys(),...references.names]);
       const groups=co?[{label:'同图',items:co.names},{label:year+' 年',items:start},{label:'全部',items:all}]:hero?[{label:'同篇',items:hero.part.names},{label:'原著',items:references.names},{label:'全部',items:all}]:[
         {label:story?'此幕':year+' 年',items:story?start:unique([...here.map(a=>a.name),...start])},
-        {label:previous?'此地 '+previous.year+' 年':place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named,
+        sites.length?{label:'按地',items:sites,row:placeRow}:{label:previous?'此地 '+previous.year+' 年':place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named,
           row:previous?name=>localRow(previous.records.get(name),previous.year):null},
         {label:'全部',items:all}
       ];
@@ -41,16 +72,9 @@
         groups[0].items=[...rows.values()];
         groups[0].count=now.length;
       }
-      const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
-      function localRow(own,year){
-        const {name}=own;
-        if(own.actor)return two('data-at-year="'+year+'" data-actor="'+name+'"',name,'史事 · '+own.actor.action);
-        if(own.scene)return two('data-person-scene="'+own.scene.id+'" data-role="'+own.who+'"',name,'演义在场 · '+own.scene.title);
-        if(own.part)return two('data-year-reading data-hero="'+name+'" data-hero-year="'+year+'" data-hero-part="'+own.part.id+'"',
-          name,'原著导读 · '+text(cn(own.part.title)));
-        if(own.event)return two('data-who="'+name+'" data-item="'+own.event.id+'"',name,'演义纪事 · '+text(cn(own.event.title)));
-      }
+      const key=name=>name.records?places[name.id].name:[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
+        if(name.records)return placeRow(name);
         if(name.actors)return '<div class="yearPlaceGroup" role="group" aria-label="'+name.where+'"><b>'+name.where+'</b>'+
           name.actors.map(a=>'<button data-actor="'+a.name+'" aria-label="'+a.name+' · '+a.placeLabel+' · '+a.action+'">'+
             '<strong>'+a.name+'</strong><small>'+a.action+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>';
@@ -71,6 +95,12 @@
         if(own)return localRow(own,year);
         if(a)return two('data-actor="'+name+'"',name,[a.placeLabel,a.action].join(' · '));
         const exact=near.find(e=>e.figures.includes(name));
+        const hint=starReadings.at(year).get(name);
+        if(!exact&&!hero&&book().byName.has(name)&&(hint||references.contexts(name).length>1||!index.names.has(name)&&!model.byName.has(name))){
+          const s=starReadings.opening(name,year),entry=starReadings.describe(name,year);
+          const note=entry.split?entry.label:entry.label+' · '+text(cn(s.part.title));
+          return two('data-star-reading="'+name+'"',name,note);
+        }
         if(index.names.has(name)){
           const e=exact||index.select(name,'',null,year).e;
           return two('data-who="'+name+'" data-item="'+e.id+'"',name,e.year+' · '+short(e)+' · '+e.title);
@@ -103,7 +133,7 @@
         together+
         (hero?'<p class="localNote">选择同篇的人会留在这一段。片段也可能提到未在场的人。</p>':(pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1||localFirst?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
         '<p class="localNote">'+(localNames.length&&local?'此地收录相关史事与演义。导读和纪事也会提到远方的人。':'年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。')+'</p>'));
-      AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,initialGroup:localFirst?1:0,placeholder:'查姓名、字或别称',format:cn,
+      AtlasChoices.mount(host('nameIndex'),{items:[...sites,...all],groups,key,row:item,size:5,initialGroup:localFirst?1:0,placeholder:sites.length?'查姓名、字或地名':'查姓名、字或别称',format:cn,
         empty:term=>picker.suggestion(term,year)||('名录里没找到这个写法。'+(printView.entry(term)||'可以试试姓名或别称。'))});
       if(!hero){
         const btn=document.createElement('button');
@@ -176,7 +206,7 @@
       panel('故事与游历','<div class="outingShelf">'+head+
         row('data-act="contents"','读原著','《三国演义》全 120 回')+games+trip+'</div>');
     }
-    return {people,entries,outings,games};
+    return {people,localPeople,entries,outings,games};
   }
   root.AtlasDirectory={create};
 })(globalThis);

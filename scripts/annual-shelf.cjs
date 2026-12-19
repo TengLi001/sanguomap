@@ -9,7 +9,22 @@ function build(segments,data,locations,model,{annual,events,links}){
   const calendar=require('../site/book-calendar').create(model);
   const book=require('../site/book-stars').create(segments,{annual,events,links,references,places,stars:()=>model,thread:()=>thread});
   const numbers=new Map(segments.entries.map(([id],i)=>[id,i]));
-  const years={};
+  const years={},placesByYear={};
+  // The place drawer only lists a guide under its checked year if the
+  // person's name is also in the guide heading. Preserve distinct branches.
+  segments.entries.forEach(([id],partIndex)=>{
+    const part=book.byId.get(id);
+    if(!part.points.some(p=>['frame','current','character'].includes(p.role)))return;
+    for(const name of part.names){
+      if(!part.title.includes(name))continue;
+      const s=book.choose(name,id,208);
+      for(const [year,points] of calendar.yearsFor(book,s)){
+        const point=points.find(p=>p.part===part);
+        if(!point||calendar.afterword({...s,span:point.span},year))continue;
+        (placesByYear[year]??=[]).push(partIndex,segments.people.indexOf(name));
+      }
+    }
+  });
   segments.people.forEach((name,index)=>{
     const who=model.byName.get(name);
     const s=book.choose(name,null,208);
@@ -24,6 +39,7 @@ function build(segments,data,locations,model,{annual,events,links}){
       (years[year]??=[]).push([index,numbers.get(selected.part.id),kind]);
     }
   });
-  return Object.fromEntries(Object.entries(years).map(([year,rows])=>[year,rows.sort((a,b)=>a[1]-b[1]).flat()]));
+  const annualShelf=Object.fromEntries(Object.entries(years).map(([year,rows])=>[year,rows.sort((a,b)=>a[1]-b[1]).flat()]));
+  return {annualShelf,placesByYear};
 }
 module.exports={build};

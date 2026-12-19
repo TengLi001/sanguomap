@@ -58,7 +58,8 @@ async function visit(b,width,height,offline){
   assert.equal(await el('.starMatches .choiceQuery').inputValue(),'霍峻');
   await click('.starClose');
   await p.goto(url+'#world=208&open=people');
-  await el('#nameIndex input').fill('王粲');await click('#nameIndex [data-refs]');await show();
+  await el('#nameIndex input').fill('王粲');await click('#nameIndex [data-star-reading=王粲]');await see('#intro [data-book-read] mark');
+  await click('#intro [data-refs]');await show();
   assert.match(await el('#drawerTitle').innerText(),/王粲/);
   await p.goto(url+'#world=208&open=refs-__proto__');
   await see('#intro h1');assert.equal(await p.locator('#drawer[open]').count(),0);

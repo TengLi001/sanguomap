@@ -339,6 +339,7 @@ function restoreStep(token,last,previous){
   else if(token==='coYears'&&co)return groupView.dates(co);
   else if(/^coPick-[0-3]$/.test(token)&&co)return groupView.select(co,+id);
   else if(token==='people')actions.castShelf();
+  else if(type==='localPeople'&&previous==='people'&&token==='localPeople-'+id)return directory.localPeople(year,id);
   else if(type==='links')return openPartners(partnerIndex().decode(token));
   else if(token==='bookDates'&&hero)actions.bookDates();
   else if(token==='bookParts'&&(hero||actor))actions.bookParts();
@@ -1628,7 +1629,7 @@ function showChoice(token){
   }
   return true;
 }
-const directory=AtlasDirectory.create({book:byAuthor,calendar,cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
+const directory=AtlasDirectory.create({book:byAuthor,starReadings,cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
@@ -1786,6 +1787,16 @@ document.addEventListener('click',e=>{
     const next=d.inYear?calendar().withinYear(byAuthor(),current,year,d.bookPart):
       d.brief?selections().read(current,d.bookPart):byAuthor().choose(actor.name,d.bookPart,year);
     if(next)return go(readingAddress(next),false,{heroFrom:$('drawerTitle').textContent});
+    return;
+  }
+  if(d.localPeople){
+    if(!places[d.localPeople])return;
+    trail.enter('localPeople-'+d.localPeople);
+    return directory.localPeople(year,d.localPeople);
+  }
+  if(d.starReading){
+    const s=starReadings.read(d.starReading,year);
+    if(s)return go(readingAddress(s)+(s.groups.length>1?'&open=bookNames':''),false,{heroFrom:$('drawerTitle').textContent});
     return;
   }
   if(d.hero){

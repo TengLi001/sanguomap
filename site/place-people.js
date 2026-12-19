@@ -6,53 +6,48 @@
   else root.PlacePeople=api;
 })(globalThis,function(){
   'use strict';
-  function create({annual,model,events,thread,book,calendar}){
-    const shelves=new Map(),cache=new Map();
-    for(const part of book.byId.values()){
-      const leads=part.names.filter(name=>part.title.includes(name));
-      if(!leads.length)continue;
-      for(const {id,role} of part.points){
-        if(!['frame','current','character'].includes(role))continue;
-        if(!shelves.has(id))shelves.set(id,[]);
-        shelves.get(id).push({part,leads});
+  function create({annual,model,events,thread,book}){
+    const cache=new Map(),empty=new Map();
+    function places(year){
+      if(cache.has(year))return cache.get(year);
+      const sites=new Map();
+      function add(id,name,rank,item){
+        if(!id)return;
+        if(!sites.has(id))sites.set(id,new Map());
+        const records=sites.get(id);
+        if((records.get(name)?.rank??-1)<rank){
+          // Resolve ties in the order of the selected source, even where
+          // a weaker entry had mentioned the same person several rows ago.
+          records.delete(name);
+          records.set(name,{name,rank,...item});
+        }
       }
-    }
-    function read(year,place){
-      const key=year+'/'+place;
-      if(cache.has(key))return cache.get(key);
-      const records=new Map();
-      function add(name,rank,item){
-        if((records.get(name)?.rank??-1)<rank)records.set(name,{name,rank,...item});
-      }
-      for(const a of annual.get(year).actors){
-        if(a.id===place)add(a.name,100,{actor:a});
+      for(const a of annual.get(year).actors)add(a.id,a.name,100,{actor:a});
+      for(const event of events){
+        if(event.year!==year)continue;
+        for(const name of event.figures)add(event.locationId,name,10,{event});
       }
       for(const scene of model.years.get(year)||[]){
         for(const [who,g] of scene.roles){
           const at=thread.anchor(scene,g);
-          if(!at.physical||at.approx||at.reported||at.city?.id!==place||g.place?.includes('追叙'))continue;
-          add(model.people.get(who).name,70,{scene,who});
+          if(!at.physical||at.approx||at.reported||g.place?.includes('追叙'))continue;
+          add(at.city?.id,model.people.get(who).name,70,{scene,who});
         }
       }
-      for(const {part,leads} of shelves.get(place)||[]){
-        for(const name of leads){
-          if(records.get(name)?.rank>=70)continue;
-          const s=book.choose(name,part.id,year);
-          if(!s||s.aside||calendar.afterword(s,year))continue;
-          const point=calendar.yearsFor(book,s).get(year)?.find(r=>r.part===part);
-          if(!point)continue;
-          const rank=40+Number(part.title.startsWith(name))*5+Number(leads.length===1)*2;
-          add(name,rank,{part,point});
+      for(const {part,name} of book.localLeads(year)){
+        const only=part.names.filter(n=>part.title.includes(n)).length===1;
+        const rank=40+Number(part.title.startsWith(name))*5+Number(only)*2;
+        for(const p of part.points){
+          if(['frame','current','character'].includes(p.role))add(p.id,name,rank,{part});
         }
       }
-      for(const event of events){
-        if(event.year!==year||event.locationId!==place)continue;
-        for(const name of event.figures)add(name,10,{event});
+      for(const [id,records] of sites){
+        sites.set(id,new Map([...records].sort((a,b)=>b[1].rank-a[1].rank)));
       }
-      const list=new Map([...records].sort((a,b)=>b[1].rank-a[1].rank));
-      cache.set(key,list);
-      return list;
+      cache.set(year,sites);
+      return sites;
     }
+    const read=(year,place)=>places(year).get(place)||empty;
     // Keep the annual list open if this particular year has no local
     // reading. Only the second tab may offer a different, explicit year.
     function closest(year,place){
@@ -65,7 +60,33 @@
       }
       return null;
     }
-    return {read,closest};
+    // Keep a row's names and caption on the same piece of evidence. The
+    // total counts the whole place, including people on other pages.
+    function card(year,id){
+      const records=read(year,id);
+      if(!records.size)return null;
+      const all=[...records.values()];
+      const featured=events.filter(e=>e.year===year&&e.locationId===id&&e.figures.length);
+      const value=e=>e.figures.reduce((n,name)=>n+(records.get(name)?.actor?8:0)+(e.title.includes(name)?2:0),0);
+      const event=featured.sort((a,b)=>value(b)-value(a))[0];
+      const scene=all.find(r=>r.scene)?.scene;
+      const part=all.find(r=>r.part)?.part;
+      if(event){
+        const rank=n=>(event.title.includes(n)?200:0)+(records.get(n)?.actor?100:0);
+        const names=[...new Set(event.figures)].sort((a,b)=>rank(b)-rank(a));
+        return {event,names:names.slice(0,3),title:'演义 · '+event.title};
+      }
+      if(scene){
+        const names=all.filter(r=>r.scene===scene).map(r=>r.name);
+        return {scene,names:names.slice(0,3),title:'选幕 · '+scene.title};
+      }
+      if(part){
+        const names=part.names.filter(n=>records.has(n)&&part.title.includes(n));
+        return {part,names:names.slice(0,3),title:'导读 · '+part.title};
+      }
+      return null;
+    }
+    return {places,read,closest,card};
   }
   return {create};
 });

@@ -86,7 +86,7 @@ async function test(browser,width,height,offline){
   await hit('#intro [data-refs]');await wait('#concordance .citation mark');
   assert.match(await el('#concordance').textContent(),/潘璋部将|蜀军将领/);
   await p.goto(url+'#world=200&open=people');await el('#nameIndex input').fill('郭图');
-  await hit('#nameIndex [data-refs]');await hit('#drawer [data-hero]');await sky('郭图');
+  await hit('#nameIndex [data-star-reading=郭图]');await sky('郭图');
   await p.goto(url+'#world=280&hero=孙皓');await sky('孙皓');await hit('[data-act=bookDates]');
   await wait('#bookDates');assert.equal(await p.locator('[data-book-year]').count(),2);
   await p.goto(url+'#world=198&hero=王垕');await sky('王垕');assert(await el('#track').isHidden());

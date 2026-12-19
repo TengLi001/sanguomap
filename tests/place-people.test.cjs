@@ -30,8 +30,8 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
           const s=book.choose(name,row.part.id,year,true,null,place);
           assert(s&&!s.aside&&!calendar.afterword(s,year));
           assert.equal(calendar.resolve(s).year,year);
-          assert.equal(row.point.span.ref,s.span.ref);
-          assert.equal(row.point.part,s.part);
+          const stable=calendar.yearsFor(book,s).get(year).find(r=>r.part===s.part);
+          assert.equal(stable.span.ref,s.span.ref);
           total.part++;
         }else{
           assert(row.event.figures.includes(name));assert.equal(row.event.year,year);
@@ -51,4 +51,25 @@ test('长坂坡的曹操不会直去赤壁，下邳无本年记录先留在本�
   assert.equal(index.read(253,'xiapi').size,0);
   const prev=index.closest(253,'xiapi');
   assert.equal(prev.year,200);assert.equal(prev.records.get('关羽').part.ch,24);
+});
+test('按地列出的例子是同一条选幕、导读或纪事内的姓名',()=>{
+  let cards=0;
+  for(const year of annual.years.keys()){
+    for(const [place,records] of index.places(year)){
+      const card=index.card(year,place);
+      if(!card){assert([...records.values()].every(r=>r.actor));continue}
+      assert(card.names.length&&card.names.length<=3);
+      for(const name of card.names){
+        assert(records.has(name));
+        if(card.event)assert(card.event.figures.includes(name));
+        if(card.scene)assert.equal(records.get(name).scene,card.scene);
+        if(card.part)assert(card.part.spans.has(name)&&card.part.title.includes(name));
+      }
+      cards++;
+    }
+  }
+  assert(cards>=420);
+  assert.deepEqual([...index.places(208).keys()].slice(0,4),annual.get(208).sites.map(p=>p.id));
+  const at=index.card(208,'chibi');
+  assert(at.names.includes('黄盖')&&at.title.includes('火烧赤壁'));
 });

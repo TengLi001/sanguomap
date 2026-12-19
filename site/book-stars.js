@@ -414,7 +414,16 @@
       const state=s.geography;
       return base(s)+(s.near?'&near='+encodeURIComponent(s.near):'')+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,occurrences,beside,literalPeers,peers,staging,pairStage,sky,witnesses};
+    function localLeads(year){
+      const leads=segments.placesByYear?.[year]||[];
+      const choices=[];
+      for(let i=0;i<leads.length;i+=2){
+        const part=byId.get(segments.entries[leads[i]][0]);
+        choices.push({name:segments.people[leads[i+1]],part});
+      }
+      return choices;
+    }
+    return {byId,byName,byChapter,localLeads,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,occurrences,beside,literalPeers,peers,staging,pairStage,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

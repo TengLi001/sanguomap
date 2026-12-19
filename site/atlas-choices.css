@@ -186,3 +186,7 @@
 @media(max-width:360px){
  .starPopup .choiceRows [data-star-reading] span{font-size:12px}
 }
+
+#nameIndex .indexEntry[data-local-people] small{display:block;color:#735d42;font:14px/1.6 var(--song);margin-top:1px}
+#nameIndex .indexEntry[data-local-people] span{min-width:0}
+#drawer .localMapLink{color:#784423;margin:10px 0 0;min-height:44px;font:16px var(--song);border-bottom:1px dotted #9e754b}
