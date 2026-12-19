@@ -780,14 +780,16 @@ function collate(leaf){
   const [chapter,paragraph]=leaf.ref.split('.');
   const records=leaf.sources.map(([vol,title,quote])=>
     '<blockquote>'+quote+'</blockquote>'+Collation.source('三國志/卷'+vol,'《三国志》卷 '+Number(vol)+' · '+title,quote)).join('');
-  panel('史传与演义 · '+leaf.year+' 年',
-    '<section class="collation"><h3>'+leaf.title+'</h3><div class="sourceLeaf"><small>史传　·　'+places[leaf.place].name+'</small>'+
-    records+'</div><button class="novelLeaf" data-literal="'+leaf.id+'"><small>演义　·　本站系年 '+e.year+' 年</small>'+
+  const linked=leaf.novelPlace&&places[leaf.novelPlace];
+  panel(linked?'史传与演义 · 江上受箭':('史传与演义 · '+leaf.year+' 年'),
+    '<section class="collation"><h3>'+leaf.title+'</h3><div class="sourceLeaf"><small>史传　·　'+(linked?leaf.year+' 年 · ':'')+places[leaf.place].name+'</small>'+
+    records+'</div><button class="novelLeaf" data-literal="'+leaf.id+'"><small>演义　·　本站系年 '+e.year+' 年'+(linked?' · '+linked.name+'一带':'')+'</small>'+
     '<span>'+leaf.quote+'</span><strong>第 '+chapter+' 回 · 第 '+paragraph+' 段　读上下文 ›</strong></button></section>'+
     '<p>'+leaf.note+'</p>'+
     (off?'':'<button class="copyStudy" data-copy-study="'+leaf.id+'">复制这页对读的链接</button><span role="status" class="copyResult"></span>')+
     (leaf.id==='bridge'?row('data-ref="53.22"','前次交锋','第 53 回 · 程普救孙权'):'')+
     row('data-world="'+leaf.year+'" data-place="'+leaf.place+'" data-realm="1"','看山河',leaf.year+' 年 · '+places[leaf.place].name)+
+    (linked?row('data-world="'+e.year+'" data-place="'+linked.id+'"','看演义',e.year+' 年 · '+linked.name):'')+
     row('data-event="'+e.id+'"','演义纪事',e.title)+caseEntry(leaf.id)+
     Collation.bibliography(annual[leaf.year-184])+
     '<p class="localNote">引文保留底本字形。史传卷名联网打开维基文库，可在卷内查找原句。</p>');
@@ -861,6 +863,8 @@ function vicinity(id){
   const returnShip=port!==null?'<button data-river="'+port[0]+'" data-path="'+(port.endsWith('b')?'book':'water')+'">回到'+places[river[+port[0]][1]].name+' · 行舟</button>':pier>=0&&fromRun===null&&!returnLeaf?'<button data-river="'+pier+'">大江东去 · 登舟 ↗</button>':'';
   const story=chapter&&!returnLeaf?'<button data-local-quote="'+chapter[5]+'">第 '+chapter[3].split('.')[0]+' 回原文 ↗</button>':'';
   const localGame=Interludes.select({year,place:id});
+  const studyPair=Collation.find(year,id);
+  const compareWords=studyPair?.novelPlace?'<button data-collate="'+studyPair.id+'">江上受箭 · 对读 ↗</button>':'';
   const play=localGame?'<button data-play-story="'+localGame.id+'">入局 · '+localGame.name+' ↗</button>':'';
   intro.innerHTML='<div class="returnStrip"><button data-act="whole">← 天下全图</button>'+
     (returnShip&&!returnLeaf&&fromRun===null?returnShip:'')+(id==='longzhong'&&!returnLeaf&&fromRun===null?'<button data-v="open">入画 · 三顾草庐 ↗</button>':'')+
@@ -873,7 +877,7 @@ function vicinity(id){
     page.summary+
     (id==='jingzhou'&&year===219&&!history.state?.returnStar?'<button class="related" data-starscene="homemail" data-direct data-letterpair>荆州家书 · 随使者回营 ↗</button>':'')+
     (page.today?.chapters.length?courseView.placeContext(id,pair,year,null,true):'')+'</div>'+
-    '<div class="townActs"><button class="primary" data-city="'+id+'">'+page.action+'　→</button>'+play+story+
+    '<div class="townActs"><button class="primary" data-city="'+id+'">'+page.action+'　→</button>'+play+compareWords+story+
       (id==='longzhong'&&(returnLeaf||fromRun!==null)?'<button data-v="open">三顾草庐 ↗</button>':jump)+study.related(id)+'</div>';
   return water?{...region,water}:region;
 }

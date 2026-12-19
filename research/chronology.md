@@ -33,7 +33,7 @@
 | 210 | 公安 | 210 | **南郡交接**　周瑜病逝，鲁肃主张把荆州地盘交给刘备共同抵御曹操。图上按南郡交接处理，荆州各地仍分属数家。 | [通鉴 66](https://zh.wikisource.org/wiki/資治通鑑/卷066) | [三国志 54](https://zh.wikisource.org/wiki/三國志/卷54) |
 | 211 | 潼关 | 211 | **潼关交兵**　曹操西破马超、韩遂。另一边，刘璋迎刘备入益州，刘备此时还是受邀而来的援军。 | [通鉴 66](https://zh.wikisource.org/wiki/資治通鑑/卷066) | [三国志 1](https://zh.wikisource.org/wiki/三國志/卷01) |
 | 212 | 葭萌关 | 211 | **刘备与刘璋决裂**　张松事泄被杀，刘备与刘璋公开决裂。刘备由葭萌回军，向成都方向推进。 | [通鉴 66](https://zh.wikisource.org/wiki/資治通鑑/卷066) | [三国志 32](https://zh.wikisource.org/wiki/三國志/卷32) |
-| 213 | 雒城 | 211 | **进围雒城**　刘备兵至雒城，遭刘璋之子刘循阻挡。沿江入蜀的援军正从东面赶来。 | [通鉴 66](https://zh.wikisource.org/wiki/資治通鑑/卷066) | [三国志 32](https://zh.wikisource.org/wiki/三國志/卷32) |
+| 213 | 雒城 | 211 | **进围雒城**　刘备兵至雒城，遭刘璋之子刘循阻挡。回看东面，年初曹操与孙权已在濡须口相持月余。 | [通鉴 66](https://zh.wikisource.org/wiki/資治通鑑/卷066) | [三国志 32](https://zh.wikisource.org/wiki/三國志/卷32) |
 | 214 | 成都 | 214 | **刘璋出降**　雒城破后，刘备包围成都。刘璋开城投降，刘备领益州牧。 | [通鉴 67](https://zh.wikisource.org/wiki/資治通鑑/卷067) | [三国志 32](https://zh.wikisource.org/wiki/三國志/卷32) |
 | 215 | 零陵 | 215 | **湘水议和**　吕蒙一度取三郡。议和后孙刘所分的江夏、长沙、桂阳归孙权，南郡、零陵、武陵归刘备。西边，曹操取汉中。 | [通鉴 67](https://zh.wikisource.org/wiki/資治通鑑/卷067) | [三国志 32](https://zh.wikisource.org/wiki/三國志/卷32) |
 | 216 | 邺城 | 215 | **曹操进爵魏王**　献帝进曹操为魏王。邺城已有魏国的官署，汉廷仍在许县。 | [通鉴 67](https://zh.wikisource.org/wiki/資治通鑑/卷067) | [三国志 1](https://zh.wikisource.org/wiki/三國志/卷01) |

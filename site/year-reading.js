@@ -64,10 +64,12 @@
       const count=references.count(name);
       const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>':'';
       const result=thread().fromActor(a);
+      const study=root.Collation?.find(year,id);
+      const parallel=study?.novelPlace?'<button class="starBridge" data-collate="'+study.id+'">史传与演义 · 掉头受箭 ↗</button>':'';
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
         result.kind==='scene'?'演义 · '+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
-        '演义纪事 · '+result.title)+'　↗</button>':'';
+        '演义纪事 · '+result.title)+'　↗</button>':parallel;
       const direction=track&&!bridge&&!compare(a)?PersonTrack.next(track):'';
       const bookIndex=count&&!track?'<button class="actorBooks" data-refs="'+references.token([name])+'">查原著 '+count+' 段</button>':'';
       const summary=bridge||refs?'<div class="actorChoices">'+bridge+refs+'</div>':'';

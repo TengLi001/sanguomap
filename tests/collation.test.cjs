@@ -15,7 +15,11 @@ test('史传对读 · 小说引文逐字校验，人物纪事与年份分开',()
     assert.ok(locations.some(x=>x.id===leaf.place));
     assert.equal(find(leaf.year,leaf.place),leaf);
     const event=events.find(e=>e.id===leaf.event);
-    assert.equal(event.year,leaf.id==='loan'?209:leaf.year);
+    assert.equal(event.year,leaf.novelYear||leaf.year);
+    if(leaf.novelPlace){
+      assert.equal(leaf.novelPlace,event.locationId);
+      assert.equal(find(event.year,event.locationId),leaf);
+    }
     // e258 supplies the preceding entry into the city. The letter is in the following chapter.
     assert.ok(links[event.id].chapters.includes(leaf.id==='mail'?ch-1:ch));
     for(const [vol,title,quote] of leaf.sources){

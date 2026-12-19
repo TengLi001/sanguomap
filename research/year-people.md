@@ -4,6 +4,7 @@
 
 * 200 年的袁绍失去乌巢积粮。标记随粮屯，袁绍的前线仍在官渡。见[《三国志》武帝纪](https://zh.wikisource.org/wiki/三國志/卷01)。
 * 208 年赤壁两岸与 219 年江陵军属，依[《三国志》周瑜、吕蒙传](https://zh.wikisource.org/wiki/三國志/卷54)。刘备入蜀后的荆州留守与襄樊战事另见[关羽传](https://zh.wikisource.org/wiki/三國志/卷36)。
+* 213 年正月取东线孙权、曹操在濡须口相持，并保留西线刘循守雒、刘备进围。两地不必同月。两种关于孙权乘船的说法和小说另见[江上受箭](interludes.md#江上受箭的三种说法)。
 * 224 年据[文帝纪](https://zh.wikisource.org/wiki/三國志/卷02)取寿春作为曹丕水军途经地。建业映照[徐盛传](https://zh.wikisource.org/wiki/三國志/卷55)的沿江设防，合读[《资治通鉴》卷七十](https://zh.wikisource.org/wiki/資治通鑑/卷070)黄初五年。小说第八十六回另有火攻和张辽之死，不能据小说给张辽改系卒年。
 * 263 年同时看到剑阁与阴平两路，依[钟会、邓艾传](https://zh.wikisource.org/wiki/三國志/卷28)。西陵在 270、274 年作为陆抗防区的一处，依[陆抗传](https://zh.wikisource.org/wiki/三國志/卷58)。
 * 271 年交趾在图外。275 年洛阳大疫取普通人，读[《资治通鉴》卷八十](https://zh.wikisource.org/wiki/資治通鑑/卷080)咸宁元年。
