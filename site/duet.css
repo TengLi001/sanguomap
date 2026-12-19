@@ -130,3 +130,18 @@ body[data-mode=world].comparing #stage{display:block;min-height:0}
 #body .intervalStrip button:hover,#body .pointProof:hover{background:#25494b}
 #body .pointProof{background:#123134;color:#efe6d3;padding:6px 9px;font-size:14px;min-height:36px}
 #body .mapNote{color:#604629;font-size:15px;margin:7px 0;line-height:1.7}
+
+/* Two readings of the same episode */
+#body .collation h3{font-size:clamp(21px,5vw,25px);line-height:1.5;margin:12px 0 18px;color:#342910}
+.sourceLeaf,.novelLeaf{display:block;padding:18px 20px;width:100%;text-align:left;line-height:1.6}
+.sourceLeaf{background:linear-gradient(120deg,#16393a,#0a252c);color:#fff4da}
+.collation small,.collation strong,.sourceLeaf a,.bibliography a{font-size:14px;letter-spacing:.04em;font-weight:400}
+.sourceLeaf small,.sourceLeaf a{color:#e8c88e}
+.sourceLeaf a,.bibliography a{text-decoration:underline;text-underline-offset:.28em}
+.sourceLeaf blockquote,.novelLeaf span{display:block;font-size:19px;line-height:1.8;margin:8px 0}
+.sourceLeaf a+blockquote{border-top:1px solid #f5dfaa52;margin-top:15px;padding-top:14px}
+.novelLeaf{background:#e9dbba88;color:#432a17;border-bottom:2px solid #a74e31}
+.novelLeaf small,.novelLeaf strong,.bibliography a{color:#8a381d}
+#body .novelLeaf:hover{background:#e6d1a9;color:#4b2b1d}
+.bibliography a{display:inline-block;padding:10px 12px 8px 0}
+.yearList .row{padding-block:10px}

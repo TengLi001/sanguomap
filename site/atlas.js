@@ -360,6 +360,25 @@ const filmRow=id=>row('data-film="'+id+'"','入画',stories.find(s=>s.id===id)?.
 function lifeRows(filter){
   return life.map(([y,id,t],i)=>filter(y,id)?row('data-life="'+i+'"',y+' · '+places[id].name,t):'').join('');
 }
+function pairedReading(leaf){
+  return leaf?row('data-collate="'+leaf.id+'"','史传对读',leaf.title):'';
+}
+function collate(leaf){
+  const e=events.find(item=>item.id===leaf.event);
+  const [chapter,paragraph]=leaf.ref.split('.');
+  const records=leaf.sources.map(([vol,title,quote])=>
+    '<blockquote>'+quote+'</blockquote>'+Collation.source('三國志/卷'+vol,'《三国志》卷 '+Number(vol)+' · '+title,quote)).join('');
+  panel('史传与演义 · '+leaf.year+' 年',
+    '<section class="collation"><h3>'+leaf.title+'</h3><div class="sourceLeaf"><small>史传　·　'+places[leaf.place].name+'</small>'+
+    records+'</div><button class="novelLeaf" data-literal="'+leaf.id+'"><small>演义　·　本站系年 '+e.year+' 年</small>'+
+    '<span>'+leaf.quote+'</span><strong>第 '+chapter+' 回 · 第 '+paragraph+' 段　读上下文 ›</strong></button></section>'+
+    '<p>'+leaf.note+'</p>'+
+    (leaf.id==='bridge'?row('data-ref="53.22"','前次交锋','第 53 回 · 程普救孙权'):'')+
+    row('data-world="'+leaf.year+'" data-place="'+leaf.place+'" data-realm="1"','看山河',leaf.year+' 年 · '+places[leaf.place].name)+
+    row('data-event="'+e.id+'"','演义纪事',e.title)+
+    Collation.bibliography(annual[leaf.year-184])+
+    '<p class="localNote">引文保留底本字形。史传卷名联网打开维基文库，可在卷内查找原句。</p>');
+}
 function rulingLink(id,y){
   const point=duet.read(id,y,y).left;
   const {shared}=Duet.evidence(id,y);
@@ -385,6 +404,7 @@ function evidencePanel(id,y){
     (y===219&&(shared||id==='gongan')?'<div class="sampleWarning">图取冬季。关羽北攻樊城在先，孙军取公安、江陵在后。</div>':'')+
     '<p class="localNote">'+scope+(current?caution:'')+'</p>'+
     (entry.id===id||shared&&entry.id==='jiangling'?'<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>':'')+
+    pairedReading(Collation.find(y,id))+
     (stages.length?'<h3>地点考订时段</h3><p class="localNote">点一行看该段首年的势力图。分组沿用首年称谓。</p>'+stagesHtml:'')+
     row('data-world="'+y+'" data-place="'+id+'" data-realm="1"','看势力',y+' 年 · '+places[id].name)+
     row('data-world="'+y+'"','天下大势',entry.title));
@@ -473,6 +493,7 @@ function eventInfo(id){
     (['e135','e145'].includes(id)?filmRow('letter'):id==='e166'?filmRow('oldfriend'):e.year===219&&e.figures.includes('关羽')?filmRow('city'):'')+
     (id==='e127'?'<p class="localNote">第三十七回末写新春再访的准备。刘备到草堂、孔明醒来，接在第三十八回。</p>':'')+
     (Visits.eventRefs[id]?visits.shelf()+row('data-vq="'+Visits.eventRefs[id]+'"','定位原句','第 '+Visits.passages[Visits.eventRefs[id]][0].replace('.',' 回第 ')+' 段　'+cn(Visits.passages[Visits.eventRefs[id]][1])):'')+
+    pairedReading(Collation.leaves.find(x=>x.event===id))+
     '<h3>读《三国演义》</h3>'+proof+
     (mail?row('data-ref="76.15"','城中托信','第 76 回 · 第 15 段')+row('data-ref="76.16"','营中得信','第 76 回 · 第 16 段'):'')+
     links[id].chapters.map((n,i)=>row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
@@ -578,6 +599,7 @@ function nearby(){
   const entry=historyByYear.get(year),base=snap(year).base;
   const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+
     '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'彩色菱形表示单独考订的地点，周边底色仅示大势。</p>'+
+    pairedReading(Collation.find(year))+Collation.bibliography(annual[year-184])+
     (year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'')+
     row('data-act="timeline"','184–280','打开编年表');
 
@@ -677,6 +699,7 @@ function chronicle(){
       (point.city?'考订':point.group?'推测':'底图')+'　'+caption(point)+' ›</button>':'')+
       (y!==start&&y!==end?'<button data-until="'+y+'">对照此年 ↗</button>':'')+'</div>'+
       (note?'<p class="mapNote">'+note+'</p>':'')+
+      pairedReading(Collation.find(y,lens))+
       notes.map(e=>'<button data-event="'+e.id+'">'+e.title+' <span>›</span></button>').join('')+'</li>';
   }).join('');
   panel(p.name+' · '+(start===end?start:start+' — '+end),
@@ -814,6 +837,11 @@ document.addEventListener('click',e=>{
   if(d.localQuote){
     const s=Traces.flatMap(v=>v.stops).find(x=>x[5]===d.localQuote);
     return book(s[3],s[4]);
+  }
+  if(d.collate||d.literal){
+    const leaf=Collation.leaves.find(x=>x.id===(d.collate||d.literal));
+    if(leaf)return d.literal?book(leaf.ref,leaf.quote):collate(leaf);
+    return;
   }
   if(d.evidence)return evidencePanel(d.evidence,+d.date);
   if(d.visit){
