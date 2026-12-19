@@ -11,7 +11,15 @@
     type:'region',lng:112,lat:32.05,alias:['汉江','汉水','汉水襄阳段'],eventCount:0,
     note:'在襄阳与樊城之间找汉水。第七回的孙策、七十四回的关羽和汉中战场的赵云相隔很远。第三十一回只写刘备退到汉江岸边，沙滩所在未详。',
     readingId:'hanshui',readingChapters:[7,31,74]};
+  // Rounded modern reference, not a location for the fictional retreat.
+  // See research/place-names.md. Keep this place out of the dated annals.
+  const qingcheng={id:'qingcheng',name:'青城山',modern:'四川省都江堰市青城山一带',type:'other',
+    lng:103.56,lat:30.91,alias:['青城'],eventCount:0,
+    note:'第八十一回，陈震说李意住在青城山之西，随后奉诏入山。图上取现代山地参照，仙庄的具体位置无从考定。',
+    inGuide:{'guanxing-arrives-liyi-cryptic-drawings':{role:'destination',label:'陈震奉诏入山访李意'}}};
   const edits={
+    hefei:{alias:['合肥新城'],readingId:'xincheng',readingWord:'新城',readingChapters:[102,103,108]},
+    xincheng:{alias:['新城郡','房陵'],note:'孟达所领新城郡，取房陵一带为读图参照。东吴军围攻的合肥新城在东面。'},
     hanshui:{modern:'陕西省汉中市一带汉江上游',type:'region',lng:106.832,lat:33.134,alias:['汉江','汉水上游','汉水汉中段'],
       note:'定军山战后，曹军与刘备争汉中，赵云在汉水接应黄忠。此处取现代河道作区域参照，军营与北山粮寨位置未定。'},
     jiangling:{modern:'湖北省荆州市荆州区一带',note:'汉末南郡的治所。图上以今荆州古城一带示意古江陵城。'},
@@ -32,6 +40,9 @@
     if(locations.some(p=>p.id==='hanshui')&&!locations.some(p=>p.id===middle.id)){
       locations.push({...middle,alias:middle.alias.slice(),readingChapters:middle.readingChapters.slice()});
     }
+    if(locations.some(p=>p.id==='chengdu')&&!locations.some(p=>p.id===qingcheng.id)){
+      locations.push({...qingcheng,alias:qingcheng.alias.slice()});
+    }
     for(const p of locations){
       if(!Object.hasOwn(edits,p.id))continue;
       const {alias,...fields}=edits[p.id];
@@ -46,6 +57,7 @@
     return copy;
   }
   function brief(id,year){
+    if(id==='qingcheng')return '山地位置依今图示意，仙庄见于小说。';
     if(id==='hanshui')return '这里看汉中一带的汉水上游，非营址。';
     if(id==='hanmiddle')return '以襄阳附近河段示意，非古渡口定位。';
     if(id==='wuchang')return year<221?'此时尚称鄂，图上沿用演义地名。':'吴国武昌在今鄂州。';

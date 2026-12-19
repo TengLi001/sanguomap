@@ -12,7 +12,7 @@ G.apply(places);
 const by=id=>places.find(p=>p.id===id);
 
 test('地名修订保留原有地点并分出汉水中游，武昌由武汉移至鄂州，长镜头与地图同点',()=>{
-  assert.equal(places.length,174);
+  assert.equal(places.length,175);
   assert.deepEqual(places.slice(0,raw.length).map(p=>[p.id,p.name]),raw.map(p=>[p.id,p.name]));
   const original=structuredClone(places);
   G.apply(places);
@@ -27,7 +27,7 @@ test('地名修订保留原有地点并分出汉水中游，武昌由武汉移�
   assert.match(G.brief('wuchang',208),/尚称鄂/);
   assert.doesNotMatch(G.brief('wuchang',221),/尚称鄂/);
 });
-test('地名小考逐句核八处原文、地图所指与回目反查',()=>{
+test('地名小考逐句核十处原文、地图所指与回目反查',()=>{
   const refs=[];
   for(const topic of R.topics){
     for(const place of topic.places){
@@ -47,8 +47,8 @@ test('地名小考逐句核八处原文、地图所指与回目反查',()=>{
       refs.push(e.ref);
     }
   }
-  assert.equal(new Set(refs).size,8);
-  assert.equal(R.search('地名小考').length,4);
+  assert.equal(new Set(refs).size,10);
+  assert.equal(R.search('地名小考').length,5);
   assert.equal(R.search('夏口')[0].id,'xia');
   assert.equal(R.search('221')[0].id,'chang');
   assert.equal(R.line('chang','42.16'),undefined);
@@ -57,7 +57,7 @@ test('上游赵云和中游关羽各有参照，导读与原文阅读器按回�
   const upper=by('hanshui'),central=by('hanmiddle');
   assert.equal(raw.find(p=>p.id==='hanshui').lng,112);
   assert.equal(raw.length,173);
-  assert.equal(places.length,174);
+  assert.equal(places.length,175);
   assert.equal(new Set(places.map(p=>p.id)).size,places.length);
   const {measure}=require('../site/localities');
   assert(measure(upper,by('hanzhong')).km<30);

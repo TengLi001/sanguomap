@@ -747,14 +747,15 @@ function nameReading(topic){
   const river=topic.id==='han'?row('data-along="han" data-visit="hanshui" data-along-year="219"','两地同图','沿汉水看汉中与樊城'):'';
   const chapters=topic.entries.map((e,i)=>{
     const [chapter,paragraph]=e.ref.split('.');
-    const record=e.record?'<div class="sourceLeaf"><small>史传　·　'+topic.year+' 年</small><blockquote>'+e.record+'</blockquote>'+
+    const date=e.year||topic.year;
+    const record=e.record?'<div class="sourceLeaf"><small>史传　·　'+(e.recordLabel||date+' 年')+'</small><blockquote>'+e.record+'</blockquote>'+
       Collation.source('三國志/卷'+e.volume,'《三国志》卷 '+Number(e.volume)+' · '+e.book,e.record)+'</div>':'';
     const sources=(e.links||[]).map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('');
     return '<section class="collation placeReading"><h3><b>'+('一二三'[i])+'</b>'+e.title+'</h3>'+
       '<button class="novelLeaf" data-place-line="'+topic.id+'" data-line-ref="'+e.ref+'"><small>演义　·　'+e.context+'</small>'+
       '<span>'+e.quote+'</span><strong>第 '+chapter+' 回 · 第 '+paragraph+' 段　读上下文 ›</strong></button>'+
       record+'<p>'+e.note+'</p>'+(sources?'<div class="nameSources">'+sources+'</div>':'')+
-      (e.place?row('data-world="'+topic.year+'" data-place="'+e.place+'" data-realm="1"','看山河',topic.year+' 年 · '+places[e.place].name):'')+
+      (e.place?row('data-world="'+date+'" data-place="'+e.place+'" data-realm="1"','看山河',date+' 年 · '+places[e.place].name):'')+
       (e.study?pairedReading(Collation.leaves.find(l=>l.id===e.study)):'')+'</section>';
   }).join('');
   panel('地名小考','<div class="collation"><h3>'+topic.title+'</h3><p>'+topic.lead+'</p></div>'+river+chapters);

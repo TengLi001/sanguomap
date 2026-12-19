@@ -337,7 +337,8 @@
       for (const place of unit.places) ids.add(place.id);
     const candidates = new Map();
     for (const loc of DATA.locations.filter((l) => ids.has(l.id))) {
-      for (const name of [loc.name, ...(loc.alias || [])]) {
+      const localWord = loc.readingWord && loc.readingChapters?.includes(chapter.number) ? [loc.readingWord] : [];
+      for (const name of [loc.name, ...(loc.alias || []), ...localWord]) {
         for (const alias of new Set([
           name,
           AtlasScript.simplified(name),

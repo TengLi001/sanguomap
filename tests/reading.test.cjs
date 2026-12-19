@@ -25,7 +25,7 @@ test('逐回核对卷中地名、提及段落及参考年，段号对应原始 I
       if(ch.number===76&&m.place.name==='荆州')assert([14,15,16,17].every(p=>m.hits.includes(p)));
     }
   }
-  assert.deepEqual([names,hits,count],[413,1770,3575]);
+  assert.deepEqual([names,hits,count],[414,1771,3575]);
 });
 test('非法回段、坏偏好和书签越界均不进入正文',()=>{
   const leaf=create();

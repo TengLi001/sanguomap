@@ -27,6 +27,11 @@
       throw new Error("情节资料不完整");
     const locs = new Map(locations.map((l) => [l.id, l]));
     const reaches = locations.filter(p => p.readingId && Array.isArray(p.readingChapters));
+    const additions = new Map();
+    for (const p of locations) for (const [id, role] of Object.entries(p.inGuide || {})) {
+      if (!additions.has(id)) additions.set(id, []);
+      additions.get(id).push({...role, id: p.id});
+    }
     const units = new Map(),
       groups = new Map(),
       compiled = new WeakMap();
@@ -56,7 +61,8 @@
         )
           throw new Error("情节条目无效：" + unit.id);
         const seen = new Set();
-        for (const place of unit.places) {
+        const readingPlaces = unit.places.concat(additions.get(unit.id) || []);
+        for (const place of readingPlaces) {
           if (!locs.has(place.id) || !ROLES[place.role] || seen.has(place.id))
             throw new Error("情节地点无效：" + unit.id);
           seen.add(place.id);
@@ -84,11 +90,11 @@
         // river. Keep the author's wording and the original roles.
         const reach = reaches.find(p => p.readingChapters.includes(group.chapter));
         const fix = id => reach && id === reach.readingId ? reach.id : id;
-        const geographic = reach && seen.has(reach.readingId) ? {
+        const geographic = {
           focus: fix(unit.focus),
-          places: unit.places.map(p => ({...p, id: fix(p.id)})),
+          places: readingPlaces.map(p => ({...p, id: fix(p.id)})),
           links: unit.links?.map(l => ({...l, from: fix(l.from), to: fix(l.to)})),
-        } : {};
+        };
         units.set(unit.id, {
           ...unit,
           ...geographic,

@@ -39,8 +39,22 @@ async function tour(browser,width,offline){
     await see('#intro [data-continue]');
     assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('at'),id);
   }
+  for(const [ref,y,word,id] of [['81.16',221,'青城山','qingcheng'],['94.8',228,'新城','xincheng'],['108.13',253,'新城','hefei']]){
+    await goto('world='+y+'&read='+ref);await see('#chapter');
+    const marker='[data-map][aria-label*='+word+']';
+    if(!await p.locator(marker).isVisible())await click('[data-act=names]');
+    await click(marker);await see('#intro [data-continue]');
+    const args=new URLSearchParams(new URL(p.url()).hash.slice(1));
+    assert.equal(args.get('at'),id);assert.equal(args.get('world'),String(y));
+  }
   if(!offline){
     const home=new URL('./',site);
+    for(const [r,pid,id,place] of [[81,'c081-p016','qingcheng',/都江堰市/],[94,'c094-p008','xincheng',/房县/],[108,'c108-p013','hefei',/合肥市/]]){
+      await p.goto(home+'#r='+r+'&p='+pid+'&rf=1');
+      await click('#reader [data-reader-map-location="'+id+'"]');await see('#reader-map-details');
+      assert.match(await p.locator('#reader-map-details').innerText(),place);
+      await p.goto('about:blank');
+    }
     for(const [s,su,id,name] of [[23,'sun-ce-grief','hanmiddle','孙策'],[54,'han-river-counsel','hanmiddle','刘备'],[92,'zhaoyun-keeps-noon-promise-rescues-two','hanshui','赵云']]){
       await p.goto(home+'#s='+s+'&su='+su);
       const selector='[data-guide-place="'+id+'"]';
@@ -67,6 +81,6 @@ async function tour(browser,width,offline){
 }
 (async()=>{
   const b=await chromium.launch({channel:'chrome',headless:true});
-  try{await tour(b,1360,false);await tour(b,320,true);console.log('地名小考 · 八处引用，站点与断网文件，回目与四邻往返通过')}
+  try{await tour(b,1360,false);await tour(b,320,true);console.log('地名小考 · 十处引用，站点与断网文件，回目与四邻往返通过')}
   finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
