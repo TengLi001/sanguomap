@@ -57,7 +57,9 @@
     autumn:'mist',night:'mist',trust:'dusk',farewell:'dusk',echo:'grove',wind:'mist'};
   const extend=typeof module==='object'?require('./stars-east'):root.EastVolume;
   const volumes=typeof module==='object'?require('./stars-volumes'):root.StarVolumes;
-  const data=volumes(extend({people,scenes:scenes.map(s=>({...s,art:plates[s.id]||'road'}))},
+  const supplemental=typeof module==='object'?require('./stars-connections'):root.StarConnections;
+  const library=volumes(extend({people,scenes:scenes.map(s=>({...s,art:plates[s.id]||'road'}))},
     {person,scene,group,meet}),{person,scene,group});
+  const data=supplemental.extend(library,{scene,group,meet});
   if(typeof module==='object')module.exports=data;else root.StarLibrary=data;
 })(globalThis);

@@ -18,7 +18,7 @@ test('多人物检索 · 全年与两人关系，保留其他查询原有语义'
   assert.equal(parse('刘皇叔 208').who[0],'刘备');
   for(const q of ['赤壁','208','关羽三篇','孔明','诸葛亮','云长 关羽','曹操 281','刘备 208 219','刘备 <img>','210 刘备 曹操 孙权 关羽 张飞'])assert.equal(parse(q),null,q);
   assert.equal(ask('关羽 曹操').common.length,10);
-  assert.deepEqual(ask('关羽 曹操').meetings.map(g=>g.id),['seats','vouch','rain','pass']);
+  assert.deepEqual(ask('关羽 曹操').meetings.map(g=>g.id),['seats','vouch','rain','oldcoat','redsteed','whitehill','bridgecoat','pass']);
   assert.equal(ask('280 曹操').people[0].events.length,0);
 });
 test('同段对读 · 以幕序展现第 40 回第 19 段，合并同场，不将提名当作出席',()=>{

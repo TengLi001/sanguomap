@@ -159,7 +159,7 @@ test('按阵营看选段 · 年份、前后幕、留白、跨阵营会面和小�
 });
 test('三卷新增 · 宴前、回信、追忆不制造会面，景初三年与上一年征辽东分开',()=>{
   for(const [id,n] of Object.entries({friends:27,west:30,after:43}))assert.equal(model.volumes.get(id).items.length,n);
-  assert.equal(model.people.size,180);assert.equal(model.scenes.length,464);assert.equal(model.pairs.length,40);
+  assert.equal(model.people.size,180);assert.equal(model.scenes.length,470);assert.equal(model.pairs.length,40);
   const year=id=>model.byId.get(id).year;
   assert.equal(year('autumnrain'),238);
   assert.equal(year('child'),239);
@@ -175,7 +175,7 @@ test('交游图 · 每次同场可反查同一原段，来信、回忆和两地�
       assert.equal(group.kind,'meet');assert.equal(scene.roles.get(peer),group);assert.equal(scene.roles.get(id),group);
     }
   }
-  assert.deepEqual(model.circle('liao').find(p=>p.peer==='guan').items.map(x=>x.scene.id),['vouch','mount']);
+  assert.deepEqual(model.circle('liao').find(p=>p.peer==='guan').items.map(x=>x.scene.id),['vouch','mount','lastreins']);
   assert(!model.circle('liang').some(p=>p.peer==='yi'));
   assert.deepEqual(model.circle('ke').find(r=>r.peer==='sunliang').items.map(x=>x.scene.id),['regent','sick','invitation']);
 });
@@ -198,7 +198,7 @@ test('星移 · 初次在场与先前提名分开，推移和回溯都按全书�
   }
 });
 test('两渡长江、少主与旧臣 · 同船、追叙、编年与交游小传',()=>{
-  assert.equal(model.bonds.size,20);
+  assert.equal(model.bonds.size,30);
   for(const b of model.bonds.values()){
     assert(model.circle(b.a).some(p=>p.peer===b.b));
     assert(b.chain.some(s=>s.roles.has(b.a))&&b.chain.some(s=>s.roles.has(b.b)));
@@ -362,7 +362,7 @@ test('六幕长歌 · 时间切点、桃园三谢、北斗双视角与开篇词'
 test('新六卷 · 同处街亭、托书与隔地报信各有依据',()=>{
   assert.equal(model.volumes.size,31);
   assert.equal(model.deaths.size,58);
-  assert.equal(model.scenes.flatMap(s=>s.groups).length,536);
+  assert.equal(model.scenes.flatMap(s=>s.groups).length,542);
   assert.equal(model.byId.get('lastdispatch').roles.get('liaohua').kind,'named');
   assert.equal(model.circle('yiwing').find(x=>x.peer==='liaohua').items.length,1);
   assert.deepEqual(model.circle('yuanxia').find(x=>x.peer==='hebeihe').items.map(i=>i.scene.id),['losthill','dontunderestimate']);
