@@ -77,3 +77,11 @@ node build-atlas.cjs
 第九十六回第 6 段的「先帝」只能在这个上下文中辨认。选幕含 903 个角色视角，825 个从原有引文入口读，另 78 个提及、书信和追叙另记篇目、角色、段落和字位。后者中，13 处没有同段姓名或已有选幕字位，9 处所在的篇目也没有这一人物的姓名字位。全篇阅读时可以翻到这些附带的引句。在场名单、两人合读、地点、自动选读和字面检索各自保留原有证据范围。
 
 同段同时写会面和死亡时，短选读与年图优先共用会面。白门楼第 19 回第 44 段能看到吕布、刘备和曹操。[原来的结局链接](http://127.0.0.1:8788/atlas.html#world=198&hero=吕布&part=baimenlou-decisions&within=19.44&witness=tower&land=1&brief=1)仍可查另一句。
+
+## 纸本导读与读图年代
+
+运行 `node scripts/index-original.cjs` 同时生成 [人物](../site/novel-postings.js)、[篇目与纪年](../site/novel-segments.js) 和[导读跳转](../site/guide-readings.js)。三份文件一起校验，一起提交。每次检查可运行 `node scripts/index-original.cjs --check`。
+
+[推荐人物](../scripts/guide-readings.cjs) 先看纸本图签，只有同篇范围内确有此人，才允许推荐。图签写去向，也能沿这个人读，但不能据此作行踪图。多个地方分别检查。没有名字时，按第几回、第几段、偏移和字数落在导读所引原句。
+
+[纪年](../scripts/guide-dates.cjs) 只用装入本书的《演义》底本、地图纪事的年号和回次、导读图签。建兴二年要分吴蜀，旧事、预言、诗赞和改元之前的年号要逐项判断。第 101 回第 35 段中间另起一幕，年号只落在后半。第 109 回第 29 段含两个年号，切换年份仍可核对各自的原句。导读明确标年时保留完整图签，见 [孙休托孤](http://127.0.0.1:8788/atlas.html#world=264&hero=孙休&part=sunxiu-dies-sunhao-replaces-child-heir&within=120.1&land=1&open=bookDates)。这些日期限定读小说用的图，不自动改动年度纪事、城池归属或人物的在场证据。

@@ -322,7 +322,8 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,DecisionMap.citation(previous,ref)||endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?riverReading()?.line||moment.g.quote:null),true);
+    const stamp=previous==='bookDates'&&hero?.period.current.stamp;
+    book(ref,(stamp&&stamp.ref===ref&&stamp.literal)||DecisionMap.citation(previous,ref)||endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?riverReading()?.line||moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -1731,6 +1732,10 @@ document.addEventListener('click',e=>{
     if(d.bookContext&&hero.period.options.some(o=>o.year===+d.bookContext)){
       if(year===+d.bookContext)return dismissDrawer();
       return go(readingAddress(hero,+d.bookContext),true,history.state?.atlasSteps===1?{heroFrom:year+' 年 · 上一张图'}:null);
+    }
+    if('bookStamp'in d&&hero.period.current.stamp?.ref){
+      const {ref,literal}=hero.period.current.stamp;
+      stop();return book(ref,literal);
     }
     if('bookRead'in d){
       stop();return book(hero.spans?.find(p=>p.ref===d.bookRead)?.ref||hero.span.ref);

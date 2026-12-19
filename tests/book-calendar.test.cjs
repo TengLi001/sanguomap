@@ -55,3 +55,39 @@ test('逐篇核对锚点、标题来源、分享重建与来路，不引用追�
   }
   for(const k of ['passage','guide','chapter'])assert(kinds.get(k)>100);
 });
+
+test('按篇核对原著纪年与导读图签，检验每个年号和原句偏移',()=>{
+  let marks=0,captions=0;
+  const groups=require('../site/story-scenes').groups;
+  const print=require('../site/novel-print').create(require('../site/novel-segments'),cn);
+  for(const part of book.byId.values()){
+    const g=groups.find(g=>g.guide.storyIndex===part.guide.index);
+    assert(g.units.some(u=>u.id===part.id));
+    for(const stamp of part.stamps){
+      const {year,n,index,literal,ref}=stamp;
+      if(!ref){
+        ++captions;
+        assert(g.guide.steps.some(step=>step.unit===part.id&&step.placeLabel===literal));
+        assert(literal.includes(year+'年'));
+        continue;
+      }
+      ++marks;
+      const raw=library.get(part.ch).paragraphs[n-1].text;
+      assert.equal(raw.slice(index,index+literal.length),literal);
+      assert.equal(print.describe(part.ch,n,index,literal.length).part,part.id);
+      assert(events.some(e=>e.year===year&&e.yearLabel===cn(literal)));
+      const s=book.sample(print.describe(part.ch,n,index,literal.length),198);
+      assert.equal(clock.resolve(s,year).current.stamp.literal,literal);
+    }
+  }
+  assert(marks>=62&&captions>=4);
+  const at=(name,id,ref,y)=>clock.resolve(book.choose(name,id,y,true,ref));
+  assert.equal(at('诸葛亮','liyan-demoted-lifeng-retained-three-years-rest','101.35',231).year,231);
+  assert.equal(at('诸葛亮','jianxing-twelve-liushan-asks-peace','101.35',231).year,234);
+  assert.equal(at('姜维','sunjun-rule-old-letter-prompts-jiangwei','108.22',252).year,253);
+  assert.equal(at('孙休','sunxiu-dies-sunhao-replaces-child-heir','120.1',264).year,264);
+  const result=at('司马懿','lisheng-visits-sima-feigned-deafness','106.24',238);
+  assert.equal(result.year,249);
+  assert.equal(result.current.stamp.ref,'106.22');
+  assert(![...book.byId.values()].flatMap(p=>p.stamps).some(x=>['119.38','106.1','120.2','48.4'].includes(x.ref)));
+});

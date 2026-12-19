@@ -233,7 +233,8 @@
       const {options,year}=s.period;
       const toMap=option=>row('data-book-year="'+option.year+'"',option.year+' 年','打开年图');
       const timeline=options.map(o=>{
-        const title=o.scenes.map(scene=>text(scene.title)).join('、');
+        const dated=o.stamp&&o.stamp.ref?'「'+text(cn(o.stamp.literal))+'」':'';
+        const title=o.scenes.map(scene=>text(scene.title)).join('、')||dated;
         return '<button '+(o.year===year?'disabled ':'')+'data-book-context="'+o.year+'" aria-pressed="'+(o.year===year)+'"><strong>'+o.year+' 年</strong><span>'+o.label+
           (title?' · '+title:'')+'</span><small>'+(o.year===year?'当前':'换到此年')+'</small></button>';
       }).join('');
@@ -241,8 +242,12 @@
         '城池和山河按这一年打开。';
       const evidence=options.some(o=>o.scenes.length)?
         '选幕沿用该情节的年份。同回纪事只供参考。':'同回纪事只供参考，不能据此断定每一句的年份或人物所在。';
+      const stamp=s.period.current.stamp;
+      const proof=!stamp?'':stamp.ref?
+        '<button class="dateProof" data-book-stamp>读第 '+stamp.n+' 段「'+text(cn(stamp.literal))+'」 ↗</button>':
+        '<p class="referenceScope">导读图签　'+text(stamp.literal)+'</p>';
       panel(chapter(part)+' · 读图年份',
-        '<div class="bookPeriods">'+timeline+'</div><p class="referenceScope">'+overview+evidence+'</p>'+
+        '<div class="bookPeriods">'+timeline+'</div>'+proof+'<p class="referenceScope">'+overview+evidence+'</p>'+
         '<h3>同回纪事</h3><div id="bookDates"></div><h3>回到天下大势</h3>'+options.map(toMap).join(''));
       const key=e=>[e.year,places[e.locationId].name,e.title,...e.figures].join(' ');
       const item=e=>row('data-event="'+e.id+'"',e.year+' · '+places[e.locationId].name+

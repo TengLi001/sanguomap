@@ -8,7 +8,7 @@
 })(globalThis,function(){
   'use strict';
   const valid=y=>Number.isInteger(y)&&y>=184&&y<=280;
-  const labels={passage:'本段选幕',guide:'同篇选幕',chapter:'同回纪事'};
+  const labels={passage:'本段选幕',guide:'同篇选幕',dated:'本段纪年',unit:'同篇纪年',caption:'导读标年',chapter:'同回纪事'};
   function create(model){
     const cache=new Map();
     function timeline(part){
@@ -29,16 +29,25 @@
       const near=all.filter(w=>paras.some(n=>w.paragraphs.has(n)));
       const entries=near.length?near:all;
       const selected=entries.find(w=>w.scene===s.scene);
-      const years=[...new Set([...s.dates,...all.map(w=>w.scene.year)])].sort((a,b)=>a-b);
+      const stamps=s.part.stamps||[];
+      const lines=stamps.filter(a=>paras.includes(a.n));
+      const exact=lines.filter(a=>a.n===s.span.n&&a.index<=s.span.index).at(-1)||lines[0];
+      const years=[...new Set([...s.dates,...all.map(w=>w.scene.year),...stamps.map(a=>a.year)])].sort((a,b)=>a-b);
       const nearest=options=>[...options].sort((a,b)=>Math.abs(a-s.year)-Math.abs(b-s.year)||a-b)[0];
-      const preferred=selected?.scene.year??nearest(entries.map(w=>w.scene.year))??nearest(s.dates);
+      // The person may occur on either side of a mid-paragraph change of year.
+      // A scene proof only takes precedence on the page where it is attested.
+      const preferred=(near.length?(selected?.scene.year??nearest(near.map(w=>w.scene.year))):null)??
+        exact?.year??selected?.scene.year??nearest(all.map(w=>w.scene.year))??
+        nearest(stamps.map(a=>a.year))??nearest(s.dates);
       const year=years.includes(choice)?choice:preferred;
       const options=years.map(y=>{
         const witnessed=near.filter(w=>w.scene.year===y);
         const source=witnessed.length?witnessed:all.filter(w=>w.scene.year===y);
-        const kind=witnessed.length?'passage':source.length?'guide':'chapter';
+        const stamp=stamps.find(a=>a.year===y);
+        const kind=witnessed.length?'passage':stamp&&paras.includes(stamp.n)?'dated':
+          source.length?'guide':stamp?stamp.ref?'unit':'caption':'chapter';
         const scenes=source.map(w=>w.scene);
-        return {year:y,kind,label:labels[kind],scenes};
+        return {year:y,kind,label:labels[kind],scenes,stamp};
       });
       return {year,preferred,origin:s.year,custom:year!==preferred,options,
         current:options.find(o=>o.year===year)};
