@@ -145,3 +145,41 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
  .linePeople button{font-size:15px}
 }
 .bookLand .anchorNote [data-twin]{display:inline;color:var(--gold);text-decoration:underline;text-underline-offset:4px;min-height:34px}
+
+/* The map and its ruler keep the same viewport as the story changes.
+   A long passage can be read in the left column without panning the map. */
+@media(min-width:831px) and (min-height:531px){
+ body[data-mode=world]:not(.comparing) #stage{--atlas-h:max(380px,calc(100svh - 187px));min-height:var(--atlas-h)}
+ body[data-mode=world]:not(.comparing) #stage:has(+ #track[hidden]){--atlas-h:calc(100svh - 77px)}
+ body[data-mode=world]:not(.comparing) #intro{
+   max-height:var(--atlas-h);padding-block:clamp(15px,3vh,42px);
+   padding-right:6px;pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;
+   scrollbar-width:thin;scrollbar-color:#e9c78188 transparent;scroll-padding-block:20px;
+ }
+ body.readingNames[data-mode=world] #intro{padding-block:clamp(10px,1.8vh,24px)}
+ body.readingNames[data-mode=world]:not(.comparing) #shade:before{opacity:.3}
+ .readingNames #intro .actorHeading{margin:6px 0}
+ .readingNames #intro .bookHeading{margin:6px 0}
+ .readingNames #intro [data-book-read]{margin-top:10px}
+ .readingNames #intro :is(.bookPlaces,.bookActions){margin-top:6px}
+}
+@media(min-width:831px) and (min-height:531px) and (max-height:790px){
+ body.readingNames #intro .actorHeading{font-size:38px}
+ body.readingNames #intro .bookHeading{font-size:18px;line-height:1.55}
+ body.readingNames #intro [data-book-read]{line-height:1.72}
+ body.readingNames #intro .bookPlaces button{min-height:34px}
+ body.readingNames #intro .bookAbout{font-size:15px;margin-top:4px}
+}
+.bookPlaces>.linePeople{margin:0;gap:0 12px}
+.bookPlaces>.linePeople span{white-space:nowrap}
+.bookPlaces>.linePeople [data-book-peer]{font-size:16px}
+@supports (animation-timeline:scroll()){
+ @media(min-width:831px) and (min-height:531px){
+   body[data-mode=world]:not(.comparing) #intro::after{
+     content:'';display:block;position:sticky;bottom:-10px;height:36px;margin-top:-36px;
+     background:linear-gradient(transparent,#04171ffe);opacity:0;pointer-events:none;
+     animation:moreToRead linear;animation-timeline:scroll(nearest block)
+   }
+   @keyframes moreToRead{0%,90%{opacity:1}100%{opacity:0}}
+ }
+}

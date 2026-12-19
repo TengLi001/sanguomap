@@ -111,5 +111,33 @@
     }
     return {startFind,enter,restore,leave,trackReader,savePosition,replaceStep};
   }
-  return {create,tokens};
+  // A desktop column may be longer than its map. Carry its scroll offset in
+  // the current entry only. A new subject starts at the top, even if it fits
+  // the same column. Restoring a shared URL never depends on scroll state.
+  function column(element){
+    let key='',pending=0,scrolled=false;
+    function store(){
+      if(!key||pending||!scrolled)return;
+      const top=element.scrollTop,prior=history.state?.atlasColumn;
+      scrolled=false;
+      if(!top&&!prior||prior?.key===key&&prior.top===top)return;
+      history.replaceState({...history.state,atlasColumn:top?{key,top}:null},'');
+    }
+    element.addEventListener('scroll',()=>{scrolled=true},{passive:true});
+    element.addEventListener('scrollend',store);
+    document.addEventListener('click',store,true);
+    document.addEventListener('keydown',store,true);
+    return next=>{
+      if(next===key)return;
+      if(pending)cancelAnimationFrame(pending);
+      key=next;scrolled=false;
+      const point=history.state?.atlasColumn;
+      const top=point?.key===key&&Number.isFinite(point.top)?point.top:0;
+      pending=requestAnimationFrame(()=>{
+        pending=0;
+        if(top||element.scrollTop)element.scrollTop=top;
+      });
+    };
+  }
+  return {create,tokens,column};
 });

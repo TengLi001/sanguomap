@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三国图志 · 从下邳开始</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#071b22;--paper:#f6ead4;--gold:#f1cf94;--muted:#b8cbc9}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.82 "Songti SC","STSong","SimSun",serif;letter-spacing:.035em}
+main{max-width:1180px;margin:auto;padding:0 clamp(23px,6vw,84px) 48px}
+header{position:relative;isolation:isolate;padding:clamp(46px,8vh,84px) 0 clamp(43px,8vh,90px)}
+header:before{content:"";position:absolute;inset:0 calc(-1 * clamp(23px,6vw,84px));z-index:-1;background:linear-gradient(90deg,var(--ink) 5%,#071b22de 28%,transparent 82%,#071b2277),linear-gradient(transparent 42%,var(--ink) 100%),url('site/images/atlas/crossing.webp') center 37%/cover;mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.eyebrow,h2,summary{color:var(--gold)}
+.eyebrow{letter-spacing:.15em;font-size:14px}
+h1{margin:13px 0 18px;font-size:clamp(44px,6.2vw,86px);letter-spacing:.16em;font-weight:500;line-height:1.3}
+p{max-width:36em;margin:.6em 0}
+header p{max-width:22em;text-shadow:0 2px 8px #031015;font-size:clamp(17px,1.5vw,21px)}
+a{color:var(--gold);text-decoration-color:#ddbc7966;text-underline-offset:5px}
+a:hover,summary:hover{color:white;text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+nav{display:flex;align-items:center;gap:15px 26px;flex-wrap:wrap;margin-top:28px}
+.start{background:#9f3822;border:1px solid #e5b27b;padding:10px 25px;color:#fff2d9;outline:1px solid #f2b58277;outline-offset:-5px;text-decoration:none;letter-spacing:.12em}
+.start:hover{background:#b5492e}
+h2{font-size:18px;font-weight:normal;letter-spacing:.14em;margin:0 0 12px}
+ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:27px;padding:0;margin:0 0 30px}
+li{border-top:1px solid #dec08b5e;padding:15px 0}
+li a{font-size:21px;text-decoration:none;color:var(--paper)}
+li small{display:block;color:var(--gold);font-size:14px;line-height:1.7;margin-bottom:4px}
+li span{display:block;font-size:16px;line-height:1.7;color:var(--muted);margin-top:6px}
+details{border-top:1px solid #b9cec52b;padding:12px 0}
+summary{cursor:pointer;padding:3px 0}
+details p,footer{color:var(--muted);font-size:15px;max-width:54em}
+footer{padding-top:14px;color:#a4b9ba}
+code{color:var(--paper);letter-spacing:0;font-size:14px}
+@media(max-width:740px){
+ header{padding:25px 0 40px}header:before{background-position:62% 50%;mask-image:none}
+ header p{max-width:18em;text-shadow:0 1px 6px #000,0 2px 16px #071b22}@media(max-width:365px){header p{font-size:16px}}h1{margin:27px 0 38px}
+ ul{display:block;margin-bottom:12px}li{padding:12px 0}li a{font-size:19px}
+}
+</style>
+<main>
+<header>
+<div class="eyebrow">汉末至三国　184 — 280</div>
+<h1>三国图志</h1>
+<p>吕布求生，曹操回头问「何如？」<br>刘备提到的两个人也在白门楼上吗？</p>
+<nav><a class="start" href="artifacts/sanguomap.html#world=198">从下邳开始　→</a><a href="artifacts/sanguomap.html">翻开全卷</a></nav>
+</header>
+<h2>也可以另起一程</h2>
+<ul>
+<li><a href="artifacts/sanguomap.html#world=219&hero=吕蒙&part=beacons-block-lumeng-feigns-ill-luxun-sees&land=1&via=217"><small>人物　·　演义第七十五回</small>谁夜里来见吕蒙？ ↗</a><span>先看陆口的两个人，再读前一段。三个人的名字都出现了，他们见面了吗？</span></li>
+<li><a href="artifacts/sanguomap.html#world=208&turn=jing-chase"><small>山河　·　208 至 219 年</small>荆州为什么重要？ ↗</a><span>沿长江和汉水看五幅图。到关羽北上时，再回头看看江陵。</span></li>
+<li><a href="artifacts/sanguomap.html#world=208&turn=banks-quan&open=choice-2"><small>抉择　·　赤壁战前</small>要把剑交给周瑜吗？ ↗</a><span>在柴桑替孙权做一次决定。读完原句，换一种选择再试。</span></li>
+</ul>
+<details><summary>只想玩几分钟</summary>
+<p>试试<a href="artifacts/sanguomap.html#world=208&at=sanjiangkou&play=oars">草船借箭</a>，听鼓转船，让两舷都能受箭。或去西城<a href="artifacts/sanguomap.html#world=228&at=xicheng&play=qin">空城听琴</a>，跟着音色或弦上的亮光还原乐句。两局都能回到《三国演义》的对应段落。玩法和情境选项均属创作。</p></details>
+<details><summary>怎样续读、怎样体验完整站点</summary>
+<p>把文件解压到同一目录，用浏览器打开 <code>sanguomap.html</code> 即可离线阅读。点左上角书名回到卷首，最近足迹可以接着读。请使用同一浏览器和同一文件位置。隐私窗口、禁用存储或清除浏览数据可能使记录丢失。</p>
+<p>完整站点另有纸本地图、白话导读、独立的赤壁九幕和七款小游戏。安装 Python 3 后在含 <code>preview.py</code> 的目录运行 <code>python3 preview.py</code>，Windows 也可用 <code>py -3 preview.py</code>，然后打开<a href="http://127.0.0.1:8788/">本机卷首</a>。退出时在终端按 Ctrl+C。本机网址只在运行服务的设备上生效。</p></details>
+<details><summary>读过一程之后</summary>
+<p>哪一处让你明白了人物为什么在这里？有没有哪一次，你以为会回到原来的地方，结果却去了别处？如果把这一页留给朋友，你会指给他看什么？</p>
+<p>记录和存档只放在本地。这里不提交任何答案。</p></details>
+<footer>本地开发版　·　史事、演义与推演分别标注。地形水系采用现代示意，人物插画为创作意象。</footer>
+</main>
+</html>

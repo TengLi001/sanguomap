@@ -1,5 +1,5 @@
-// The sky is an index of mentions. The map can show the guide's setting or
-// a paragraph's literal place names. Neither can establish a person's position.
+// Only a located passage can put a person on the map. Literal place
+// names and a guide's setting remain available as separate readings.
 (function(root){
   'use strict';
   const pointTitle=p=>p.role==='character'&&p.label?.length<=5?p.label:p.kind;
@@ -96,15 +96,19 @@
       if(!land)constellation(s,others);
       else host.replaceChildren();
       const peers=land&&others.length?'<button class="nameBranch" data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>':'';
-      const reading=land&&same.length?'<div class="linePeople"><span>同段换读</span>'+
-        same.slice(0,2).map(p=>'<button data-book-peer="'+p.name+'">'+p.name+'</button>').join('')+'</div>':'';
+      const original=land&&s.geography.page;
+      const w=land&&!original?s.witnesses:null;
+      const beside=w?.ref===span.ref?w.people.filter(a=>a.name!==name):[];
+      const joined=beside.length&&beside.length<=2&&beside.every(a=>same.some(p=>p.name===a.name));
+      const peerLinks=people=>people.map(p=>'<button data-book-peer="'+p.name+'" aria-label="同段换读'+p.name+'">'+p.name+'</button>').join('');
+      const reading=land&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查姓名 '+s.count+' 段　⌄</button>':'';
-      const original=land&&s.geography.page;
-      const w=land&&!original?s.witnesses:null;
-      const witness=w?'<div><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span></div>':'';
-      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):witness+part.points.filter(p=>p.id!==w?.city.id).map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
+      const witness=w?'<div'+(joined?' class="linePeople"':'')+'><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+
+        (joined?'同场</span>'+peerLinks(beside):w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span>')+'</div>':'';
+      const note=p=>p.label?.startsWith(p.name+' · ')?p.label.slice(p.name.length+3):p.label;
+      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):witness+part.points.filter(p=>p.id!==w?.city.id).map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(note(p)):'')+'</span></div>').join('');
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+

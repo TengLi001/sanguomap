@@ -116,6 +116,7 @@ let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
 const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importance);
 let mode,year,station,story,step,compare,focus,timer,view=0,stack=[],returnLeaf=null;
+const readColumn=AtlasTrail.column(intro);
 const trail=AtlasTrail.create(drawer,()=>({world:mode==='world',depth:drawer.open?stack.length+1:0}));
 const groupView=YearGroupView.create({model:groups,historyByYear,cn,panel,text,trail,references});
 const groupPicker=YearGroupPicker.create({groups,annual:annualPeople,stars:{library:()=>cast.stars.library()},panel,trail,cn,references,view:groupView,
@@ -239,10 +240,10 @@ function parse(){
   if(story)year=pages().pages.get(selectedPage()).year;
   stop();render(lastMoment!==(moment?.page||moment?.scene)||lastYear!==year||mode!=='world'||!!compare||!!focus||!!turn);document.title=screenTitle()+' · 三国图志';
   if(mode==='world'&&focus&&a.has('play')&&interludes.restore(a))return;
-  if(co&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberGroup();
-  if(together&&!a.has('open')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberPair();
-  if(hero&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberHero();
-  if(turn&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberCourse();
+  // Restore an explicit map visit as well as slider changes. An open
+  // reading, performance or game owns the last activity until it closes.
+  if(mode==='world'&&(a.has('world')||turn||actor||moment||hero||together||co||focus)&&
+      !['open','read','stars','find','desk','play'].some(key=>a.has(key)))rememberPage(routeHash());
   if((mode==='cover'||mode==='river')&&a.has('dream'))Frontispiece.restoreDream();
   // Restore the caller after navigating to a full chapter or reloading a star.
   // A shared link may have a result list under a panel and a star above it.
@@ -364,6 +365,9 @@ function save(push=false){
     else if(mode==='world'&&old?.returnStar)state={returnStar:old.returnStar};
     history[push?'pushState':'replaceState'](state,'','#'+hash);
   }
+  rememberPage(hash);
+}
+function rememberPage(hash){
   if(turn)return rememberCourse();
   const title=screenTitle();
   document.title=title+' · 三国图志';
@@ -375,7 +379,7 @@ function save(push=false){
     try{localStorage.setItem('atlas-life',station)}catch{}
   }
   window.AtlasActivity?.record({key:'journey:atlas-'+mode,kind:'journey',title,
-    detail:moment?year+' 年 · 演义 · '+(moment.certainty==='scene'||moment.page?moment.city.name:moment.title):actor?[actor.where,actor.action].filter(Boolean).join(' · '):compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?places[focus].name+' · '+year+' 年':itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+(historyByYear.get(year)?.title||era(year)[1]),href:'atlas.html#'+hash});
+    detail:moment?year+' 年 · 演义 · '+(moment.certainty==='scene'||moment.page?moment.city.name:moment.title):actor?[actor.where,actor.action].filter(Boolean).join(' · '):compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?(along?waters().route(along).name+'沿线 · ':'')+(historyByYear.get(year)?.title||era(year)[1]):itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+(historyByYear.get(year)?.title||era(year)[1]),href:'atlas.html#'+hash});
 }
 function transition(next,options={}){
   if(next==='quest')return go('quest=');
@@ -427,6 +431,7 @@ function rail(){
 }
 function render(full=false){
   endScan();
+  readColumn(mode==='world'&&!compare?routeHash():'');
   $('brand').href=(off?'':'./')+Frontispiece.coverHash(year,!!off);
   document.body.classList.toggle('readingCourse',!!turn);
   document.body.classList.toggle('readingQuestion',!!turn?.topic);
@@ -1517,6 +1522,17 @@ function showChoice(token){
   trail.enter(token);
   const {title,body}=DecisionMap.draw(card,{cn,text,row,off,origin:routeHash(),back:!!prev});
   panel(title,body);
+  // A fresh copy of the map can reopen either decision directly and still
+  // go back to the two alternatives. Never include search text or a drawer
+  // unrelated to the decision in this local bookmark.
+  const path=AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1)));
+  if(path.at(-1)===token){
+    const {step,pick,d}=card;
+    const open='choice-'+step+(pick?'.'+token:'');
+    window.AtlasActivity?.record({key:'journey:map-choice',kind:'journey',
+      title:'赤壁第 '+(step+1)+' 幕 · '+d.role,detail:pick?'你的选择 · '+d.options[pick-1][0]:d.title,
+      href:'atlas.html#'+routeHash()+'&open='+open});
+  }
   return true;
 }
 const directory=AtlasDirectory.create({cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});

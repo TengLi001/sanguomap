@@ -7,7 +7,10 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
   if(mentions)quote=mentions[0];
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
-  let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
+  const previous=Leaf.last(chapters);
+  const cited=!!(quote||literal||bounds?.length||clip);
+  let ch,lines,names,turn=0,active=true;
+  let engaged=!previous||readOn&&(!cited||entry===previous.ref);
   const selectedYears=new Map();
   let edgeTarget=null,mapDate;
   let baseScroll=0,current,prevWidth,prevHeight,prevTextHeight,timer,lastSaved,lastIndexed;
@@ -174,8 +177,12 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
     if(current)Notebook.remember({ref:current.ref});
     if(!current||!engaged)return;
     Leaf.set(current.ref,current.depth);
-    // Also runs on pagehide when a reader closes the tab with the book open.
-    if(lastIndexed===current.ref)return;
+    indexPassage();
+  }
+  // Opening a quotation is already a visit. It should reappear on the
+  // cover even if the reader never scrolls far enough to move the bookmark.
+  function indexPassage(){
+    if(!current||lastIndexed===current.ref)return;
     lastIndexed=current.ref;
     window.AtlasActivity?.record({key:'reader:room',kind:'reader',title:current.ref==='120.48'?'回到卷末':'继续读 · 第'+ch.number+'回第'+current.p+'段',
       detail:cn(ch.title),href:resume(current.ref)});
@@ -243,6 +250,8 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
       '<option value="'+(i+1)+'">卷末 · 版本说明</option>':'<option value="'+(i+1)+'">第 '+(i+1)+' 段　'+text(cn(a.text.slice(0,12)))+'…</option>').join('');
     print();places();
     restore({p,depth:origin?depth:0,begin:p===1&&!(origin&&(quote||depth))},!!edge||origin&&!!quote);
+    if(engaged)save();
+    else indexPassage();
     if(document.activeElement!==toc)scroll.focus({preventScroll:true});
   }
   function click(e){
