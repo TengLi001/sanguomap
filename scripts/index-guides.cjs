@@ -48,7 +48,10 @@ function build({data,occurrences},library,locations,model){
     const geo=u.places.map(p=>[p.id,roles.indexOf(p.role),p.label]);
     const matched=[...names].sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]);
     const words=matched.flatMap(([name,span])=>[people.indexOf(name),span[0]%1000,span[1],span[2]]);
-    entries.push([u.id,u.chapter,u.title,u.summary,geo,words]);
+    const {paragraph,offset}=u.start,raw=library.get(u.chapter).paragraphs.find(p=>p.id===paragraph);
+    if(!raw.text.startsWith(u.anchor.quote,offset))throw Error('Wrong opening for '+u.id);
+    const opening=[u.chapter,+paragraph.split('-p')[1],offset,u.anchor.quote.length].join('.');
+    entries.push([u.id,u.chapter,u.title,u.summary,geo,words,opening]);
   }
   const text=fs.readFileSync(path.resolve(__dirname,'../site/data/reading/source.txt'),'utf8').replace(/\s/g,'');
   const spine=[],byId=new Map(entries.map(([id],i)=>[id,i]));

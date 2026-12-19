@@ -21,7 +21,7 @@ body[data-mode=world].visiting #shade:before{opacity:.32;height:34%}
 .neighbor:focus-visible{outline-color:var(--gold)}
 @media(prefers-reduced-motion:no-preference){.neighbor:enabled:hover img{transform:translateY(-5px)}}
 .visiting #legend{font-size:13px}
-.returnStrip,.townTitle,.townActs,.cityYears,.placeGates{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.returnStrip,.townTitle,.townActs{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .returnStrip{justify-content:space-between;border-bottom:1px solid var(--faint);margin-bottom:21px;color:var(--gold);font-size:14px;padding-bottom:4px}
 .returnStrip button{letter-spacing:.04em}
 .townTitle{gap:14px}
@@ -31,12 +31,6 @@ body[data-mode=world].visiting #shade:before{opacity:.32;height:34%}
 .modern{font-size:15px;letter-spacing:.06em;color:#edc987;margin:12px 0 18px}
 .visiting #intro p{font-size:clamp(16px,1.18vw,21px);line-height:1.88}
 .placeClock{margin-top:23px;padding:0 0 12px;border-block:1px solid var(--faint)}
-.cityYears{display:grid;grid-template-columns:1fr 2fr 1fr;min-height:50px;text-align:center}
-.cityYears strong{font:21px Georgia,var(--song);color:var(--gold);letter-spacing:.08em}
-.cityYears button{font:15px Georgia,var(--song);color:#ebd9b4;white-space:nowrap}
-.cityYears button:hover{color:white}
-.cityYears button:first-child{justify-content:start}
-.cityYears button:last-child{justify-content:end}
 .placeClock [data-event]{width:100%;justify-content:space-between;min-height:36px;text-align:left;line-height:1.5;padding-block:5px}
 .placeClock [data-event] span{color:var(--gold)}
 .placeClock small{display:block;color:#c3cdc8;font-size:15px;line-height:1.6}
@@ -45,10 +39,6 @@ body[data-mode=world].visiting #shade:before{opacity:.32;height:34%}
 .townActs button:not(.primary){font-size:14px;color:var(--gold)}
 .localHero{background:linear-gradient(130deg,#ead9b259,transparent);margin:0 -12px;padding:2px 12px 14px}
 #body .localNote{font-size:14px;line-height:1.7;color:#6a553b}
-.placeGates{clear:both}
-.placeGates button,.quickLocal{padding:0 13px;font-size:15px;min-height:43px;border:1px solid #a78757}
-.placeGates button:first-child,.quickLocal{color:#fff2d8;background:#8e3824;border-color:#934530}
-.placeGates button:hover,.quickLocal:hover{color:#fff8e2;background:#993e29}
 .quickLocal{margin-top:16px}
 .localAround{margin:20px 0;border-block:1px solid #a8845045}
 .localAround summary{cursor:pointer;padding-block:14px;font-size:16px;color:#8e432d}
@@ -73,8 +63,6 @@ body[data-mode=world].visiting:not(.comparing) #intro{padding:6px var(--pad) 21p
 .modern{margin:6px 0 10px;font-size:14px}
 .visiting #intro p{line-height:1.7;font-size:15px}
 .placeClock{margin-top:12px;padding-bottom:8px}
-.cityYears{min-height:38px}
-.cityYears strong{font-size:19px}
 .placeClock [data-event]{font-size:15px;min-height:33px}
 .townActs{margin-top:12px;gap:3px 13px}
 .townActs .primary{padding-inline:13px;min-height:44px;font-size:14px}
@@ -85,11 +73,8 @@ body[data-mode=world].visiting:not(.comparing) #intro{padding:6px var(--pad) 21p
 .visiting #layers button{padding-inline:8px}
 .townActs{gap:2px 9px}
 .townActs .primary{padding-inline:9px}
-.placeGates{gap:6px}
-.placeGates button{font-size:14px;padding-inline:9px}
 }
 #intro .fromWorld{color:#f1d497;border-bottom:1px solid #d9ae6b75}
-.placeClock .allHere{font-size:14px;color:var(--gold)}
 #intro .townActs button{white-space:nowrap}
 @media(max-width:1250px){body[data-mode=world] #intro .actions{gap:5px 15px}}
 @media(max-width:830px),(max-width:950px) and (max-height:530px){
@@ -124,4 +109,77 @@ body[data-mode=world].visiting:not(.comparing) #intro{padding:6px var(--pad) 21p
 @media(max-width:830px) and (max-height:779px){
   body[data-mode=world].visiting #intro{grid-row:3}
   body[data-mode=world].visiting #track{grid-row:4}
+}
+
+/* One calendar and one selection for the city, its people and the map. */
+.visiting .townDate{display:flex;align-items:center;gap:16px;margin:4px 0 9px}
+.visiting .townDate strong{font:23px Georgia,var(--song);color:#ffda9a;white-space:nowrap}
+.visiting .townDate button.rulingLink{flex:1;min-width:0;background:none;border:0;font-size:14px;padding:3px 0;justify-content:flex-end;gap:6px}
+.visiting .townDate .rulingLink span:last-child{margin-left:5px;color:#d7c8a8}
+.visiting .localPeople{display:flex;align-items:center;gap:2px 14px;flex-wrap:wrap}
+.visiting .localPeople button{font:17px/1.6 var(--song);min-height:38px;white-space:nowrap;color:#ffedc6}
+.visiting .localPeople button b{font-size:21px;letter-spacing:.09em;font-weight:500;color:var(--gold)}
+.visiting .placeClock :is(em,i){font:14px var(--song);letter-spacing:.08em;color:var(--gold)}
+.visiting .placeClock [data-event]{justify-content:flex-start;gap:14px}
+.visiting .placeClock [data-event] span{margin-left:auto}
+.visiting .placeClock [data-event] em{flex:none}
+.visiting #intro .placeClock p{margin:7px 0 12px}
+.visiting .placeClock .pastHere{color:#f2cc8f;font:16px/1.65 var(--song);min-height:40px;text-align:left}
+.visiting .placeClock button:hover,.visiting .placeClock button:hover b{color:white}
+.visiting .neighbor.origin small{font:17px/1.4 var(--song);color:#ffe29d;letter-spacing:.1em}
+.visiting #track .ticks [aria-current=date]{color:var(--gold)}
+.visiting #track .ticks.names button{display:block}
+.visiting #track .localTick{height:12px;width:2px;top:-5px;background:#fadb92}
+#drawer .townCover{padding-bottom:6px}
+#drawer .townCover :is(h3,p){margin:5px 0}
+#drawer .townCover .readTown{color:#973721;min-height:40px;letter-spacing:.07em}
+#drawer .townCover .readTown:hover{text-decoration:underline;text-underline-offset:.3em}
+#drawer #cityEvents{clear:both;margin:10px 0 15px}
+#cityEvents .choiceGroups{flex-wrap:wrap;gap:0 18px}
+#drawer #cityEvents .row small{min-width:6.3em}
+#drawer .localAround button[data-place]{color:#8b3927;min-height:44px}
+@media(max-width:1100px){
+ .visiting .townDate{gap:7px}
+ .visiting .townDate strong{font-size:20px}
+ .visiting .townDate button.rulingLink{font-size:13px;gap:3px}
+ .visiting .localPeople{gap:0 10px}
+ .visiting .localPeople button{font-size:15px}
+ .visiting .localPeople button b{font-size:18px}
+}
+@media(max-width:830px),(max-width:950px) and (max-height:530px){
+ .visiting .neighbor.origin small{font:13px/1.35 var(--song);letter-spacing:0}
+ .visiting #intro .placeClock{margin-top:2px;order:0;padding:0;border-bottom:1px solid var(--faint)}
+ .visiting .townDate{margin:0 0 2px}
+ .visiting .townDate .rulingLink span:last-child{margin-left:2px}
+ .visiting #intro .placeClock p{margin:3px 0 8px}
+ .visiting .placeClock .pastHere{font-size:15px}
+ .visiting .localPeople button{font-size:15px}
+ .visiting .placeClock :is(em,i){font-size:13px}
+ .visiting #intro .townActs{order:1;margin-top:9px}
+ #drawer #cityEvents .row small{min-width:5.7em}
+ #drawer .townCover p{font-size:15px;line-height:1.7}
+}
+@media(max-width:830px) and (orientation:portrait), (max-width:639px){
+ body[data-mode=world].visiting{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+ body[data-mode=world].visiting #stage{display:contents}
+ body[data-mode=world].visiting #map{grid-row:2;height:clamp(277px,35svh,475px)}
+ body[data-mode=world].visiting #track{grid-row:3;position:relative;bottom:auto;border-bottom:1px solid var(--faint)}
+ body[data-mode=world].visiting #intro{grid-row:4;padding-top:7px}
+}
+.visiting .playback [data-hop]{gap:5px}
+.visiting .playback [data-act=prev]::after,.visiting .playback [data-act=next]::before{content:attr(data-hop);font:15px Georgia;letter-spacing:.02em}
+.visiting .playback [data-hop=""]{opacity:.28}
+#drawer #cityEvents [aria-current=date] small{color:#9c321d;font-weight:600}
+@media(max-width:830px),(max-width:950px) and (max-height:530px){
+ body.visiting[data-mode=world] #track{grid-template-columns:1fr auto;gap:0 5px;padding:1px 14px max(6px,env(safe-area-inset-bottom))}
+ body.visiting[data-mode=world] #track .rail{height:56px;margin:0 15px}
+ body.visiting[data-mode=world] #track .rail button{top:12px;min-height:29px}
+ body.visiting[data-mode=world] #track .compareBtn{grid-column:2;font-size:13px;min-height:40px}
+ .visiting #track .playback [data-hop]{min-width:52px}
+ .visiting .playback [data-act=prev]::after,.visiting .playback [data-act=next]::before{font-size:14px}
+}
+@media(max-width:370px){
+ body.visiting[data-mode=world] #track{padding-inline:9px}
+ body.visiting[data-mode=world] #track .compareBtn{padding-inline:7px}
+ .visiting #track .playback [data-hop]{min-width:44px;gap:2px}
 }

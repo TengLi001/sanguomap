@@ -33,7 +33,7 @@
       return counts;
     }
     function describe(ch,n,index,length){
-      if(!spine[ch-1]||n<1||index<0||length<1||length>32)return null;
+      if(!spine[ch-1]||n<1||index<0||length<1||length>48)return null;
       const sizes=offsets(ch);
       if(!sizes[n-1]||index+length>sizes[n-1])return null;
       const abs=sizes.slice(0,n-1).reduce((sum,len)=>sum+len+1,index);

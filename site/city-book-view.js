@@ -1,0 +1,89 @@
+// Show the year first. The town stays selected while its calendar moves.
+(function(root){
+  'use strict';
+  function create({model,text,cn,references,row:renderRow,owner}){
+    const subject=a=>a.name+' · '+a.action;
+    const x=y=>(y-184)/96*100+'%';
+    const short=place=>place.name.split('（')[0];
+    function label(day){
+      return day.actors.length?subject(day.actors[0]):day.events.length?'演义 · '+day.events[0].title:
+        day.annual?'史事 · '+day.annual.title:day.chapters.length?'大势 · '+day.chapters[0].heading:'城池考订';
+    }
+    function calendar(track,id,year){
+      const record=model.read(id),{keys,region,dates}=record;
+      const at=record.between(year),name=short(region.p);
+      const range=track.querySelector('#time');
+      range.setAttribute('aria-label',name+' · 逐年查看，前后翻看此地有记录的年份');
+      range.setAttribute('aria-valuetext',year+' 年 · '+name+(at.today?' · '+label(at.today):''));
+      const arrow=(key,to,dir)=>{
+        const b=track.querySelector('[data-act='+key+']');
+        b.disabled=to===undefined;
+        b.dataset.hop=to||'';
+        b.title=dir+(to?' · '+to+' 年 · '+label(dates.get(to)):'');
+        b.setAttribute('aria-label',b.title);
+      };
+      arrow('prev',at.prev,'前一处记录');arrow('next',at.next,'后一处记录');
+      const play=track.querySelector('#play');
+      track.querySelector('.playback').hidden=!keys.length;
+      play.disabled=!keys.length||keys.length===1&&at.today!==undefined;
+      play.title=keys.length>1?'依次看'+name+'有记录的 '+keys.length+' 个年份':'看有记录的年份';
+      const rail=track.querySelector('.rail');
+      const ticks=rail.querySelector('.ticks:not(.names)');
+      if(ticks.dataset.city!==id){
+        ticks.dataset.city=id;
+        ticks.innerHTML=keys.map(y=>'<i class="localTick" style="left:'+x(y)+'"></i>').join('');
+      }
+      const printed=rail.querySelector('.names'),active=printed.contains(document.activeElement);
+      const shown=CityBook.labels(keys,year,rail.clientWidth,innerWidth<830?38:49);
+      printed.innerHTML=shown.map(y=>'<button data-time="'+y+'" style="left:'+x(y)+'"'+(y===year?' aria-current="date"':'')+
+        ' aria-label="'+y+' 年'+(dates.has(y)?' · '+text(label(dates.get(y))):'')+'">'+y+'</button>').join('');
+      if(active)printed.querySelector('[aria-current]')?.focus({preventScroll:true});
+    }
+    function page(id,year){
+      const record=model.read(id),{today,closest}=record.between(year);
+      const {lead,p}=record.region;
+      const actors=today?.actors||[],now=today?.events||[];
+      const names=actors.map(a=>a.name).join('、');
+      const people=actors.map(a=>'<button data-actor="'+a.name+'"><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
+      const leadLine=actors[0]?.note||today?.annual?.summary||lead;
+      const novel=now.length?'<button data-event="'+now[0].id+'"><em>演义</em>'+text(now[0].title)+' <span>↗</span></button>':'';
+      const other=!today&&closest?'<button class="pastHere" data-year-here="'+closest+'">'+(closest<year?'此前':'后来')+' · '+closest+' 年　'+text(label(record.dates.get(closest)))+'　→</button>':'';
+      const entry=people?'<div class="localPeople"><em>史事</em>'+people+'</div>':'';
+      return {names,today,summary:entry+'<p>'+text(leadLine)+'</p>'+novel+other,
+        action:record.keys.length?'看'+short(p)+'历年':'读'+short(p)+'原著'};
+    }
+    function index(host,id,year,yearsFirst=false){
+      const record=model.read(id);
+      const dated=record.rows,here=dated.filter(r=>r.year===year);
+      const guide=model.passages(record);
+      const groups=[
+        {label:here.length===dated.length?'':'本年',items:here.length===dated.length?[]:here},
+        {label:'历年',items:dated},{label:'原著',items:guide}
+      ];
+      if(yearsFirst)groups.shift();
+      const items=[...dated,...guide];
+      const names=names=>names.flatMap(name=>[name,...references.terms.get(name)||[]]);
+      const key=({year,actor,event,proof,turn,annual,part,point})=>{
+        if(part)return ['第'+part.ch+'回',part.ch,part.title,point.kind,point.label,...names(part.names)].join(' ');
+        if(actor)return [year,'史事',...names([actor.name]),actor.action,actor.note].join(' ');
+        if(event)return [year,'演义',event.title,...names(event.figures)].join(' ');
+        return [year,proof?.source,turn?.heading,annual?.title].join(' ');
+      };
+      function line(r){
+        const {year:y,actor,event,proof,turn,annual,part,point}=r;
+        const row=(attrs,note,title)=>renderRow(attrs+(y===year?' aria-current="date"':''),note,title);
+        if(part)return row('data-sample="'+part.opening+'"',part.ch+' 回 · '+point.kind,cn(part.title));
+        if(actor)return row('data-actor="'+actor.name+'" data-at-year="'+y+'"',y+' · 史事',subject(actor));
+        if(event)return row('data-event="'+event.id+'"',y+' · 演义',event.title);
+        if(proof)return row('data-evidence="'+id+'" data-date="'+y+'"',y+' · 考订',owner(id,y)+' · '+proof.source);
+        if(turn)return row('data-turn="'+turn.key+'"',y+' · 大势',turn.heading);
+        return row('data-world="'+y+'" data-place="'+id+'"',y+' · 史事',annual.title);
+      }
+      const {closest}=record.between(year);
+      AtlasChoices.mount(host,{items,groups,key,row:line,active:dated.find(r=>r.year===closest),
+        placeholder:'找年份、人物、回次或纪事',search:items.length>5,size:4,format:cn});
+    }
+    return {calendar,page,index};
+  }
+  root.CityBookView={create};
+})(globalThis);

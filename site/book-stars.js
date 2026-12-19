@@ -10,12 +10,12 @@
       if(!years.has(ch))years.set(ch,[]);
       years.get(ch).push(e);
     }
-    for(const [id,ch,title,summary,geo,hits] of segments.entries){
+    for(const [id,ch,title,summary,geo,hits,opening] of segments.entries){
       const names=[],spans=new Map(),points=geo.map(([key,role,label])=>({
         id:key,name:places[key].name,role:segments.roles[role],kind:roles[segments.roles[role]],label
       }));
       const proofs=segments.proofs[id]||{};
-      const part={id,ch,title,summary,points,names,spans,proofs};
+      const part={id,ch,title,summary,points,names,spans,proofs,opening};
       byId.set(id,part);
       if(!byChapter.has(ch))byChapter.set(ch,[]);
       byChapter.get(ch).push(part);
@@ -92,6 +92,7 @@
     function sample(span,year,land=true){
       const part=byId.get(span?.part);
       if(!part||span.ch!==part.ch)return null;
+      if(!part.names.length)land=true;
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
       return {sample:true,name:'第'+part.ch+'回',part,span,items:[part],corpus:[part],index:0,year,land,context,dates};
