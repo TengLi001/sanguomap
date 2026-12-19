@@ -20,7 +20,7 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
       assert(d.actors.length||d.events.length||d.chapters.length||d.annual||d.proof);
       for(const a of d.actors){
         assert(c.ids.includes(a.id)&&a.year===year);
-        assert.equal(a,annual.find(year,a.name));historic.add(a);
+        assert.equal(a,annual.find(year,a.name,a.id));historic.add(a);
       }
       for(const e of d.events){assert(c.ids.includes(e.locationId)&&e.year===year);novel.add(e)}
       for(const t of d.chapters)assert(t.pins.some(p=>c.ids.includes(p.id))&&t.year===year);
@@ -52,7 +52,7 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
     }
   }
   const marked=[...annual.people.values()].flat().filter(a=>a.id);
-  assert.equal(historic.size,207);
+  assert.equal(historic.size,212);
   assert.equal(cities.read('chaisang').dates.get(208).actors[0].name,'孙权');
   assert.equal(historic.size,marked.length);
   assert.deepEqual(cities.read('ruxukou').dates.get(213).actors.map(a=>a.name),['孙权','曹操']);

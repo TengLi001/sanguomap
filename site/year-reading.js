@@ -2,7 +2,7 @@
   'use strict';
   function create(catalog,course,thread,historyByYear,references,cn,text,regional){
     const date=y=>'<div class="meta"><i></i>公元 <b>'+y+'</b> 年<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>';
-    const button=(actor,copy=actor.name)=>'<button class="personInk" data-actor="'+actor.name+'">'+copy+'</button>';
+    const button=(actor,copy=actor.name)=>'<button class="personInk" '+catalog.link(actor)+'>'+copy+'</button>';
     function withNames(year,summary){
       for(const a of catalog.get(year).actors)summary=summary.replace(a.name,button(a));
       return summary;
@@ -55,18 +55,24 @@
       const lead=compare(a);
       if(!lead)return '';
       const p=lead.actor;
-      return '<button class="actorEarlier" data-actor="'+p.name+'" data-at-year="'+p.year+'"><small>'+lead.label+'　'+p.year+' 年 · '+p.placeLabel+' ↗</small>'+
+      return '<button class="actorEarlier" '+catalog.link(p)+' data-at-year="'+p.year+'"><small>'+lead.label+'　'+p.year+' 年 · '+p.placeLabel+' ↗</small>'+
         '<span>'+excerpt(p)+'</span></button>';
     }
     function actorPage(a,from,track){
       const {name,year,where,id}=a;
       const entry=historyByYear.get(year);
+      const sequence=track?.sameYear?.length>1;
       const place=where?'<button data-city="'+id+'">'+a.placeLabel+' ↗</button>':'<span>交趾 · 底图以南</span>';
+      const ordered=sequence?'<div class="annualStops" role="group" aria-label="'+name+'同年史事">'+track.sameYear.map(p=>{
+        const label=p.where+(p.actor.siteRole?'<small>'+p.actor.siteRole+'</small>':'');
+        return p.actor===a?'<button aria-current="step" data-city="'+a.id+'">'+label+' ↗</button>':
+          '<button data-person-stop="'+p.index+'" title="'+p.title+'" aria-label="'+p.actor.placeLabel+' · '+p.title+'">'+label+'</button>';
+      }).join('<i aria-hidden="true">·</i>')+'</div>':place;
       const own=a.note!==a.entry[3];
       const sketch=root.GeoSketch?.find(year,id);
       const line=sketch?root.GeoSketch.phrase(year,id,a.note,name):own?a.note:excerpt(a);
       const prose=withNamesExcept(a,line);
-      const note='<p>'+(root.GeographicReading?.forActor(a,prose)||prose)+'</p>'+related(a);
+      const note='<p>'+(root.GeographicReading?.forActor(a,prose)||prose)+'</p>'+(sequence?'':related(a));
       const count=references.count(name);
       const result=thread().fromActor(a);
       const view=result?.kind==='scene';
@@ -83,14 +89,14 @@
         view?'✦ 英雄如星 · '+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
         '演义纪事 · '+result.title)+'　↗</button>':parallel;
-      const direction=track&&!bridge&&!compare(a)?PersonTrack.next(track):'';
+      const direction=track&&!sequence&&!bridge&&!compare(a)?PersonTrack.next(track):'';
       const bookIndex=count&&!track?'<button class="actorBooks" data-refs="'+references.token([name])+'">查原著 '+count+' 段</button>':'';
       const summary=bridge||refs?'<div class="actorChoices">'+bridge+refs+'</div>':'';
       const record='<button data-act="events" aria-label="'+year+' 年纪事与出处">史事 · '+year+' 年　⌄</button>';
       const head=from||year+' 年　<span>'+entry.title+'</span>';
       return '<button class="actorBack" data-actor-back>← '+head+'</button>'+
         '<h1 tabindex="-1" class="actorHeading">'+name+'<small>'+a.action+'</small></h1>'+
-        '<div class="actorLocation">'+record+place+bookIndex+'</div>'+note+
+        '<div class="actorLocation">'+record+ordered+bookIndex+'</div>'+note+
         summary+direction;
     }
     function withNamesExcept(a,note){
@@ -103,7 +109,7 @@
     function episodePage(m){
       const {page:p,city,year,name}=m;
       const [ch,n]=p.ref.split('.');
-      const a=catalog.find(year,name);
+      const a=catalog.find(year,name,city.id);
       const match=a&&a.id===city.id&&!p.note;
       const history=match?'<button data-story-history="'+name+'">史事 · '+a.action+' →</button>':
         '<button data-story-history>'+year+' 年图 →</button>';
@@ -125,7 +131,7 @@
     function scenePage(m,fromStar,track,available,from,plate){
       if(m.page)return episodePage(m);
       const {year,name,city,g,scene,context,certainty,peers,who}=m;
-      const entry=historyByYear.get(year),historic=catalog.find(year,name);
+      const entry=historyByYear.get(year),historic=catalog.find(year,name,city.id)||catalog.find(year,name);
       const joined=historic&&thread().fromActor(historic)?.scene===scene;
       const [chapter,n]=g.ref.split('.');
       const where='<button data-city="'+city.id+'">'+city.name+' ↗</button>';

@@ -20,7 +20,11 @@ async function run(b,width,height,offline=false){
   await click('#yearMarks [data-actor=关羽]');
   await see('.personRail');
   assert.match(await p.locator('.personList').innerText(),/关羽年表/);
-  await click('#track [data-act=next]');
+  for(const id of ['maicheng','linju']){
+    await click('#track [data-act=next]');assert.equal(at('site'),id);
+    assert.equal(at('actor'),'关羽');assert.equal(at('world'),'219');
+  }
+  await click('#track [data-act=next]');assert.equal(at('site'),null);
   assert.equal(at('role'),'guan');
   assert.equal(at('world'),'219');
   await click('[data-story-proof]');await see('#chapter mark');
@@ -35,7 +39,10 @@ async function run(b,width,height,offline=false){
   await see('#personStops');
   assert.equal(at('open'),'personList');
   await click('#personStops [data-scope="1"]');
-  assert.equal(await p.locator('#personStops .stopRow').count(),3);
+  const chronicle=await p.locator('#personStops .stopRow').allTextContents();
+  assert(chronicle.some(t=>t.includes('麦城'))&&chronicle.every(t=>t.includes('史事')));
+  await click('#personStops [data-page="1"]');
+  assert.match(await p.locator('#personStops .stopRow').first().innerText(),/临沮[\s\S]*父子遇害/);
   await p.locator('#personStops input').fill('华容');
   await click('#personStops [data-stop-scene=lastreins]');
   await see('#intro .actorHeading');

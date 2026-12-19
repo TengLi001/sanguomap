@@ -193,3 +193,14 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 
 .yearLabel.twoRows:not(.manyNames)>div{display:grid;justify-items:center;gap:0}
 .yearLabel.twoRows:not(.manyNames)>div i{display:none}
+
+#intro .actorLocation:has(.annualStops){gap:0 13px}
+#intro .annualStops{display:flex;align-items:center;gap:6px;font-size:15px}
+#intro .annualStops button{color:#dfdfd2;min-height:36px}
+#intro .annualStops [aria-current]{color:#ffdc8c;text-decoration:underline;text-underline-offset:5px}
+#intro .annualStops i{font-style:normal;opacity:.6}
+@media(max-width:430px){
+ #intro .annualStops{font-size:14px;gap:4px}
+}
+#intro .annualStops button{gap:3px}
+#intro .annualStops button small{font:13px var(--song);color:#a9d0d7}

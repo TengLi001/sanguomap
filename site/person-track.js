@@ -28,8 +28,7 @@
       dates.sort((a,b)=>a.year-b.year||a.order-b.order);
       for(const [index,item] of dates.entries()){
         item.index=index;
-        item.hash='world='+item.year+(item.actor?'&actor='+encodeURIComponent(name):
-          '&scene='+item.scene.id+'&role='+who+'&trace=1');
+        item.hash=item.actor?item.actor.hash:'world='+item.year+'&scene='+item.scene.id+'&role='+who+'&trace=1';
       }
       cache.set(name,dates);
       return dates;
@@ -40,9 +39,24 @@
       if(list.length<2)return null;
       const index=list.findIndex(p=>actor?p.actor===actor:p.scenes?.includes(moment.scene));
       if(index<0)return null;
-      return {name,items:list,index,point:list[index],selected:moment?.scene};
+      const sameYear=actor?list.filter(item=>item.actor&&item.year===actor.year&&item.id):[];
+      return {name,items:list,index,point:list[index],selected:moment?.scene,sameYear};
     }
     return {items,locate};
+  }
+  function sequence(state){
+    if(!(state?.sameYear?.length>1))return null;
+    const {sameYear,point}=state;
+    function caption(a){
+      if(a.siteRole)return a.siteRole;
+      const withoutPlace=a.action.endsWith(a.where)?a.action.slice(0,-a.where.length):'';
+      return withoutPlace.length>=2?withoutPlace:a.action;
+    }
+    const rest=sameYear.filter(p=>p!==point).map(p=>({
+      id:p.id,where:p.where,step:p.index,caption:caption(p.actor),
+      actors:[{name:'史 '+p.year,action:p.title,step:p.index}]
+    }));
+    return [{id:point.id,where:point.where,actors:[point.actor]},...rest];
   }
   function ticks(count,index,width,spacing=84){
     const step=Math.max(1,Math.ceil((count-1)*Math.min(1,spacing/Math.max(width,1))));
@@ -106,6 +120,6 @@
       placeholder:'查年份、地点或事件',groups:years.length&&novel.length?[{label:'全部',items},{label:'史事',items:years},{label:'演义',items:novel}]:[]
     });
   }
-  const api={create,ticks,mount,draw,next,list,kind};
+  const api={create,sequence,ticks,mount,draw,next,list,kind};
   if(typeof module==='object')module.exports=api;else root.PersonTrack=api;
 })(globalThis);

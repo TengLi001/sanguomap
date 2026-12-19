@@ -243,7 +243,7 @@ function parse(){
       history.replaceState(history.state,'','#'+a);
     }
   }
-  actor=free&&!moment?annualPeople.find(year,a.get('actor')):null;
+  actor=free&&!moment?annualPeople.find(year,a.get('actor'),a.get('site')):null;
   const sourceYear=BookCalendar.from(a,year);
   hero=free&&!moment&&!actor&&a.has('hero')?
     a.has('with')?byAuthor().both(a.get('hero'),a.get('with'),a.get('part'),sourceYear.origin,
@@ -389,7 +389,7 @@ function routeHash(){
   if(along&&(focus||returnPlace))hash+='&along='+along+(banks.length?'&banks='+banks.join('.'):'');
   if(turn)hash+='&turn='+turn.key;
   if(moment&&mode==='world'&&!compare&&!focus&&!turn)hash+=moment.page?'&episode='+moment.key:'&scene='+moment.scene.id+'&role='+moment.who;
-  if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name);
+  if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name)+(actor.station?'&site='+actor.station:'');
   if(moment&&followScene&&mode==='world'&&!compare&&!focus&&!turn)hash+='&trace=1';
   if(mode==='river'&&byBook)hash+='&order=book';
   if(mode==='world'&&port!==null)hash+='&port='+port;
@@ -672,7 +672,11 @@ function render(full=false){
     data.active=moment?.city.id||actor?.id||historyByYear.get(year).id;
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name,
       regional:!!(moment||actor?.id),focusSite:moment?.city.id||actor?.id};
-    if(actor?.id){
+    const order=actor&&PersonTrack.sequence(personal);
+    if(order){
+      data.subjects.sites=order;
+      $('chart').setAttribute('aria-label',actor.name+' · '+year+' 年的几处史事，按先后标示。可点地名换读。');
+    }else if(actor?.id){
       data.subjects.portrait=true;
       $('chart').setAttribute('aria-label',actor.name+' · '+actor.where+'附近。缩小地图可看同年各地的人物。');
     }
@@ -749,7 +753,7 @@ function change(t){
       co=groups().choose(co.names,y,coYears[y]);
     }
     year=y;
-    if(actor)actor=annualPeople.find(year,actor.name);
+    if(actor&&actor.year!==year)actor=annualPeople.find(year,actor.name);
     if(moment?.year!==year)moment=null;
   }
   save();render();
@@ -1882,9 +1886,9 @@ document.addEventListener('click',e=>{
         {route:new URLSearchParams({stars:d.bookScene,follow:hero.who})});
     }
     if(d.bookYear&&hero.period.options.some(o=>o.year===+d.bookYear)){
-      const selected=annualPeople.find(+d.bookYear,hero.name);
+      const selected=hero.part.points.map(p=>annualPeople.find(+d.bookYear,hero.name,p.id)).find(Boolean)||annualPeople.find(+d.bookYear,hero.name);
       const role=selected&&hero.context.some(e=>e.year===selected.year&&e.figures.includes(hero.name));
-      return go('world='+d.bookYear+(role?'&actor='+encodeURIComponent(hero.name):''),false,
+      return go(role?selected.hash:'world='+d.bookYear,false,
         role?{personFrom:'同回纪事'}:{fromBook:hero.name});
     }
   }
@@ -1920,7 +1924,7 @@ document.addEventListener('click',e=>{
   if(moment&&'storyReturn'in d&&(history.state?.returnStar||personOrigin()))return history.back();
   if(moment?.scene&&d.storyStar){
     if(history.state?.returnStar&&d.storyStar===moment.who)return history.back();
-    const same=moment.page&&annualPeople.find(moment.year,moment.name);
+    const same=moment.page&&annualPeople.find(moment.year,moment.name,moment.city.id);
     const selection=same&&thread().fromActor(same);
     const route=selection?.scene===moment.scene&&selection.voice?thread().route(selection):
       new URLSearchParams({stars:moment.scene.id,follow:moment.who});
@@ -1933,7 +1937,8 @@ document.addEventListener('click',e=>{
   }
   if(moment&&'storyProof'in d)return book(moment.ref,riverReading()?.line||moment.g.quote);
   if(moment&&'storyHistory'in d){
-    return go('world='+year+(d.storyHistory?'&actor='+encodeURIComponent(d.storyHistory):''));
+    const match=d.storyHistory&&(annualPeople.find(year,d.storyHistory,moment.city.id)||annualPeople.find(year,d.storyHistory));
+    return go(match?match.hash:'world='+year);
   }
   if(d.refs){
     if(!references.decode(d.refs)&&!/^passages-e[0-9]{3}$/.test(d.refs))return;
@@ -1949,14 +1954,14 @@ document.addEventListener('click',e=>{
     return cast.stars.fromAtlas(b,d.personScene,'人物',{route:new URLSearchParams({stars:d.personScene,follow:d.role})});
   }
   if(d.actor||d.yearLead){
-    const subject=annualPeople.find(+d.atYear||year,d.actor||d.yearLead);
+    const subject=annualPeople.find(+d.atYear||year,d.actor||d.yearLead,d.actorSite);
     if(!subject)return;
     stop();
     if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||together||co||subject.year!==year){
       const from=drawer.open?$('drawerTitle')?.textContent:along?year+' 年 · '+waters().route(along).name+'沿线':turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
       const fromQuestion=turn?.topic&&!drawer.open?turn.key:null;
       if(fromQuestion&&history.state?.fromSubject===subject.year+'/'+subject.name)return history.back();
-      return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{personFrom:from,fromQuestion});
+      return go(subject.hash,false,{personFrom:from,fromQuestion});
     }
     const enter=!actor;actor=subject;save(enter);render();
     if($('map').getBoundingClientRect().bottom<100)window.scrollTo(0,0);

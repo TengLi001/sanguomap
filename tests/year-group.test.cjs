@@ -71,7 +71,7 @@ test('全量年表派生可选记录保留在场角色、回段、精确锚点�
   assert.equal(index.index('刘备').get(209).find(a=>a.actor).id,'gongan');
   assert.equal(index.index('吕蒙').get(217).find(a=>a.actor).id,'lukou');
   assert.equal(index.index('孙权').get(208).find(a=>a.actor).id,'chaisang');
-  assert.equal(records,713);
+  assert.equal(records,718);
 });
 
 test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之外给每地留一个名字区',()=>{
@@ -117,4 +117,15 @@ test('多人选择只收确有图上锚点的人，旧人换组保留手选的�
   assert.equal(fromActor.rows[0].point.where,'长坂坡');
   assert.equal(group.picks(fromActor),'annal._._');
   assert.equal(index.compose(three,211,before).rows[0].point.year,211);
+});
+test('将合肥围城或逍遥津退兵带进多人同图，各自保留史事地点与原始入口',()=>{
+  const q=index.index('孙权').get(215).filter(t=>t.actor);
+  assert.deepEqual(q.map(t=>t.key),['annal','annalhefei','annalxiaoyaojin']);
+  for(const point of q){
+    const a=index.compose(['孙权','张辽'],215,null,[point]);
+    const hash=group.address(a),p=address.read(hash).p;
+    const b=index.choose(a.names,a.year,p.get('pick'));
+    assert.equal(b.rows[0].point,point);
+    assert.equal(b.rows[0].point.hash,point.actor.hash);
+  }
 });

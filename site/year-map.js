@@ -38,7 +38,7 @@
       const sharedSource=p.actors.length>1&&p.actors.every(a=>a.origin===p.actors[0].origin)?p.actors[0].origin:'';
       const captions=p.actors[0]?.origin?(sharedSource?1:p.actors.length)*(mobile?18:20):0;
       const dense=mobile&&p.actors.length>=3;
-      let width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*(dense?9:13)+(dense?4:14)+captions,placeWidth);
+      let width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10,(p.caption||'').length*(mobile?13:14)+8):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*(dense?9:13)+(dense?4:14)+captions,placeWidth);
       let height=p.step!==undefined?(mobile?42:48):mobile?51:60;
       const candidates=[];
       const other=anchors.filter(t=>t!==p).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -128,12 +128,12 @@
           '<div class="yearLabel"><button class="yearPlace" data-book-place="'+r.id+'" data-city="'+r.id+'">'+
           r.where+'<small>'+r.actors[0].name+'</small></button></div>':r.step!==undefined?
           '<div class="yearLabel traceThere"><button data-person-stop="'+r.step+'" aria-label="年表 · '+r.actors[0].name+' · '+r.where+' · '+r.actors[0].action+'">'+
-          '<small>'+(r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)+'</small><span>'+r.where+'</span></button></div>':
+          '<small>'+(r.caption||((r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)))+'</small><span>'+r.where+'</span></button></div>':
           '<div class="yearLabel">'+
           '<div>'+r.actors.map((a,idx)=>{
             const link=a.witness?'data-witness="'+a.witness+'" data-role="'+a.role+'"':a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
               a.speaker?'data-story-person="'+a.speaker+'"':a.actorName?'data-story-history="'+a.actorName+'"':
-              a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
+              a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':YearPeople.link(a);
             const source=a.origin&&(!idx||!r.sharedSource)?' data-origin="'+a.origin+'"':'';
             const label=a.origin==='演'?'演义 · ':a.origin==='史'?'史事 · ':'';
             return '<button '+link+source+' aria-label="'+label+a.name+' · '+a.action+' · '+r.where+(a.siteRole?' · '+a.siteRole:'')+'">'+a.name+'</button>';

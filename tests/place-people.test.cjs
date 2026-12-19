@@ -19,7 +19,7 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
       for(const [name,row] of local){
         assert.equal(name,row.name);
         if(row.actor){
-          assert.equal(annual.find(year,name)?.id,place);total.actor++;
+          assert.equal(annual.find(year,name,place)?.id,place);total.actor++;
         }else if(row.scene){
           const s=thread.moment(row.scene.id,row.who);
           assert.equal(s.year,year);assert.equal(s.city.id,place);
@@ -40,7 +40,7 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
       }
     }
   }
-  assert(locales>=488&&total.actor>=207&&total.scene>=300&&total.part>=700&&total.event>=500);
+  assert(locales>=488&&total.actor>=212&&total.scene>=300&&total.part>=700&&total.event>=500);
 });
 test('长坂坡的曹操不会直去赤壁，下邳无本年记录先留在本年再按需回看',()=>{
   const po=index.read(208,'changbanpo');
@@ -79,7 +79,7 @@ test('走近后再显示的史事有独立出处，图签、年表、小说导�
     assert.equal(day.subjects.filter(a=>!a.regional).length,day.actors.length);
     for(const a of day.subjects.filter(a=>a.regional)){
       regional++;
-      assert.equal(annual.find(year,a.name),a);
+      assert.equal(annual.find(year,a.name,a.id),a);
       assert.equal(index.read(year,a.id).get(a.name).actor,a);
       assert(!day.actors.includes(a)&&!day.sites.some(p=>p.actors.includes(a)));
       assert(/^三國志\/卷\d+|^資治通鑑\/卷\d+/.test(a.source));
@@ -93,6 +93,6 @@ test('走近后再显示的史事有独立出处，图签、年表、小说导�
       if(stage?.scene)assert.equal(stage.city.id,a.id);
     }
   }
-  assert.equal(regional,14);
+  assert.equal(regional,19);
   assert.equal(calendar.regional(book,annual.find(208,'张飞')).part.id,'changban-bridge');
 });

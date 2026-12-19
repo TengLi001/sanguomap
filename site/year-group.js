@@ -16,7 +16,7 @@
         const {year,id,title,where,who,actor,hash}=stop;
         if(!years.has(year))years.set(year,[]);
         const list=years.get(year);
-        if(actor)list.push({name,year,id,where,title,hash,actor,key:'annal'});
+        if(actor)list.push({name,year,id,where,title,hash,actor,key:actor.key||'annal'});
         else for(const scene of stop.scenes){
           const g=scene.roles.get(who);
           list.push({name,year,id,where,title:scene.title,who,scene,order:scene.order,ref:g.ref,quote:g.quote,

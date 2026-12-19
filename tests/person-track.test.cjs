@@ -18,7 +18,7 @@ test('史事独立保留，演义须有同年、同人、地点与在场证据�
       if(p.actor){
         historical++;
         assert.equal(p.actor.name,name);
-        assert.equal(p.actor,annual.find(p.year,name));
+        assert.equal(p.actor,annual.find(p.year,name,p.id));
         if(items.length>1)assert.equal(all.locate(p.actor,null).index,i);
       }else{
         const key=p.year+'-'+p.id;assert.ok(!keys.has(key));keys.add(key);
@@ -47,4 +47,27 @@ test('选中处始终有字，小屏刻度不重合。关羽能从桃园读到�
     assert.ok(out.includes(i));
     for(let k=1;k<out.length;k++)assert.ok(w*(out[k]-out[k-1])/(n-1)>=83.99);
   }
+});
+test('孙权、刘备、关羽各自同年的几处史事可单独分享，旧链接保留年图主事',()=>{
+  for(const [year,name,sites] of [[208,'刘备',['changbanpo','hanjin']],[215,'孙权',['changsha','hefei','xiaoyaojin']],[219,'关羽',['fancheng','maicheng','linju']]]){
+    const stops=all.items(name).filter(p=>p.actor&&p.year===year);
+    assert.deepEqual(stops.map(p=>p.id),sites);
+    const first='world='+year+'&actor='+encodeURIComponent(name);
+    assert.equal(stops[0].hash,first);
+    assert.equal(annual.find(year,name),stops[0].actor);
+    for(const point of stops){
+      const state=all.locate(point.actor,null);
+      assert.equal(state.index,point.index);
+      const params=address.read(point.hash).p;
+      assert.equal(annual.find(year,name,params.get('site')),point.actor);
+      const marks=person.sequence(state);
+      assert.equal(marks[0].id,point.id);assert.equal(marks.length,sites.length);
+      for(const p of marks.slice(1)){
+        assert.equal(state.items[p.step].id,p.id);
+        assert(p.caption);
+      }
+    }
+  }
+  assert.equal(annual.find(215,'孙权','maicheng'),null);
+  assert.equal(address.capture('world=215&site=hefei'),'world=215');
 });

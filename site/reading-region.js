@@ -22,7 +22,11 @@
     const base=places[point.id];
     if(!base)return {near:[],note:''};
     const earlier=items.slice(0,index).reverse(),later=items.slice(index+1);
-    const same=items.filter(p=>p.year===point.year&&places[p.id]);
+    const year=items.filter(p=>p.year===point.year&&places[p.id]);
+    // More historical stops must not move the camera halfway through the
+    // novel's sequence (e.g. the three different settings of 219).
+    const source=year.filter(p=>!!p.actor===!!point.actor);
+    const same=new Set(source.map(p=>p.id)).size>=2?source:year;
     const cluster=new Set(same.map(p=>p.id));
     const available=cluster.size>1&&cluster.size<=3?same:null;
     const valid=p=>p&&p.id!==point.id&&places[p.id];

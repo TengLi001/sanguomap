@@ -43,7 +43,7 @@
       ['濡须口','孙权','抵御曹军','正月，孙权在濡须口抵御曹军。两军相持一个多月。孙权坐船看曹军时，对方放箭了吗？裴松之在这里并列了两种说法。','三國志/卷47'],
       ['濡须口','曹操','进军濡须','曹操进军濡须口，攻破孙权的一处营垒。孙权率众抵御，两军相持一个多月，曹操才撤军。','資治通鑑/卷066']],
     [214,['成都','刘备','领益州牧'],['成都','刘璋','开城出降'],['荆州','关羽','留守荆州','刘备取得益州，关羽留镇荆州。把两地放到一张图上，西边的成都和东边的长江已有两处重心。','三國志/卷36']],
-    [215,['长沙','孙权','分得长沙等郡'],['零陵','刘备','分得零陵等郡'],['汉中','曹操','取得汉中']],
+    [215,['长沙','孙权','分得长沙等郡','孙刘议和，长沙等郡归孙权。图上标出分得的郡，并非孙权当时的驻地。此后孙权转兵合肥。','三國志/卷47'],['零陵','刘备','分得零陵等郡'],['汉中','曹操','取得汉中']],
     [216,['邺城','曹操','进位魏王'],['许都','汉献帝','汉廷仍在许县']],
     [217,['汉中','刘备','谋取汉中'],['汉中','法正','献策','汉中是此时谋取的目标。刘备先遣张飞、马超、吴兰等屯下辩，次年才亲自进军。'],
       ['陆口','吕蒙','接掌鲁肃所部','孙权先请严畯接防。严畯辞让后，吕蒙接掌鲁肃所部，西屯陆口。图上的陆口只取江边约地。','三國志/卷54']],
@@ -124,10 +124,13 @@
       ['长坂坡','张飞','据水断桥','曹军在当阳长坂追及刘备。张飞率二十骑断后，凭水断桥，横矛拒敌。这里能确定到长坂一带，桥址未单独落点。','三國志/卷36'],
       ['长坂坡','赵云','护幼子脱险','刘备被追上，向南撤走。赵云抱着年幼的刘禅，保护甘夫人脱险。史传没有细写他怎样穿过乱军。','三國志/卷36'],
       ['长坂坡','鲁肃','劝两家合力','鲁肃在当阳长坂迎上刘备，转达孙权的意思，劝两家合力。此时先解决的是退往何处、与谁联手。','三國志/卷54'],
+      ['汉津','刘备','舟师会合','从长坂折往汉津，刘备遇到关羽的船队，得以渡过沔水。后来又与刘琦的部众一道到达夏口。','三國志/卷32'],
       ['汉津','关羽','舟师接应','关羽此前奉命带船往江陵会合。长坂遇袭后，刘备斜趋汉津，恰与关羽的船队相遇，得以渡过沔水。图上借汉津一带读这次相会。','三國志/卷32'],
       ['赤壁','黄盖','献火攻计','初战后，曹军退到江北。黄盖见对方船舰首尾相接，向周瑜提议火攻。图上借赤壁标出两军交战的江段。','三國志/卷54']
     ],
     215:[
+      ['合肥','孙权','进围合肥','与刘备重新划分荆州诸郡后，孙权进兵合肥。城内的张辽判断援军难以及时赶来，决定先出击。','資治通鑑/卷067'],
+      ['逍遥津','孙权','越桥脱险','合肥没有攻下。撤军时，大队人马已经上路，孙权还在逍遥津北。张辽突然来袭，凌统等护卫孙权过桥脱险。','資治通鑑/卷067'],
       ['合肥','张辽','出城迎击','曹操远征在外。张辽判断救兵赶不及，趁吴军尚未合围先出城迎击，意在稳住军心再守。李典赞同出战。','三國志/卷17'],
       ['合肥','李典','同意出战','吴军到合肥，守将拆开曹操留下的军令。张辽说出先击后守的理由，李典赞同他的判断。','三國志/卷17'],
       ['合肥','乐进','奉命留守','合肥守军只有七千余人。曹操留下的军令把人分作两路，张辽、李典出战，乐进守城。','三國志/卷17'],
@@ -135,6 +138,8 @@
       ['逍遥津','甘宁','抵挡追兵','吴军撤退时，孙权还在逍遥津北。张辽突然来袭，甘宁、吕蒙等迎战，凌统保护孙权突围。','資治通鑑/卷067']
     ],
     219:[
+      ['麦城','关羽','退保麦城','关羽从樊城撤回，江陵已失。他退守麦城，后来出城而走，部伍渐散。','三國志/卷47'],
+      ['临沮','关羽','父子遇害','吴军截断去路，关羽和关平在临沮遇害。这里依《关羽传》标出临沮一带，未细定被擒处。','三國志/卷36'],
       ['樊城','曹仁','围中守城','汉水泛滥，关羽乘船临城。曹仁所部困在城里，粮食将尽，内外音信断绝，仍然坚持到徐晃来援。','三國志/卷09'],
       ['樊城','徐晃','从外解围','徐晃来援时，水也渐退。他从外面攻击关羽，曹仁才得以从围中出来。这里标樊城战区。','三國志/卷09']
     ]
@@ -153,6 +158,9 @@
     270:{西陵:'防区'},273:{西陵:'防区'},274:{西陵:'防区'},276:{襄阳:'防区'},
     277:{西凉:'区域'},278:{襄阳:'防区'},279:{巴郡:'出发'}
   };
+  function link(a){
+    return 'data-actor="'+a.name+'"'+(a.station?' data-actor-site="'+a.id+'"':'');
+  }
   function create(annual,places){
     const ids=new Map(places.map(p=>[p.name,p.id]));
     const years=new Map(),people=new Map();
@@ -168,7 +176,13 @@
         const placeLabel=where?where+(siteRole?' · '+siteRole:''):'交趾';
         const actor={name,year,id,where,action,regional,note:note||entry[3],source,entry,siteRole,placeLabel};
         if(!people.has(name))people.set(name,[]);
-        if(subjects.some(a=>a.name===name))throw Error('年图人物重名 '+year+name);
+        const prior=subjects.filter(a=>a.name===name);
+        if(prior.some(a=>a.id===id)||prior.length&&!regional)throw Error('同年同地重复 '+year+name+where);
+        // Old links keep the overview entry. A later notice in that year
+        // has a stable place id even if a further stop is inserted.
+        actor.station=prior.length?id:null;
+        actor.key='annal'+(actor.station||'');
+        actor.hash='world='+year+'&actor='+encodeURIComponent(name)+(actor.station?'&site='+id:'');
         subjects.push(actor);people.get(name).push(actor);
         if(regional)continue;
         if(!sites.has(id))sites.set(id,{id,where,actors:[]});
@@ -177,7 +191,7 @@
       years.set(year,{actors,subjects,sites:[...sites.values()].filter(p=>p.id)});
     }
     const get=year=>years.get(year);
-    const find=(year,name)=>get(year)?.subjects.find(a=>a.name===name)||null;
+    const find=(year,name,site)=>get(year)?.subjects.find(a=>a.name===name&&(!site||a.id===site))||null;
     function focus(actor){
       const {id,where,year}=actor;
       const day=get(year);
@@ -185,7 +199,7 @@
       const peer=day.subjects.find(a=>a!==actor&&a.id===id);
       return [{id,where,actors:peer?[actor,peer]:[actor]}];
     }
-    return {get,find,focus,people,years};
+    return {get,find,focus,people,years,link};
   }
-  return {create,context};
+  return {create,context,link};
 });

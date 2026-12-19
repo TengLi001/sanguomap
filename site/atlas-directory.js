@@ -13,7 +13,7 @@
     const byPlace=()=>localIndex??=PlacePeople.create({annual,model:stars.library(),events,thread:thread(),book:book()});
     function localRow(own,year){
       const {name}=own;
-      if(own.actor)return two('data-at-year="'+year+'" data-actor="'+name+'"',name,'史事 · '+own.actor.action);
+      if(own.actor)return two(annual.link(own.actor)+' data-at-year="'+year+'"',name,'史事 · '+own.actor.action);
       if(own.scene)return two('data-person-scene="'+own.scene.id+'" data-role="'+own.who+'"',name,'演义在场 · '+own.scene.title);
       if(own.part)return two('data-year-reading data-hero="'+name+'" data-hero-year="'+year+'" data-hero-part="'+own.part.id+'"',
         name,'原著导读 · '+text(cn(own.part.title)));
@@ -108,7 +108,7 @@
         const past=annual.people.get(name);
         if(past){
           const a=past.reduce((x,y)=>Math.abs(year-x.year)<=Math.abs(year-y.year)?x:y);
-          return two('data-actor="'+name+'" data-at-year="'+a.year+'"',name,a.year+' · '+a.placeLabel+' · '+a.action);
+          return two(annual.link(a)+' data-at-year="'+a.year+'"',name,a.year+' · '+a.placeLabel+' · '+a.action);
         }
         if(!model.byName.has(name))return two('data-refs="'+references.token([name])+'"',name,'原著 · '+references.count(name)+' 段');
         const id=model.byName.get(name),s=model.nearest(id,null,year);

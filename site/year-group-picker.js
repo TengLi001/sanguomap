@@ -25,7 +25,7 @@
       const names=new Set(all.map(a=>a.name)),home=new Set(now.map(a=>a.name));
       const initial=first.filter(n=>names.has(n)||co?.names.includes(n));
       const selected=new Set(initial);
-      const preferred=person?model.index(person).get(year)?.filter(a=>moment?a.key===moment.scene?.id:!!a.actor)||[]:[];
+      const preferred=person?model.index(person).get(year)?.filter(a=>moment?a.key===moment.scene?.id:a.actor===actor)||[]:[];
       panel(year+' 年 · 多人同图','<div class="coPicker"><div class="coPicks" aria-label="已选人物"></div>'+
         '<div class="coRoster"></div><div class="coSubmit"><p class="coStatus" role="status"></p>'+
         '<button type="button" class="coShow" disabled>在年图上看 →</button></div></div>');

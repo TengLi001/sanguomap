@@ -46,7 +46,7 @@
       const actors=today?.actors||[],now=today?.events||[];
       const shown=actors.slice(0,2);
       const names=shown.map(a=>a.name).join('、')+(actors.length>2?'等':'');
-      const people=shown.map(a=>'<button data-actor="'+a.name+'"><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
+      const people=shown.map(a=>'<button '+root.YearPeople.link(a)+'><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
       const leadLine=actors[0]?.note||today?.annual?.summary||lead;
       const novel=water?.scene?'<button class="readingWater" data-person-scene="'+water.scene.id+'" data-role="'+water.who+'"><em>演义</em>'+water.name+' · '+text(water.scene.title)+'　↗</button>':now.length?'<button data-event="'+now[0].id+'"><em>演义</em>'+text(now[0].title)+' <span>↗</span></button>':'';
       const other=!today&&closest?'<button class="pastHere" data-year-here="'+closest+'">'+(closest<year?'此前':'后来')+' · '+closest+' 年　'+text(label(record.dates.get(closest)))+'　→</button>':'';
@@ -76,7 +76,7 @@
         const {year:y,actor,event,proof,turn,annual,part,point}=r;
         const row=(attrs,note,title)=>renderRow(attrs+(y===year?' aria-current="date"':''),note,title);
         if(part)return row('data-sample="'+part.opening+'"',part.ch+' 回 · '+point.kind,cn(part.title));
-        if(actor)return row('data-actor="'+actor.name+'" data-at-year="'+y+'"',y+' · 史事',subject(actor));
+        if(actor)return row(root.YearPeople.link(actor)+' data-at-year="'+y+'"',y+' · 史事',subject(actor));
         if(event)return row('data-event="'+event.id+'"',y+' · 演义',event.title);
         if(proof)return row('data-evidence="'+id+'" data-date="'+y+'"',y+' · 考订',owner(id,y)+' · '+proof.source);
         if(turn)return row('data-turn="'+turn.key+'"',y+' · 大势',turn.heading);
