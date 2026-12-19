@@ -242,12 +242,16 @@
         '城池和山河按这一年打开。';
       const evidence=options.some(o=>o.scenes.length)?
         '选幕沿用该情节的年份。同回纪事只供参考。':'同回纪事只供参考，不能据此断定每一句的年份或人物所在。';
-      const stamp=s.period.current.stamp;
+      const {stamp,source,kind}=s.period.current;
       const proof=!stamp?'':stamp.ref?
         '<button class="dateProof" data-book-stamp>读第 '+stamp.n+' 段「'+text(cn(stamp.literal))+'」 ↗</button>':
         '<p class="referenceScope">导读图签　'+text(stamp.literal)+'</p>';
+      const where=kind==='prior'?'前文':'后文';
+      const other=source?'<button class="dateProof adjacentProof" data-year-source><small>'+where+' · '+source.year+
+        ' 年图</small>'+text(cn(source.scene?.title||source.unit.title))+' ↗</button>':'';
+      const note=source?'本幕没有单独的纪年。借'+where+'的图看山河，不能据此给本幕定年。':overview+evidence;
       panel(chapter(part)+' · 读图年份',
-        '<div class="bookPeriods">'+timeline+'</div>'+proof+'<p class="referenceScope">'+overview+evidence+'</p>'+
+        '<div class="bookPeriods">'+timeline+'</div>'+proof+other+'<p class="referenceScope">'+note+'</p>'+
         '<h3>同回纪事</h3><div id="bookDates"></div><h3>回到天下大势</h3>'+options.map(toMap).join(''));
       const key=e=>[e.year,places[e.locationId].name,e.title,...e.figures].join(' ');
       const item=e=>row('data-event="'+e.id+'"',e.year+' · '+places[e.locationId].name+

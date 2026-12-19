@@ -35,3 +35,5 @@
 79. [纸本望帆](http://127.0.0.1:8788/#s=70&su=caihe-executed-fireboats-depart)　[江雾](http://127.0.0.1:8788/#s=67&su=fog-arrows-on-both-sides)　[荆州三地](http://127.0.0.1:8788/#s=0&su=jingzhou-council)。1,533 幕导读按图签推荐 1,492 处人物和 41 处原句。编译时从同一份人物范围、年表和文句生成，332 处能直接接上选幕。含地点选择共 1,603 个入口逐一还原。四种屏宽走通纸本切地点、江面换人、重开和回原幕。新链接无来路时仍回年图。255 幕首选图与导读开始年不同，已有来源说明。下一步把第 120 回等处明确的分段年代带到读图年份里。
 
 80. [孙休托孤](http://127.0.0.1:8788/atlas.html#world=264&hero=孙休&part=sunxiu-dies-sunhao-replaces-child-heir&within=120.1&land=1&open=bookDates)　[司马懿装病](http://127.0.0.1:8788/atlas.html#world=249&hero=司马懿&part=lisheng-visits-sima-feigned-deafness&within=106.24&land=1&via=238&open=bookDates.read-106-22)。62 处原文纪年与 4 处导读标年入图，原句可核验。第 101 回同段前后分读 231 和 234 年，吴建兴二年与蜀建兴二年分开。逐字复核所有依据，四种屏宽含离线重开。没有明文的相邻几幕仍可能反复跳年，尤其末回。下一步让读者看清当前段落在本回时间上的位置。
+
+81. [羊祜与陆抗](http://127.0.0.1:8788/atlas.html#world=264&hero=羊祜&part=yanghu-lukang-hunting-wine-medicine&within=120.7&land=1&open=bookDates)。导读缺少直接纪年时，先从前后有依据的年份之间选择同回纪事，否则借用邻幕参照，可点回出处。44 个首选入口明确提示借图。末回连读从 264 到 280 年，徐盛与曹丕仍按 224 年读。252 项单测，四屏实测含离线、换年和读回前后文。逐组比对发现第 21、38、66 回仍会向前翻年，需要按原文与现有资料分清回叙和旧纪事差错。

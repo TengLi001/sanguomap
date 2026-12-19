@@ -1733,6 +1733,11 @@ document.addEventListener('click',e=>{
       if(year===+d.bookContext)return dismissDrawer();
       return go(readingAddress(hero,+d.bookContext),true,history.state?.atlasSteps===1?{heroFrom:year+' 年 · 上一张图'}:null);
     }
+    if('yearSource'in d&&hero.period.current.source){
+      const s=calendar().follow(hero,byAuthor(),print);
+      if(s)return go(readingAddress(s,hero.period.year),false,{heroFrom:$('drawerTitle').textContent});
+      return;
+    }
     if('bookStamp'in d&&hero.period.current.stamp?.ref){
       const {ref,literal}=hero.period.current.stamp;
       stop();return book(ref,literal);

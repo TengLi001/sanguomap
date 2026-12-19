@@ -91,3 +91,36 @@ test('按篇核对原著纪年与导读图签，检验每个年号和原句偏�
   assert.equal(result.current.stamp.ref,'106.22');
   assert(![...book.byId.values()].flatMap(p=>p.stamps).some(x=>['119.38','106.1','120.2','48.4'].includes(x.ref)));
 });
+
+test('跨年导读借用邻幕时始终可读回出处，不把前图当作人物与事件的日期',()=>{
+  const print=require('../site/novel-print').create(require('../site/novel-segments'),cn);
+  const years=new Map();
+  const sources=new Set();
+  for(const part of book.byId.values()){
+    const s=book.sample(print.parse(part.opening),part.guide.year);
+    s.period=clock.resolve(s);
+    const {year,current:o}=s.period;
+    if(part.ch===120)years.set(part.id,year);
+    if(!o.source)continue;
+    sources.add(o.source.scene?'scene':o.source.stamp.ref?'stamp':'caption');
+    assert.equal(o.source.unit.ch,part.ch);
+    assert.equal(o.source.year,year);
+    assert(!o.scenes.length&&!o.stamp);
+    assert.equal(part.guide.units[o.source.at],o.source.unit);
+    assert(o.kind==='prior'?o.source.at<part.ordinal:o.source.at>part.ordinal);
+    const linked=clock.follow(s,book,print);
+    assert.equal(linked.part.id,o.source.unit.id);
+    const target=clock.resolve(linked,year);
+    assert.equal(target.year,year);
+    assert(target.current.stamp||target.current.scenes.length);
+  }
+  assert.deepEqual(sources,new Set(['scene','stamp','caption']));
+  for(const s of [book.both('徐盛','曹丕','reed-men-false-walls-and-storm',198),
+      book.choose('徐盛','reed-men-false-walls-and-storm',224,true,'86.23')]){
+    assert.equal(clock.resolve(s).year,224);
+    assert.equal(clock.resolve(s).current.kind,'chapter');
+  }
+  assert.deepEqual([...new Set(years.values())],[264,278,279,280]);
+  const all=[...years.values()];
+  assert.deepEqual(all,all.slice().sort((a,b)=>a-b));
+});

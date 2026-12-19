@@ -75,6 +75,24 @@ async function run(b,width,height,offline=false){
   await hit('[data-act=bookDates]');await see('#bookDates');
   assert.match(await at('#drawer').innerText(),/回叙264年继位/);
   assert.equal(await at('[data-book-context="264"] span').evaluate(e=>getComputedStyle(e).color),'rgb(79, 64, 41)');
+  for(const [part,year,sample,label] of [
+    ['world=192&hero=李傕&part=emperor-demands&within=10.1&land=1&via=193','192',false,'后文参照'],
+    ['world=198&hero=张绣&part=nanyang-siege-feint&within=17.25&land=1&via=197','198',true,'沿用前图'],
+    ['world=264&hero=羊祜&part=yanghu-lukang-hunting-wine-medicine&within=120.7&land=1','264',true,'沿用前图']
+  ]){
+    await p.goto(src+'#'+part+'&open=bookDates');await see('[data-year-source]');
+    const old=p.url();
+    assert.match(await at('#drawer [data-book-context][aria-pressed=true]').innerText(),new RegExp(label));
+    await hit('[data-year-source]');await see('#intro [data-hero-back]');
+    assert.equal(key('world'),year);
+    assert.equal(!!key('sample'),sample);
+    assert.match(await at('#intro [data-hero-back]').innerText(),/读图年份/);
+    await hit('#intro [data-hero-back]');await see('[data-year-source]');
+    assert.equal(p.url(),old);
+  }
+  await hit('[data-book-context="278"]');
+  await time(278,264,'后文参照');
+  assert.equal(key('hero'),'羊祜');assert.equal(key('within'),'120.7');
   assert.deepEqual(errors,[]);
   console.log(width,offline?'离线':'站点','来路、换人、换年、原句、合读与分享',offline?'':'含纸本');
   await p.close();

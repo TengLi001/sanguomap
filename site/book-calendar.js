@@ -8,7 +8,7 @@
 })(globalThis,function(){
   'use strict';
   const valid=y=>Number.isInteger(y)&&y>=184&&y<=280;
-  const labels={passage:'本段选幕',guide:'同篇选幕',dated:'本段纪年',unit:'同篇纪年',caption:'导读标年',chapter:'同回纪事'};
+  const labels={passage:'本段选幕',guide:'同篇选幕',dated:'本段纪年',unit:'同篇纪年',caption:'导读标年',prior:'沿用前图',later:'后文参照',chapter:'同回纪事'};
   function create(model){
     const cache=new Map();
     function timeline(part){
@@ -24,6 +24,38 @@
       cache.set(part,list);
       return list;
     }
+    // Navigation context is deliberately separate from a scene's date. In a
+    // long chapter the nearest dated text can be several years away.
+    const contexts=new Map();
+    function neighbors(part){
+      const index=part.ordinal,guide=part.guide;
+      if(!guide?.units||index==null)return;
+      if(!contexts.has(guide)){
+        const points=[];
+        for(const [at,unit] of guide.units.entries()){
+          const marks=unit.stamps.map(stamp=>({at,unit,year:stamp.year,stamp,n:stamp.n,index:stamp.index}));
+          for(const {scene} of timeline(unit)){
+            const role=Object.keys(unit.proofs).find(id=>unit.proofs[id][scene.id]);
+            const [n,index]=unit.proofs[role][scene.id];
+            marks.push({at,unit,year:scene.year,n,index,scene,role});
+          }
+          marks.sort((a,b)=>a.n-b.n||a.index-b.index);
+          points.push(...marks);
+        }
+        const ordered=points.every((p,i)=>!i||p.year>=points[i-1].year);
+        const range=/^\d{3}—\d{3}/.test(guide.period)&&!guide.period.includes('回叙');
+        const active=ordered&&points.length&&(points.at(-1).year!==points[0].year||range&&points[0].year!==guide.year);
+        contexts.set(guide,active?points:null);
+      }
+      const points=contexts.get(guide);
+      if(!points)return;
+      let prior;
+      for(const point of points){
+        if(point.at<index)prior=point;
+        if(point.at>index)return {prior,later:point};
+      }
+      return {prior};
+    }
     function resolve(s,choice){
       const paras=(s.spans||[s.span]).map(a=>a.n),all=timeline(s.part);
       const near=all.filter(w=>paras.some(n=>w.paragraphs.has(n)));
@@ -32,27 +64,47 @@
       const stamps=s.part.stamps||[];
       const lines=stamps.filter(a=>paras.includes(a.n));
       const exact=lines.filter(a=>a.n===s.span.n&&a.index<=s.span.index).at(-1)||lines[0];
-      const years=[...new Set([...s.dates,...all.map(w=>w.scene.year),...stamps.map(a=>a.year)])].sort((a,b)=>a-b);
+      const around=!stamps.length&&!all.length?neighbors(s.part):null;
+      const prior=around?.prior,later=around?.later;
+      const years=[...new Set([...s.dates,...all.map(w=>w.scene.year),...stamps.map(a=>a.year),
+        ...[prior,later].filter(Boolean).map(a=>a.year)])].sort((a,b)=>a-b);
       const nearest=options=>[...options].sort((a,b)=>Math.abs(a-s.year)-Math.abs(b-s.year)||a-b)[0];
+      const chapter=nearest(s.dates);
+      // Prefer an actual chapter record between the nearest dated passages.
+      // For example, a 223 diplomatic scene must not displace the 224 record
+      // for Xu Sheng and Cao Pi later in the same chapter.
+      const local=nearest(s.dates.filter(y=>(!prior||y>=prior.year)&&(!later||y<=later.year)));
+      const contextual=local??prior?.year??later?.year??chapter;
       // The person may occur on either side of a mid-paragraph change of year.
       // A scene proof only takes precedence on the page where it is attested.
       const preferred=(near.length?(selected?.scene.year??nearest(near.map(w=>w.scene.year))):null)??
         exact?.year??selected?.scene.year??nearest(all.map(w=>w.scene.year))??
-        nearest(stamps.map(a=>a.year))??nearest(s.dates);
+        nearest(stamps.map(a=>a.year))??contextual;
       const year=years.includes(choice)?choice:preferred;
       const options=years.map(y=>{
         const witnessed=near.filter(w=>w.scene.year===y);
         const source=witnessed.length?witnessed:all.filter(w=>w.scene.year===y);
         const stamp=stamps.find(a=>a.year===y);
         const kind=witnessed.length?'passage':stamp&&paras.includes(stamp.n)?'dated':
-          source.length?'guide':stamp?stamp.ref?'unit':'caption':'chapter';
+          source.length?'guide':stamp?stamp.ref?'unit':'caption':
+          prior?.year===y&&y!==chapter?'prior':later?.year===y&&y!==chapter?'later':'chapter';
         const scenes=source.map(w=>w.scene);
-        return {year:y,kind,label:labels[kind],scenes,stamp};
+        return {year:y,kind,label:labels[kind],scenes,stamp,source:kind==='prior'?prior:kind==='later'?later:null};
       });
-      return {year,preferred,origin:s.year,custom:year!==preferred,options,
+      return {year,preferred,origin:s.year,custom:year!==preferred,options,around,
         current:options.find(o=>o.year===year)};
     }
-    return {resolve,timeline};
+    function follow(s,book,print){
+      const source=s.period.current.source;
+      if(!source)return null;
+      const {unit,stamp,scene,role,n,index}=source;
+      if(scene){
+        return book.choose(model.people.get(role).name,unit.id,s.period.year,true,unit.ch+'.'+n,null,null,scene.id);
+      }
+      const key=stamp.ref?[unit.ch,n,index,stamp.literal.length].join('.'):unit.opening;
+      return book.sample(print.parse(key),s.period.year);
+    }
+    return {resolve,timeline,neighbors,follow};
   }
   // A world link with no via is an existing bookmark. The reader can still
   // go back to that map after the chapter has been aligned to its sources.

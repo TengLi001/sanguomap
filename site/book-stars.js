@@ -10,7 +10,7 @@
       if(!years.has(ch))years.set(ch,[]);
       years.get(ch).push(e);
     }
-    const shelves=new Map((segments.shelves||[]).map(([id,index,year,period,title])=>[id,{index,year,period,title}]));
+    const shelves=new Map((segments.shelves||[]).map(([id,index,year,period,title])=>[id,{index,year,period,title,units:[]}]));
     let guide;
     for(const [id,ch,title,summary,geo,hits,opening,toponyms=[],later=[]] of segments.entries){
       if(shelves.has(id))guide=shelves.get(id);
@@ -33,6 +33,8 @@
       }
       const speakers=segments.speakers?.[id]||[],speech=new Map();
       const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra,speech,guide,stamps};
+      part.ordinal=guide?.units.length;
+      guide?.units.push({id,ch,title,opening,stamps,proofs});
       byId.set(id,part);
       if(!byChapter.has(ch))byChapter.set(ch,[]);
       byChapter.get(ch).push(part);
