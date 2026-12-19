@@ -19,7 +19,7 @@
       if(year===224)summary='曹丕率水军经寿春到广陵。徐盛沿江布下疑城，江水又涨，魏军未能渡江。';
       if(year===208)summary='秋，刘琮降曹，刘备经长坂退往夏口。冬，周瑜等人与刘备合力，在赤壁击退曹操。江陵仍由曹仁把守。';
       if(year===219)summary='春，夏侯渊战死，曹操随后退出汉中。秋，关羽围樊。冬，吕蒙进入江陵。图中版图取冬季局势。';
-      return withNames(year,summary);
+      return withNames(year,root.GeoSketch?.phrase(year,null,summary)||summary);
     }
     function overview(year,count){
       const heading=historyByYear.get(year).title,summary=narrative(year);
@@ -60,7 +60,9 @@
       const entry=historyByYear.get(year);
       const place=where?'<button data-city="'+id+'">'+where+' ↗</button>':'<span>交趾 · 底图以南</span>';
       const own=a.note!==a.entry[3];
-      const note='<p>'+withNamesExcept(a,own?a.note:excerpt(a))+'</p>'+related(a);
+      const sketch=root.GeoSketch?.find(year,id);
+      const line=sketch?root.GeoSketch.phrase(year,id,a.note,name):own?a.note:excerpt(a);
+      const note='<p>'+withNamesExcept(a,line)+'</p>'+related(a);
       const count=references.count(name);
       const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>':'';
       const result=thread().fromActor(a);

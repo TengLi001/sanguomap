@@ -1,0 +1,41 @@
+/* Schematic readings stay in the same paper margin as the chapter. */
+#intro .sketchWord,#drawer .sketchWord{display:inline;padding:0;min-height:0;font:inherit;letter-spacing:inherit;line-height:inherit;color:#a3e2e5;border-bottom:1.5px dotted currentColor}
+#drawer .sketchWord{color:#125868}
+#intro .sketchWord:hover,#drawer .sketchWord:hover{border-bottom-style:solid}
+#body .geoStudy h3{margin:1px 0 14px;font:500 clamp(19px,2.2vw,24px)/1.48 var(--song);color:#392918;letter-spacing:.025em;text-wrap:balance}
+.inkDiagram{overflow:hidden;border:1px solid #bea5758c;box-shadow:inset 0 0 10px #936a2733}
+.inkDiagram svg{display:block;width:100%;height:auto;fill:currentColor;stroke:none;font:19px var(--song);overflow:hidden}
+.inkDiagram .inkTown{font:23px Brush,var(--song)}
+.inkDiagram .inkLabels{font:600 21px var(--song)}
+.inkDiagram .inkWater,.inkDiagram .inkGuard,.inkDiagram .inkAttack{transition:opacity .45s}
+.inkDiagram[data-eye="0"] .yi{opacity:.64}
+.inkDiagram[data-eye="1"] .inkGuard,.inkDiagram[data-eye="0"] .inkAttack{opacity:0}
+.inkDiagram[data-eye="0"] .si .inkCurrent,.inkDiagram[data-eye="1"] .inkCurrent{animation:inkDrift 1.85s ease-out 2}
+@keyframes inkDrift{from{stroke-dashoffset:62}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+ .inkDiagram .inkWater,.inkDiagram .inkGuard,.inkDiagram .inkAttack{transition:none}
+ .inkDiagram .inkCurrent{animation:none!important}
+}
+.inkCredit{font-size:13px;color:#796244;margin-block:7px;line-height:1.6;letter-spacing:.045em}
+.inkTabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:11px 0;border-bottom:1px solid #815e2e50}
+.inkTabs button{letter-spacing:.1em;font:18px var(--song);border-bottom:2px solid transparent;min-height:46px;color:#675239}
+.inkTabs button[aria-pressed=true]{border-bottom-color:currentColor;color:#91371f;background:linear-gradient(transparent,#bf8f3821)}
+#body .inkWords p,#body .geoStudy .inkGeo{margin:12px 0;font:16px/1.83 var(--song);text-align:justify;letter-spacing:.027em}
+.inkRead{text-wrap:balance;border-left:2px solid #a75a30;border-radius:0;display:block;text-align:left;background:#b7905715;padding:11px 15px;font:17px/1.7 var(--song);width:100%;letter-spacing:.036em}
+.inkRead:hover{background:#b7905724}
+.inkRead small{display:block;color:#8e4024;font-size:14px;margin-top:5px}
+#body .geoStudy .inkGeo{font-size:15px;color:#31595a;margin-top:21px}
+.inkSources{display:grid;gap:3px;color:#7a3522;border-bottom:1px solid #ad915f55;padding-bottom:8px}
+.inkSources a{min-height:39px;font-size:15px}
+@media(max-width:500px){
+ #body .geoStudy h3{font-size:19px;margin-bottom:10px}
+ #body .inkWords p,#body .geoStudy .inkGeo{font-size:15px;margin:9px 0}
+ .inkTabs{margin:4px 0}.inkTabs button{font-size:16px;min-height:42px}
+ .inkRead{font-size:16px;padding:8px 12px}
+ .inkRead small{font-size:13px}
+ .inkCredit{font-size:12px}
+}
+@media(max-width:345px){
+ #body .geoStudy h3{font-size:17px}
+ .inkRead{font-size:15px;letter-spacing:0}
+}
