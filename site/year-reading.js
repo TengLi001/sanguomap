@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create(catalog,course,thread,historyByYear,references){
+  function create(catalog,course,thread,historyByYear,references,cn,text){
     const date=y=>'<div class="meta"><i></i>公元 <b>'+y+'</b> 年<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>';
     const button=(actor,copy=actor.name)=>'<button class="personInk" data-actor="'+actor.name+'">'+copy+'</button>';
     function withNames(year,summary){
@@ -104,14 +104,15 @@
         '<p>'+copy+(other?'　'+other:'')+'</p>'+note+
         '<div class="actorChoices">'+(otherYear||star)+history+'</div>';
     }
-    function scenePage(m,fromStar,track,available){
+    function scenePage(m,fromStar,track,available,from){
       if(m.page)return episodePage(m);
       const {year,name,city,g,scene,context,certainty,peers,who}=m;
       const entry=historyByYear.get(year),historic=catalog.find(year,name);
       const joined=historic&&thread().fromActor(historic)?.scene===scene;
       const [chapter,n]=g.ref.split('.');
       const where='<button data-city="'+city.id+'">'+city.name+' ↗</button>';
-      const heading=track?'<button class="actorBack" data-end-trace>← '+year+' 年　<span>'+entry.title+'</span></button>':
+      const heading=from?'<button class="actorBack" data-story-return>← '+from+'</button>':
+        track?'<button class="actorBack" data-end-trace>← '+year+' 年　<span>'+entry.title+'</span></button>':
         fromStar?'<button class="actorBack returnStar" data-story-return>← 英雄如星　<span>'+scene.title+'</span></button>':
         '<button class="actorBack" data-story-star="'+who+'">← 英雄如星　<span>'+scene.title+'</span></button>';
       const role=k=>({named:'书中提及',letter:'来信',reader:'收信',memory:'被追念',echo:'回望'})[k]||'';
@@ -121,14 +122,26 @@
         status?name+'在这段中的身份为「'+status+'」，不据此判断其所在。':
         (g.place?'原段场景为「'+g.place+'」。':'')+'星点标示「'+context.title+'」所涉地点。')+'</p>':'';
       const beside=peers.filter(p=>p.id!==who);
-      let summary=scene.note.replace('点两颗星，各读一岸。','');
-      for(const p of beside)summary=summary.replace(p.name,'<button class="personInk" data-story-person="'+p.id+'">'+p.name+'</button>');
+      let summary;
+      if(certainty==='scene'&&g.quote){
+        // The map shows the local evidence. The star screen tells the
+        // scene as a whole, including other places and other voices.
+        const same=beside.filter(p=>scene.roles.get(p.id)===g&&g.kind==='meet');
+        const group=same.length?same:beside;
+        const people=group.map(p=>'<button class="personInk" data-story-person="'+p.id+'">'+p.name+'</button>');
+        const other=people.length?'<div class="castAtPlace">'+(same.length?'同场':'同幕另读') +people.join('')+'</div>':'';
+        summary='<blockquote class="sceneWord">'+text(cn(g.quote))+'</blockquote>'+other;
+      }else{
+        let line=scene.note.replace('点两颗星，各读一岸。','');
+        for(const p of beside)line=line.replace(p.name,'<button class="personInk" data-story-person="'+p.id+'">'+p.name+'</button>');
+        summary='<p>'+line+'</p>';
+      }
       const history=joined?'<button data-story-history="'+historic.name+'">史事 · '+historic.name+historic.action+'　→</button>':
         '<button data-story-history>年图 · '+entry.title+'　→</button>';
-      const stars=track?'<button class="actorBooks" data-story-star="'+who+'">英雄如星 · '+scene.title+' ↗</button> · ':'';
+      const stars=track||from?'<button class="actorBooks" data-story-star="'+who+'">英雄如星 · '+scene.title+' ↗</button> · ':'';
       const more=track?PersonTrack.next(track):available?'<button class="actorNext" data-begin-trace>沿图看'+name+'　·　'+available.items.length+' 处 →</button>':'';
       return heading+'<h1 tabindex="-1" class="actorHeading">'+name+'<small>演义 · '+year+' 年</small></h1>'+
-        '<div class="actorMeta">'+stars+explanation+'</div><p>'+summary+'</p>'+note+
+        '<div class="actorMeta">'+stars+explanation+'</div>'+summary+note+
         '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+
         (track&&!joined?'':history)+'</div>'+more;
     }

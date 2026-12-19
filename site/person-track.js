@@ -43,8 +43,8 @@
     }
     return {items,locate};
   }
-  function ticks(count,index,width){
-    const step=Math.max(1,Math.ceil((count-1)*Math.min(1,84/Math.max(width,1))));
+  function ticks(count,index,width,spacing=84){
+    const step=Math.max(1,Math.ceil((count-1)*Math.min(1,spacing/Math.max(width,1))));
     const indices=[index];
     for(const n of [0,count-1,...Array.from({length:count},(_,i)=>i*step)]){
       if(n>=0&&n<count&&indices.every(i=>Math.abs(i-n)>=step))indices.push(n);
@@ -73,10 +73,11 @@
     track.style.setProperty('--pos',100*index/max+'%');
     const names=track.querySelector('.names');
     const keyboard=names.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
-    names.innerHTML=ticks(items.length,index,names.clientWidth).map(i=>{
+    const spaced=names.clientWidth>660?108:names.clientWidth<280?84:94;
+    names.innerHTML=ticks(items.length,index,names.clientWidth,spaced).map(i=>{
       const a=items[i];
       return '<button data-person-stop="'+i+'" title="'+text(a)+'" aria-label="'+text(a)+'" '+
-        (i===index?'aria-current="step" ':'')+'style="left:'+100*i/max+'%">'+a.year+' <span>'+a.where+'</span></button>';
+        (i===index?'aria-current="step" ':'')+'style="left:'+100*i/max+'%"><small class="'+(a.actor?'chronicle':'')+'">'+(a.actor?'史':'演')+'</small>'+a.year+' <span>'+a.where+'</span></button>';
     }).join('');
     if(keyboard)names.querySelector('[aria-current]')?.focus({preventScroll:true});
   }

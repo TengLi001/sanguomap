@@ -158,3 +158,16 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
  body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #track{grid-row:3;position:relative;bottom:auto;border-bottom:1px solid var(--faint)}
  body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #intro{grid-row:4;padding-top:12px}
 }
+
+.personRail .names button small{font:inherit;font-size:.92em;color:#abd9de;letter-spacing:0}
+.personRail .names button small.chronicle{color:#eccb94}
+#intro .sceneWord{font:clamp(17px,1.28vw,22px)/1.8 var(--song);padding-left:14px;margin:16px 0 8px;border-left:2px solid #cab078;letter-spacing:.035em;color:var(--paper,#f6edda)}
+#intro .castAtPlace{font:15px/1.7 var(--song);color:#cbdbd7;letter-spacing:.02em}
+@media(max-width:830px){
+ #intro .sceneWord{margin:8px 0 5px;font-size:16px;line-height:1.7;padding-left:10px}
+ #intro .castAtPlace{font-size:14px}
+ body[data-mode=world] #track.personRail .rail{margin-inline:34px}
+}
+#intro .castAtPlace{display:flex;align-items:center;flex-wrap:wrap;column-gap:1.1em}
+#intro .castAtPlace .personInk{font:inherit;color:var(--gold);min-height:33px;text-decoration:underline dotted #ddbe8080;text-underline-offset:.33em}
+#intro .castAtPlace .personInk:hover{color:white}

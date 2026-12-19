@@ -79,7 +79,34 @@ async function run(b,width,height,offline=false){
   await see('#intro .actorHeading');
   assert.equal(await p.locator('#time').inputValue(),'224');
   assert.equal(await p.locator('.personRail').count(),0);
-  await p.close();console.log(width,offline?'离线':'站点','沿关羽逐地读、反查段落、换主题和返回年图');
+  const river='#world=208&at=chibi&along=jiang';
+  await p.goto(base+river);
+  await click('#intro .localPeople [data-actor=周瑜]');
+  assert.match(await p.locator('.names [aria-current]').textContent(),/史208 赤壁/);
+  if(width>=390)assert.match(await p.locator('.names').textContent(),/演208 赤壁/);
+  await click('#track [data-act=next]');
+  assert.match(await p.locator('.names [aria-current]').textContent(),/演208 柴桑/);
+  assert.match(await p.locator('.sceneWord').textContent(),/瑜出中门/);
+  await click('#intro [data-story-person=su]');
+  assert.equal(at('role'),'su');
+  await click('[data-layer=realm]');await p.reload();await see('.sceneWord');
+  assert.match(await p.locator('.actorBack').textContent(),/长江沿线/);
+  const shared=await fresh(p.url());
+  await shared.locator('[data-end-trace]').waitFor();
+  assert.doesNotMatch(await shared.locator('.actorBack').textContent(),/长江沿线/);
+  await shared.close();
+  await click('#intro [data-story-star]');await see('.starBook');
+  await p.reload();await click('.starHead [data-exit]');await see('.castAtPlace');
+  await click('.personList');await see('#personStops');
+  await p.locator('#personStops input').fill('柴桑');
+  await click('#personStops [data-stop-scene=debate]');
+  await click('#track [data-act=next]');await p.reload();await see('.actorBack');
+  await click('.actorBack');await see('#personStops');
+  assert.equal(await p.locator('#personStops input').inputValue(),'柴桑');
+  await p.goBack();await see('.castAtPlace');
+  await click('.actorBack');await see('.waterBand');
+  assert.equal(new URL(p.url()).hash,river);
+  await p.close();console.log(width,offline?'离线':'站点','沿关羽逐地读、反查段落、换主题和返回年图、星图后返回原沿江图');
 }
 (async()=>{
   const b=await chromium.launch({channel:process.env.ATLAS_BROWSER||'chrome'});
