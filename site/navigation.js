@@ -71,6 +71,7 @@
   // State changes through push/replaceState do not fire these events.
   const restore = () => {
     if (restoring) return;
+    if (window.Frontispiece?.isCover() && !document.getElementById('welcome')?.hidden) return;
     restoring = true;
     location.reload();
   };

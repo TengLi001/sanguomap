@@ -64,7 +64,10 @@
       else { document.body.classList.add('home-active'); welcome.hidden = false; welcome.replaceChildren(notice); }
     }
   }
-  function reload() { location.reload(); }
+  function reload(e) {
+    if(e?.type==='hashchange'&&Frontispiece.isCover(e.oldURL)&&Frontispiece.isCover(e.newURL))return;
+    location.reload();
+  }
   function activate(event) {
     if (event.target.closest('[data-start-chibi]')) { location.href = 'journey.html'; return; }
     const button = event.target.closest(controls);
@@ -75,7 +78,7 @@
   }
   let legacy = false;
   try { legacy = !AtlasActivity.list().length && !!localStorage.getItem('sanguo-story-guide-progress-v1'); } catch {}
-  if (legacy || history.state?.libraryReturn || location.search || (location.hash && location.hash !== '#view=home')) {
+  if (legacy || history.state?.libraryReturn || location.search || (location.hash && !Frontispiece.isCover())) {
     openPaper();
     return;
   }

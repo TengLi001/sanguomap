@@ -220,7 +220,7 @@ function paint(sec){
   const ix=[0,4,20,40,57,68,76,83].findLastIndex(s=>s<=t);
   chapters.forEach((btn,i)=>btn.setAttribute('aria-current',i===ix));
   if(t===endOfFilm&&playing)pause();
-  const label=playing?'暂停':t===endOfFilm?'重播':'播放';
+  const label=playing?'暂停':t===endOfFilm?'重播':reduced.matches||!renderGround?'下一幕':'播放';
   if(toggle.getAttribute('aria-label')!==label){
     toggle.setAttribute('aria-label',label);
     toggle.innerHTML=playing?'Ⅱ':t===endOfFilm?'↺':'▷';
@@ -231,8 +231,16 @@ function tick(now){
   paint(t+Math.max(0,now-last)/1000);last=now;
   if(playing)frame=requestAnimationFrame(tick);
 }
-function pause(){music.mute();playing=false;cancelAnimationFrame(frame);toggle.setAttribute('aria-label',t===endOfFilm?'重播':'播放');toggle.innerHTML=t===endOfFilm?'↺':'▷'}
-function seek(x){pause();paint(x)}
+function checkpoint(){
+  if(hostFrame?.hasAttribute('data-ready'))hostFrame.checkpoint?.(t);
+}
+function pause(save=true){
+  music.mute();playing=false;cancelAnimationFrame(frame);
+  toggle.setAttribute('aria-label',t===endOfFilm?'重播':reduced.matches||!renderGround?'下一幕':'播放');
+  toggle.innerHTML=t===endOfFilm?'↺':'▷';
+  if(save)checkpoint();
+}
+function seek(x,save=true){pause(false);paint(x);if(save)checkpoint()}
 function play(){
   if(!ready)return;
   if(playing){pause();return}
@@ -240,12 +248,13 @@ function play(){
   music.resume();playing=true;last=performance.now();paint(t===endOfFilm?0:t);frame=requestAnimationFrame(tick);
 }
 enter.onclick=toggle.onclick=play;
-slider.oninput=()=>seek(+slider.value);
+slider.oninput=()=>seek(+slider.value,false);
+slider.onchange=checkpoint;
 slider.onpointerdown=pause;
 for(const btn of chapters)btn.onclick=()=>seek(+btn.dataset.t);
 $('details').onclick=()=>{pause();dialog.showModal()};
 window.addEventListener('keydown',e=>{
-  if($('passage').open||dialog.open||$("list").open||e.altKey||e.metaKey||e.ctrlKey)return;
+  if($('shot').open||$('passage').open||dialog.open||$("list").open||e.altKey||e.metaKey||e.ctrlKey)return;
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(t+(e.key==='ArrowLeft'?-.25:.25))}
   if(e.key==='Escape')hostFrame?hostFrame.leave():seek(endOfFilm);
@@ -314,11 +323,30 @@ if(hostFrame){
   leave.textContent='← '+hostFrame.dataset.back;
   leave.onclick=()=>hostFrame.leave();
   hostFrame.dispose=()=>{
-    pause();music.close();
+    pause(false);music.close();
     if(renderGround)mountains.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   };
   $('returnScene').onclick=()=>$('passage').close();
-  $('chapterLink').onclick=e=>{e.preventDefault();hostFrame.leave(e.currentTarget.hash,t)};
+  $('chapterLink').onclick=e=>{e.preventDefault();hostFrame.leave(e.currentTarget.hash,t,e.currentTarget.dataset.range)};
+}
+if(hostFrame?.share){
+  const share=$('shareShot'),link=$('shotLink'),note=$('shotNote');
+  const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  share.hidden=false;
+  share.onclick=()=>{
+    pause();
+    const index=current(t);
+    const title=t>=83?'青山依旧':index<0?(t<4?'字成江':'山河起'):acts[index].title;
+    $('shotTitle').textContent=clockText(t)+'　'+title;
+    link.value=hostFrame.share(t);
+    note.textContent=local?'当前是本机预览地址，仅在这台设备上可用。':'打开后停在这一刻，可继续播放或查原段。';
+    $('shot').showModal();
+  };
+  link.onclick=()=>link.select();
+  $('copyShot').onclick=async()=>{
+    try{await navigator.clipboard.writeText(link.value);note.textContent=local?'已复制本机预览链接。':'已复制镜头链接。'}
+    catch{link.focus();link.select();note.textContent='请手动复制上方已选中的链接。'}
+  };
 }
 async function readPassage(hash){
   const [chapter,para]=hash.slice(6).split('.').map(Number);
@@ -327,6 +355,7 @@ async function readPassage(hash){
   $('reference').textContent='《三国演义》　原文 · 第 '+para+' 段';
   $('chapterTitle').textContent='第 '+chapter+' 回';
   $('chapterLink').href=hash;
+  delete $('chapterLink').dataset.range;
   body.textContent='翻卷中…';
   reading.showModal();
   try{
@@ -342,6 +371,7 @@ async function readPassage(hash){
         const quote=acts.find(a=>a.source===line.id)?.quote;
         const start=quote?line.text.indexOf(quote):-1;
         if(start>=0){
+          $('chapterLink').dataset.range=chapter+'.'+para+'.'+start+'.'+quote.length;
           const mark=document.createElement('mark');mark.textContent=quote;
           p.replaceChildren(line.text.slice(0,start),mark,line.text.slice(start+quote.length));
         }

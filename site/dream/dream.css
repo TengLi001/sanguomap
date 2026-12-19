@@ -122,3 +122,10 @@ nav button{font-size:15px;letter-spacing:.1em;min-height:43px}
  #passage h2{font-size:17px;margin:2px 0 6px}
  .reading-actions{margin-top:4px;padding:0}
 }
+#shot small{color:var(--gold)}
+#shot h2{letter-spacing:.03em;margin:12px 0 15px}
+#shotLink{appearance:auto;width:100%;min-height:42px;cursor:text;color:var(--paper);font:14px Georgia,serif;padding:0 10px;background:#031819;border:1px solid #deb97255;user-select:text}
+#copyShot{float:none;display:block;font:17px/1.5 "Songti SC",serif;margin-top:18px;min-height:44px;width:100%;color:#102d2f;background:#edd29c;letter-spacing:.16em;text-shadow:none}
+#copyShot:hover{background:#ffe2ab}
+#shotNote{margin:13px 0 0;color:#ddd6c0;font-size:14px}
+#shareShot svg{width:18px}

@@ -216,9 +216,22 @@
 // A film has its own document so its animation loop and audio never outlive it.
 (function(){
   let screen;
+  const args=(url=location.href)=>new URLSearchParams(new URL(url,location.href).hash.slice(1));
+  const stamp=t=>Math.max(0,Math.min(90,Math.round(t*100)/100));
+  const valid=t=>t!==null&&/^(?:0|[1-9]\d?)(?:\.\d{1,2})?$/.test(t)&&Number(t)<=90;
+  Frontispiece.isCover=url=>{
+    const p=args(url);
+    return p.get('view')==='home'&&[...p.keys()].every(k=>k==='view'||k==='dream');
+  };
   window.openDream=function(button,at=0,resume=false){
     if(screen)return;
     const port=button.classList.contains('dream-port');
+    const base=args();
+    const fromCover=button.closest('#welcome');
+    base.delete('dream');
+    if(!base.toString())base.set(fromCover?'view':'cover',fromCover?'home':'');
+    const address=sec=>'#'+base+'&dream='+stamp(sec);
+    if(!resume)history.pushState({...history.state,dreamParent:true},'',address(at));
     const modal=document.createElement('dialog'),frame=document.createElement('iframe');
     screen=frame;
     modal.className='dream-theatre';
@@ -232,26 +245,43 @@
     const timer=setTimeout(()=>{
       modal.querySelector('p').textContent='暂未能展开山河，可以先回去读图。';
     },12000);
+    frame.checkpoint=sec=>{
+      if(screen===frame&&args().has('dream')&&Number.isFinite(sec)&&location.hash!==address(sec))
+        history.replaceState(history.state,'',address(sec));
+    };
+    if(!window.Folio)frame.share=sec=>new URL('./#view=home&dream='+stamp(sec),location.href).href;
     frame.loaded=()=>{
       if(screen!==frame)return;
       clearTimeout(timer);modal.firstElementChild.hidden=true;
       frame.style.visibility='visible';frame.dataset.ready='';frame.contentWindow.focus();
     };
-    frame.leave=(hash,seconds)=>{
+    frame.teardown=()=>{
       if(screen!==frame)return;
       clearTimeout(timer);screen=null;
       frame.dispose?.();
       // Break references across the frame boundary even if a browser keeps the
       // detached element in its inspector or accessibility history.
-      frame.dispose=frame.loaded=frame.leave=null;
+      frame.dispose=frame.loaded=frame.leave=frame.teardown=frame.checkpoint=frame.share=null;
       modal.oncancel=modal.querySelector('button').onclick=null;
       modal.close();modal.remove();modal.replaceChildren();frame.removeAttribute('srcdoc');
       button.focus({preventScroll:true});
-      if(port&&hash==='#river=3')return;
-      if(!hash||!/^#(?:world=\d{3}(?:&at=[a-z0-9_-]+)?|river=\d+|read=\d+\.\d+)$/.test(hash)||hash===location.hash)return;
-      // Browser Back restores a still frame. A normal visit never starts the film.
-      history.replaceState({...history.state,filmReturn:{seconds,port}},'');
-      location.href=new URL((button.closest('#welcome')?'atlas.html':'')+hash,location.href).href;
+    };
+    frame.leave=(hash,seconds,range)=>{
+      if(screen!==frame)return;
+      frame.checkpoint(seconds);
+      frame.teardown();
+      if(hash&&/^#(?:world=\d{3}(?:&at=[a-z0-9_-]+)?|river=\d+|read=\d+\.\d+)$/.test(hash)&&
+          !(port&&hash==='#river=3')){
+        // Leave the exact, paused shot in the history entry just behind the new page.
+        if(hash.startsWith('#read=')&&Number.isFinite(seconds)){
+          hash+='&fromDream='+stamp(seconds);
+          if(/^\d{1,3}\.\d{1,3}\.\d{1,5}\.\d{1,3}$/.test(range))hash+='&clip='+range;
+        }
+        location.href=new URL((fromCover?'atlas.html':'')+hash,location.href).href;
+        return;
+      }
+      if(history.state?.dreamParent&&history.length>1)history.back();
+      else history.replaceState(history.state,'','#'+base);
     };
     modal.querySelector('button').onclick=()=>frame.leave();
     modal.oncancel=e=>{e.preventDefault();frame.leave()};
@@ -260,20 +290,34 @@
     modal.append(frame);document.body.append(modal);modal.showModal();
   };
   function restore(){
-    const saved=history.state?.filmReturn;
-    if(!saved)return;
-    const {filmReturn,...rest}=history.state;
-    history.replaceState(rest,'');
+    const p=args(),time=p.get('dream');
+    if(screen||!valid(time))return;
+    const port=p.get('river')==='3';
+    if(!port&&!p.has('cover')&&!Frontispiece.isCover())return;
     requestAnimationFrame(()=>{
-      const button=document.querySelector(saved.port?'.dream-port':'.dream-entry');
-      if(button?.offsetWidth)openDream(button,saved.seconds,true);
+      if(screen||args().get('dream')!==time)return;
+      const button=document.querySelector(port?'.dream-port':'.dream-entry');
+      if(button?.offsetWidth)openDream(button,Number(time),true);
     });
   }
+  Frontispiece.restoreDream=restore;
+  Frontispiece.fromDream=()=>valid(args().get('fromDream'));
+  Frontispiece.returnDream=()=>{
+    const time=args().get('fromDream');
+    if(!valid(time))return;
+    const nav=window.navigation;
+    const prior=nav?.currentEntry&&nav.entries().find(e=>e.index===nav.currentEntry.index-1);
+    if(prior?.url&&new URL(prior.url).origin===location.origin&&args(prior.url).get('dream')===time){
+      history.back();return;
+    }
+    // A pasted reading link need not have a preceding film in this browser.
+    location.replace((window.Folio?'#cover=':'./#view=home')+'&dream='+time);
+  };
   addEventListener('pageshow',restore);
   addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('.folio-home')?.refreshRiver?.()});
   addEventListener('storage',e=>{
     if(!e.key||['sanguomap-river-v1','atlas-life'].includes(e.key))document.querySelector('.folio-home')?.refreshRiver?.();
   });
-  addEventListener('popstate',()=>{screen?.leave();restore()});
-  addEventListener('pagehide',()=>screen?.leave());
+  addEventListener('popstate',()=>{screen?.teardown();restore()});
+  addEventListener('pagehide',()=>screen?.teardown());
 })();

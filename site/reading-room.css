@@ -119,3 +119,5 @@ body:has(.readingRoom[open]){overflow:hidden}
 #drawer .leafResume:hover{color:#ffdf9f}
 #leafPlaces .chapterStudy{display:block;text-align:left;color:#fff2d8;padding:12px 10px;line-height:1.6;border-left:2px solid #d19954;background:#c898521c;width:100%;margin:10px 0}
 #leafPlaces .chapterStudy small{color:#ebc183;font-size:14px}
+.roomHead [data-act=close].returnFilm{font-size:15px;letter-spacing:.02em;padding-inline:12px;color:var(--seal)}
+@media(max-width:520px){.roomHead [data-act=close].returnFilm{padding-inline:5px;font-size:13px}}

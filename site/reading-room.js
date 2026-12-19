@@ -1,6 +1,6 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({resume,onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
@@ -13,7 +13,7 @@ window.ReadingRoom=function({resume,onPosition,drawer,chapters,load,cn,text,loca
     '<label class="roomSelect"><h2 id="drawerTitle"></h2><select id="chooseChapter" aria-label="跳至回目">'+options+'</select></label>'+
     '<div class="leafTools">'+btn('convert','简','切换简繁')+btn('smaller','<span>A</span>−','缩小字号')+btn('larger','A＋','放大字号')+
     btn('night','<svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>','夜读')+'</div>'+
-    btn('close','×','关闭')+'</div><div class="leafMeter"></div>'+
+    (film?'<button class="returnFilm" data-act="close" aria-label="回到山河一梦">↩ 回到梦中</button>':btn('close','×','关闭'))+'</div><div class="leafMeter"></div>'+
     '<div id="leafScroll" tabindex="0" role="region" aria-label="《三国演义》正文"><div id="leafOpening"></div><div id="chapter"></div>'+
     '<div id="leafEnd"></div></div><div id="leafNotice" role="status" hidden></div>'+
     '<div class="roomFoot"><button data-act="earlier" aria-label="上一回">‹<span>上一回</span></button>'+
@@ -169,6 +169,13 @@ window.ReadingRoom=function({resume,onPosition,drawer,chapters,load,cn,text,loca
       return;
     }
     if(!origin){if(current)Notebook.remember({ref:current.ref});engaged=true}
+    if(origin&&clip&&/^\d{1,3}\.\d{1,3}\.\d{1,5}\.\d{1,3}$/.test(clip)){
+      const [bookNo,line,at,length]=clip.split('.').map(Number);
+      const raw=ch.paragraphs[p-1]?.text;
+      if(bookNo===n&&p===line&&length>0&&length<=120&&raw&&at+length<=raw.length){
+        quote=raw.slice(at,at+length);offset=at;act('anchor').textContent='引文';
+      }
+    }
     names=Margins.index(ch,locations,cn);
     get('#drawerTitle').textContent='第 '+n+' 回';
     act('earlier').disabled=n===1;act('later').disabled=n===120;

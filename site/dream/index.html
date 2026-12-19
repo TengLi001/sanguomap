@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>山河一梦 · 三国图志</title>
-<link rel="stylesheet" href="dream.css?v=8e8435cb52ce">
+<link rel="stylesheet" href="dream.css?v=915ef8d7d186">
 </head>
 <body>
 <main>
@@ -29,6 +29,7 @@
       <output id="now">00:00</output>
       <input id="time" type="range" min="0" max="12" step=".01" value="0" aria-label="镜头进度（秒）">
       <span id="duration"></span>
+      <button id="shareShot" aria-label="分享这个镜头" title="分享这个镜头" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 10.5 15.5 6.5M9 13.5 15.5 17.5"/></svg></button>
       <button id="details" aria-label="关于山河一梦">ⓘ</button>
     </div>
   </footer>
@@ -46,6 +47,12 @@
     <div id="excerpt" tabindex="0" aria-live="polite"></div>
     <div class="reading-actions"><button id="returnScene">回到这一幕</button><a id="chapterLink">读全回 ↗</a></div>
   </dialog>
+  <dialog id="shot" aria-labelledby="shotTitle">
+    <form method="dialog"><button aria-label="关闭" autofocus>×</button></form>
+    <small>山河一梦　／　分享这个镜头</small><h2 id="shotTitle"></h2>
+    <input id="shotLink" aria-label="镜头链接" readonly>
+    <button id="copyShot">复制链接</button><p role="status" id="shotNote"></p>
+  </dialog>
 </main>
-<script src="../voyage.js?v=b82dfd4e2618"></script><script src="scene.js?v=ddb606322a6f"></script><script src="terrain.js?v=e67677efed1e"></script><script src="world-data.js?v=2013de320c0a"></script><script src="world.js?v=c0225b7f7d97"></script><script src="acts.js?v=84242fbad8fe"></script><script src="sound.js?v=951e6e6c047d"></script><script src="dream.js?v=b2b2a88617c7"></script>
+<script src="../voyage.js?v=b82dfd4e2618"></script><script src="scene.js?v=ddb606322a6f"></script><script src="terrain.js?v=e67677efed1e"></script><script src="world-data.js?v=2013de320c0a"></script><script src="world.js?v=c0225b7f7d97"></script><script src="acts.js?v=84242fbad8fe"></script><script src="sound.js?v=951e6e6c047d"></script><script src="dream.js?v=977b3abbe4cf"></script>
 </body></html>

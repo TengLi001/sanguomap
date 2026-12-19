@@ -115,6 +115,7 @@ function parse(){
   if(mode==='river')station=clamp(a.get('river'),0,river.length-1);
   if(itinerary())year=itinerary()[station][0];
   view=0;stop();render(true);document.title=screenTitle()+' · 三国图志';
+  if((mode==='cover'||mode==='river')&&a.has('dream'))Frontispiece.restoreDream();
   // Restore the caller after navigating to a full chapter or reloading a star.
   if(history.state?.returnStar&&mode==='world'){
     const back=document.createElement('button');
@@ -136,7 +137,7 @@ function parse(){
     cast.stars.fromAtlas(intro.querySelector('[data-starscene],[data-act=events]'),a.get('stars'),mode==='life'?'行迹':'地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
-  if(!room&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
+  if(!drawer.open&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
   if(mode==='stories'&&a.get('stories')==='city')openFilm('city');
 }
 function restoreStep(token,last,previous){
@@ -414,6 +415,7 @@ function displayPanel(title,body){
   }
 }
 function dismissDrawer(){
+  if(room&&!stack.length&&Frontispiece.fromDream()&&new URLSearchParams(location.hash.slice(1)).has('read'))return Frontispiece.returnDream();
   if(trail.leave(true))return;
   if(location.hash==='#desk=')return Frontispiece.backHome();
   const args=new URLSearchParams(location.hash.slice(1));
@@ -734,7 +736,9 @@ function book(ref,highlight,readOn=false,offset){
   const path=origin?AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1))):[];
   const resume=ref=>'atlas.html#'+origin+(path.at(-1)?.startsWith('read-')?
     'open='+[...path.slice(0,-1),'read-'+ref.replace('.','-')].join('.'):'read='+ref);
-  room=ReadingRoom({resume,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
+  const args=new URLSearchParams(location.hash.slice(1));
+  const film=!stack.length&&args.has('read')&&Frontispiece.fromDream();
+  room=ReadingRoom({resume,film,clip:film?args.get('clip'):null,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
     yearOf:n=>events.find(e=>links[e.id]?.chapters.includes(n)).year,
     visit:(y,id,leaf)=>go('world='+y+'&at='+id+'&leaf='+leaf)});
 }
