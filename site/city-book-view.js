@@ -9,11 +9,11 @@
       return day.actors.length?subject(day.actors[0]):day.events.length?'演义 · '+day.events[0].title:
         day.annual?'史事 · '+day.annual.title:day.chapters.length?'大势 · '+day.chapters[0].heading:'城池考订';
     }
-    function calendar(track,id,year){
-      const record=model.read(id),{keys,region,dates}=record;
-      const at=record.between(year),name=short(region.p);
+    function calendar(track,id,year,water){
+      const record=water||model.read(id),{keys,region,dates}=record;
+      const at=record.between(year),name=water?water.name+'沿线':short(region.p);
       const range=track.querySelector('#time');
-      range.setAttribute('aria-label',name+' · 逐年查看，前后翻看此地有记录的年份');
+      range.setAttribute('aria-label',name+' · 逐年查看，前后翻看有记录的年份');
       range.setAttribute('aria-valuetext',year+' 年 · '+name+(at.today?' · '+label(at.today):''));
       const arrow=(key,to,dir)=>{
         const b=track.querySelector('[data-act='+key+']');
@@ -29,8 +29,9 @@
       play.title=keys.length>1?'依次看'+name+'有记录的 '+keys.length+' 个年份':'看有记录的年份';
       const rail=track.querySelector('.rail');
       const ticks=rail.querySelector('.ticks:not(.names)');
-      if(ticks.dataset.city!==id){
-        ticks.dataset.city=id;
+      const caption=water?'water-'+water.id:id;
+      if(ticks.dataset.city!==caption){
+        ticks.dataset.city=caption;
         ticks.innerHTML=keys.map(y=>'<i class="localTick" style="left:'+x(y)+'"></i>').join('');
       }
       const printed=rail.querySelector('.names'),active=printed.contains(document.activeElement);
@@ -39,14 +40,14 @@
         ' aria-label="'+y+' 年'+(dates.has(y)?' · '+text(label(dates.get(y))):'')+'">'+y+'</button>').join('');
       if(active)printed.querySelector('[aria-current]')?.focus({preventScroll:true});
     }
-    function page(id,year){
+    function page(id,year,water){
       const record=model.read(id),{today,closest}=record.between(year);
       const {lead,p}=record.region;
       const actors=today?.actors||[],now=today?.events||[];
       const names=actors.map(a=>a.name).join('、');
       const people=actors.map(a=>'<button data-actor="'+a.name+'"><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
       const leadLine=actors[0]?.note||today?.annual?.summary||lead;
-      const novel=now.length?'<button data-event="'+now[0].id+'"><em>演义</em>'+text(now[0].title)+' <span>↗</span></button>':'';
+      const novel=water?.scene?'<button class="readingWater" data-person-scene="'+water.scene.id+'" data-role="'+water.who+'"><em>演义</em>'+water.name+' · '+text(water.scene.title)+'　↗</button>':now.length?'<button data-event="'+now[0].id+'"><em>演义</em>'+text(now[0].title)+' <span>↗</span></button>':'';
       const other=!today&&closest?'<button class="pastHere" data-year-here="'+closest+'">'+(closest<year?'此前':'后来')+' · '+closest+' 年　'+text(label(record.dates.get(closest)))+'　→</button>':'';
       const entry=people?'<div class="localPeople"><em>史事</em>'+people+'</div>':'';
       return {names,today,summary:entry+'<p>'+text(leadLine)+'</p>'+novel+other,

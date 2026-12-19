@@ -160,6 +160,9 @@ function create(geo,territory,places,select){
   function updateLegend(){
     const legend=document.getElementById('legend');
     if(model.people){legend.innerHTML='<b>纪事地点 · 数字为件数 · 未必本人在场</b>';return}
+    if(model.layer==='near'&&model.local?.water){
+      legend.innerHTML='<b>'+model.local.water.water.name+'　·　现代河道与流向示意</b>';return;
+    }
     if(model.layer==='near'){legend.innerHTML='<b>点地名移步　·　直线距离估算</b>';return}
     if(model.candidates){legend.innerHTML='<b>上北下南　·　现代地形示意</b>';return}
     if(model.river){
@@ -250,6 +253,18 @@ function create(geo,territory,places,select){
     const cityList=[p,...nearby.map(n=>n.p)];
     const x=cityList.map(a=>(a.lng-111)*.85),y=cityList.map(a=>33-a.lat);
     const bounds={l:mobile?10:Math.min(570,w*.38),r:w-(mobile?10:40),t:Math.max(mobile?54:86,document.getElementById("layers").offsetTop+document.getElementById("layers").offsetHeight+4),b:h-(mobile?29:57)};
+    if(model.local.water){
+      const view=model.local.water;
+      const buttons=Array.from(document.querySelectorAll('#vicinity button'));
+      if(buttons.length!==view.zones.length)return;
+      ({s,ox,oy}=WaterMap.frame(view.water.points,bounds,mobile));
+      land();flat(c);c.drawImage(layer,0,0,w,h);regions(model.snap);
+      const result=WaterMap.paint(c,{view,bounds,mobile,project:toScreen,places:byId,fit:Localities.fit,buttons,w,h});
+      hits=result.hits;
+      tip.hidden=true;signal.hidden=false;
+      signal.style.left=result.here[0]+'px';signal.style.top=result.here[1]+'px';
+      return;
+    }
     const padX=mobile?50:85,padTop=mobile?77:140,padBottom=mobile?13:25;
     const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
     s=Math.min((bounds.r-bounds.l-2*padX)/dx,(bounds.b-bounds.t-padTop-padBottom)/dy,280);

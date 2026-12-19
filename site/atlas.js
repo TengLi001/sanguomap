@@ -71,6 +71,11 @@ const byAuthor=()=>originalIndex??=BookStars.create(NovelSegments,{
   events,links,places,references,annual:annualPeople,stars:cast.stars.library,thread
 });
 const cities=CityBook.create({local,annual:annualPeople,course,history:historyByYear,evidence:Duet.evidence,book:byAuthor});
+let riverAtlas,along=null,banks=[];
+const waters=()=>riverAtlas??=WaterAtlas.create({geo,places,cities,stars:cast.stars.library,thread,channel:Voyage.channel,
+  channels:ReadingRegion.channels,course:Voyage.course});
+const waterPage=()=>along&&focus&&layer==='near'?waters().view(along,focus,year,banks):null;
+const hereCalendar=()=>along?waters().route(along):cities.read(focus);
 const cityReader=CityBookView.create({model:cities,cn,text,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
 const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,cn,text,panel,references,places,row:(...args)=>row(...args)});
 let traces,personal=null,followScene=false;
@@ -80,6 +85,7 @@ const era=y=>eras.filter(a=>a[0]<=y).at(-1);
 const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importance);
 let mode,year,station,story,step,compare,focus,timer,view=0,stack=[],returnLeaf=null;
 const trail=AtlasTrail.create(drawer,()=>({world:mode==='world',depth:drawer.open?stack.length+1:0}));
+const waterView=WaterView.create({waters,places,panel,trail,cn,text,row:(...args)=>row(...args)});
 let remembered=0;
 try{remembered=clamp(localStorage.getItem('atlas-life'),0,life.length-1)}catch{}
 if(off){$('brand').href='#cover=';$('brand').title='回到卷首'}
@@ -136,6 +142,8 @@ function parse(){
   setLayer(['relief','events'].includes(a.get('layer'))&&mode==='world'&&!compare?a.get('layer'):'realm');
   focus=mode==='world'&&!compare&&Object.hasOwn(places,a.get('at'))?a.get('at'):null;
   if(focus&&!['relief','realm','events'].includes(a.get('layer')))setLayer('near');
+  along=a.has('along')&&(returnPlace||layer==='near'&&focus)&&waters().route(a.get('along'))?.ids.includes(focus||returnPlace)?a.get('along'):null;
+  banks=along?waters().choices(along,focus||returnPlace,a.get('banks')):[];
   turn=mode==='world'&&!focus&&!compare&&fromChibi===null&&fromRun===null?course.find(a.get('turn'))||null:null;
   if(turn){year=turn.year;setLayer('realm')}
   const free=mode==='world'&&!focus&&!compare&&!turn;
@@ -209,6 +217,9 @@ function restoreStep(token,last,previous){
   else if(token==='novel')actions.contents();
   else if(type==='refs'||type==='passages')return originals.open(token,year);
   else if(token==='basis'&&turn)sourcePanel();
+  else if(token==='waterIndex')return waterView.open(waterPage());
+  else if(token==='gazetteer'&&focus)actions.gazetteer();
+  else if(token==='neighbors'&&focus)actions.neighbors();
   else if(token==='year')nearby();
   else if(token==='years'&&compare)chronicle();
   else if(token==='timeline')timeline();
@@ -233,6 +244,7 @@ function routeHash(){
   if(hero)return byAuthor().address(hero);
   let hash=mode==='world'?'world='+year+(compare?'&vs='+compare:'')+(focus||returnPlace?'&at='+(focus||returnPlace):''):
     itinerary()?mode+'='+station:'stories='+(story?story.id+'&step='+step+(view?'&view=1':''):'');
+  if(along&&(focus||returnPlace))hash+='&along='+along+(banks.length?'&banks='+banks.join('.'):'');
   if(turn)hash+='&turn='+turn.key;
   if(moment&&mode==='world'&&!compare&&!focus&&!turn)hash+=moment.page?'&episode='+moment.key:'&scene='+moment.scene.id+'&role='+moment.who;
   if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name);
@@ -276,7 +288,7 @@ function transition(next,options={}){
   fromRun=options.fromRun??(mode==='world'&&next==='world'?fromRun:null);
   port=next==='world'?(mode==='river'?String(station)+(byBook?'b':''):mode==='world'?port:null):null;
   byBook=false;
-  mode=next;turn=null;actor=null;moment=null;hero=null;followScene=false;setLayer('realm');
+  along=null;mode=next;turn=null;actor=null;moment=null;hero=null;followScene=false;setLayer('realm');
   if(next==='river'){station=options.i??0;year=river[station][0]}
   if(next==='life'){station=options.i??remembered;year=life[station][0]}
   if(next==='world'){year=options.y??year;focus=options.id||null;if(focus)setLayer(options.layer||'near')}
@@ -446,7 +458,7 @@ function render(full=false){
       (station===5?'<button class="related" data-v="open">入画　·　三顾草庐 ↗</button>':'')+
       ([6,13].includes(station)?'<button class="related" data-film="'+(station===6?'letter':'city')+'">另一个人的视角　·　'+(station===6?'宋忠':'荆州使者')+' ↗</button>':'');
   }else if(focus){
-    cityReader.calendar(track,focus,year);
+    cityReader.calendar(track,focus,year,along&&waters().route(along));
     data.active=focus;data.local=vicinity(focus);
   }else{
     const {sites}=moment||annualPeople.get(year);
@@ -454,6 +466,11 @@ function render(full=false){
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name};
     if(personal&&moment)Object.assign(data.subjects,ReadingRegion.subjects(personal,sites[0],places));
     intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar,personal,available):actor?annualReader.actorPage(actor,text(history.state?.actorFrom||''),personal):annualReader.overview(year,current.length);
+    if(moment&&history.state?.sceneFrom){
+      const back=intro.querySelector('.actorBack');
+      back.removeAttribute('data-story-star');back.dataset.storyReturn='';
+      back.textContent='← '+history.state.sceneFrom;
+    }
     if(data.subjects.note){
       const note=document.createElement('p');note.className='geoRelation';note.textContent=data.subjects.note;
       intro.querySelector('.actorNext').before(note);
@@ -501,7 +518,11 @@ function change(t){
   }
   if(itinerary()){station=clamp(t,0,itinerary().length-1);year=itinerary()[station][0]}
   else{
-    year=clamp(t,184,280);
+    const y=clamp(t,184,280);
+    if(along&&y!==year&&focus){
+      focus=waters().changeYear(along,focus,y);banks=[];
+    }
+    year=y;
     if(actor)actor=annualPeople.find(year,actor.name);
     if(moment?.year!==year)moment=null;
   }
@@ -528,7 +549,7 @@ function advance(d){
   if(mode==='river')return change(sailing.list()[clamp(railIndex()+d,0,5)]);
   if(itinerary())return change(station+d);
   if(focus){
-    const {prev,next}=cities.read(focus).between(year);
+    const {prev,next}=hereCalendar().between(year);
     const to=d===1?next:prev;
     if(to)change(to);
     return;
@@ -661,6 +682,7 @@ function nameReading(topic){
   trail.enter('names-'+topic.id);
   window.AtlasActivity?.record({key:'journey:names',kind:'journey',title:'地名小考',detail:topic.title,
     href:'atlas.html#world='+topic.year+'&open=names-'+topic.id});
+  const river=topic.id==='han'?row('data-along="han" data-visit="hanshui" data-along-year="219"','两地同图','沿汉水看汉中与樊城'):'';
   const chapters=topic.entries.map((e,i)=>{
     const [chapter,paragraph]=e.ref.split('.');
     const record=e.record?'<div class="sourceLeaf"><small>史传　·　'+topic.year+' 年</small><blockquote>'+e.record+'</blockquote>'+
@@ -673,7 +695,7 @@ function nameReading(topic){
       (e.place?row('data-world="'+topic.year+'" data-place="'+e.place+'" data-realm="1"','看山河',topic.year+' 年 · '+places[e.place].name):'')+
       (e.study?pairedReading(Collation.leaves.find(l=>l.id===e.study)):'')+'</section>';
   }).join('');
-  panel('地名小考','<div class="collation"><h3>'+topic.title+'</h3><p>'+topic.lead+'</p></div>'+chapters);
+  panel('地名小考','<div class="collation"><h3>'+topic.title+'</h3><p>'+topic.lead+'</p></div>'+river+chapters);
 }
 function pairedReading(leaf){
   return leaf?row('data-collate="'+leaf.id+'"','史传对读',leaf.title):'';
@@ -729,14 +751,29 @@ function evidencePanel(id,y){
     row('data-world="'+y+'" data-place="'+id+'" data-realm="1"','看势力',y+' 年 · '+places[id].name)+
     row('data-world="'+y+'"','天下大势',entry.title));
 }
+function followWater(key,id,at=year){
+  if(!waters().route(key)?.ids.includes(id))return;
+  if(at===year&&focus===id&&along===key&&layer==='near'){if(drawer.open)dismissDrawer();return}
+  const next=new URLSearchParams(mode==='world'&&focus?routeHash():'world='+year);
+  if(at!==year)next.set('world',String(at));
+  const pinned=at===year&&along===key&&focus?waters().choices(key,id,[focus,...banks].join('.')):[];
+  if(pinned.length)next.set('banks',pinned.join('.'));
+  else next.delete('banks');
+  next.set('at',id);next.set('along',key);next.delete('layer');
+  go(next.toString());
+}
 function vicinity(id){
   Notebook.remember({place:id,year});
   const {region}=cities.read(id),{p,pair,nearby,close:adjacent,type}=region;
-  const page=cityReader.page(id,year);
+  const water=waterPage();
+  const page=cityReader.page(id,year,water?.here.current);
   const chapter=Traces.flatMap(v=>v.stops).find(s=>s[5]===id||s[5]===pair?.id);
   const near=layer==='near';
   $('vicinity').hidden=!near;
-  if(near){
+  if(near)waterView.controls(id,water,$('modernKey'),$('vicinity'));
+  document.querySelector('[data-layer=near]').setAttribute('aria-pressed',near&&!water);
+  if(water)$('chart').setAttribute('aria-label',water.water.name+'沿线各地，亮线按现代河道示意');
+  if(near&&!water){
     const pins=[{p},...nearby];
     $('vicinity').innerHTML=pins.map(({p:loc,direction,km},i)=>{
       const art=Mountains.mini[loc.id]??({capital:0,city:1,pass:4,battle:7}[loc.type]??6);
@@ -754,15 +791,17 @@ function vicinity(id){
   intro.innerHTML='<div class="returnStrip"><button data-act="whole">← 天下全图</button>'+
     (returnShip&&!returnLeaf&&fromRun===null?returnShip:'')+(id==='longzhong'&&!returnLeaf&&fromRun===null?'<button data-v="open">入画 · 三顾草庐 ↗</button>':'')+
     (returnLeaf?'<button data-continue="'+returnLeaf+'">续读第 '+returnLeaf.split('.')[0]+' 回 →</button>':fromRun!==null?'<button data-run="'+fromRun+'">回到寻踪 · '+Traces[fromRun].title+'</button>':'')+'</div>'+
+    (water?waterView.band(water):'')+
     '<div class="townTitle"><h1>'+p.name.split('（')[0]+'</h1><span>'+type+'</span>'+related+study.pin(id,year)+'</div>'+
-    '<div class="modern">今地参考　'+p.modern.replace(/^今/,'')+'</div>'+
+    (near&&!waters().at(id).length?'<div class="modern">今地参考　'+p.modern.replace(/^今/,'')+'</div>':
+      '<button class="modern" data-act="gazetteer">今地参考　'+p.modern.replace(/^今/,'')+' ↗</button>')+
     '<div class="placeClock" aria-live="polite"><div class="townDate"><strong>'+year+' 年</strong>'+rulingLink(id,year)+'</div>'+
     page.summary+
     (id==='jingzhou'&&year===219&&!history.state?.returnStar?'<button class="related" data-starscene="homemail" data-direct data-letterpair>荆州家书 · 随使者回营 ↗</button>':'')+
     (page.today?.chapters.length?courseView.placeContext(id,pair,year,null,true):'')+'</div>'+
     '<div class="townActs"><button class="primary" data-city="'+id+'">'+page.action+'　→</button>'+story+
       (id==='longzhong'&&(returnLeaf||fromRun!==null)?'<button data-v="open">三顾草庐 ↗</button>':jump)+study.related(id)+'</div>';
-  return region;
+  return water?{...region,water}:region;
 }
 function shortDistance(item){
   return item.direction+' · '+(item.km<1?'不足 1':Math.round(item.km))+' km';
@@ -790,7 +829,8 @@ function place(id){
     '<button data-world="'+year+'" data-place="'+id+'" data-realm="1">定位'+p.name+' · 势力 →</button>';
   panel(p.name+' · '+year+' 年','<div class="localHero townCover">'+(art==null?'':'<img alt="" class="place-art" src="'+Mountains.source(art)+'">')+
     '<h3>'+p.modern+'</h3><p>'+p.note+'</p>'+
-    '<button class="readTown" data-visit="'+id+'">'+(exact?'返回四邻图':'看'+p.name+'与四邻')+'　→</button></div>'+
+    '<div class="townDoors"><button class="readTown" data-visit="'+id+'">'+(exact?(along?'返回沿河图':'返回四邻图'):'看'+p.name+'与四邻')+'　→</button>'+
+    waterView.links(id,along)+'</div></div>'+
     '<div id="cityEvents"></div>'+
     nameLink(PlaceReadings.at(id))+
     (extras?'<details class="yearRoute"><summary>此地的故事与行迹</summary>'+extras+'</details>':'')+
@@ -908,7 +948,7 @@ function results(q){
   const town=spot?quick(spot.id)+row('data-city="'+spot.id+'"','历年纪事',places[spot.id].name+' · '+places[spot.id].modern):'';
   const featured=PlaceReadings.search(term,spot?.id).map(nameLink).join('')+puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'');
-  const direct=portrait+town+references.entry(references.parse(q),row);
+  const direct=waterView.search(term,year)+portrait+town+references.entry(references.parse(q),row);
   const rest=loc.filter(p=>p.id!==spot?.id);
   out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+
     (hits[0]?.score===0?scenes+featured:featured+scenes)+(!/^\d{3}$/.test(term)?annals:'')+
@@ -1160,14 +1200,20 @@ const actions={
   swap(){stop();[compare,year]=[year,compare];save(true);render()},
   recenter(){chart.locate(lens);$('map').scrollIntoView({block:'nearest'})},
   whole(){transition('world',{y:year});$('chart').focus({preventScroll:true})},
+  openWater(){
+    const w=waters().at(focus)[0];
+    if(w)followWater(w.id,focus);
+  },
+  waterIndex(){waterView.open(waterPage())},
   gazetteer(){
+    trail.enter('gazetteer');
     const {p,nearby,close:adjacent}=local.read(focus);
     const entry=loc=>row('data-visit="'+loc.id+'"',loc.name,loc.modern);
     panel('古今地名','<h3>'+p.name+'与图中三地</h3>'+entry(p)+nearby.map(n=>entry(n.p)).join('')+
       (adjacent.length?'<h3>近处另有</h3>'+adjacent.map(n=>entry(n.p)).join(''):'')+
       '<p class="localNote">点一行，移步到该地。今地仅供参照，古地名有时指一片区域。图中距离按本站坐标直线估算，连线不代表古道。</p>');
   },
-  neighbors(){panel(places[focus].name+'周围',nearRows(focus))},
+  neighbors(){trail.enter('neighbors');panel(places[focus].name+'周围',nearRows(focus))},
   about,desk,search:()=>search(),close:dismissDrawer,events:nearby,
   contents(){
     trail.enter('novel');
@@ -1211,7 +1257,7 @@ const actions={
   prev(){stop();advance(-1)},next(){stop();advance(1)},
   play(){
     if(timer)return stop();
-    const town=focus?cities.read(focus).keys:null;
+    const town=focus?hereCalendar().keys:null;
     if(town&&(!town.length||town.length===1&&year===town[0]))return;
     if(town?.length===1)return change(town[0]);
     const last=()=>town?year>=town.at(-1):hero?hero.index===hero.items.length-1:personal?personal.index===personal.items.length-1:turn?turn.page===course.steps.length-1:itinerary()?railIndex()===itinerary().length-1:year===280;
@@ -1328,7 +1374,7 @@ document.addEventListener('click',e=>{
   if(moment?.page&&d.episodeEye&&moment.page.other===d.episodeEye){
     return go(pages().route(d.episodeEye),!drawer.open);
   }
-  if(moment&&'storyReturn'in d&&history.state?.returnStar)return history.back();
+  if(moment&&'storyReturn'in d&&(history.state?.returnStar||history.state?.sceneFrom))return history.back();
   if(moment?.scene&&d.storyStar){
     if(history.state?.returnStar&&d.storyStar===moment.who)return history.back();
     const same=moment.page&&annualPeople.find(moment.year,moment.name);
@@ -1353,7 +1399,8 @@ document.addEventListener('click',e=>{
   }
   if(d.personScene){
     const target=thread().moment(d.personScene,d.role);
-    if(target)return go('world='+target.year+'&scene='+target.scene.id+'&role='+target.who);
+    if(target)return go('world='+target.year+'&scene='+target.scene.id+'&role='+target.who,false,
+      along&&focus?{sceneFrom:year+' 年 · '+waters().route(along).name+'沿线'}:null);
     return cast.stars.fromAtlas(b,d.personScene,'人物',{route:new URLSearchParams({stars:d.personScene,follow:d.role})});
   }
   if(d.actor||d.yearLead){
@@ -1361,7 +1408,7 @@ document.addEventListener('click',e=>{
     if(!subject)return;
     stop();
     if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||subject.year!==year){
-      const from=drawer.open?$('drawerTitle')?.textContent:turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
+      const from=drawer.open?$('drawerTitle')?.textContent:along?year+' 年 · '+waters().route(along).name+'沿线':turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
       return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{actorFrom:from});
     }
     const enter=!actor;actor=subject;save(enter);render();
@@ -1495,6 +1542,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(d.evidence)return evidencePanel(d.evidence,+d.date);
+  if(d.along&&d.visit)return followWater(d.along,d.visit,+d.alongYear||year);
   if(d.visit){
     if(focus===d.visit&&layer==='near'){dismissDrawer();window.scrollTo(0,0);return}
     return transition('world',{y:year,id:d.visit});
@@ -1505,7 +1553,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(d.layer){
-    stop();setLayer(d.layer);
+    stop();along=null;setLayer(d.layer);
     if(focus)render(true);else chart.switchLayer(layer);
     save();return;
   }
@@ -1636,7 +1684,7 @@ addEventListener('popstate',()=>{
   close(true);parse();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-addEventListener('resize',()=>{if(personal)PersonTrack.draw(track,personal);if(hero)heroView.progress(hero);if(focus)cityReader.calendar(track,focus,year)});
+addEventListener('resize',()=>{if(personal)PersonTrack.draw(track,personal);if(hero)heroView.progress(hero);if(focus)cityReader.calendar(track,focus,year,along&&waters().route(along))});
 const previousRoom=history.state?.roomReturn;
 function clearRoomReturn(){
   if(!history.state?.roomReturn)return;
