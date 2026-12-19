@@ -1,0 +1,96 @@
+// Drawer indexes all start in the current context. The search field always
+// covers the collection, without requiring the reader to pick a category.
+(function(root){
+  'use strict';
+  const unique=arr=>[...new Set(arr)];
+  function create({cn,index,panel,row,places,events,annual,stars,links,life,river,off}){
+    const short=e=>places[e.locationId].name.split('（')[0];
+    const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
+    const host=id=>document.getElementById(id);
+    const summary=(title,body)=>'<details class="yearRoute"><summary>'+title+'</summary>'+body+'</details>';
+    const two=(data,name,note)=>'<button '+data+' class="indexEntry"><strong>'+name+'</strong><span>'+note+'</span><i aria-hidden="true">›</i></button>';
+    function people(year,place,story){
+      const now=annual.get(year).actors;
+      const here=now.filter(a=>a.id===place);
+      const readings=events.filter(e=>e.year===year);
+      const near=readings.filter(e=>e.locationId===place);
+      const localNames=unique([...here.map(a=>a.name),...near.flatMap(e=>e.figures)]);
+      const named=unique(readings.flatMap(e=>e.figures));
+      const start=story?.peers.map(p=>p.name)||now.map(a=>a.name);
+      const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys()]);
+      const groups=[
+        {label:story?'此幕':year+' 年',items:story?start:unique([...here.map(a=>a.name),...start])},
+        {label:place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named},
+        {label:'全部',items:all}
+      ];
+      const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,now.find(a=>a.name===name)?.where].join(' ');
+      const item=name=>{
+        const a=now.find(a=>a.name===name);
+        if(story?.peers.some(p=>p.name===name)){
+          const peer=story.peers.find(p=>p.name===name);
+          return two('data-person-scene="'+story.scene.id+'" data-role="'+peer.id+'"',name,'演义 · '+story.title);
+        }
+        if(a)return two('data-actor="'+name+'"',name,[a.where||'交趾',a.action].join(' · '));
+        const exact=near.find(e=>e.figures.includes(name));
+        if(index.names.has(name)){
+          const e=exact||index.select(name,'',null,year).e;
+          return two('data-who="'+name+'" data-item="'+e.id+'"',name,e.year+' · '+short(e)+' · '+e.title);
+        }
+        const past=annual.people.get(name);
+        if(past){
+          const a=past.reduce((x,y)=>Math.abs(year-x.year)<=Math.abs(year-y.year)?x:y);
+          return two('data-actor="'+name+'" data-at-year="'+a.year+'"',name,a.year+' · '+(a.where||'交趾')+' · '+a.action);
+        }
+        const id=model.byName.get(name),s=model.nearest(id,null,year);
+        return two('data-person-scene="'+s.id+'" data-role="'+id+'"',name,(s.recalled?'旧事':s.year)+' · '+s.title);
+      };
+      const scenes=(model.years.get(year)||[]).filter(s=>!s.recalled);
+      const pair=scenes[0];
+      const more=summary('人物选读与小测',
+        row('data-start-quiz="1"','五问','谁在场？')+
+        row('data-who="关羽" data-item="e258"','关羽','一封没有亲送的信')+
+        row('data-who="刘禅" data-item="e301"','刘禅','托孤时他在哪里')+
+        row('data-who="张飞" data-item="e075"','张飞','雨停以后才赶到'));
+      panel((place?places[place].name+' · ':'')+year+' 年的人物',
+        '<div id="nameIndex"></div>'+
+        (pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
+        '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>');
+      AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn});
+    }
+    function entries(hostNode,list,{year,actor,eventRow,allLabel='全部',atPlace=false}){
+      if(!list.length)return;
+      const same=actor?list.filter(e=>e.figures.includes(actor.name)):[];
+      const timed=list.filter(e=>e.year===year);
+      const highlights=list.filter(e=>e.importance>=3);
+      const primary=same.length?same:atPlace&&timed.length?timed:highlights;
+      const label=same.length?actor.name:atPlace&&timed.length?year+' 年':'要事';
+      const groups=list.length>5&&primary.length<list.length?[{label,items:primary},{label:allLabel,items:list}]:[];
+      const key=e=>[e.title,short(e),e.year,...e.figures.map(findName),...links[e.id].chapters].join(' ');
+      AtlasChoices.mount(hostNode,{items:list,groups,key,row:eventRow,search:list.length>5,
+        size:5,placeholder:atPlace?'找年份、人物或事件':'找人物、地点或事件',format:cn});
+    }
+    function outings(year,place){
+      const same=life.findIndex(([y,id])=>y===year&&(!place||id===place));
+      const port=river.findIndex(([y,id])=>id===place||!place&&y===year);
+      const route=life.findIndex(([y])=>y===year);
+      const step=same>=0?same:route;
+      const primary=year===208?row('data-film="letter"','新野','刘备何时知道荆州已降？'):
+        year===219?row('data-film="city"','荆州','一封家书怎样改变军心？'):
+        year===207?row('data-v="open"','隆中','三顾草庐，等先生醒来'):
+        year===223?row('data-home="open"','白帝','江上人家 · 在渡口摆一天摊'):'';
+      const optional=primary?'<h3>'+year+' 年 · 从这里读</h3>'+primary:'';
+      const nearby=port>=0?river[port]:null;
+      const voyage=row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));
+      const path=step>=0?row('data-life="'+step+'"','行迹','刘备一生 · '+life[step][2]):row('data-mode="life"','行迹','刘备一生 · 十七站');
+      const games=!off?'<a class="indexEntry" href="games/"><strong>番外</strong><span>众生小传 · 普通人的选择</span><i>↗</i></a>':'';
+      panel('故事与游历',optional+'<h3>沿图走一程</h3>'+voyage+path+row('data-mode="stories"','书信','关羽三篇')+
+        row('data-mode="quest"','找城','山河寻踪 · 读线索辨地名')+
+        summary('更多故事与推演',row('data-v="open"','隆中','三顾草庐')+
+          row('data-home="open"','江上','江上人家 · 虚构番外')+
+          (!off?'<a class="indexEntry" href="journey.html"><strong>赤壁</strong><span>赤壁九幕 · 试做决断</span><i>↗</i></a>':'')+games)+
+        row('data-act="contents"','全书','读《三国演义》'));
+    }
+    return {people,entries,outings};
+  }
+  root.AtlasDirectory={create};
+})(globalThis);

@@ -28,7 +28,12 @@ window.StarCircle=function({model,modal,save,closePanel,text,read,locate,choose,
       const rank=b=>[b.a,b.b].includes(center)?1:0;
       const rows=[...model.bonds.values()].sort((a,b)=>rank(b)-rank(a));
       const pair=peers[selected],bridge=pair?.items.length>1?'<button class="starRow" data-rpath="meet" data-rid="'+[center,pair.peer].sort().join('-')+'" data-rindex="'+position+'">初见与别离<span>'+name(center)+' · '+name(pair.peer)+' ↗</span></button>':'';
-      return popup('人物小传 · 相逢与别后',bridge+rows.map(b=>'<button class="starRow trailOption" data-bond="'+b.id+'"><div>'+text(b.title)+'<small>'+name(b.a)+' 与 '+name(b.b)+'　·　'+text(b.kind)+'</small></div><span>'+b.chain.length+' 幕 ↗</span></button>').join(''));
+      popup('人物小传 · 相逢与别后',bridge+'<div class="bondList"></div>');
+      const current=rows.filter(rank);
+      return AtlasChoices.mount(modal.querySelector('.bondList'),{items:rows,placeholder:'查姓名、篇名或关系',size:4,
+        groups:[{label:center?name(center):'本传',items:current},{label:'全部',items:rows}],
+        key:b=>[name(b.a),name(b.b),b.kind,b.title].join(' '),
+        row:b=>'<button class="starRow trailOption" data-bond="'+b.id+'"><div>'+text(b.title)+'<small>'+name(b.a)+' 与 '+name(b.b)+'　·　'+text(b.kind)+'</small></div><span>'+b.chain.length+' 幕 ↗</span></button>'});
     }
     const {a,b,chain,beats,title,note,kind}=story;
     const encounters=model.circle(a).find(x=>x.peer===b)?.items||[];

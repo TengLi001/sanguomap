@@ -19,9 +19,10 @@
     const depth=(p,list=tokens(p))=>list.length+Number(p.has('find'));
     const details=()=>Array.from(drawer.querySelectorAll('#body details'));
     const controls=()=>Array.from(drawer.querySelectorAll('#body input,#body button,#body a,#body select'));
+    const lists=()=>Array.from(drawer.querySelectorAll('#body .choiceList'));
     function position(){
       const expanded=details().flatMap((d,i)=>d.open?[i]:[]);
-      return {top:drawer.scrollTop,index:controls().indexOf(document.activeElement),expanded};
+      return {top:drawer.scrollTop,index:controls().indexOf(document.activeElement),expanded,lists:lists().map(list=>list.choiceState?.save())};
     }
     function savePosition(){
       const p=read();
@@ -54,6 +55,7 @@
         }
         const at=history.state?.atlasPoint;
         if(at&&drawer.open){
+          if(Array.isArray(at.lists))lists().forEach((list,i)=>list.choiceState?.restore(at.lists[i]));
           if(Array.isArray(at.expanded))details().forEach((d,i)=>{d.open=at.expanded.includes(i)});
           controls()[at.index]?.focus({preventScroll:true});
           drawer.scrollTop=at.top;

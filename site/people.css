@@ -23,17 +23,13 @@ body[data-mode=people] #legend{bottom:14px;left:15px;right:15px;max-width:none;j
 .castName small{font:16px Georgia,var(--song);letter-spacing:.15em;color:#f8daa0}
 .castName h1{font:normal clamp(57px,5.6vw,98px)/1.1 var(--song);letter-spacing:.1em;margin:9px 0 13px}
 .castStory{padding:9px clamp(18px,2vw,46px) 20px var(--pad)}
-.castTag,.castLinks,.castOthers{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;font-size:15px}
+.castTag,.castLinks{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;font-size:15px}
 .castTag{justify-content:space-between;color:var(--gold)}
 .castTag b{font:15px var(--song);letter-spacing:.16em;outline:1px solid #efcd8a;outline-offset:-3px;padding:6px 11px;color:#fff2cf;background:#983723}
 .castStory h2{font-weight:normal;font-size:clamp(24px,2vw,38px);line-height:1.38;margin:7px 0 11px;letter-spacing:.055em}
 .castStory p{font-size:clamp(16px,1.2vw,21px);line-height:1.86;color:#e2e3d7}
 .castQuote{display:block;font-size:clamp(17px,1.27vw,24px);line-height:1.7;text-align:left;color:#f7cd82;margin:10px 0 16px;width:100%}
 .castQuote small{display:inline-block;margin-left:10px;font-size:14px;white-space:nowrap;color:#efcc95}
-.castOthers{gap:6px 11px;border-top:1px solid var(--faint);padding-top:16px}
-.castOthers small{font-size:14px;color:#d1c8af}
-.castOthers button{border:1px solid #d8bc846b;min-height:41px;padding:0 14px;color:#ffe1a6}
-.castOthers button:hover{background:#77402d}
 .castLinks{margin-top:5px;justify-content:space-between;color:#edcb8d}
 body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:107px;min-width:0;padding:14px var(--pad)}
 .castSteps,.castYears{display:flex;align-items:center;min-width:0}
@@ -45,25 +41,15 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
 .castYears button:before{content:"";position:absolute;top:9px;width:6px;height:6px;background:#bb9b5e;transform:rotate(45deg)}
 .castYears button[aria-pressed=true]{color:var(--gold);font-size:19px}
 .castYears button[aria-pressed=true]:before{top:5px;width:11px;height:11px;outline:1px solid #ffcb7c;border:2px solid #082027;background:#ffce77;box-shadow:0 0 11px #fa9e54}
-.matchName,.castSearch{width:100%;background:#112e35;color:#ffe5b5;font-size:16px;padding:13px;justify-content:space-between;text-align:left;margin:13px 0}
-#body .matchName:hover,#body .castSearch:hover{color:#fff4d1;background:#80412c}
+.matchName{width:100%;background:#112e35;color:#ffe5b5;font-size:16px;padding:13px;justify-content:space-between;text-align:left;margin:13px 0}
+#body .matchName:hover{color:#fff4d1;background:#80412c}
 .matchName small{display:block;margin-top:5px;color:#e0d5bb;font-size:13px}
 .matchName span+span{font-size:14px}
-.castSearch{justify-content:center}
-.castPicks{display:grid;gap:8px}
-.castPicks button{background-size:cover;background-position:70% 40%;color:#fdedce;text-shadow:0 2px 6px #05151a;min-height:92px;padding:14px 20px;align-items:start;flex-direction:column;font-size:15px}
-.castPicks strong{font:24px var(--song);letter-spacing:.12em}
-#body .castPicks button:hover{color:#ffd086}
-.nameGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
-.nameGrid button{border-bottom:1px solid #8e6e4742;justify-content:space-between;min-height:47px;gap:4px}
-.nameGrid small{font:14px Georgia;color:#85412b}
 #drawer [data-citem][aria-current]{background:#ecdfbe;color:#882f1e}
 @media(max-width:1100px){
  nav{gap:17px}nav button{font-size:14px;letter-spacing:.05em}
  .castSteps{gap:10px;font-size:14px}
  .castStory{padding-top:0}
- .castOthers{gap:6px}
- .castOthers button{padding:0 10px;font-size:14px}
 }
 @media(min-width:831px) and (max-width:960px){
  #brand{font-size:20px}.tools{gap:10px}.tools span{display:none}
@@ -87,18 +73,16 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
  .castStory h2{font-size:22px;margin:3px 0 7px}
  .castStory p{font-size:15px;line-height:1.68}
  .castQuote{font-size:16px;line-height:1.55;margin:7px 0 11px}
- .castOthers{padding-top:11px}
  .castLinks,.castTag{font-size:14px;margin-top:1px}
  .castTag b{font-size:13px}
  .castLinks button{min-height:38px}
- .castOthers small,.castQuote small{font-size:13px}
+ .castQuote small{font-size:13px}
  #castMapTitle{top:2px;font-size:13px}
  #castMapTitle strong{font-size:18px}
  body[data-mode=people] #legend{bottom:6px;font-size:12px}
 }
 @media(max-width:540px),(max-height:530px) and (max-width:950px){
  
- .nameGrid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:415px){nav{gap:3vw}nav button{font-size:13px;letter-spacing:0}}
 @media(max-width:350px){nav{gap:2.4vw}nav button{font-size:12px}.castSteps{font-size:13px;gap:5px}}
@@ -118,9 +102,7 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
 #castMarkers.compact button{font-size:14px;gap:4px}
 #castMarkers.compact button.chosen{font-size:16px}
 #castMarkers.compact small{font-size:14px}
-.castTrial{justify-content:space-between;background:#923b28;color:#fff0d5;width:100%;padding:13px 15px;font-size:19px;margin:0 0 13px;outline:1px solid #efce90;outline-offset:-4px}
-#body .castTrial:hover,#body .quizNext:hover{color:#ffda8a}
-.castTrial span{font-size:14px}
+#body .quizNext:hover{color:#ffda8a}
 .castQuiz>div:first-child{background:center 42%/cover;display:flex;align-items:end;min-height:clamp(112px,24svh,218px);padding:16px;color:#ffe2ae}
 #body .castQuiz h3,#body .castFinish h3{font-size:21px;color:#342d22;line-height:1.6;font-weight:normal}
 .castQuiz>button{border-bottom:1px solid #b499724f;min-height:49px;width:100%;font-size:17px}
@@ -173,3 +155,8 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
 .querySource{display:block;color:#e6ceac;font-size:14px;line-height:1.65;margin-top:6px}
 #results .row{padding-block:10px;line-height:1.45}
 #results .row strong{overflow-wrap:anywhere}
+.castStory h2 button{font:inherit;color:inherit;letter-spacing:inherit;min-height:0;display:inline;text-align:left;line-height:inherit}
+.castStory h2 button small{font-size:.58em;vertical-align:.13em;color:var(--gold);margin-left:.6em}
+.castStory .castLinks{border-top:1px solid var(--faint);margin-top:6px}
+.castStory .castLinks button{font-size:15px}
+@media(max-width:440px){.castStory .castLinks button{font-size:14px}}

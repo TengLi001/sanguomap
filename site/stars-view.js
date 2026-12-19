@@ -23,12 +23,21 @@ window.StarView=function({events,picture,load,text,go}){
     if(!s)return;
     open(button,{who:label,e:{id:s.event,year:s.year},origin:s,route},push);
   }
-  const entry='<button class="starEnter" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18 10 5 20 14Z"/><circle cx="4" cy="18" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="20" cy="14" r="2"/></svg>看星河</button>';
+  const entry='<button class="starEnter" aria-haspopup="dialog">读这一幕</button>';
   function bind(state){
     const button=document.querySelector('#cast .starEnter');
     if(!library()){button.hidden=true;return}
-    button.onclick=()=>open(button,state,true);
-    const args=new URLSearchParams(location.hash.slice(1));
+    const args=new URLSearchParams(location.hash.slice(1)),who=model.byName.get(state.who);
+    const fellow=state.partner&&model.byName.get(state.partner);
+    const matches=who?(model.years.get(state.e.year)||[]).filter(s=>s.event===state.e.id&&
+      !s.recalled&&s.roles.has(who)&&(!state.partner||s.roles.has(fellow))):[];
+    const scene=matches.find(s=>s.roles.get(who).ref===state.note?.ref)||matches[0];
+    button.hidden=!scene;
+    if(scene){
+      button.textContent='✦ '+scene.title+'　↗';
+      button.title='英雄如星 · '+state.who;
+      button.onclick=()=>fromAtlas(button,scene.id,state.who,{route:new URLSearchParams({stars:scene.id,follow:who})});
+    }
     if(model.byId.has(args.get('stars')))open(button,state,false);
   }
   function open(button,state,push){
@@ -469,11 +478,6 @@ window.StarView=function({events,picture,load,text,go}){
     if(push)save(true);
     paint();modal.showModal();
     const disconnect=StarSky(get('.starNight'));
-    // Keep paired reading and off-stage mentions at their source. A single
-    // portrait may enter its own journey only at an attested appearance.
-    if(push&&!state.origin&&!state.partner&&who&&scene.event===state.e.id&&scene.roles.get(who)?.place){
-      return journey.open(scene.id,who);
-    }
     if(route?.has('journey'))return journey.open(route.get('journey'),route.get('guide'),route.get('returnto'),route.get('flow')!=='0',route.get('through'),{frame:route.get('frame'),viewpoint:route.get('viewpoint')});
     if(params.has('sky')&&!push)overview(params.get('sky'),params.get('look'),params.get('pin'),params.get('trail')||params.get('camp'));
     if(sky.state&&params.has('tide'))sky.watch(params.get('tide'),params.get('flow')==='1',params.get('poem'));

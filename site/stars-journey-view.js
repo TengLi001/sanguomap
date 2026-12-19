@@ -236,7 +236,16 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
    return '<p>与'+name(peer)+'的前缘与再会</p>'+both.map(s=>sceneButton(path.find(x=>x.scene===s),id)).join('');
   }).join('');
   popup(name(id)+' · '+path.length+' 幕', drift+'<button class="starRow" data-guide="'+id+'" data-visit="'+path[Math.max(0,i)].scene.id+'">▶ 跟随'+name(id)+'　<span>全部 '+path.length+' 幕</span></button>'+shared+
-    '<p>沿途相逢</p>'+path.map(s=>sceneButton(s,id)).join(''));
+    '<div class="journeyClips"></div>');
+  moments(path,s=>sceneButton(s,id));
+ }
+ function moments(rows,row){
+  const year=now().scene.year;
+  const here=rows.filter(f=>f.scene.year===year);
+  AtlasChoices.mount(modal.querySelector('.journeyClips'),{items:rows,row,size:4,
+    key:f=>[f.scene.year,f.scene.title,f.city.name,...f.ids.map(name)].join(' '),
+    groups:here.length&&here.length<rows.length?[{label:year+' 年',items:here},{label:'全部',items:rows}]:[],
+    placeholder:'查年份、人物、地点',search:rows.length>4,active:rows.find(f=>f.scene===now().scene)});
  }
  function city(key){
   const rows=book.cities.get(key)||[];
@@ -247,22 +256,24 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   const drift=walkButton(book.walk(seed.scene.id,seed.ids[0]));
   const here=key===now().city.id&&!now().scene.recalled?
     '<button class="starRow" data-openworld="1">在山河地图看 '+now().scene.year+' 年<span>'+(now().approx?'纪事关联地 · ':'')+text(rows[0].city.name)+' ↗</span></button>':'';
-  popup(rows[0].city.name+' · '+rows[0].city.modern,here+start+drift+rows.map(s=>{
+  popup(rows[0].city.name+' · '+rows[0].city.modern,here+start+drift+'<div class="journeyClips"></div>');
+  moments(rows,s=>{
    const id=s.ids.includes(hero)?hero:s.ids[0];
    return '<button class="starRow" data-guide="'+id+'" data-visit="'+s.scene.id+'">'+year(s)+'　'+text(s.scene.title)+'<span>'+text(s.ids.map(name).join('、'))+(s.approx?' · 纪事关联':'')+'</span></button>';
-  }).join(''));
+  });
  }
  function find(){
-  popup('找人物与地点','<input class="jFind" placeholder="姓名、表字或地名" aria-label="姓名、表字或地名"><div class="jResults"></div>');
-  const input=modal.querySelector('.jFind');
-  input.oninput=()=>{
-   const q=input.value.trim(),buttons=[];
-   for(const p of model.people.values())if((p.name+' '+p.style).includes(q)&&book.track(p.id).length)
-    buttons.push('<button data-personstar="'+p.id+'">'+text(p.name)+'</button>');
-   if(q)for(const [k,rows] of book.cities)if(rows[0].city.name.includes(q))buttons.push('<button data-placepin="'+k+'">'+text(rows[0].city.name)+'</button>');
-   input.nextElementSibling.innerHTML=buttons.join('')||'未找到人物或地点';
-  };
-  input.oninput();input.focus();
+  const who=[...model.people.values()].filter(p=>book.track(p.id).length).map(p=>({id:p.id,name:p.name,style:p.style,person:true}));
+  const cities=[...book.cities].map(([id,rows])=>({id,name:rows[0].city.name}));
+  const items=[...who,...cities];
+  const here=items.filter(a=>a.person?now().ids.includes(a.id):now().city.id===a.id);
+  popup('寻人访地','<div class="journeyFind"></div>');
+  const host=modal.querySelector('.journeyFind');
+  AtlasChoices.mount(host,{items,size:5,placeholder:'查姓名、表字或地名',
+    groups:[{label:'本幕',items:here},{label:'人物',items:who},{label:'地点',items:cities}],
+    key:a=>[a.name,a.style,...AtlasSearch.aliases[a.name]||[]].join(' '),
+    row:a=>'<button class="starRow" '+(a.person?'data-personstar':'data-placepin')+'="'+a.id+'">'+text(a.name)+
+      '<span>'+(a.person?'人物 · '+book.track(a.id).length:'地点 · '+book.cities.get(a.id).length)+' 幕　↗</span></button>'});
  }
  function share(){
   const f=now(),url=new URL('atlas.html',location.href);

@@ -39,6 +39,16 @@
         '<span role="status">'+(current*size+1)+'–'+Math.min(count,(current+1)*size)+' / '+count+'</span>'+
         '<button data-page="1" '+(page+1===pages?'disabled':'')+'>下一页　›</button>';
     }
+    host.firstElementChild.choiceState={
+      save:()=>({group,page,query:queryBox?.value||''}),
+      restore:state=>{
+        if(!state)return;
+        if(queryBox&&typeof state.query==='string')queryBox.value=state.query.slice(0,80);
+        group=Number.isInteger(state.group)&&scopes[state.group]?state.group:0;
+        page=Number.isInteger(state.page)?state.page:undefined;
+        render();
+      }
+    };
     if(queryBox)queryBox.oninput=()=>{page=0;render()};
     switches.onclick=e=>{
       const button=e.target.closest('button');if(!button)return;

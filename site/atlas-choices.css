@@ -87,3 +87,26 @@
  .starPopup .starRouteMenu .starRow span{font-size:12px}
  .starRouteMenu details .starRow{font-size:14px}
 }
+#drawer .choiceList{--line:#9b754650;--tint:#8d452c;color:#352d23}
+#drawer .choiceQuery{font-size:17px;letter-spacing:.06em}
+#drawer .choiceGroups{gap:clamp(8px,4.2vw,27px);flex-wrap:wrap;margin-bottom:7px}
+#drawer .choicePager{border:none}
+#drawer .choicePager button{color:#813f26}
+#drawer .choiceHint{font-size:14px;color:#855131}
+#drawer .indexEntry{display:grid;grid-template-columns:5em 1fr 16px;align-items:center;width:100%;text-align:left;min-height:55px;gap:10px;line-height:1.65;border-bottom:1px solid #9b8b6b52;padding-block:9px;font-size:16px}
+#drawer .indexEntry strong{font-size:18px;color:#6b3924;letter-spacing:.08em;font-weight:normal}
+#drawer .indexEntry i{font:20px Georgia;color:#9d743c}
+#drawer .indexEntry:hover,#drawer .choiceRows [aria-current=true]{background:#e6d4b45e}
+#drawer .personInk{display:inline;min-height:0;font:inherit;color:#8e3c20;letter-spacing:inherit;border-bottom:1px dotted}
+#nameIndex{margin-bottom:15px}
+#yearEvents,#cityEvents{margin-block:9px 20px}
+#drawer #nameIndex+.row{background:linear-gradient(110deg,#0d2832,#183e44);color:#fff0d0;padding:9px 14px;letter-spacing:.06em}
+#drawer #nameIndex+.row small{color:#ffe0a5}
+#drawer .choiceList .row{padding-block:7px}
+#drawer h3+.choiceList{margin-top:5px}
+@media(max-width:390px){
+ #drawer .indexEntry{grid-template-columns:4.2em 1fr 12px;gap:7px;font-size:15px}
+ #drawer .indexEntry strong{font-size:16px}
+ #drawer .choiceGroups{gap:14px}
+ #drawer .choiceGroups button{font-size:14px}
+}
