@@ -1,0 +1,89 @@
+/* Reading indexes. Render only the visible leaf of the table of contents. */
+.choiceList{--line:var(--border,#76532d38);--tint:var(--lit,#8a4028);line-height:1.55}
+.choiceList [hidden]{display:none!important}
+.choiceList .choiceQuery{display:block;width:100%;padding:9px 4px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:inherit;font:inherit;outline-offset:3px;margin-bottom:10px}
+.choiceQuery::placeholder{color:currentColor;opacity:.65}
+.choiceGroups,.choicePager{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.choiceList .choiceGroups{justify-content:flex-start;gap:clamp(13px,4vw,28px);margin-bottom:4px}
+.choiceGroups button,.choicePager button,.choiceHint{min-height:40px;font-size:15px;letter-spacing:.02em}
+.choiceHint{padding-top:9px}
+.choiceGroups button small{font-size:.85em;opacity:.65;color:inherit;margin-left:5px}
+.choiceGroups button{border-bottom:2px solid transparent}
+.choiceGroups [aria-pressed=true]{color:var(--tint);border-color:currentColor}
+.choiceRows{min-height:1em}
+.choicePager{font-size:14px;border-top:1px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}
+.choicePager button:disabled{opacity:.3}
+.choicePager span,.choiceHint{opacity:.78}
+.starPopup .choiceRows .starRow{margin:0;min-height:54px;letter-spacing:.02em;border-color:#ecd89b30;gap:10px}
+.starPopup .choiceRows .starRow:first-child{border-top-color:transparent}
+.starPopup .choiceRows .starRow>div{min-width:0}
+.starPopup .choiceRows .starRow small{display:block;font-size:14px;line-height:1.55;color:#b7cacd;letter-spacing:.03em;margin-top:2px}
+.starPopup .choiceRows .starRow span{white-space:nowrap;letter-spacing:.01em;font-size:14px}
+.starPopup .choiceRows .starRow b{font-weight:normal;color:#f7e7c8}
+.starPopup .choiceRows .starRow[aria-current=true] b{color:var(--lit)}
+.starPopup .choiceRows .starRow time{font:17px Georgia;color:#e7cca2;margin-right:4px}
+.starPopup .choiceRows .starRow:hover{background:linear-gradient(90deg,#a5b3aa0f,transparent)}
+.starPopup:has(.choiceList){max-height:min(91dvh,870px);padding:clamp(18px,3vw,32px)}
+.starPopup .switchIndex{display:flex;gap:22px;align-items:center;margin-right:26px}
+.starPopup .switchIndex button{font-size:21px;min-height:38px;letter-spacing:.08em}
+.starPopup .switchIndex [aria-pressed=false]{color:#a9c2c6;font-size:16px}
+.starPopup .starCrumb{min-height:34px;max-width:calc(100% - 35px);text-align:left;color:#b6d4d3;font-size:14px;letter-spacing:.04em;margin:-4px 0 6px}
+.starPopup [hidden].starCrumb{display:none}
+.starPopup .jumpQuote{padding:6px 0 9px;margin-bottom:5px;font-size:17px;line-height:1.9;display:block;text-align:left}
+.starPopup .jumpQuote span{display:block;color:var(--lit);font-size:14px}
+.starPopup .starRow.subtle,.starPopup .starRow.subtle span{font-size:14px;color:#b8d7da}
+@media(max-width:500px){
+ .choiceGroups button,.choicePager button,.choiceHint{font-size:14px}
+ .starPopup .choiceRows .starRow{font-size:16px;padding:9px 0;gap:8px}
+ .starPopup .choiceRows .starRow span{font-size:13px}
+ .starPopup .choiceRows .starRow small{font-size:13px}
+ .starPopup .choiceGroups{gap:18px}
+ .starPopup .switchIndex{margin-top:-4px}
+ .starPopup .starCrumb{font-size:13px}
+}
+
+.starTop .starHead strong{font-size:clamp(20px,1.7vw,28px)}
+.starTop [data-exit]{text-align:left;min-height:40px}
+.starTop .starFilters button{font-size:16px;min-height:40px}
+.starTop .starFilters [data-directory]{color:var(--lit)}
+.skyOpen .starTop [data-sky],.circleOpen .starTop [data-directory],.skyFoot [data-trails][hidden],
+.skyOpen:not(.ageFilm) .skyKey [data-ages]{display:none}
+.skyOpen:not(.ageFilm) .skyKey .skyLegend{font-size:14px;opacity:.84;white-space:nowrap}
+.skyOpen:not(.ageFilm) .skyCamps [data-range]{color:#d5e0e1;letter-spacing:.08em;font-size:15px;padding-inline:10px;min-height:36px}
+.starPopup .starRouteMenu>small{display:block;margin:-6px 0 18px}
+.starRouteMenu details{border-top:1px solid var(--border)}
+.starRouteMenu summary{display:block;padding:16px 28px 16px 0;cursor:pointer;position:relative}
+.starRouteMenu summary::-webkit-details-marker{display:none}
+.starRouteMenu summary:after{content:'＋';position:absolute;right:0;top:26px;font-size:18px;color:var(--lit)}
+.starRouteMenu details[open] summary:after{content:'−'}
+.starRouteMenu summary b{display:block;font-weight:normal;font-size:19px;letter-spacing:.06em}
+.starRouteMenu summary small{display:block;line-height:1.6;color:#b4c7cd}
+.starRouteMenu details[open] summary b,.starRouteMenu summary:hover b{color:var(--lit)}
+.starRouteMenu details .starRow{padding:9px 0 9px 16px;gap:4px;border-top:0;background:#233b473d}
+.starRouteMenu details[open]{margin-bottom:14px}
+.starPopup .starRouteMenu .starRow span{white-space:nowrap}
+.rangeChoices{display:flex;justify-content:space-between;gap:6px;margin-block:10px 20px}
+.rangeChoices button{padding:9px 0;border-bottom:2px solid transparent}
+.rangeChoices [aria-pressed=true]{color:var(--lit);border-color:currentColor}
+.starReadings>small{display:block;margin-bottom:14px}
+@media(max-width:820px){
+ .starTop .starHead strong{display:none}
+ .starTop .starFilters button{font-size:15px}
+ .starTop .starFilters{gap:clamp(12px,3vw,24px)}
+ .starTop [data-exit]{font-size:14px;letter-spacing:.02em}
+ .skyOpen:not(.ageFilm) .skyKey .skyLegend{display:none}
+}
+@media(max-width:520px){
+ .starTop .starFilters button{font-size:14px;white-space:nowrap}
+ .starTop [data-exit]{max-width:43vw;text-overflow:ellipsis;display:block;white-space:nowrap;overflow:hidden}
+ .skyOpen .starTop [data-exit]{max-width:60vw}
+ .skyOpen:not(.ageFilm) .skyCamps [data-range]{font-size:14px}
+ .starRouteMenu details .starRow{font-size:15px;padding-left:9px}
+ .starPopup .starRouteMenu .starRow span{font-size:13px}
+}
+@media(max-width:370px){
+ .starTop .starFilters button{font-size:13px}
+ .starTop [data-exit]{font-size:13px;max-width:39vw}
+ .starPopup .starRouteMenu .starRow span{font-size:12px}
+ .starRouteMenu details .starRow{font-size:14px}
+}

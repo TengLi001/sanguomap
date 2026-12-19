@@ -143,7 +143,7 @@ function parse(){
     if(ctx?.event&&!a.has('open')&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
     const origin=drawer.open?drawer:intro;
     cast.stars.fromAtlas(origin.querySelector('[data-voices],[data-starscene],[data-act=events]'),a.get('stars'),
-      mode==='life'?'行迹':drawer.open?'纪事':turn?'大势':'地图',{push:false});
+      mode==='life'?'行迹':drawer.open?'纪事':turn?turn.year+' · '+turn.title:year+' 年地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
   if(!drawer.open&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
@@ -247,7 +247,6 @@ function render(full=false){
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden)paper.href='./#view=atlas&y='+year+(focus?'&l='+focus:'');
-  $('browse').hidden=mode!=='world'||!!compare||!!focus;
   const biog=itinerary(),reading=mode==='stories';
   $('wake').hidden=mode!=='river';
   if(mode==='river')sailing.set(station,byBook);
@@ -263,7 +262,7 @@ function render(full=false){
   $('duet').hidden=!compare;
   $('vicinity').hidden=true;
   if(!focus||layer!=='near')$('vicinity').replaceChildren();
-  $('chart').setAttribute('aria-label',focus&&layer==='near'?'四邻图，可点地名或菱形标记移步。':'拖动平移，滚轮缩放。天下全图按 G 选地，方向键换地点，回车查看。');
+  $('chart').setAttribute('aria-label',focus&&layer==='near'?'四邻图，可点地名或菱形标记移步。':'拖动平移，滚轮缩放。天下全图按 G 浏览地点，方向键换地点，回车查看。');
   $('targets').hidden=true;
   $('riddle').hidden=mode!=='riddle';
   if(mode!=='riddle')$('riddle').replaceChildren();
@@ -300,7 +299,6 @@ function render(full=false){
   if(full)rail();
   if(turn){
     $('layers').hidden=$('compare').hidden=true;
-    $('browse').hidden=true;
     $('chart').setAttribute('aria-label','局势示意图，可平移、缩放。点地名读前后事。');
     courseView.draw(turn,track,intro);
     chart.display({snap:snap(year),layer:'realm',year,course:turn},null);
@@ -885,7 +883,7 @@ function nearby(){
 }
 function about(){
   const guide=off?'':'<p>在<b>山河地图</b>看各方势力怎样消长。想查一座城在原著中出现在哪几回，选中地点，再点顶部的<b>纸本地图</b>。切换时会保留年份和地点。</p>';
-  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看史事，在「编年表」按阶段跳转。彩色菱形为单独考订的地点，优先于底色。其余地点由色块推测。左右箭头及播放依次停靠 38 幅版图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点「选地」或按 G，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。编年提要与城池归属由《三国图志》团队考订。势力轮廓仅示大势。本版供本地研究与体验。</p>');
+  panel('怎样读这张图',guide+'<h3>读时间</h3><p>滑动年尺逐年看史事，在「编年表」按阶段跳转。彩色菱形为单独考订的地点，优先于底色。其余地点由色块推测。左右箭头及播放依次停靠 38 幅版图。对比时，左图固定，年尺控制右图。拖动金线，或点看左图、看右图。点另一座城切换对读地点，点当前城名读纪事。「逐年读」按时间顺序排列，交换左右也能循年阅读。</p><h3>读一座城</h3><p>天下全图点地名或按 G 键，从北往南浏览图上的地点。左右键换地点，回车读纪事，Esc 收起。缩放、拖动后可选范围随图而变。</p><p>点地名打开四邻图，点周围地名移步。点中心可查原段与纪事。移动年尺时保留地点，按 Esc 或「天下全图」离开。方位与直线距离由站内参考坐标估算，虚线不表示古道。近处地名可分别定位。许昌、许都在查阅时合读，原始点位和事件归属保留。</p><h3>读人物</h3><p>人物页按本站纪事人物索引聚合。地图标记故事地点，同列的人可能远隔两地。收录原段时可点引文核对。图片为故事意象，不能据此判断人物容貌。</p><h3>读山河</h3><p>点地名查往事，拖动平移，双指或滚轮缩放。朱红标记指向当前地点。势力色取自所选年或更早的最近一幅底图，无法反映一年内所有变化。</p><p>以《三国演义》为线索，沿用本站纪事系年，有别于史实。刘备行迹只连接选读地点，弧线不表示真实路径。涪城、沔阳等按本站相邻区域标记。山地明暗来自现代高程数据，阴影经夸张处理。建筑、舟船为地点意象。切到纪事可查看当年事件，近邻数字会合并，放大后可分开。</p><h3>大江东去</h3><p>沿长江由西向东读六段往事。可选顺江读或按回读。拖动进度条试航，停靠处取现代水系的最近江段。点江边的城池可换站，点当前站读本地纪事。</p><h3>江上人家</h3><p>白帝与建业的虚构番外。人物、物价、交易与门牌均为创作。两章可连读，旧事簿单独保存最近十二次收摊或落笔。</p><h3>底本与资料</h3><p>《三国演义》Project Gutenberg #23950。引文可在原段核对，简体转换使用 OpenCC。场景插画由 AI 辅助绘制。</p><p>河道与地理为现代示意，底图 Natural Earth。高程来自 Mapzen Terrain Tiles，由 USGS 提供 GMTED2010 和 SRTM、NOAA 提供 ETOPO1。编年提要与城池归属由《三国图志》团队考订。势力轮廓仅示大势。本版供本地研究与体验。</p>');
 }
 function forward(d){
   if(step===3&&d>0)return openFilm(story.id==='letter'?'oldfriend':'city');
@@ -985,7 +983,7 @@ const actions={
   pairs,chronicle,timeline,
   swap(){stop();[compare,year]=[year,compare];save(true);render()},
   recenter(){chart.locate(lens);$('map').scrollIntoView({block:'nearest'})},
-  whole(){transition('world',{y:year});$('browse').focus({preventScroll:true})},
+  whole(){transition('world',{y:year});$('chart').focus({preventScroll:true})},
   gazetteer(){
     const {p,nearby,close:adjacent}=local.read(focus);
     const entry=loc=>row('data-visit="'+loc.id+'"',loc.name,loc.modern);
@@ -1069,7 +1067,7 @@ document.addEventListener('click',e=>{
     if(!item)return;
     trail.savePosition();stop();
     const route=new URLSearchParams({stars:item.sides[0][0],voices:item.key+'-0'});
-    return cast.stars.fromAtlas(b,route.get('stars'),drawer.open?'纪事':'大势',{route});
+    return cast.stars.fromAtlas(b,route.get('stars'),drawer.open?'纪事':year+' · '+turn.title,{route});
   }
   if(turn&&b.closest('#intro')&&d.act==='next'){
     stop();advance(1);
@@ -1238,14 +1236,13 @@ document.addEventListener('click',e=>{
 });
 // Use the same targets as the painted map. North-to-south order stays
 // predictable while panning, even when place names are too dense to print.
-const locator=$('locator'),browse=$('browse'),sight=$('sight'),pointName=$('pointName');
+const locator=$('locator'),sight=$('sight'),pointName=$('pointName');
 let point=null;
 function endScan(restore=false){
   if(locator.hidden)return;
   locator.hidden=sight.hidden=true;
   $('layers').classList.remove('scanning');
-  browse.setAttribute('aria-expanded','false');
-  if(restore)browse.focus({preventScroll:true});
+  if(restore)$('chart').focus({preventScroll:true});
 }
 function showPoint(step=0){
   if(locator.hidden)return;
@@ -1265,10 +1262,10 @@ function showPoint(step=0){
   if(pointName.innerHTML!==html)pointName.innerHTML=html;
 }
 chart.onPaint(()=>showPoint());
-browse.onclick=()=>{
+function scanMap(){
   stop();locator.hidden=false;$('layers').classList.add('scanning');
-  browse.setAttribute('aria-expanded','true');showPoint();pointName.focus({preventScroll:true});
-};
+  showPoint();pointName.focus({preventScroll:true});
+}
 $('stopScan').onclick=()=>endScan(true);
 $('northward').onclick=()=>showPoint(-1);
 $('southward').onclick=()=>showPoint(1);
@@ -1282,7 +1279,7 @@ addEventListener('keydown',e=>{
       return pointName.focus({preventScroll:true});
     }
   }
-  if(!browse.hidden&&e.key.toLowerCase()==='g'){e.preventDefault();return browse.click()}
+  if(mode==='world'&&!compare&&!focus&&!turn&&e.key.toLowerCase()==='g'){e.preventDefault();return scanMap()}
   if(mode==='homes'&&e.key==='Escape')return homes.act('leave');
   if(mode==='riddle'){
     if(e.key==='Escape')return go('quest=');

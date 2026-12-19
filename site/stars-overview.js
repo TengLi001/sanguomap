@@ -1,6 +1,6 @@
 // Stable seats make it possible to scrub a century without relearning the sky.
 // For a larger library the scene and selected person take priority over background names.
-window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion,read,enterCircle,rememberSky,leaveReel,cohort=false}){
+window.StarOverview=function({model,directory,modal,text,popup,jump,save,closePanel,motion,read,enterCircle,rememberSky,leaveReel,cohort=false}){
   const shell=modal.querySelector('.starShell');
   const age=StarAge.create(shell),light=StarPassage(shell,model,motion);
   const people=[...model.people.values()],first=model.first,last=model.last;
@@ -38,7 +38,7 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
   const duo=StarDuetView({model,shell,motion,age,save,read,popup,closePanel,locate:go,jump,text});
   const river=StarRiverView({model,shell,motion,age,save,popup,read,closePanel,go,enterCircle,compare,project,reel,text});
   const tide=StarTideView({model,shell,motion,age,save,popup,closePanel,text,read,back(){
-    show(state.year,state.scene?.id);get('.skyKey [data-tide]').focus({preventScroll:true});
+    show(state.year,state.scene?.id);get('[data-directory]').focus({preventScroll:true});
   }});
   function watch(year=state.year,auto=true,poem=null){
     pause();light.clear();tide.open(year,auto,poem);
@@ -49,15 +49,34 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
   function compare(id,k,eye){pause();light.clear();shell.classList.remove('skyStill');duo.open(id,k,eye)}
   function project(key){pause();light.clear();shell.classList.remove('skyStill');reel.open(key)}
   function modeNames(){
-    const film=get('[data-openfilm]'),ages=get('[data-ages]');
-    const count=model.trails.get('ages').items.length;
-    const full=motion.matches?'逐章读':'看全片',short=motion.matches?'逐幕读':count+' 幕';
-    film.innerHTML='<b>百年长卷</b><small>'+full+'</small>';
-    film.title='百年长卷 · '+reel.count+' 章，可选章和回看';
-    get('[data-openduo]').innerHTML='<b>双星记</b><small>两人对读</small>';
-    ages.title=camp==='ages'?'停在这一幕，自由探索星图':'斗转星移 · 按年份读 '+count+' 幕';
-    ages.innerHTML=camp==='ages'?'回到星图 ↗':'<b>斗转星移</b><small>'+short+'</small>';
     get('[data-runsky]').hidden=motion.matches;
+  }
+  function chooseScope(){
+    const current=state.scope;
+    const choices=[{id:'',title:'全部'},...model.camps.values()];
+    const groups=choices.map(({id,title})=>'<button data-new-camp="'+id+'" aria-pressed="'+(id===camp)+'">'+text(title)+'</button>').join('');
+    popup('星图范围','<div class="starReadings"><p>选一个人物分组，年份留在 '+state.year+' 年。分组只为选读，不代表终身效忠。</p>'+
+      '<div class="rangeChoices">'+groups+'</div>'+
+      '<button class="starRow" data-nearby-people aria-pressed="'+cohort+'">只看同代人<span>'+(cohort?'已开启':'未开启')+'</span></button>'+
+      '<small>取前后五年有在场记录的人，保留本幕和已标记人物。</small>'+
+      (current.trail?'<button class="starRow" data-trail="">退出「'+text(current.title)+'」<span>回到全书年尺</span></button>':'')+
+      '<button class="starRow" data-open-guide="guide">怎样读星图<span>图例与说明　›</span></button></div>');
+  }
+  function selectScope(d){
+    if('nearbyPeople'in d){cohort=!cohort;closePanel();place();save();return}
+    if('newCamp'in d)show(state.year,state.scene?.id,d.newCamp);
+  }
+  function opener(key){
+    if(key==='guide')return guide();
+    if(key==='duos')return duo.picker();
+    if(key==='river')return river.menu();
+    if(key==='views')return lens.open();
+    if(key==='film'){closePanel();rememberSky();return project('oath')}
+    if(key==='tide'){closePanel();return watch()}
+    if(key==='ages'){
+      start('ages');
+      if(!motion.matches)get('[data-runsky]').click();
+    }
   }
   const status=id=>groupKinds[state.scene?.roles.get(id)?.kind]||labels[state.states.get(id)];
   function mount(){
@@ -65,9 +84,8 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     space.innerHTML='<section class="skyInfo"><div class="skyKicker"><em>三国</em>纵览群星<span class="eraName"></span></div>'+
       '<div class="skyDate"><b></b> 年<button data-inyear></button></div>'+
       '<div class="skyStory" aria-live="polite"></div></section>'+
-      '<div class="skyArea"><div class="skyCamps" role="group" aria-label="按人物分组选读">'+
-        [{id:'',title:'全部'},...model.camps.values()].map(c=>'<button data-camp="'+c.id+'">'+text(c.title)+'</button>').join('')+'<button data-cohort aria-pressed="false" title="只看前后五年有在场记录的人，保留本幕与标记人物">同代</button><button data-roster aria-label="查看全部人物在本幕的状态"><small></small> ↗</button></div><div class="ageDial" aria-hidden="true"></div><div class="skyPlot"></div>'+
-      '<div class="skyKey"><button data-tide>时代星空</button><button data-openfilm>百年长卷 ▷</button><button data-openduo>双星记</button><button data-rmenu>星河回响</button><button data-ages>斗转星移 ▷</button><span>● 在场</span><span>◎ 间接</span><span>✧ 辞世</span><button data-views hidden>换视角 ↗</button><button data-guide>图例 ↗</button></div></div>';
+      '<div class="skyArea"><div class="skyCamps"><button data-range aria-haspopup="dialog"></button></div><div class="ageDial" aria-hidden="true"></div><div class="skyPlot"></div>'+
+      '<div class="skyKey"><span class="skyLegend">点星读人　·　同场才连线</span><button data-ages>回到星图 ↗</button></div></div>';
     foot.innerHTML='<div class="skySteps"><button data-older aria-label="前一幕">←</button><button data-runsky aria-label="播放选读场景">▷</button><button data-newer aria-label="后一幕">→</button></div>'+
       '<button data-trails aria-label="选择漫游故事"></button><div class="skyYears"><div class="skyAxis"><div class="skyMarks"></div>'+
       '<input min="'+first+'" max="'+last+'" step="1" type="range" aria-label="逐年查看星河"></div>'+
@@ -122,42 +140,20 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
         return;
       }
       pause();
-      if('tide'in d)return watch();
-      if('openfilm'in d){rememberSky();return project('oath')}
-      if('rmenu'in d)return river.menu();
-      if('openduo'in d)return compare('chibi');
-      if('ages'in d){
-        if(camp==='ages')return start('');
-        start('ages');
-        if(!motion.matches)get('[data-runsky]').click();
-        return;
-      }
-      if('trails'in d)return library();
+      if('range'in d)return chooseScope();
+      if('ages'in d)return start('');
+      if('trails'in d)return directory.stories();
       if(d.atstop)return go(state.scope.items[+d.atstop]);
-      if('cohort'in d){cohort=!cohort;place();save();return}
-      if('roster'in d)return roster();
-      if('camp'in d){
-        if(camp===d.camp)return;
-        const seq=model.camps.get(d.camp)?.items||model.scenes;
-        const target=seq.includes(state.scene)?state.scene:seq.reduce((best,s)=>Math.abs(s.year-state.year)<Math.abs(best.year-state.year)?s:best);
-        return show(target.year,target.id,d.camp);
-      }
-      if('views'in d)return lens.open();
       if(d.fragment)return read(state.scene.roles.get(d.fragment),state.scene);
-      if(d.star)return profile(d.star);
+      if(d.star)return directory.profile(d.star);
       if(d.atyear)return show(+d.atyear);
       if('older'in d||'newer'in d)return advance('older'in d?-1:1);
       if('guide'in d)return guide();
-      if('inyear'in d)return popup(state.year+' 年 · 逐幕读',choices(state.items));
+      if('inyear'in d)return directory.index('scenes');
       if(d.detail)return jump(model.byId.get(d.detail));
       if(d.near)return go(model.byId.get(d.near));
     };
     keys=[];resize.observe(get('.skyPlot'));
-  }
-  const choices=items=>items.map(s=>'<button class="starRow" data-skyto="'+s.id+'" aria-current="'+(state.scene===s)+'">'+(s.recalled?'追叙':s.year)+'　'+text(s.title)+'<span>'+(state.scene===s?'此幕':'定位 →')+'</span></button>').join('');
-  function library(){
-    popup('漫游 · 选一条线索','<button data-views class="starRow">荆州 · 换个视角<span>六人四地 ↗</span></button>'+(state.scope.trail?'<button class="starRow" data-trail="">回到全书年尺<span>保留此幕</span></button>':'')+
-      [...model.trails.values()].map(t=>'<button class="starRow trailOption" data-trail="'+t.id+'"><div>'+text(t.title)+'<small>'+text(t.note)+'</small></div><span>'+t.items.length+' 幕 ↗</span></button>').join(''));
   }
   function start(id){
     const route=model.trails.get(id);
@@ -165,35 +161,12 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     show(s?.year||state.year,s?.id,id);
   }
   function guide(){
-    popup('怎样读这片星空','<p>「双星记」按两个人的故事对读。金、青两线只在同场时相交，点名字切换视角。每一站代表一节，横向距离不表示年数。</p><p>「百年长卷」可选章、暂停、拖动和点星回看。两岸酒药往来按小说顺序附在 278 年，标作追叙，发生年份未详。片中光迹表示传递，交游图只统计同场。</p><p>「斗转星移」播放二十六幕。星盘外的金色菱形指向全书年序，环上每一小点对应一人。点「回到星图」可以停在这一幕。交游图中的人物小传收录同场及分别以后的选段。</p><p>群雄、蜀汉、东吴、魏晋按人物故事分组，方便选读。切换后会定位到最近的相关场景，同场的其他人仍保留。归组不表示人物始终效忠某一方。</p><p>打开「同代」，只保留前后五年在选段中有明确在场记录的人。本幕和标记人物始终保留。追叙没有确切年份，不计入这五年。宽屏最多同时显示 65 人。上方「人物」可查全书。</p>'+'<p>点人物可按姓名或字查找。选中「标记」后，星名下会出现青线，年尺上青色的年份收有此人的选段。再点这颗星可取消。</p>'+'<p>拖动年尺逐年看，左右箭头逐幕读。年尺上金线越长，收录的场景越多。同一年有多幕时，点年份旁的幕数切换。</p>'+
+    popup('怎样读这片星空','<p>「双星记」按两个人的故事对读。金、青两线只在同场时相交，点名字切换视角。每一站代表一节，横向距离不表示年数。</p><p>「百年长卷」可选章、暂停、拖动和点星回看。两岸酒药往来按小说顺序附在 278 年，标作追叙，发生年份未详。片中光迹表示传递，交游图只统计同场。</p><p>「斗转星移」播放二十六幕。星盘外的金色菱形指向全书年序，环上每一小点对应一人。点「回到星图」可以停在这一幕。交游图中的人物小传收录同场及分别以后的选段。</p><p>群雄、蜀汉、东吴、魏晋按人物故事分组，方便选读。切换后保留年份，同场的其他人仍保留。归组不表示人物始终效忠某一方。</p><p>打开「同代」，只保留前后五年在选段中有明确在场记录的人。本幕和标记人物始终保留。追叙没有确切年份，不计入这五年。宽屏最多同时显示 65 人。上方「查找」可查全书。</p>'+'<p>点人物可按姓名或字查找。选中「标记」后，星名下会出现青线，年尺上青色的年份收有此人的选段。再点这颗星可取消。</p>'+'<p>拖动年尺逐年看，左右箭头逐幕读。年尺上金线越长，收录的场景越多。同一年有多幕时，点年份旁的幕数切换。</p>'+
       '<p>金环标出选段里首次在场的英雄。向前跨过多幕时，星火浮起或散落，倒拖时方向随之倒转。亮星表示本幕在场，只有同场有据才连线。空心环表示提名、书信或追忆。带尾光的星表示本幕辞世，之后留下星痕。</p>'+
       '<p>其余星点只区分已读到与未读到。亮度不代表寿命或势力，星位不对应地理。没有原文依据就不补推生卒。</p><button class="starRow" data-dismiss>回到星图</button>');
   }
-  function roster(){
-    const rest=new Set(model.people.keys());
-    function section(title,ids){
-      const list=[...ids].filter(id=>rest.delete(id));
-      if(!list.length)return '';
-      return '<section><h4>'+text(title)+'</h4><div>'+list.map(id=>{
-        const p=model.people.get(id);
-        return '<button data-member="'+id+'" data-phase="'+state.states.get(id)+'" style="--light:'+p.color+'"><b>'+text(p.name)+'</b><small>'+text(status(id))+'</small></button>';
-      }).join('')+'</div></section>';
-    }
-    const groups=[...model.camps.values()].map(c=>section(c.title,c.ids)).join('')+section('其他',[...rest]);
-    popup(state.year+' 年 · '+(state.scene?.title||'此年留白'),'<div class="skyRoster">'+groups+'</div>');
-  }
-  function profile(id,back=false){
-    const p=model.people.get(id),all=model.list(id),g=state.scene?.roles.get(id);
-    popup(p.name+(p.style?'　字'+p.style:''),'<small>'+(state.scene?.recalled?'追叙':state.year+' 年')+'　'+text(status(id))+'</small>'+
-      (g?'<p>「'+text(g.quote)+'」</p><button class="starRow" data-readsky="'+id+'">核对本幕原段<span>第 '+g.ref.split('.')[0]+' 回 ↗</span></button>':
-      '<p>首次选读于 '+(all[0].recalled?'两岸追叙':all[0].year+' 年')+'。'+(state.states.get(id)==='fallen'?'辞世见 '+model.deaths.get(id).year+' 年「'+text(model.deaths.get(id).title)+'」。':'')+'</p>')+
-      '<button class="starRow" data-social="'+id+'">查看'+text(p.name)+'的交游图<span>同场 '+model.circle(id).length+' 人 ↗</span></button>'+
-      '<button class="starRow" data-pin="'+id+'">'+(pinned===id?'取消标记':'在星图和年尺上标记'+text(p.name))+'<span>◇</span></button>'+
-      '<button data-followstar="'+id+'" class="starRow" data-gold>跟随'+text(p.name)+'<span>'+all.length+' 幕 ↗</span></button>'+(back?'<button class="starRow" data-backroster>← 返回本幕名册</button>':'')+choices(all));
-  }
   function pin(id){
     pinned=model.people.has(id)?id:null;
-    get('[data-people]').textContent=pinned?'◇ '+model.people.get(pinned).name+' ⌄':'人物 ⌄';
     const years=new Set(pinned?model.list(pinned).filter(s=>state.scope.items.includes(s)).map(s=>s.year):[]);
     if(!state.scope.trail)for(const mark of foot.querySelectorAll('[data-year]'))mark.toggleAttribute('data-match',years.has(+mark.dataset.year));
     closePanel();place();save();
@@ -204,12 +177,12 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     const slots=film?(stage[ids.length]||near):wide.matches&&!cohort&&!state.scope.ids?field:midsize.matches?medium:near;
     const large=slots===field;
     const shown=film?ids:model.constellation(state,pinned,slots.length,cohort);
-    get('[data-cohort]').setAttribute('aria-pressed',String(cohort));
     get('.eraName').textContent=state.scene?.recalled?'两岸追叙':cohort&&!film?Math.max(first,state.year-5)+' — '+Math.min(last,state.year+5):StarAge.era(state.year)[1];
     const plot=get('.skyPlot');
     plot.classList.toggle('skyWide',large);
     plot.classList.toggle('skyMedium',slots===medium);
-    get('.skyCamps small').textContent=shown.length+' / '+people.length+' 人';
+    get('[data-range]').textContent=(pinned?'◇ '+model.people.get(pinned).name+'　':'')+
+      (cohort?'同代 · ':'')+(model.camps.get(camp)?.title||'全部人物')+'　⌄';
     if(keys.join()!==shown.join()||seats!==slots){
       seats=slots;keys=shown;
       const free=slots.map((_,i)=>i);
@@ -276,7 +249,6 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
   }
   function marks(){
     const {scope}=state,range=get('.skyAxis input'),stops=scope.items;
-    for(const b of space.querySelectorAll('[data-camp]'))b.setAttribute('aria-pressed',b.dataset.camp===camp);
     const dots=get('.skyMarks'),labels=get('.skyLabels');
     if(!labels.dataset.normal)labels.dataset.normal=labels.innerHTML;
     foot.classList.toggle('skyTour',!!scope.trail);
@@ -323,9 +295,6 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     const picker=get('[data-inyear]');
     picker.disabled=!scene;
     picker.textContent=scene?'第 '+(items.indexOf(scene)+1)+' / '+items.length+' 幕 ⌄':'本年未选录';
-    const perspectives=!film&&(camp==='manyeyes'||camp==='twopapers'||model.volumes.get('jing').items.includes(scene));
-    get('.skyKey [data-views]').hidden=!perspectives;
-    get('.skyKey').classList.toggle('hasViews',perspectives);
     const story=get('.skyStory');
     story.innerHTML=scene?'<h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p><button data-detail="'+scene.id+'">进入这一幕　↗</button>':
       '<h2>此年留白</h2><p>'+(camp?'本年没有这一组的选段。':'本年没有收录场景。')+'可以翻看相邻场景。</p><div>'+[prev,next].filter(Boolean).map(s=>'<button data-near="'+s.id+'">'+s.year+' · '+text(s.title)+'</button>').join('')+'</div>';
@@ -341,6 +310,7 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     const slider=get('.skyAxis input'),ordinal=trail?trail.items.indexOf(scene):-1;
     slider.value=trail?ordinal:state.year;
     const mode=get('[data-trails]');
+    mode.hidden=!trail;
     mode.textContent=trail?trail.title+' '+(ordinal+1)+'/'+trail.items.length+' ⌄':'选路线 ⌄';
     mode.setAttribute('aria-label',trail?mode.textContent+'，更换故事':'选择漫游故事');
     if(trail)for(const tick of foot.querySelectorAll('[data-ord]'))tick.toggleAttribute('data-match',+tick.dataset.ord<=ordinal);
@@ -369,7 +339,7 @@ window.StarOverview=function({model,modal,text,popup,jump,save,closePanel,motion
     pause();reel.close();duo.close();river.close();tide.close();age.clear();light.clear();state=null;pinned=null;camp='';resize.disconnect();
     shell.classList.remove('skyOpen','ageFilm','skyStill');space.remove();foot.remove();
   }
-  return {show,hide,lens,project,reel,duo,river,tide,watch,travel,compare,start,pause,go,advance,profile,roster,modeNames,get state(){return state},
+  return {show,hide,opener,selectScope,lens,project,reel,duo,river,tide,watch,travel,compare,start,pause,go,advance,modeNames,get state(){return state},
     pin,get pinned(){return pinned},
     route:()=>state?'&sky='+state.year+(state.scene?'&look='+state.scene.id:'')+(pinned?'&pin='+pinned:'')+(camp?(state.scope.trail?'&trail=':'&camp=')+camp:'')+ (cohort?'&cohort=1':'')+reel.route()+duo.route()+river.route()+tide.route():''};
 };

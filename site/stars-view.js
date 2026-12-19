@@ -53,14 +53,14 @@ window.StarView=function({events,picture,load,text,go}){
     if(state.origin)modal.classList.add('fromAtlas');
     let plate;
     modal.innerHTML='<div class="starShell" tabindex="-1" autofocus><div class="starNight" aria-hidden="true"><canvas></canvas><div class="starMist"></div></div>'+
-      '<div class="starTop"><div class="starHead"><button data-exit>← '+(backToPaper?(via==='paper'?'纸本地图':via==='reader'?'原著':'目录'):fromHome?'首页':text(state.who))+'</button><strong><button data-journey>英雄如星 ▷</button></strong></div>'+
-      '<div class="starFilters"><button data-sky>纵览群星</button><button data-network>交游图</button><button data-volume></button><button data-people aria-haspopup="dialog" data-gold></button><button data-index aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>选幕</button></div></div>'+
+      '<div class="starTop"><div class="starHead"><button data-exit>← '+(backToPaper?(via==='paper'?'纸本地图':via==='reader'?'原著':'目录'):fromHome?'首页':text(state.who))+'</button><strong>英雄如星</strong></div>'+
+      '<div class="starFilters"><button data-sky>同年星图</button><button data-people aria-haspopup="dialog">查找</button><button data-directory aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>目录</button></div></div>'+
       '<div class="starStage"><div class="starCopy" aria-live="polite" aria-atomic="true"></div>'+
       '<div class="starMap"><div class="starNet"></div><div class="starHelp"></div></div></div>'+
       '<div class="starFoot"><div class="starControls"><button class="starRun" aria-label="自动逐幕读">▷</button><span class="starCount"></span></div>'+
       '<div class="starMeter"><div class="starRail"><div class="starTicks"></div><input type="range" min="0" step="1" aria-label="按幕回看"></div><div class="starScale"></div></div>'+
       '<div class="starNav"><button data-prev aria-label="上一幕">←</button><button data-next aria-label="下一幕">→</button></div></div></div>'+
-      '<dialog class="starPopup" aria-labelledby="starPanelTitle"><button class="starClose" aria-label="收起" autofocus>×</button><h3 id="starPanelTitle"></h3><div class="starDetail"></div></dialog>';
+      '<dialog class="starPopup" aria-labelledby="starPanelTitle"><button class="starClose" aria-label="收起" autofocus>×</button><button class="starCrumb" hidden></button><h3 id="starPanelTitle"></h3><div class="starDetail"></div></dialog>';
     document.body.append(modal);
     const get=s=>modal.querySelector(s),panel=get('.starPopup'),detail=get('.starDetail'),slider=get('input'),run=get('.starRun');
     const list=()=>volume?.items||model.list(filter),number=n=>String(n).padStart(2,'0');
@@ -75,8 +75,12 @@ window.StarView=function({events,picture,load,text,go}){
       if(!landing){landing=target;stop();history.back()}
       return true;
     }
-    const sky=StarOverview({model,modal,text,popup,jump,save,closePanel,motion,read:proof,enterCircle,rememberSky,leaveReel,cohort:params.get('cohort')==='1'});
-    const circle=StarCircle({model,modal,text,save,popup,closePanel,read:proof,choose:()=>people(false,true),
+    const directory=StarDirectory({model,modal,popup,text,context:()=>({
+      view:sky.state,scene:sky.state?sky.state.scene:scene,year:sky.state?.year||scene.year,marked:sky.pinned,
+      collection:sky.state?.scope.items||list(),focus:sky.state?sky.pinned:focus,filter,volume
+    })});
+    const sky=StarOverview({model,directory,modal,text,popup,jump,save,closePanel,motion,read:proof,enterCircle,rememberSky,leaveReel,cohort:params.get('cohort')==='1'});
+    const circle=StarCircle({model,modal,text,save,popup,closePanel,read:proof,choose:()=>directory.index('people',{onlyPeople:true}),
       locate:s=>{leaveCircle();sky.go(s)}});
     const journey=StarJourneyView({model,modal,events,load,text,popup,jump,save,closePanel,motion,read:proof});
     function enterCircle(id,peer,meeting){
@@ -84,28 +88,62 @@ window.StarView=function({events,picture,load,text,go}){
       const s=sky.state.scene,roles=[...s?.roles.keys()||[]];
       const source=model.people.has(id)?id:sky.pinned||roles.find(k=>model.circle(k).length)||focus;
       circle.open(source,peer,meeting||s);
-      get('[data-sky]').textContent='返回星图';
-      get('[data-people]').textContent='换人 ⌄';
+      header();
     }
     function leaveCircle(){
-      circle.close();get('[data-sky]').textContent='返回原幕';
-      sky.pin(sky.pinned);
+      circle.close();sky.pin(sky.pinned);header();
+    }
+    const exitButton=get('.starHead [data-exit]'),originText=exitButton.textContent;
+    function header(){
+      const parent=history.state?.starStep;
+      const why=parent?.base===base&&typeof parent.label==='string'?parent.label:'';
+      exitButton.textContent=circle.active?'← '+sky.state.year+' 年星图':why?'← '+why:originText;
+      get('[data-people]').textContent=circle.active?'换人':'查找';
+      get('[data-sky]').textContent=scene.recalled?'纵览群星':scene.year+' 年星图';
+      get('[data-directory]').title='英雄如星 · 目录';
+    }
+    function checkpoint(){
+      const label=sky.state?sky.state.year+' 年星图':scene.recalled?scene.title:scene.year+' · '+scene.title;
+      history.pushState({...history.state,starStep:{base,label}},'',location.hash);
     }
     const context=push?{event:button?.dataset.origin,q:document.querySelector('#query')?.value}:history.state?.starContext;
     function save(initial=false){
       const url=(base?base+'&':'#')+'stars='+scene.id+(voice?'&voices='+voice.value:'')+(filter?'&follow='+filter:'')+(volume?'&volume='+volume.id:'')+sky.route()+circle.route()+journey.route();
-      history[initial?'pushState':'replaceState']({...history.state,starContext:context,starsParent:initial?base:history.state?.starsParent},'',url);
+      history[initial?'pushState':'replaceState']({...history.state,starStep:initial?null:history.state?.starStep,starContext:context,starsParent:initial?base:history.state?.starsParent},'',url);
     }
     function stop(){
       sky.pause();clearInterval(timer);timer=0;run.textContent='▷';run.setAttribute('aria-label','自动逐幕读');
     }
+    const crumb=get('.starCrumb'),heading=get('#starPanelTitle'),historyPanel=[];
+    function updateCrumb(){
+      crumb.hidden=!historyPanel.length;
+      crumb.textContent=historyPanel.length?'← '+historyPanel.at(-1).label:'';
+    }
     function closePanel(){
-      version++;
+      version++;historyPanel.length=0;updateCrumb();
       if(panel.open){panel.close();journey.resume()}
     }
+    function panelBack(){
+      if(!historyPanel.length)return closePanel();
+      const prev=historyPanel.pop();version++;
+      heading.replaceChildren(...prev.heading);
+      detail.replaceChildren(...prev.nodes);
+      panel.classList.toggle('starPair',prev.pair);
+      panel.setAttribute('data-title',prev.label);
+      panel.scrollTop=prev.scroll;updateCrumb();
+      (prev.focus?.isConnected?prev.focus:get('.starClose')).focus({preventScroll:true});
+    }
+    crumb.onclick=e=>{e.stopPropagation();panelBack()};
     function popup(title,html){
+      const before=panel.dataset.title;
+      if(panel.open&&before!==title&&detail.querySelector('.choiceList,.jumpQuote,.starRouteMenu,.starReadings')){
+        historyPanel.push({heading:[...heading.childNodes],nodes:[...detail.childNodes],scroll:panel.scrollTop,
+          focus:document.activeElement,label:before,pair:panel.classList.contains('starPair')});
+        if(historyPanel.length>6)historyPanel.shift();
+      }
       journey.interrupt();stop();version++;panel.classList.remove('starPair');
-      get('#starPanelTitle').textContent=title;detail.innerHTML=html;
+      panel.dataset.title=title;updateCrumb();
+      heading.textContent=title;detail.innerHTML=html;
       if(!panel.open)panel.showModal();
       panel.scrollTop=0;get('.starClose').focus({preventScroll:true});
     }
@@ -113,15 +151,12 @@ window.StarView=function({events,picture,load,text,go}){
       journey.close();stop();closePanel();circle.close();sky.hide();controller.abort();disconnect();
       modal.close();modal.remove();document.getElementById('chart')?.dispatchEvent(new Event('atlas-reveal'));button?.focus({preventScroll:true});
     }
-    function returnDetail(){
-      closePanel();sky.hide();paint();save();
-      get('[data-sky]').textContent='纵览群星';get('[data-sky]').focus({preventScroll:true});
-    }
     function overview(year,id,pin,camp){
       stop();sky.show(year,id,camp);sky.pin(pin);
-      get('[data-sky]').textContent='返回原幕';
+      header();
     }
     function exit(){
+      if(history.state?.starStep?.base===base)return history.back();
       if(backToPaper){
         if(document.referrer.startsWith(new URL('./',location.href).href)&&history.length>1)return history.back();
         return location.replace('./#view='+(via==='library'?'library':'atlas'));
@@ -169,9 +204,7 @@ window.StarView=function({events,picture,load,text,go}){
       const selected=scene.roles.get(focus)||scene.groups[0],places=scene.groups.filter(g=>g.place).map(g=>g.place);
       const location=places.length>1?places.map(s=>s.split(' · ')[0]).join(' / '):places[0]||(scene.groups.some(g=>g.kind==='reader')?'书信往来':'书中提及');
       const ref=selected.ref.split('.');
-      get('[data-volume]').textContent=volume?volume.title+' ⌄':'选卷 ⌄';
-      get('[data-volume]').title=volume?.title||'选择主题卷';
-      get('[data-people]').textContent=(filter?'跟随'+name(filter):'群星 · '+model.people.size+' 人')+' ⌄';
+      header();
       const pairing=model.pairs.findIndex(pair=>pair.panes.some(p=>p.scene===scene));
       const pairValue=!filter&&!volume&&ChronicleVoices.byScene.get(scene.id);
       get('.starCopy').classList.toggle('twoVoices',!!voice);
@@ -217,7 +250,9 @@ window.StarView=function({events,picture,load,text,go}){
     function jump(s,auto=false){
       if(!auto)stop();
       voice=null;
-      closePanel();if(sky.state){sky.hide();get('[data-sky]').textContent='纵览群星'}scene=s;
+      closePanel();
+      if(sky.state){checkpoint();sky.hide()}
+      scene=s;
       if(!s.roles.has(filter))filter='';
       if(!volume?.items.includes(s))volume=null;
       focus=filter||(s.roles.has(focus)?focus:s.roles.keys().next().value);
@@ -232,45 +267,8 @@ window.StarView=function({events,picture,load,text,go}){
       volume=null;filter=id;focus=id||focus;
       jump(!id||scene.roles.has(id)?scene:model.nearest(id,null,null,scene.order));
     }
-    function rows(items,active=scene,attribute='data-jump'){
-      return items.map(s=>'<button class="starRow" '+attribute+'="'+s.id+'" aria-current="'+(s===active)+'">'+(s.recalled?'追叙':s.year)+'　'+text(s.title)+'<span>'+(s===active?'此幕':'→')+'</span></button>').join('');
-    }
-    function sceneIndex(){
-      const view=sky.state,items=view?view.scope.items:list();
-      const title=view?(view.scope.title||'纵览')+' · 选幕':volume?.title||(filter?name(filter)+' · 往事':'山河往事');
-      const years=[...new Set(items.map(s=>s.year))];
-      popup(title,'<div class="starFind"><input class="starSearch" type="search" aria-label="按幕名或人物查找" placeholder="幕名、姓名或字">'+
-        '<select aria-label="按年份筛选"><option value="">全部年份</option>'+years.map(y=>'<option value="'+y+'">'+y+' 年</option>').join('')+'</select></div>'+
-        (!view&&model.pairs.length?'<button class="starRow" data-gold data-pairs>两段对读<span>'+model.pairs.length+' 组 ↗</span></button>':'')+'<div class="starMatches"></div>');
-      const input=get('.starSearch'),select=get('.starFind select');
-      function find(){
-        const q=input.value.trim();
-        const filtered=items.filter(s=>(!select.value||+select.value===s.year)&&(!q||s.title.includes(q)||[...s.roles.keys()].some(id=>(name(id)+(person(id).style||'')).includes(q))));
-        get('.starMatches').innerHTML=filtered.length?rows(filtered,view?view.scene||null:scene,view?'data-skyto':'data-jump'):'<p>没有匹配的场景。可以换个年份或人物。</p>';
-      }
-      input.oninput=select.onchange=find;find();
-    }
-    function people(missing=false,overview=false){
-      const note=missing?'<p>'+text(state.who)+'的星图还在整理中。可以先从以下人物读起。</p>':'';
-      popup(overview?'纵览 · 人物':'选择同行的人',(overview?(circle.active?'<p>选择一人，查看与谁有过同场记录。</p>':'<p>点开人物，可标记其星位和有选段的年份。</p>'):note+'<p class="starNote">星位示意人物关系，年份沿用图志纪事。同一场景内有原文依据才连线。空心星用于来信、提名与追忆。</p>')+'<input class="starSearch" type="search" aria-label="按姓名或字筛选" placeholder="输入姓名或字"><div class="starMatches"></div>');
-      const search=get('.starSearch');
-      search.oninput=()=>{
-        const q=search.value.trim();
-        const found=[...model.people.values()].filter(p=>(p.name+(p.style||'')).includes(q));
-        get('.starMatches').innerHTML=(!q&&!overview?'<button data-follow="" class="starRow">全部人物<span>'+model.scenes.length+' 幕</span></button>':'')+
-          found.map(p=>'<button class="starRow" '+(overview?'data-skyprofile':'data-follow')+'="'+p.id+'">'+text(p.name)+(p.style?' <small>字 '+text(p.style)+'</small>':'')+'<span>'+model.list(p.id).length+' 幕 →</span></button>').join('')+(found.length?'':'<p>当前选读中没有此人。</p>');
-      };
-      search.oninput();
-    }
     function members(){
       popup(scene.title+' · 逐人查证',[...scene.roles].map(([id,g])=>'<button class="starRow" data-id="'+id+'">'+text(name(id))+'<span>'+text(g.place||kinds[g.kind])+' ↗</span></button>').join(''));
-    }
-    function profile(id){
-      const g=scene.roles.get(id),p=person(id);
-      const summary={meet:'同场 · '+g.place,solo:g.place,death:'辞世 · '+g.place,letter:'寄信人，未据此定位',reader:'收信人，未据此定位',named:'列入名单，未据此定位',memory:'旁人口中追念，未在场',echo:'编者回望，原段引自往事'};
-      popup(p.name+(p.style?'　字'+p.style:''),'<small>'+(scene.recalled?'追叙':scene.year+' 年')+'　'+text(summary[g.kind])+'</small><p>「'+text(g.quote)+'」</p>'+
-        '<button class="starRow" data-proof="'+scene.groups.indexOf(g)+'">查这一段<span>第 '+g.ref.split('.')[0]+' 回 ↗</span></button>'+
-        '<button data-gold class="starRow" data-follow="'+id+'">跟随'+text(p.name)+'<span>只看相关的 '+model.list(id).length+' 幕 →</span></button>'+rows(model.list(id)));
     }
     async function proof(g,source=scene,label){
       const [ch,n]=g.ref.split('.');
@@ -316,7 +314,15 @@ window.StarView=function({events,picture,load,text,go}){
       if(('exit'in d||'journey'in d)&&journey.saved){
         stop();closePanel();circle.close();sky.hide();return journey.restore();
       }
-      if('exit'in d)return exit();
+      if('exit'in d)return circle.active?leaveCircle():exit();
+      if('directory'in d)return directory.menu();
+      if('newCamp'in d||'nearbyPeople'in d)return sky.selectScope(d);
+      if('storiesIndex'in d)return directory.stories();
+      if(d.editions)return directory.editions(d.editions,d.long);
+      if(d.openGuide){
+        if(!sky.state){checkpoint();overview(scene.year,scene.id)}
+        return sky.opener(d.openGuide);
+      }
       if(d.openworld&&journey.active){
         const {scene,city,approx}=journey.current();
         const target='world='+scene.year+(approx?'':'&at='+city.id);
@@ -325,8 +331,8 @@ window.StarView=function({events,picture,load,text,go}){
       }
       if(journey.handle(d))return;
       if('journey'in d){
-        stop();closePanel();circle.close();sky.hide();
-        return journey.open(scene.id,focus);
+        checkpoint();stop();closePanel();circle.close();sky.hide();header();
+        return journey.open('oath');
       }
       if(d.tidescene)return sky.tide.scene(d.tidescene,d.role);
       if(d.tideread){
@@ -347,9 +353,15 @@ window.StarView=function({events,picture,load,text,go}){
       if('bond'in d)return circle.stories(d.bond);
       if(d.life){if(circle.active)leaveCircle();return sky.go(model.byId.get(d.life))}
       if('network'in d)return enterCircle();
-      if(d.social)return enterCircle(d.social);
-      if('sky'in d)return circle.active?leaveCircle():sky.state?returnDetail():overview(scene.year,scene.id);
-      if('trail'in d)return sky.start(d.trail);
+      if(d.social){
+        if(!sky.state)overview(scene.year,scene.id);
+        return enterCircle(d.social);
+      }
+      if('sky'in d){checkpoint();return overview(scene.year,scene.id)}
+      if('trail'in d){
+        if(!sky.state){checkpoint();overview(scene.year,scene.id)}
+        return sky.start(d.trail);
+      }
       if(d.skyto)return sky.go(model.byId.get(d.skyto));
       if(d.readsky)return proof(sky.state.scene.roles.get(d.readsky),sky.state.scene);
       if(d.followstar){
@@ -365,24 +377,17 @@ window.StarView=function({events,picture,load,text,go}){
       }
       if('prev'in d)return step(-1);
       if('next'in d)return step(1);
-      if('volume'in d){
-        const books=[...model.volumes.values()].sort((a,b)=>a.items[0].order-b.items[0].order);
-        return popup('选卷','<button class="starRow" data-book="" data-gold>通读全书<span>'+model.scenes.length+' 幕</span></button>'+
-          books.map(({id,title,items})=>'<button class="starRow starVolume" data-book="'+id+'" aria-current="'+(id===volume?.id)+'"><b>'+text(title)+'</b><small>'+items[0].year+' — '+items.at(-1).year+'</small><span>'+items.length+' 幕 ↗</span></button>').join(''));
-      }
       if('book'in d){
         volume=model.volumes.get(d.book);filter='';
         return jump(volume?volume.items[0]:scene);
       }
-      if(sky.state&&'people'in d)return people(false,true);
-      if(d.member)return sky.profile(d.member,true);
-      if('backroster'in d)return sky.roster();
-      if(d.skyprofile)return circle.active?enterCircle(d.skyprofile):sky.profile(d.skyprofile);
+      if(d.skyprofile)return circle.active?enterCircle(d.skyprofile):directory.profile(d.skyprofile);
       if(d.pin)return sky.pin(sky.pinned===d.pin?null:d.pin);
-      if('people'in d)return people();
+      if(d.past)return directory.past(d.past);
+      if('people'in d)return directory.index('people',{onlyPeople:circle.active});
       if('members'in d)return members();
-      if('index'in d)return sceneIndex();
-      if('pairs'in d)return popup('两段对读',model.pairs.map((pair,i)=>'<button class="starRow" data-pair="'+i+'">'+text(pair.title)+'<span>'+pair.panes.map(p=>p.scene.year).join(' · ')+' ↗</span></button>').join(''));
+      if('index'in d)return directory.index('scenes');
+      if('pairs'in d)return directory.parallel();
       if('follow'in d)return follow(d.follow);
       if('pair'in d)return compare(+d.pair);
       if('proof'in d)return proof(scene.groups[d.proof]);
@@ -393,15 +398,17 @@ window.StarView=function({events,picture,load,text,go}){
           const i=voice.pair.sides.findIndex(([src,who])=>src===scene.id&&who===name(d.id));
           if(i>=0)return chooseVoice(voice.pair.key+'-'+i);
         }
-        return profile(d.id);
+        return directory.profile(d.id);
       }
       if(d.jump)return jump(model.byId.get(d.jump));
-      if('dismiss'in d||el.classList.contains('starClose'))closePanel();
+      if('dismiss'in d)return panelBack();
+      if(el.classList.contains('starClose'))closePanel();
     };
     slider.oninput=()=>jump(list()[+slider.value]);
     slider.onpointerdown=stop;
     modal.onkeydown=e=>{
       e.stopPropagation();
+      if(e.key==='Escape'&&panel.open){e.preventDefault();if(!e.repeat)panelBack();return}
       if(panel.open||e.target===slider||e.altKey||e.ctrlKey||e.metaKey)return;
       if(journey.active)return journey.key(e);
       if(sky.reel.active||sky.duo.active||sky.river.active||sky.tide.active){
@@ -418,8 +425,8 @@ window.StarView=function({events,picture,load,text,go}){
       }
       if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
     };
-    modal.oncancel=e=>{e.preventDefault();sky.tide.active?sky.tide.escape():sky.reel.active?sky.go(sky.reel.active.scene):sky.duo.active?sky.go(sky.duo.current()):sky.river.active?sky.go(sky.river.current().scene):circle.active?leaveCircle():sky.state?returnDetail():journey.saved?journey.restore():exit()};
-    panel.oncancel=e=>{e.stopPropagation();e.preventDefault();closePanel()};
+    modal.oncancel=e=>{e.preventDefault();sky.tide.active?sky.tide.escape():sky.reel.active?sky.go(sky.reel.active.scene):sky.duo.active?sky.go(sky.duo.current()):sky.river.active?sky.go(sky.river.current().scene):circle.active?leaveCircle():journey.saved?journey.restore():exit()};
+    panel.oncancel=e=>{e.stopPropagation();e.preventDefault();panelBack()};
     motion.addEventListener('change',()=>{if(journey.active)return journey.pause();stop();sky.duo.refresh();sky.river.refresh();sky.tide.refresh();if(sky.state)sky.modeNames();else paint()},options);
     document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();journey.pause()}sky.duo.refresh()},options);
     // Only explicit entries from the sky get a checkpoint. Scrubbing never adds history.
@@ -429,7 +436,7 @@ window.StarView=function({events,picture,load,text,go}){
         landing=null;reelBase=null;
         if(target)sky.go(target);
         else sky.show(sky.state.year,sky.state.scene?.id);
-        get('[data-openfilm]').focus({preventScroll:true});
+        get('[data-directory]').focus({preventScroll:true});
         return true;
       }
       if(sky.state&&history.state?.reelBase&&location.hash.includes('&reel=')){
@@ -437,7 +444,12 @@ window.StarView=function({events,picture,load,text,go}){
         sky.project(new URLSearchParams(location.hash.slice(1)).get('reel'));
         return true;
       }
+      const target=new URLSearchParams(location.hash.slice(1)).get('stars');
       teardown();
+      if(model.byId.has(target)){
+        open(button,state,false);
+        return true;
+      }
       return location.hash===base;
     };
     if(push)save(true);
@@ -464,7 +476,7 @@ window.StarView=function({events,picture,load,text,go}){
       if(state.route?.get('riverbook')==='menu')sky.river.menu();
       if(state.route?.has('duo'))sky.compare(state.route.get('duo'));
     }
-    else if(push&&!who)people(true);
+    else if(push&&!who)directory.index();
   }
   return {entry,bind,match,fromAtlas};
 };

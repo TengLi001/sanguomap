@@ -24,8 +24,9 @@
 <link rel="stylesheet" href="homes.css?v=77d89b350cd7">
 <link rel="stylesheet" href="bookends.css?v=de6bf42c577b">
 <link rel="stylesheet" href="notebook.css?v=99ca22de84a8">
-<link rel="stylesheet" href="access.css?v=13e1c4a63b47">
+<link rel="stylesheet" href="access.css?v=afdc7f8fe778">
 <link rel="stylesheet" href="river-scroll.css?v=e7d7bdf1ecff">
+<link rel="stylesheet" href="atlas-choices.css?v=4cfe445d8322">
 <link rel="stylesheet" href="chronicle.css?v=2e311f3aa103">
 </head>
 <body>
@@ -37,7 +38,7 @@
 <div id="cover" hidden></div>
 <main id="stage">
 <section id="map" aria-label="势力与行迹图">
-<canvas id="chart" aria-label="拖动平移，滚轮缩放。也可从查找进入各地纪事。"></canvas>
+<canvas id="chart" tabindex="-1" aria-keyshortcuts="G" aria-label="拖动平移，滚轮缩放。也可从查找进入各地纪事。"></canvas>
 <div id="shade"></div><div id="courseKey" aria-hidden="true"></div><div id="courseMap" hidden role="group" aria-label="本页地点，按地名读前后事"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
 <div id="castMapTitle" hidden></div><div id="castMarkers" hidden role="group" aria-label="本年关联纪事地点"></div>
 <div id="vicinity" role="group" aria-label="点地名移步，点当前地点读纪事" hidden></div>
@@ -46,12 +47,11 @@
  <button data-layer="realm" aria-pressed="true">势力</button>
  <button data-layer="relief" aria-pressed="false">山川</button>
  <button data-layer="events" aria-pressed="false">纪事</button>
- <button id="browse" aria-expanded="false" aria-controls="locator" aria-keyshortcuts="G" title="浏览图上地点 (G)">选地</button>
  <div id="locator" hidden role="group" aria-label="从北往南，左右键换地点，回车查看，退出按 Escape">
    <button id="northward" aria-label="上一地">‹</button>
    <button id="pointName" aria-live="polite" aria-atomic="true"></button>
    <button id="southward" aria-label="下一地">›</button>
-   <button id="stopScan" aria-label="退出选地">×</button>
+   <button id="stopScan" aria-label="停止浏览地点">×</button>
  </div>
 </div>
 <button id="modernKey" data-act="gazetteer">古今地名 ↗</button>
@@ -120,9 +120,11 @@
 <script src="stars-inheritance.js?v=66e198dab5dd"></script>
 <script src="stars-journey.js?v=b9ecda04e0f2"></script>
 <script src="stars-journey-view.js?v=bc692bd28bd1"></script>
-<script src="stars-overview.js?v=0aa35abe1ac5"></script>
+<script src="stars-overview.js?v=bea1a2d18d96"></script>
 <script src="stars-circle.js?v=5900718a1416"></script>
-<script src="stars-view.js?v=4dc589c381b4"></script>
+<script src="atlas-choices.js?v=a8fa4260207d"></script>
+<script src="stars-directory.js?v=191dd27669f4"></script>
+<script src="stars-view.js?v=5c75853bbe5e"></script>
 <script src="cast.js?v=9912a79cd35b"></script>
 <script src="voyage.js?v=b82dfd4e2618"></script>
 <script src="vessel.js?v=274a6a9e9f8d"></script>
@@ -155,5 +157,5 @@
 <script src="homes-view.js?v=b2d5135ae162"></script>
 <script src="inquiry.js?v=af03eca82108"></script>
 <script src="star-index.js?v=4fc4835c1ea1"></script>
-<script src="atlas.js?v=a11150b9052a"></script>
+<script src="atlas.js?v=53c0c7f4e1f5"></script>
 </body></html>

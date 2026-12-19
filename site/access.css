@@ -24,7 +24,6 @@
 }
 nav{gap:clamp(14px,2.3vw,50px)}
 #layers button{min-height:40px}
-#browse{color:var(--gold);border-left:1px solid var(--faint)}
 #layers.scanning>button{display:none}
 #locator{display:flex}
 #locator button{width:44px;font:24px Georgia,var(--song);padding:0;letter-spacing:0;color:var(--gold)}
@@ -49,7 +48,6 @@ body[data-mode=world] .compareBtn{min-height:42px}
 }
 @media(max-width:830px),(max-height:530px) and (max-width:950px){
  body[data-mode=world]:not(.comparing) #zoom button{min-height:40px;width:40px}
- #layers #browse{padding-inline:12px}
  #layers:not([hidden]){min-width:235px;justify-content:space-between}
  #layers button{flex:1}
  .visiting #layers:not([hidden]){min-width:0}
