@@ -43,7 +43,7 @@ window.StarView=function({events,picture,load,text,go}){
     const via=params.get('via');
     const backToPaper=!push&&['library','paper','reader'].includes(via);
     const fromHome=!push&&params.get('via')==='home';
-    const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|poem)=/.test(k)).join('&');
+    const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
     let focus=filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
     let timer=0,version=0;
     const modal=document.createElement('dialog');
@@ -415,7 +415,7 @@ window.StarView=function({events,picture,load,text,go}){
     if(push&&!state.origin&&!state.partner&&who&&scene.event===state.e.id&&scene.roles.get(who)?.place){
       return journey.open(scene.id,who);
     }
-    if(route?.has('journey'))return journey.open(route.get('journey'),route.get('guide'),route.get('returnto'),route.get('flow')!=='0',route.get('through'));
+    if(route?.has('journey'))return journey.open(route.get('journey'),route.get('guide'),route.get('returnto'),route.get('flow')!=='0',route.get('through'),{frame:route.get('frame'),viewpoint:route.get('viewpoint')});
     if(params.has('sky')&&!push)overview(params.get('sky'),params.get('look'),params.get('pin'),params.get('trail')||params.get('camp'));
     if(sky.state&&params.has('tide'))sky.watch(params.get('tide'),params.get('flow')==='1',params.get('poem'));
     else if(sky.state&&params.has('reel'))sky.project(params.get('reel'));

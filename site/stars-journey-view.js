@@ -62,10 +62,12 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
  function render(){
   if(!view)return;
   const f=now(),t=time/f.seconds,stops=locations(),memory=stops.at(-1)===f&&stops.length>1;
-  const perspective=!hero&&['writeletter','homemail'].includes(f.scene.id)&&!stay&&!motion.matches;
+  // A shared still can show the map without enabling animation on the receiving device.
+  const autoMap=!stay&&(!motion.matches||!playing);
+  const perspective=!hero&&['writeletter','homemail'].includes(f.scene.id)&&autoMap;
   const panorama=!!regional()&&(!perspective||t<.64);
   const dissolve=perspective?easing((.64-t)/.085):1;
-  const showMap=locked||perspective&&!panorama||(!stay&&!motion.matches&&!panorama&&(personal()?stops.length>1&&stops.at(-1)!==f:
+  const showMap=locked||perspective&&!panorama||(autoMap&&!panorama&&(personal()?stops.length>1&&stops.at(-1)!==f:
    ['seats','cottage','cross','baqiu','young','night','command','trust','echo','pages','wind','loose','chair'].includes(f.scene.id)));
   if(showMap&&playing)map.warm();
   const arrive=perspective?.64:memory?(f.fall?.62:.46):.62;
@@ -121,10 +123,17 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   render();frame=requestAnimationFrame(tick);
  }
  // A bookmark is a paused, shareable destination, independent of the opening portrait.
+ function snapshot(){
+  return {frame:Math.min(1000,Math.round(time/now().seconds*1000)),viewpoint:locked?'map':stay?'sky':''};
+ }
+ function cursor(on){
+  const {frame,viewpoint}=snapshot();
+  return '&journey='+now().scene.id+(hero?'&guide='+hero+'&returnto='+home:'')+(through?'&through='+through:'')+
+    '&flow='+Number(on)+(on?'':'&frame='+frame)+(viewpoint?'&viewpoint='+viewpoint:'');
+ }
  function destination(){
   const f=now();
-  return 'world='+f.scene.year+(!f.approx?'&at='+f.city.id:'')+'&stars='+f.scene.id+
-    '&journey='+f.scene.id+(hero?'&guide='+hero+'&returnto='+home:'')+'&flow=0';
+  return 'world='+f.scene.year+(!f.approx?'&at='+f.city.id:'')+'&stars='+f.scene.id+cursor(false);
  }
  function remember(){
   if(!view||!window.AtlasActivity)return;
@@ -159,10 +168,15 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   const peer=f.ids.slice(1).map(name).join('、');
   return peer?'与'+peer+'同场':f.g.kind==='death'?'星落':'循 '+name(hero)+' 的足迹';
  }
- function paint(on){
+ function paint(on,still){
   const f=now(),stops=locations();
   if(hero||!['homemail','lettersback'].includes(f.scene.id))through=null;
-  stay=false;time=on?0:f.seconds*.32;ended=false;
+  if(still)locked=still.viewpoint==='map';
+  stay=still?.viewpoint==='sky';
+  const position=Number(still?.frame);
+  const valid=still?.frame!=null&&/^(0|[1-9]\d{0,3})$/.test(still.frame)&&position<=1000;
+  time=on?0:f.seconds*(valid?position/1000:.32);
+  ended=!on&&!hero&&index===list.length-1&&valid&&position===1000;
   view.classList.remove('mapped');view.dataset.scene=f.scene.id;
   get('.jTitle').textContent=f.title;get('.jLine').textContent=f.line;
   get('.jCaption [data-here]').textContent=(f.scene.recalled?'追叙 · 年份未详　':year(f)+' 年　')+label(f)+'  ⌄';
@@ -187,12 +201,12 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   if(on)render();
   play(on);
  }
- function choose(id,key,on){
+ function choose(id,key,on,still){
   const items=book.cityPaths.get(id)?.items||book.pathFor(id)?.items||(id&&book.track(id));
   hero=items?.length?id:'';list=hero?items:book.main;
   index=Math.max(0,list.findIndex(f=>f.scene.id===key));
   if(!hero)home=now().scene.id;
-  paint(on);
+  paint(on,now().scene.id===key?still:null);
  }
  function step(n,auto=false){
   if(auto&&through&&now().scene.id===through){
@@ -278,7 +292,7 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
    if(on&&playing)music.play(now(),now().seed,now().seconds,time);
   }
   else if('mapstory'in d){
-   stay=view.classList.contains('mapped');locked=!stay;render();
+   stay=view.classList.contains('mapped');locked=!stay;render();save();remember();
   }
   else if('readstory'in d){
    const f=now();
@@ -297,13 +311,13 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   else if('backstory'in d)step(-1);
   else if('nextstory'in d)step(1);
   else if('detailstory'in d){
-   const s=now().scene;bookmark={key:s.id,hero,home,playing,time,through};
+   const s=now().scene;bookmark={key:s.id,hero,home,playing,still:snapshot(),through};
    close();jump(s);shell.querySelector('.starHead [data-exit]').textContent='← 续看';
   }
   else return false;
   return true;
  }
- function open(key,id,back,flow=true,lastBeat){
+ function open(key,id,back,flow=true,lastBeat,still){
   through=!id&&['homemail','lettersback'].includes(key)&&lastBeat==='lettersback'?lastBeat:null;
   if(view)return;
   book??=StarJourney.create(model,events,SANGUO_DATA.locations);
@@ -323,7 +337,7 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   art.resize();
   observer=new ResizeObserver(()=>{if(view&&art.resize()){map.resize();render()}});observer.observe(view);
   get('input').oninput=e=>{index=+e.target.value;if(!hero)home=now().scene.id;paint(false)};
-  choose(id,key,flow&&!motion.matches);
+  choose(id,key,flow&&!motion.matches,still);
  }
  function close(){
   if(!view)return;
@@ -338,11 +352,13 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
  function restore(){
   if(!bookmark||view)return false;
   const b=bookmark;bookmark=null;
-  open(b.key,b.hero,b.home,false,b.through);time=b.time;render();play(b.playing&&!motion.matches);return true;
+  open(b.key,b.hero,b.home,false,b.through,b.still);
+  if(b.playing&&!motion.matches)play(true);
+  return true;
  }
  return {open,close,handle,key,restore,destination,current:now,get saved(){return !!bookmark&&!view},get active(){return !!view},
   interrupt(){if(view&&playing){pending=true;play(false)}},
   pause(){if(view&&playing)play(false)},
   resume(){if(view&&pending){pending=false;play(true)}},
-  route:()=>!view?'':'&journey='+now().scene.id+(hero?'&guide='+hero+'&returnto='+home:'')+(through?'&through='+through:'')+'&flow='+Number(playing)};
+  route:()=>view?cursor(playing):''};
 };
