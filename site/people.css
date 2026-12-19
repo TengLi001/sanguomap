@@ -146,3 +146,17 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
   nav{gap:14px}
   .tools{gap:8px}
 }
+
+.queryHead{background:linear-gradient(115deg,#102e32,#0a2129);margin-top:16px;padding:18px 20px;color:#f7ebcf;border-left:3px solid #c89153}
+.queryHead small{display:block;font-size:14px;color:#efbf77;margin-bottom:7px}
+.queryHead strong{font-weight:500;letter-spacing:.05em;font-size:22px;line-height:1.6}
+.queryPerson{margin-block:18px}
+.queryMarks{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin-bottom:9px}
+.queryMarks button,.queryMarks summary{padding:9px 11px;background:#32574912;color:#245044;font-size:15px;min-height:40px;line-height:1.5}
+.queryMarks details[open]{width:100%}
+.queryMarks summary{cursor:pointer}
+.queryMarks button:hover,.queryMarks summary:hover{background:#c78f4726}
+.parallelText{border-bottom:1px solid #a78e63;padding-bottom:2px;margin-bottom:16px}
+.parallelText [data-starhit]{display:block;width:100%;text-align:left;padding:10px 14px;background:#a58b5214;border-left:2px solid #9c4e31;margin-top:8px}
+.parallelText b{display:block;font-weight:500;color:#883820;margin-bottom:6px;font-size:15px}
+.parallelText span{font-size:16px;line-height:1.75}

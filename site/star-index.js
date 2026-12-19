@@ -44,7 +44,20 @@
       }
       return matches.sort((a,b)=>a.score-b.score||Number(b.main)-Number(a.main)).slice(0,limit);
     }
-    return {find,byId,byRef};
+    function present(names,year){
+      const ids=names.map(n=>model.byName.get(n));
+      if(!ids.length||ids.some(id=>!id))return [];
+      const hits=[];
+      for(const s of model.scenes){
+        if(s.recalled||(year&&s.year!==year))continue;
+        for(const g of s.groups){
+          if(!['meet','solo','death'].includes(g.kind)||!ids.every(id=>g.ids.includes(id)))continue;
+          hits.push({id:s.id,order:s.order,title:byId.get(s.id).title,year:s.year,ref:g.ref,place:g.place,quote:g.quote});
+        }
+      }
+      return hits;
+    }
+    return {find,byId,byRef,present};
   }
   let index;
   function get(convert){

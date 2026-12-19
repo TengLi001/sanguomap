@@ -12,8 +12,8 @@
   // These are novel summaries. Keep original IDs for bookmarks and chapter links.
   const readings={
     e087:{
-      title:'关羽出下邳，土山约三事', sourceParagraph:'c025-p002',
-      summary:'夏侯惇在城下搦战，关羽出城追赶，回路被截，只得屯兵土山。下邳城中火起，张辽次日上山劝降，关羽提出三件事。',
+      title:'关羽追敌，下邳失守', sourceParagraph:'c025-p002',
+      summary:'夏侯惇在城下搦战，关羽出城追赶，回路被截，只得屯兵土山。诈降的兵卒偷开城门，曹操入城，关羽在山上望见火光。',
       editorialNote:'第二十五回第 2–8 段写出城追赶、归路受阻。旧摘要所说的粮尽退守，在此段没有依据。'
     },
     e176:{

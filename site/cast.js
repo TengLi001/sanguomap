@@ -6,7 +6,7 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
   let state,back;
   const aliases=n=>AtlasSearch.aliases[n]||[];
   const short=e=>places[e.locationId].name.split('（')[0];
-  const safeBack=value=>/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(value)&&value.length<=500?value:'';
+  const safeBack=value=>/^world=\d{3}&find=(?:%[0-9A-F]{2}|[0-9]){1,180}$/.test(value)?value:/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:vs|layer|at|lens|fromRun|step|port)=[a-z0-9]+)*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(value)&&value.length<=500?value:'';
   function route(s,from){
     const h=new URLSearchParams({people:s.who,item:s.e.id});
     if(s.partner)h.set('peer',s.partner);
@@ -20,7 +20,10 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
   }
   function open(who,item,peer,y,active=false,replace=false){
     const s=index.select(who,item,peer,y);
-    const from=active?back:safeBack(location.hash.slice(1));
+    const typed=$('query')?.value;
+    const query=typed&&Inquiry.parse(typed,index,cn);
+    const from=query?'world='+y+'&find='+encodeURIComponent([query.year,...query.who].filter(Boolean).join(' ')):
+      active?back:safeBack(location.hash.slice(1));
     const h=route(s,from);
     go(h,replace);
     root.AtlasActivity?.record({key:'journey:atlas-people',kind:'journey',title:'人物 · '+s.who,
@@ -57,7 +60,7 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
     const other=e.figures.filter(n=>n!==who);
     const title=partner?who+' · '+partner:who;
     const from=new URLSearchParams(back);
-    const previous=from.has('open')?'回到纪事':from.has('vs')?'两图对读':from.has('quest')?'山河寻踪':from.has('river')?'大江东去':
+    const previous=from.has('find')?'查找结果':from.has('open')?'回到纪事':from.has('vs')?'两图对读':from.has('quest')?'山河寻踪':from.has('river')?'大江东去':
       from.has('life')?'刘备一生':from.has('stories')?'关羽三篇':places[from.get('at')]?.name||'天下大势';
     const art=note?.art||({battle:'mist',pass:'outside',city:'city',capital:'city'}[places[e.locationId].type]||'road');
     const primary=note?'<button class="castQuote" data-cast="quote">「'+text(cn(note.quote))+'」<small>第 '+note.ref.split('.')[0]+' 回原段 ↗</small></button>':
@@ -121,7 +124,7 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
     }
     if(d.who){
       const keep=active&&d.item===state.e.id&&d.who===state.partner;
-      open(d.who,d.item,keep?state.who:null,y,active);return true;
+      open(d.who,d.item,d.withPerson||(keep?state.who:null),y,active);return true;
     }
     if(!active)return false;
     const {who,partner,e,list,now,note,grounds}=state;

@@ -109,7 +109,8 @@ function parse(){
   if(a.has('find')&&!a.has('stars'))search(a.get('find').slice(0,80));
   if(a.has('stars')&&(mode==='world'||mode==='life')){
     const ctx=history.state?.starContext;
-    if(ctx?.q&&!$('query'))search(ctx.q);
+    const q=ctx?.q||a.get('find');
+    if(q&&!$('query'))search(q.slice(0,80));
     if(ctx?.event&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
     cast.stars.fromAtlas(intro.querySelector('[data-starscene],[data-act=events]'),a.get('stars'),mode==='life'?'行迹':'地图',{push:false});
   }
@@ -361,7 +362,15 @@ function displayPanel(title,body){
   else drawer.querySelector('.bar button').focus({preventScroll:true});
   drawer.scrollTop=0;
   if($('inkQuery'))study.mount();
-  if($('query'))$('query').oninput=e=>results(e.target.value);
+  if($('query')){
+    $('query').oninput=e=>results(e.target.value);
+    $('query').onchange=e=>{
+      const params=new URLSearchParams(location.hash.slice(1));
+      if(params.has('stars')||!params.has('find'))return;
+      params.set('find',e.target.value.slice(0,80));
+      history.replaceState(history.state,'','#'+params);
+    };
+  }
 }
 function dismissDrawer(){
   if(trail.leave(true))return;
@@ -528,18 +537,16 @@ function eventInfo(id){
     '<p class="localNote">点人名切换视角。纪事所列人物可能身在不同地方。</p>');
 }
 function search(q=''){
-  panel('查找','<input type="search" id="query" placeholder="人物、地点、年份或故事名" aria-label="搜索"><div id="results"></div>');
+  panel('查找','<input type="search" id="query" maxlength="80" placeholder="试试「关羽 曹操」或「208 刘备」" aria-label="搜索"><div id="results"></div>');
   $('query').value=q;$('query').focus();results(q);
-  if(new URLSearchParams(location.hash.slice(1)).has('find')){
-    $('query').addEventListener('change',e=>{
-      const params=new URLSearchParams(location.hash.slice(1));
-      if(params.has('stars'))return;
-      params.set('find',e.target.value.slice(0,80));
-      history.replaceState(history.state,'','#'+params);
-    });
-  }
+
 }
 function results(q){
+  const query=Inquiry.parse(q,cast.index,cn);
+  if(query){
+    $('results').innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
+    return;
+  }
   const term=cn(q.trim()).replace(/\s+/g,'');
   const word=cast.index.normalize(term)||term;
   const loc=local.search(word);
@@ -558,11 +565,12 @@ function results(q){
     '<button class="row" data-starhit="'+h.id+'"><small>'+(h.main?'长卷':'单幕')+'</small><strong>'+text(h.title)+
     '<em>'+text(h.detail)+'</em></strong><span>›</span></button>').join(''):'';
   const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(term)||n.includes(term)):[];
-  const featured=(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
+  const paired=term?Collation.leaves.filter(leaf=>leaf.title.includes(term)||leaf.year+''===term||places[leaf.place].name===term||term==='史传对读'||term==='史料').map(pairedReading).join(''):'';
+  const featured=paired+(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'')+cast.match(word,year)+
     (word==='刘备'||word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
     (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
-    $('results').innerHTML=(hits[0]?.score===0?scenes+featured:featured+scenes)+(word?'':row('data-act="contents"','原著','《三国演义》全 120 回')+'<h3>试着找一找</h3>'+['刘备','荆州','赤壁','诸葛亮','英雄如星'].map(s=>'<button class="tag" data-find="'+s+'">'+s+'</button>').join(''))+
+    $('results').innerHTML=(hits[0]?.score===0?scenes+featured:featured+scenes)+(word?'':row('data-act="contents"','原著','《三国演义》全 120 回')+'<h3>试着找一找</h3>'+['关羽 曹操','208 刘备 曹操 孙权','荆州','赤壁','诸葛亮','英雄如星'].map(s=>'<button class="tag" data-find="'+s+'">'+s+'</button>').join(''))+
     (twins?'<p class="localNote">许昌、许都同地合读。下列纪事也包括标题提及此名的其他地点。</p>':'')+
     (word&&loc.length?'<button class="quickLocal" data-visit="'+loc[0].id+'">在图上看'+loc[0].name+'与四邻　→</button>':'')+
     (loc.length?'<h3>地点 · '+loc.length+'</h3>'+loc.map(p=>row('data-city="'+p.id+'"',p.name,p.modern)).join(''):'')+
@@ -944,7 +952,11 @@ document.addEventListener('click',e=>{
     return entry?book(entry.ref,entry.quote,true,entry.start):book(d.continue,null,true);
   }
   if(d.ref)return book(d.ref,null,b.hasAttribute('data-full'));
-  if(d.find){if(!$('query'))return search(d.find);$('query').value=d.find;return results(d.find)}
+  if(d.find){
+    if(!$('query'))return search(d.find);
+    $('query').value=d.find;$('query').dispatchEvent(new Event('change'));
+    return results(d.find);
+  }
   if(d.view){
     view=+d.view;
     for(const el of film.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',+el.dataset.view===view);
