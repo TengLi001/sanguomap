@@ -72,7 +72,8 @@ const riddle=RiddleGame({places,cn,go,book,geo,picture});
 const sailing=RiverView({chart,go,book,cn,places,picture,stop,change,panel});
 let byBook=false,port=null;
 const railIndex=()=>mode==='river'?Voyage.order(byBook).indexOf(station):station;
-const study=Study({places,chapters:library.chapters,cn,load,book,go,readingRow,picture});
+const datesFor=n=>Leaf.mapDates(events,links,n,year);
+const study=Study({datesFor,places,chapters:library.chapters,cn,load,book,go,readingRow,picture});
 const homes=Households({go,book,picture,cn,panel,close,setYear:y=>{year=y}});
 const game=TraceGame({riddle,places,cn,picture,go,book,chart,snap});
 const visits=ThreeVisits({picture,book,cn,places,geo,go,panel,close,row:(...args)=>row(...args)});
@@ -775,7 +776,7 @@ function book(ref,highlight,readOn=false,offset){
   const args=new URLSearchParams(location.hash.slice(1));
   const film=!stack.length&&args.has('read')&&Frontispiece.fromDream();
   room=ReadingRoom({resume,film,clip:film?args.get('clip'):null,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
-    yearOf:n=>events.find(e=>links[e.id]?.chapters.includes(n)).year,
+    datesFor,
     visit:(y,id,leaf)=>go('world='+y+'&at='+id+'&leaf='+leaf)});
 }
 function readingRow(){

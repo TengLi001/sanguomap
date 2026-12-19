@@ -1046,9 +1046,11 @@
   shell.querySelectorAll('[data-paper-ink]').forEach(b=>b.addEventListener('click',()=>{
     if(!opened||!chapter||loadingChapter||!paragraphId)return;
     if(paragraphId===Bookends.credit&&!Notebook.list().some(x=>x.ref==='120.48'))return Bookends.version(shell);
-    const year=SANGUO_DATA.events.find(e=>eventLinks[e.id]?.chapters.includes(chapter.number))?.year;
+    const params=new URLSearchParams(location.hash.slice(1));
+    const preferred=eventContext?.year??(params.get('j')==='world'?Number(params.get('js')):undefined);
+    const {year,years}=Leaf.mapDates(SANGUO_DATA.events,eventLinks,chapter.number,preferred);
     const p=Number(paragraphId.split('p')[1]);
-    Ink.excerpt({ch:chapter,p,year,cn:AtlasScript.simplified,after:message=>{
+    Ink.excerpt({ch:chapter,p,year,years,cn:AtlasScript.simplified,after:message=>{
       paperLabel(chapter.number+'.'+p);el('reader-status').textContent=message;
     }});
   }));

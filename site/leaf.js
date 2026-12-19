@@ -29,9 +29,15 @@
   function set(ref,depth=0){
     if(check(ref))save({ref,depth});
   }
+  // The events are indexed at chapter level. A year is a map reference,
+  // never an editorial assertion about the date of a paragraph.
+  function mapDates(events,links,number,preferred){
+    const years=[...new Set(events.filter(e=>links?.[e.id]?.chapters.includes(number)).map(e=>e.year))].sort((a,b)=>a-b);
+    return {years,year:years.includes(preferred)?preferred:years[0]};
+  }
   function settings(){
     const {night,size,simple}=read();
     return {night:night===true,size:Number.isInteger(size)&&size>=16&&size<=28?size:20,simple:simple===true};
   }
-  return {last,set,settings,check,save,temporary:()=>temporary};
+  return {last,set,settings,check,save,mapDates,temporary:()=>temporary};
 });

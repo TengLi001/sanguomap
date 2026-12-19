@@ -1,10 +1,11 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
-  let edgeTarget=null;
+  const selectedYears=new Map();
+  let edgeTarget=null,mapDate;
   let baseScroll=0,current,prevWidth,prevHeight,prevTextHeight,timer,lastSaved,lastIndexed;
   const btn=(act,label,title=label)=>'<button data-act="'+act+'" title="'+title+'" aria-label="'+title+'">'+label+'</button>';
   const options=chapters.map(c=>'<option value="'+c.number+'">第 '+c.number+' 回　'+text(cn(c.title))+'</option>').join('');
@@ -76,6 +77,12 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
       '<button data-turn>下一回　→<strong>'+show(chapters[ch.number].title)+'</strong></button>';
   }
   function places(){
+    mapDate=datesFor(ch.number);
+    if(selectedYears.has(ch.number))mapDate.year=selectedYears.get(ch.number);
+    const multi=mapDate.years.length>1;
+    const yearMenu=multi?'<label class="leafMapYear">查图用年<select aria-label="查图用年" data-leaf-year>'+
+      mapDate.years.map(y=>'<option value="'+y+'"'+(y===mapDate.year?' selected':'')+'>'+y+' 年</option>').join('')+
+      '</select></label><small>本回纪事跨年。所选年份只供查图和手记参考。</small>':'';
     const study=Collation.leaves.find(x=>x.ref.split('.')[0]===String(ch.number));
     const topic=PlaceReadings.inChapter(ch.number),hasReading=study||topic;
     act('names').textContent=hasReading?'史地':'地名';
@@ -83,12 +90,15 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     placeBox.innerHTML='<div class="namesHead">'+(hasReading?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
       (study?'<button class="chapterStudy" data-chapter-study="'+study.id+'"><small>史传对读　·　'+study.year+' 年 ↗</small>'+study.title+'</button>':'')+
       (topic?'<button class="chapterStudy" data-chapter-names="'+topic.id+'"><small>地名小考　·　'+topic.year+' 年 ↗</small>'+topic.title+'</button>':'')+
-      '<small>点地名查段落，点箭头看四邻</small>'+
+      yearMenu+'<small>点地名查段落，点箭头看四邻</small>'+
       names.map(({place:p,hits},i)=>'<div class="leafPlace"><div><button data-name="'+i+'" aria-expanded="false">'+
       '<img alt="" src="'+Mountains.source(vignette(p))+'"><span>'+p.name+
       '<small>'+hits.length+' 段</small></span></button><button data-map="'+i+'" aria-label="在地图看'+p.name+'四邻">↗</button></div>'+
       '<div class="leafHits" hidden><small>今地参考　'+text(p.modern)+'</small>'+hits.map(p=>'<button data-jump="'+p+'" aria-label="读第 '+p+' 段">'+p+'</button>').join('')+'</div></div>').join('')+
-      '<small>选录正文提及处<br>地图参考本回纪事 · '+yearOf(ch.number)+' 年</small>';
+      '<small>选录正文提及处'+(multi?'':'<br>地图参考本回纪事 · '+mapDate.year+' 年')+'</small>';
+    if(multi)get('[data-leaf-year]').onchange=e=>{
+      mapDate.year=Number(e.target.value);selectedYears.set(ch.number,mapDate.year);
+    };
   }
   function inkLabel(){
     const b=get('[data-ink-excerpt]');
@@ -212,7 +222,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     if('inkExcerpt' in d){
       sync();
       if(b.hasAttribute('data-credit'))return Bookends.version(chapter);
-      Ink.excerpt({ch,p:current.p,quote:current.ref===entry?quote:null,offset,year:yearOf(ch.number),cn,
+      Ink.excerpt({ch,p:current.p,quote:current.ref===entry?quote:null,offset,year:mapDate.year,years:mapDate.years,cn,
         after:message=>{if(active){inkLabel();note(message)}}});
       return;
     }
@@ -240,7 +250,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     if(d.jump)return hop(+d.jump);
     if(d.map){
       sync();engaged=true;save();
-      return visit(yearOf(ch.number),names[d.map].place.id,current.ref);
+      return visit(mapDate.year,names[d.map].place.id,current.ref);
     }
     if(!['convert','smaller','larger','night'].includes(d.act))return;
     sync();const at=current;

@@ -1,5 +1,5 @@
 // The routes below use typed fields, never an href supplied by a backup.
-window.Study=function({places,chapters,cn,load,book,go,readingRow,picture}){
+window.Study=function({datesFor,places,chapters,cn,load,book,go,readingRow,picture}){
   const N=Notebook,{escape,describe}=Ink;
   let view='all',query='',snapshot=[],page=12,scope='';
   const valid=x=>!x.ref||Leaf.check(x.ref,chapters);
@@ -91,7 +91,7 @@ window.Study=function({places,chapters,cn,load,book,go,readingRow,picture}){
         if(!N.verify(x,ch)){status.textContent='此摘句与底本不符，已保留原记录。';return}
       }catch{status.textContent='未能加载这一回，请重试。';return}
       if(nb==='read')return book(x.ref,x.quote,false,x.start);
-      if(nb==='edit')Ink.edit({ch,p:+x.ref.split('.')[1],year:x.year,original:x,place:x.place,cn,after:refresh});
+      if(nb==='edit')Ink.edit({ch,years:ch?datesFor(ch.number).years:[],p:+x.ref.split('.')[1],year:x.year,original:x,place:x.place,cn,after:refresh});
     };
   }
   function label(id,year){

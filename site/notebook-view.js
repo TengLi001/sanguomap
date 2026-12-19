@@ -32,7 +32,7 @@
     const raw=s.slice(start,start+quote.length);
     if(raw===quote||cn(raw)===quote)return {p,start,quote:raw};
   }
-  function edit({ch,p,quote,offset,year,place='',original,cn,after=()=>{},selected}){
+  function edit({ch,p,quote,offset,year,years=[],place='',original,cn,after=()=>{},selected}){
     const ref=ch?ch.number+'.'+p:'',line=ch?.paragraphs[p-1]?.text;
     const entries=N.list(),ranges=[];
     function add(q,start,label){
@@ -51,27 +51,39 @@
     const initial=original||entries.find(x=>N.id(x)===N.id({ref,place,year,...ranges[0]}));
     const chapterPlaces=ch?Margins.picks[ch.number-1].split(' ').map(name=>locations.find(p=>p.name===name)).filter(Boolean):[];
     const opts=[...new Set([...chapterPlaces,...locations.slice().sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'))])];
+    // Keep a saved association when a reader opens the same paragraph in
+    // a different map year, including a year from an older editorial revision.
+    const dates=ch?[...new Set([...years,year,...entries.filter(x=>x.ref===ref).map(x=>x.year)])].sort((a,b)=>a-b):[];
+    const yearPicker=dates.length>1?'<label class="pinDate" hidden>查图用年<select data-pin-year>'+
+      dates.map(y=>'<option value="'+y+'">'+y+' 年'+(years.includes(y)?'':' · 原手记')+'</option>').join('')+
+      '</select></label>':'';
     const box=modal('山河手记','<div class="inkMeta">'+(ch?describe(ref):year+' 年　·　'+escape(places[place].name))+'</div>'+
       (ch?'<label>摘录<select data-range>'+ranges.map((r,i)=>'<option value="'+i+'">'+(r.label?r.label+'　':'')+escape(cn(r.quote.slice(0,27)))+(r.quote.length>27?'…':'')+'</option>').join('')+'</select></label>'+
-        '<blockquote></blockquote><label>关联地点　<small>个人联想 · 参考 '+year+' 年</small><select data-pin><option value="">只收原句</option>'+
-        opts.map(t=>'<option value="'+escape(t.id)+'">'+(chapterPlaces.includes(t)?'本回 · ':'')+escape(t.name)+'</option>').join('')+'</select></label>':'<blockquote>'+escape(places[place].modern)+'</blockquote>')+
+        '<blockquote></blockquote><label>关联地点　<small>个人联想'+(yearPicker?'':' · 参考 '+year+' 年')+'</small><select data-pin><option value="">只收原句</option>'+
+        opts.map(t=>'<option value="'+escape(t.id)+'">'+(chapterPlaces.includes(t)?'本回 · ':'')+escape(t.name)+'</option>').join('')+'</select></label>'+yearPicker:'<blockquote>'+escape(places[place].modern)+'</blockquote>')+
       '<label>随记 <small>可留空</small><textarea maxlength="800" rows="3" placeholder="这一处，让你想起什么？"></textarea></label>'+
       '<div class="inkActions"><button data-erase>移除</button><button data-save>收入书斋</button></div>'+
       '<div class="inkConfirm" hidden><span></span><button data-no>取消</button><button data-yes>确定</button></div>');
     const q=s=>box.querySelector(s),pin=q('[data-pin]'),note=q('textarea'),status=q('.inkStatus');
     let current=initial,index=0,confirm;
+    const date=q('[data-pin-year]');
+    const selectedYear=()=>date&&pin.value?Number(date.value):current?.year??year;
+    const syncPin=()=>{if(date)date.closest('label').hidden=!pin.value};
+    if(pin)pin.onchange=syncPin;
     function display(){
       const r=range();
       if(ch){
         q('blockquote').textContent=r.quote;
         pin.value=current?current.place:place;
+        if(date)date.value=String(current?.year??year);
+        syncPin();
       }
       note.value=current?.note||'';
       q('[data-erase]').hidden=!current;
       q('[data-save]').textContent=current?'保存修改':'收入书斋';
       status.textContent=N.temporary()?warning:'';
     }
-    const dirty=()=>note.value!==(current?.note||'')||(pin&&pin.value!==(current?current.place:place));
+    const dirty=()=>selectedYear()!==(current?.year??year)||note.value!==(current?.note||'')||(pin&&pin.value!==(current?current.place:place));
     function ask(message,action){
       confirm=action;q('.inkConfirm').hidden=false;q('.inkConfirm span').textContent=message;
       q('[data-no]').focus();
@@ -91,7 +103,7 @@
       if(dirty()){e.target.value=index;ask('放弃修改并切换摘句？',switchTo)}else switchTo();
     };
     function save(remove){
-      const next=remove?null:{ref,start:range().start,quote:range().quote,place:pin?pin.value:place,year,note:note.value.trim()};
+      const next=remove?null:{ref,start:range().start,quote:range().quote,place:pin?pin.value:place,year:selectedYear(),note:note.value.trim()};
       if(!N.change(current,next)){
         status.textContent='此条已在别处改动。请先复制随记，重新打开核对。';return;
       }
