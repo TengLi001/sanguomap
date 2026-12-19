@@ -45,10 +45,13 @@
 .folio-home .tome:hover,.folio-home .tome:focus-visible{border-color:var(--gilt)}
 .folio-home .colophon{gap:28px;font-size:14px;color:#c2c7b6;padding:22px 0 28px}
 .folio-home .colophon span{margin-left:auto;font-size:12px}
+.folio-home #welcome-resume{width:min(400px,100%);overflow-wrap:anywhere;text-shadow:0 2px 5px #001216}
 .folio-home #welcome-resume:empty{display:none}
-.folio-home .welcome-resume{padding:10px 0;align-items:start;flex-direction:column;width:fit-content;margin:12px 0 0;gap:4px;color:#ffdd9f;max-width:min(40vw,450px)}
+.folio-home .welcome-resume{display:flex;padding:10px 12px;align-items:start;flex-direction:column;width:100%;margin:12px 0 0;gap:4px;color:#ffdd9f;background:linear-gradient(90deg,#03191ecc,#03191e77);border-left:1px solid #d8b16d90;text-align:left}
 .folio-home .welcome-resume span,.folio-home .recent-activities{font-size:13px;color:#e6e4d9}
-.folio-home .recent-activities summary{padding:5px 0;cursor:pointer}
+.folio-home .recent-activities summary{padding:10px 0;cursor:pointer;width:fit-content}
+.folio-home .recent-activities .welcome-resume{margin:0 0 4px;font-size:15px}
+.folio-home #welcome-resume .welcome-resume:hover{color:#ffe7b2;border-color:#ffe7b2;background:#021b22e6}
 @media(prefers-reduced-motion:no-preference){
 .folio-home .tome img{transition:transform .7s ease}
 .folio-home .tome:hover img{transform:scale(1.06)}

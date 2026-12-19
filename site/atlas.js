@@ -154,7 +154,7 @@ function restoreStep(token,last,previous){
   }else return false;
   return true;
 }
-function save(push=false){
+function routeHash(){
   let hash=mode==='world'?'world='+year+(compare?'&vs='+compare:'')+(focus||returnPlace?'&at='+(focus||returnPlace):''):
     itinerary()?mode+'='+station:'stories='+(story?story.id+'&step='+step:'');
   if(mode==='river'&&byBook)hash+='&order=book';
@@ -163,6 +163,10 @@ function save(push=false){
   if(compare&&lens)hash+='&lens='+lens;
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
   if(mode==='world'&&!compare&&(focus?layer!=='near':layer!=='realm'))hash+='&layer='+layer;
+  return hash;
+}
+function save(push=false){
+  const hash=routeHash();
   if(location.hash!=='#'+hash)history[push?'pushState':'replaceState'](null,'','#'+hash);
   const title=screenTitle();
   document.title=title+' · 三国图志';
@@ -256,7 +260,9 @@ function render(full=false){
     visits.start(new URLSearchParams(location.hash.slice(1)).get('visits'));return;
   }
   if(cover){
-    track.hidden=true;Frontispiece($('cover'),true);game.resume($('welcome-resume'));
+    track.hidden=true;
+    Frontispiece($('cover'),true);
+    if(!Frontispiece.resume($('cover')))game.resume($('welcome-resume'));
     return;
   }
   if(mode==='quest'){game.draw(volume);return}
@@ -656,7 +662,12 @@ function book(ref,highlight,readOn=false,offset){
   const depth=readOn&&saved?.ref===ref?saved.depth:0;
   if(drawer.open)trail.enter('read-'+ref.replace('.','-'));
   panel('读原著','');
-  room=ReadingRoom({onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
+  // Keep the original map and its public panels, never a search term or notebook text.
+  const origin=mode==='world'?routeHash()+'&':'';
+  const path=origin?AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1))):[];
+  const resume=ref=>'atlas.html#'+origin+(path.at(-1)?.startsWith('read-')?
+    'open='+[...path.slice(0,-1),'read-'+ref.replace('.','-')].join('.'):'read='+ref);
+  room=ReadingRoom({resume,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
     yearOf:n=>events.find(e=>links[e.id]?.chapters.includes(n)).year,
     visit:(y,id,leaf)=>go('world='+y+'&at='+id+'&leaf='+leaf)});
 }

@@ -29,8 +29,8 @@ const html=read('atlas.html').replace(/\?v=[0-9a-f]+/g,'')
   .replace(/<link rel="stylesheet" href="(frontispiece|quest|localities|duet|stars|stars-duet|stars-reel|stars-resonance|stars-tide|people|reading-room|visits|riddle|river|homes|notebook|access|river-scroll).css">/g,'')
   .replace('href="./#view=home"','href="#world=208"')
   .replace(/<script src="(.*?)"><\/script>/g,(_,name)=>{
-    if(name==='activity.js')return '<script>window.Folio='+JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>';
-    return '<script>'+read(name).replace(/<\/script/gi,'<\\/script')+'</script>';
+    const prelude=name==='activity.js'?'<script>window.Folio='+JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>':'';
+    return prelude+'<script>'+read(name).replace(/<\/script/gi,'<\\/script')+'</script>';
   });
 fs.writeFileSync(path.join(root,'artifacts/sanguo-atlas.html'),html);
 

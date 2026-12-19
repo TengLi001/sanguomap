@@ -103,6 +103,38 @@
     show(scenes[history.state?.season]?history.state.season:1);
     RiverScroll.mount(host,path);
   };
+  Frontispiece.resume=function(cover){
+    const host=cover.querySelector('#welcome-resume');
+    host.replaceChildren();
+    const recent = window.AtlasActivity?.list() || [];
+    const stars=cover.querySelector('.stars-entry small');
+    if (stars) stars.textContent=recent.some(x=>x.key==='journey:stars')?'从桃园重看':'看百年聚散';
+    if (recent.length) {
+      const make = (item) => {
+        const a = document.createElement('a'); a.className = 'welcome-resume';
+        const url = new URL(AtlasActivity.url(item.href));
+        if (item.kind === "reader" && !url.search) {
+          const params = new URLSearchParams(url.hash.slice(1));
+          if (params.has("r") && !params.has("s") && !params.has("j")) {
+            params.set("via", "home");
+            url.hash = params;
+          }
+        }
+        a.href = url.href;
+        const title = document.createElement('strong'); title.textContent = item.title + ' →';
+        const detail = document.createElement('span'); detail.textContent = item.detail;
+        a.append(title,detail); return a;
+      };
+      host.append(make(recent[0]));
+      if (recent.length > 1) {
+        const details = document.createElement('details'); details.className = 'recent-activities';
+        const summary = document.createElement('summary'); summary.textContent = '更多足迹　·　'+Math.min(4,recent.length-1)+' 条';
+        details.append(summary, ...recent.slice(1,5).map(make)); host.append(details);
+      }
+      return true;
+    }
+    return false;
+  };
   Frontispiece.starRoutes=starRoutes;
   Frontispiece.discover=discover;
   Frontispiece.backHome=function(){

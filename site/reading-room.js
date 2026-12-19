@@ -1,10 +1,10 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({resume,onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
-  let baseScroll=0,current,prevWidth,prevHeight,prevTextHeight,timer,lastSaved;
+  let baseScroll=0,current,prevWidth,prevHeight,prevTextHeight,timer,lastSaved,lastIndexed;
   const btn=(act,label,title=label)=>'<button data-act="'+act+'" title="'+title+'" aria-label="'+title+'">'+label+'</button>';
   const options=chapters.map(c=>'<option value="'+c.number+'">第 '+c.number+' 回　'+text(cn(c.title))+'</option>').join('');
   drawer.className='readingRoom';
@@ -117,7 +117,13 @@ window.ReadingRoom=function({onPosition,drawer,chapters,load,cn,text,locations,y
   }
   function save(){
     if(current)Notebook.remember({ref:current.ref});
-    if(current&&engaged)Leaf.set(current.ref,current.depth);
+    if(!current||!engaged)return;
+    Leaf.set(current.ref,current.depth);
+    // Also runs on pagehide when a reader closes the tab with the book open.
+    if(lastIndexed===current.ref)return;
+    lastIndexed=current.ref;
+    window.AtlasActivity?.record({key:'reader:room',kind:'reader',title:'继续读 · 第'+ch.number+'回第'+current.p+'段',
+      detail:cn(ch.title),href:resume(current.ref)});
   }
   function restore({p,depth=0,gap=0,begin=false},highlight=false){
     const el=lines[p-1];
@@ -251,7 +257,6 @@ window.ReadingRoom=function({onPosition,drawer,chapters,load,cn,text,locations,y
     dismiss(){if(placeBox.classList.contains('unfold')){fold();act('names').focus();return true}},
     destroy(){
       sync();save();active=false;observer.disconnect();clearTimeout(timer);clearTimeout(lastSaved);
-      if(engaged&&ch&&current)window.AtlasActivity?.record({key:'reader:room',kind:'reader',title:'继续读 · 第'+ch.number+'回第'+current.p+'段',detail:cn(ch.title),href:'atlas.html#read='+current.ref});
       drawer.removeEventListener('click',click);drawer.removeEventListener('keydown',keys);
       removeEventListener('pagehide',save);removeEventListener('resize',resize);
       drawer.className='';drawer.removeAttribute('data-night');drawer.style.removeProperty('--point');
