@@ -1,0 +1,54 @@
+#yearMarks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#yearMarks[hidden]{display:none}
+.yearLabel{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(-50%,-50%);isolation:isolate;white-space:nowrap;color:#fff1c0}
+.yearLabel:before{position:absolute;content:'';z-index:-1;inset:-14px -18px;background:radial-gradient(ellipse closest-side,#04151bfa,#03141ab8 56%,#04151b00)}
+.yearLabel>div{display:flex;align-items:center;justify-content:center;gap:3px}
+.yearLabel i{font:15px Georgia;opacity:.8}
+.yearLabel button{min-height:0;color:inherit;pointer-events:auto;text-shadow:0 1px 2px #001423,0 0 6px #001423;letter-spacing:.05em}
+.yearLabel [data-actor]{font:600 21px/1.5 var(--song);padding-inline:2px}
+.yearLabel .yearPlace{font:15px/1.6 var(--song);color:#f4e8d4;letter-spacing:.14em;padding-inline:7px}
+.yearLabel button:hover,.yearLabel [aria-pressed=true]{color:#fff;outline-offset:3px;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#edc87e}
+.yearLabel.distant:not(:hover){color:#e1dfcf}
+#intro .yearCast{display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap;margin:14px 0 0}
+.yearCast button{font:17px var(--song);color:var(--gold);min-height:34px;gap:6px}
+.yearCast button:before{content:'✦';font-size:12px;color:#edc471}
+.yearCast button:hover,.yearCast [aria-pressed=true]{color:white;text-decoration:underline;text-underline-offset:5px}
+#intro .yearCast+.overviewActions{margin-top:16px}
+#intro .actorHeading{margin:15px 0 6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;font-size:clamp(36px,3.8vw,68px)}
+.actorHeading small{font:normal clamp(16px,1.4vw,23px) var(--song);color:var(--gold);letter-spacing:.1em}
+#intro .actorMeta{color:#d6d9cd;font-size:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.actorMeta button{font:inherit;color:#f5ce88;min-height:36px}
+#intro .actorBack{min-height:40px;color:#ebd7b4;gap:16px;font:16px/1.55 var(--song);text-align:left}
+.actorBack span{opacity:.8}
+#intro .actorChoices{display:flex;align-items:center;gap:8px 19px;flex-wrap:wrap;margin-top:16px}
+.actorChoices button{min-height:41px;color:var(--gold);gap:8px;font-size:15px}
+.actorChoices button.primary{color:white}
+.actorChoices .starBridge{display:inline-flex;font-size:17px;color:#fff1be;gap:10px;border-bottom:1px solid #dfb47096}
+#intro .actorOther{color:#b4c5c4;font-size:14px}
+.actorOther b{font:normal 16px var(--song);color:#f1d398}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ .yearLabel [data-actor]{font-size:16px;line-height:28px;min-width:35px;padding-inline:0}
+ .yearLabel .yearPlace{font-size:13px;line-height:22px}
+ .yearLabel:before{inset:-10px -13px}
+ #intro .yearCast{gap:0 12px;margin-top:6px}
+ .yearCast button{font-size:15px;gap:4px}
+ #intro .yearCast+.overviewActions{margin-top:8px}
+ #intro .actorHeading{font-size:30px;margin:4px 0}
+ #intro .actorMeta{margin:0 0 4px;gap:5px 9px;font-size:14px}
+ .actorMeta button{min-height:30px}
+ #intro .actorBack{min-height:35px;font-size:14px}
+ #intro .actorChoices{gap:5px 18px;margin-top:8px}
+}
+#intro p .personInk{display:inline;font:inherit;min-height:0;color:var(--gold);border-bottom:1px dotted currentColor}
+#intro .actorNext{display:flex;margin-top:14px;min-height:37px;color:#e0cfac;font-size:15px;text-align:left}
+#intro .actorNext:hover,#intro .actorMeta button:hover,#intro p .personInk:hover{color:white}
+@media(max-width:830px){#intro .actorNext{margin-top:5px}}
+#intro .overviewActions{margin-top:19px}
+#intro h1.actorHeading:focus{outline:none}
+#intro p .personInk{color:#ffdd9e;letter-spacing:inherit}
+#intro .actorMeta{color:#d1cec3}
+#drawer .yearSubjects{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:4px}
+.yearSubjects button{font-size:15px;color:#864a29;min-height:34px}
+@media(max-width:830px){
+ #intro .overviewActions{margin-top:12px}
+}

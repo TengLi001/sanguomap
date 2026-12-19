@@ -52,6 +52,7 @@ function create(geo,territory,places,select){
   }
   const byId=Object.fromEntries(places.map(p=>[p.id,p]));
   let course;
+  let yearMap;
   const channel=Voyage.channel(geo,byId);
   let leg,progress=0;
   const toScreen=(p)=>[ox+(p.lng-111)*s*.85,oy+(33-p.lat)*s];
@@ -312,6 +313,10 @@ function create(geo,territory,places,select){
   function paint(){
     if(!w||!h)return;
     const {snap,other,active,route}=model;
+    const subjects=model.subjects;
+    const hasSubjects=!!subjects?.sites.length;
+    if(hasSubjects)yearMap??=YearMap.create(document.getElementById('yearMarks'));
+    else yearMap?.hide();
     const mobile=window.matchMedia('(max-width: 830px), (max-height:530px) and (max-width:950px) and (orientation:landscape)').matches;
     if(model.people)return paintPeople();
     if(model.layer==='near')return paintLocal(mobile);
@@ -324,7 +329,10 @@ function create(geo,territory,places,select){
       s=frame.s*zoom;
       ox=frame.x+panX-(frame.lng-111)*.85*s;oy=frame.y+panY-(33-frame.lat)*s;
     }
-    if(!focus&&!other&&!model.river&&active&&zoom===1&&!panX&&!panY){
+    if(hasSubjects){
+      const bounds=YearMap.frame(subjects.sites.map(site=>byId[site.id]),{w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465});
+      s=bounds.s*zoom;ox=bounds.ox+panX;oy=bounds.oy+panY;
+    }else if(!focus&&!other&&!model.river&&active&&zoom===1&&!panX&&!panY){
       const [x,y]=toScreen(byId[active]);
       oy+=clamp(y,35,h-57)-y;ox+=clamp(x,margin+36,w-48)-x;
     }
@@ -455,7 +463,12 @@ function create(geo,territory,places,select){
       }
       c.stroke();c.restore();
     }
+    let markedSites;
+    function drawSubjects(){
+      markedSites=yearMap.draw(subjects,{w,h,left:margin,mobile,reserved:taken},id=>toScreen(byId[id]),c,activity?[]:hits,add);
+    }
     function city(p,selected=false){
+      if(markedSites?.has(p.id)&&!activity)return;
       const [x,y]=toScreen(p);
       if(!selected&&p.id==='xudu'&&!activity)return;
       if(x<margin-(mobile?15:0)||x>w+12||y<0||y>h-15)return;
@@ -502,6 +515,7 @@ function create(geo,territory,places,select){
         hits.push([x,y-bottom-ah/2,artSize/2,ah/2,p.id]);
       }
       hits.push([x,y,Math.max(12,eventRadius),Math.max(13,eventRadius),p.id]);add(x,y,Math.max(7,eventRadius),Math.max(7,eventRadius));
+      if(number&&markedSites?.has(p.id))return;
       const font=selected?mobile?17:20:mobile?12:clamp(12+s*.045,13,17);
       c.font=(selected?'bold ':'')+font+'px "Songti SC","SimSun",serif';
       const caption=p.name+(number&&clusters.get(p.id).ids.length>1?'一带':'');
@@ -525,7 +539,8 @@ function create(geo,territory,places,select){
     }
     else if(mobile)add(w-20,65,26,66);
     else {add(w-52,h-110,30,70);add(w-50,58,30,50)}
-    if(active&&!other&&!model.river&&model.layer!=='events')city(byId[active],true);
+    if(hasSubjects&&!activity)drawSubjects();
+    if(active&&!other&&!model.river&&model.layer!=='events'&&!hasSubjects)city(byId[active],true);
     if(activity){
       for(const id of Object.keys(model.activity).sort((a,b)=>a===active?-1:b===active?1:model.activity[b].length-model.activity[a].length)){
         const [x,y]=toScreen(byId[id]);
@@ -539,6 +554,7 @@ function create(geo,territory,places,select){
     if(activity){
       // Keep every counter free, even if the first label stretches over the next group.
       for(const {x,y,count} of clusters.values())add(x,y,eventSize(count)+2,eventSize(count)+2);
+      if(hasSubjects)drawSubjects();
       for(const [id,cluster] of clusters){
         const max=hits.length;
         city(byId[id],cluster.ids.includes(active));
@@ -572,7 +588,7 @@ function create(geo,territory,places,select){
       }
     }
     if(activity||model.layer==='events')return;
-    if(!physical)for(const p of sorted.slice(0,mobile?8:13))if((other||p.id!==active)&&!route?.includes(p.id))city(p);
+    if(!physical)for(const p of sorted.slice(0,mobile?8:13))if((hasSubjects||other||p.id!==active)&&!route?.includes(p.id))city(p);
     if(other){factionNames(other,0,w*split/100);factionNames(snap,w*split/100,w)}
     else if(!physical)factionNames(snap,0,w);
     for(const [name,lng,lat,angle,water] of rangeNames){
@@ -584,7 +600,7 @@ function create(geo,territory,places,select){
       c.font=size+'px "Songti SC",serif';c.fillStyle=water?'#a3dfed':'#f8d89c';c.shadowBlur=5;c.shadowColor='#00151e';
       c.fillText(name,0,0);c.restore();add(x,y,Math.abs(Math.cos(angle))*half+6,Math.abs(Math.sin(angle))*half+10);
     }
-    if(!model.river)for(const p of sorted.slice(physical?0:mobile?8:13))if((other||p.id!==active)&&!route?.includes(p.id))city(p);
+    if(!model.river)for(const p of sorted.slice(physical?0:mobile?8:13))if((hasSubjects||other||p.id!==active)&&!route?.includes(p.id))city(p);
   }
   function scale(factor,x=w/2,y=h/2){
     const ratio=clamp(zoom*factor,.76,11)/zoom;

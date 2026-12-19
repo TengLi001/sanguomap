@@ -23,10 +23,10 @@ for(const key of ['atlas','territory_gis','annual','reading/event-links','readin
 archive.dream=require('./creative/embed-dream.cjs')(read);
 archive.landscape={};
 for(const name of [0,1,2,3,4,5,6,7,8,"relief","river"]) archive.landscape[name]="data:image/webp;base64,"+read("images/landscape/"+name+".webp","base64");
-const css=['atlas','frontispiece','quest','localities','duet','stars','stars-duet','stars-reel','stars-resonance','stars-tide','people','reading-room','visits','riddle','river','homes','bookends','notebook','access','river-scroll','atlas-choices','chronicle'].map(name=>read(name+'.css')).join('\n').replaceAll('vendor/mashanzheng/atlas.ttf','data:font/ttf;base64,'+read('vendor/mashanzheng/atlas.ttf','base64'));
+const css=['atlas','frontispiece','quest','localities','duet','stars','stars-duet','stars-reel','stars-resonance','stars-tide','people','reading-room','visits','riddle','river','homes','bookends','notebook','access','river-scroll','atlas-choices','year-map','chronicle'].map(name=>read(name+'.css')).join('\n').replaceAll('vendor/mashanzheng/atlas.ttf','data:font/ttf;base64,'+read('vendor/mashanzheng/atlas.ttf','base64'));
 const html=read('atlas.html').replace(/\?v=[0-9a-f]+/g,'')
   .replace('<link rel="stylesheet" href="atlas.css">',()=>'<style>'+css+'</style>')
-  .replace(/<link rel="stylesheet" href="(frontispiece|quest|localities|duet|stars|stars-duet|stars-reel|stars-resonance|stars-tide|people|reading-room|visits|riddle|river|homes|bookends|notebook|access|river-scroll|atlas-choices|chronicle).css">/g,'')
+  .replace(/<link rel="stylesheet" href="(frontispiece|quest|localities|duet|stars|stars-duet|stars-reel|stars-resonance|stars-tide|people|reading-room|visits|riddle|river|homes|bookends|notebook|access|river-scroll|atlas-choices|year-map|chronicle).css">/g,'')
   .replace('href="./#view=home"','href="#world=208"')
   .replace(/<script src="(.*?)"><\/script>/g,(_,name)=>{
     const prelude=name==='activity.js'?'<script>window.Folio='+JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>':'';

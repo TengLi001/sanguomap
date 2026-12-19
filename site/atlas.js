@@ -55,7 +55,9 @@ const duet=Duet.create(framesByYear,local,chart.ownership),snap=duet.snap;
 const historyByYear=new Map(annual.map(([y,name,title,summary])=>
   [y,{title,summary,id:locations.find(p=>p.name===name)?.id}]));
 const course=Chronicle.create(locations);
-let turn=null;
+const annualPeople=YearPeople.create(annual,locations);
+const annualReader=YearReading.create(annualPeople,course,events,historyByYear);
+let turn=null,actor=null;
 let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
 const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importance);
@@ -79,7 +81,7 @@ const study=Study({datesFor,places,chapters:library.chapters,cn,load,book,go,rea
 const homes=Households({go,book,picture,cn,panel,close,setYear:y=>{year=y}});
 const game=TraceGame({riddle,places,cn,picture,go,book,chart,snap});
 const visits=ThreeVisits({picture,book,cn,places,geo,go,panel,close,row:(...args)=>row(...args)});
-const screenTitle=()=>turn?'天下大势 · '+turn.title:mode==='homes'?'江上人家':mode==='riddle'?'无名图':mode==='visits'?'三顾草庐':mode==='people'?cast.title():mode==='quest'?'山河寻踪':mode==='cover'?'卷首':mode==='river'?'大江东去':mode==='life'?'刘备一生':mode==='stories'?story?.title||'关羽三篇':'天下大势';
+const screenTitle=()=>actor?actor.name+' · '+actor.year+' 年':turn?'天下大势 · '+turn.title:mode==='homes'?'江上人家':mode==='riddle'?'无名图':mode==='visits'?'三顾草庐':mode==='people'?cast.title():mode==='quest'?'山河寻踪':mode==='cover'?'卷首':mode==='river'?'大江东去':mode==='life'?'刘备一生':mode==='stories'?story?.title||'关羽三篇':'天下大势';
 function suggestedPlace(a,b){
   const start=Math.min(a,b),end=Math.max(a,b);
   const match=Duet.readings.find(r=>r.a===start&&r.b===end);
@@ -91,6 +93,7 @@ function suggestedPlace(a,b){
   })||chosen||era(b)[2];
 }
 function parse(){
+  const lastYear=mode==='world'&&!compare&&!focus&&!turn?year:null;
   const a=new URLSearchParams(location.hash.slice(1));
   returnLeaf=Leaf.check(a.get('leaf'),library.chapters)?a.get('leaf'):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
@@ -116,11 +119,12 @@ function parse(){
   if(focus&&!['relief','realm','events'].includes(a.get('layer')))setLayer('near');
   turn=mode==='world'&&!focus&&!compare&&fromChibi===null&&fromRun===null?course.find(a.get('turn'))||null:null;
   if(turn){year=turn.year;setLayer('realm')}
+  actor=mode==='world'&&!focus&&!compare&&!turn?annualPeople.find(year,a.get('actor')):null;
   byBook=mode==='river'&&a.get('order')==='book';
   port=mode==='world'&&/^[0-5]b?$/.test(a.get('port'))?a.get('port'):null;
   if(mode==='river')station=clamp(a.get('river'),0,river.length-1);
   if(itinerary())year=itinerary()[station][0];
-  view=0;stop();render(true);document.title=screenTitle()+' · 三国图志';
+  view=0;stop();render(lastYear!==year||mode!=='world'||!!compare||!!focus||!!turn);document.title=screenTitle()+' · 三国图志';
   if(turn&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberCourse();
   if((mode==='cover'||mode==='river')&&a.has('dream'))Frontispiece.restoreDream();
   // Restore the caller after navigating to a full chapter or reloading a star.
@@ -142,8 +146,8 @@ function parse(){
     if(q&&!drawer.open)search(q.slice(0,80),false);
     if(ctx?.event&&!a.has('open')&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
     const origin=drawer.open?drawer:intro;
-    cast.stars.fromAtlas(origin.querySelector('[data-voices],[data-starscene],[data-act=events]'),a.get('stars'),
-      mode==='life'?'行迹':drawer.open?'纪事':turn?turn.year+' · '+turn.title:year+' 年地图',{push:false});
+    cast.stars.fromAtlas(origin.querySelector('[data-actor-scenes],[data-voices],[data-starscene],[data-act=events]'),a.get('stars'),
+      mode==='life'?'行迹':drawer.open?'纪事':turn?turn.year+' · '+turn.title:actor?year+' · '+actor.name:year+' 年地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
   if(!drawer.open&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
@@ -175,6 +179,7 @@ function routeHash(){
   let hash=mode==='world'?'world='+year+(compare?'&vs='+compare:'')+(focus||returnPlace?'&at='+(focus||returnPlace):''):
     itinerary()?mode+'='+station:'stories='+(story?story.id+'&step='+step:'');
   if(turn)hash+='&turn='+turn.key;
+  if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name);
   if(mode==='river'&&byBook)hash+='&order=book';
   if(mode==='world'&&port!==null)hash+='&port='+port;
   if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf;
@@ -186,7 +191,10 @@ function routeHash(){
 }
 function save(push=false){
   const hash=routeHash();
-  if(location.hash!=='#'+hash)history[push?'pushState':'replaceState'](null,'','#'+hash);
+  if(location.hash!=='#'+hash){
+    const origin=actor&&(push?year:history.state?.actorBase);
+    history[push?'pushState':'replaceState'](origin===year?{actorBase:year}:null,'','#'+hash);
+  }
   if(turn)return rememberCourse();
   const title=screenTitle();
   document.title=title+' · 三国图志';
@@ -195,7 +203,7 @@ function save(push=false){
     try{localStorage.setItem('atlas-life',station)}catch{}
   }
   window.AtlasActivity?.record({key:'journey:atlas-'+mode,kind:'journey',title,
-    detail:compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?places[focus].name+' · '+year+' 年':itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+era(year)[1],href:'atlas.html#'+hash});
+    detail:actor?[actor.where,actor.action].filter(Boolean).join(' · '):compare?places[lens].name+' · '+compare+' 与 '+year+' 年':focus?places[focus].name+' · '+year+' 年':itinerary()?places[itinerary()[station][1]].name+' · '+itinerary()[station][2]:mode==='stories'?story?.steps[step][1]||'三次传信':year+' 年 · '+(historyByYear.get(year)?.title||era(year)[1]),href:'atlas.html#'+hash});
 }
 function transition(next,options={}){
   if(next==='quest')return go('quest=');
@@ -204,7 +212,7 @@ function transition(next,options={}){
   fromRun=options.fromRun??(mode==='world'&&next==='world'?fromRun:null);
   port=next==='world'?(mode==='river'?String(station)+(byBook?'b':''):mode==='world'?port:null):null;
   byBook=false;
-  mode=next;turn=null;setLayer('realm');
+  mode=next;turn=null;actor=null;setLayer('realm');
   if(next==='river'){station=options.i??0;year=river[station][0]}
   if(next==='life'){station=options.i??remembered;year=life[station][0]}
   if(next==='world'){year=options.y??year;focus=options.id||null;if(focus)setLayer(options.layer||'near')}
@@ -244,9 +252,11 @@ function render(full=false){
   endScan();
   document.body.classList.toggle('readingCourse',!!turn);
   if(!turn)$('courseMap').hidden=true;
+  if(mode!=='world'||compare||focus||turn){actor=null;$('yearMarks').hidden=true}
+  document.body.classList.toggle('readingActor',!!actor);
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
-  if(!paper.hidden)paper.href='./#view=atlas&y='+year+(focus?'&l='+focus:'');
+  if(!paper.hidden)paper.href='./#view=atlas&y='+year+((focus||actor?.id)?'&l='+(focus||actor.id):'');
   const biog=itinerary(),reading=mode==='stories';
   $('wake').hidden=mode!=='river';
   if(mode==='river')sailing.set(station,byBook);
@@ -337,25 +347,11 @@ function render(full=false){
   }else if(focus){
     data.active=focus;data.local=vicinity(focus);
   }else{
-    const [start,heading,id,lead]=era(year), list=records(year),entry=historyByYear.get(year);
-    const pt=year===start?id:entry.id;
-    data.active=pt;
-    const here=places[pt];
-    const title=year===start?heading:entry.title;
-    const copy=year===start?lead:entry.summary;
-    const related=year===208?'letter':year===219?'city':null;
-    const index=life.findIndex(a=>a[0]===year);
-    intro.innerHTML='<div class="meta"><i></i>公元 '+yearLabel(year)+'<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>'+
-      '<h1 class="'+(year!==start?'plain':'')+'">'+title+'</h1>'+
-      (year===219&&fromRun===null&&!history.state?.returnStar?
-        '<p>吕蒙入城，关羽的使者带着家书回营。</p>'+
-        '<button class="jTeaser" data-starscene="homemail" data-direct data-letterpair>家书到了，军心为何散了？ <span>▶ 连看两幕</span></button>':
-        '<p>'+copy+'</p>')+
-      '<div class="actions overviewActions"><button class="primary" data-turn="'+course.nearest(year).key+'">读大势　→</button>'+
-      '<button data-act="events">'+(list.length?'纪事 · '+list.length:'本年史事')+'</button>'+
-      (here?'<button class="fromWorld" data-visit="'+pt+'">'+here.name.split('（')[0]+'四邻 ↗</button>':'')+
-      '</div>'+
-      (fromRun!==null?'<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>':related?'<button class="related" data-film="'+related+'">入画　·　'+(related==='letter'?'降书先到了哪里？':'荆州，谁的家？')+' ↗</button>':index>=0?'<button class="related" data-life="'+index+'">此时的刘备　↗</button>':'');
+    const {sites}=annualPeople.get(year);
+    data.active=historyByYear.get(year).id;
+    data.subjects={year,sites,actor:actor?.name};
+    intro.innerHTML=actor?annualReader.actorPage(actor):annualReader.overview(year,current.length);
+    if(fromRun!==null)intro.insertAdjacentHTML('beforeend','<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>');
   }
   if(mode==='world'&&fromChibi!==null&&!compare){
     const back=document.createElement('button');
@@ -378,7 +374,10 @@ function change(t){
     return;
   }
   if(itinerary()){station=clamp(t,0,itinerary().length-1);year=itinerary()[station][0]}
-  else year=clamp(t,184,280);
+  else{
+    year=clamp(t,184,280);
+    if(actor)actor=annualPeople.find(year,actor.name);
+  }
   save();render();
 }
 function advance(d){
@@ -860,7 +859,10 @@ function timeline(){
 function nearby(){
   trail.enter('year');
   const entry=historyByYear.get(year),base=snap(year).base;
-  const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+
+  const subjectLinks=annualPeople.get(year).actors.filter(p=>p.source&&p.source!==annual[year-184][5]);
+  const notes=subjectLinks.length?'<details class="yearRoute"><summary>图中人物的史传依据</summary>'+
+    subjectLinks.map(p=>Collation.source(p.source,p.name+' · '+p.action)).join('')+'</details>':'';
+  const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+notes+
     '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'彩色菱形表示单独考订的地点，周边底色仅示大势。</p>'+
     pairedReading(Collation.find(year))+caseEntry(Collation.find(year)?.id)+(year===221?nameLink(PlaceReadings.get('chang')):'')+Collation.bibliography(annual[year-184])+
     (year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'')+
@@ -869,17 +871,20 @@ function nearby(){
   const list=records(year);
   const stars=cast.stars.match({year});
   const pair=ChronicleVoices.yearly(course,year,turn);
+  const actors=annualPeople.get(year).actors;
+  const context='<details class="yearRoute"><summary>图中人物 · '+actors.map(p=>p.name).join('、')+'</summary><div class="yearSubjects">'+
+    actors.map(p=>'<button data-actor="'+p.name+'">'+p.name+' · '+p.action+'</button>').join('')+'</div></details>';
   const sky=(pair?row('data-voices="'+pair.key+'"','对读',pair.names+' · '+pair.title):'')+
     (stars?row('data-starscene="'+stars.id+'"','英雄如星','看 '+year+' 年的群星'):'');
   if(!list.length){
     const prev=events.filter(e=>e.year<year).sort((a,b)=>b.year-a.year)[0],next=events.filter(e=>e.year>year).sort((a,b)=>a.year-b.year)[0];
-    panel(year+' 年',historyNote+sky+'<h3>演义 · 邻年纪事</h3><p>这一年没有单列的小说纪事。</p>'+[prev,next].filter(Boolean).map(eventRow).join(''));return;
+    panel(year+' 年',historyNote+context+sky+'<h3>演义 · 邻年纪事</h3><p>这一年没有单列的小说纪事。</p>'+[prev,next].filter(Boolean).map(eventRow).join(''));return;
   }
   const films=year===208?filmRow('letter')+filmRow('oldfriend'):year===219?filmRow('city'):'';
   const stops=life.filter(([y])=>y===year).length;
   const journey=lifeRows(y=>y===year);
   const related=sky+films+(stops>1?'<details class="yearRoute"><summary>刘备一生 · 本年 '+stops+' 站</summary>'+journey+'</details>':journey);
-  panel(year+' 年 · '+list.length+' 件纪事',historyNote+'<h3>演义 · 本年纪事</h3>'+related+list.map(eventRow).join(''));
+  panel(year+' 年 · '+list.length+' 件纪事',historyNote+context+'<h3>演义 · 本年纪事</h3>'+related+list.map(eventRow).join(''));
 }
 function about(){
   const guide=off?'':'<p>在<b>山河地图</b>看各方势力怎样消长。想查一座城在原著中出现在哪几回，选中地点，再点顶部的<b>纸本地图</b>。切换时会保留年份和地点。</p>';
@@ -1061,6 +1066,28 @@ const cast=CastView({events,load,places,chart,cn,text,picture,snap,book,go,panel
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.actor){
+    const subject=annualPeople.find(year,d.actor);
+    if(!subject)return;
+    stop();
+    if(drawer.open||mode!=='world'||focus||turn||compare)return go('world='+year+'&actor='+encodeURIComponent(subject.name));
+    const enter=!actor;actor=subject;save(enter);render();
+    if($('map').getBoundingClientRect().bottom<100)window.scrollTo(0,0);
+    intro.querySelector('h1')?.focus({preventScroll:true});
+    return;
+  }
+  if('actorBack'in d){
+    if(history.state?.actorBase===year)return history.back();
+    actor=null;stop();save();render();
+    return;
+  }
+  if(d.anotherYear&&actor){
+    const target=annualPeople.find(+d.anotherYear,actor.name);
+    if(target)return go('world='+target.year+'&actor='+encodeURIComponent(actor.name));
+  }
+  if('actorScenes'in d&&actor){
+    stop();return search(year+' '+actor.name);
+  }
   if(d.turn)return openTurn(d.turn);
   if(d.voices){
     const item=ChronicleVoices.byPage.get(d.voices);
@@ -1248,7 +1275,7 @@ function showPoint(step=0){
   if(locator.hidden)return;
   const points=chart.visiblePlaces();
   let index=points.findIndex(p=>p.id===point?.id);
-  if(index<0)index=Math.max(0,points.findIndex(p=>p.id===document.querySelector('.fromWorld')?.dataset.visit));
+  if(index<0)index=Math.max(0,points.findIndex(p=>p.id===(actor?.id||historyByYear.get(year)?.id)));
   index=points.length?(index+step+points.length)%points.length:0;
   point=points[index];
   sight.hidden=!point;
