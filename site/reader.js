@@ -212,7 +212,7 @@
     mobileReader.update({
       chapter: chapter?.number,
       paragraphId,
-      total: chapter?.paragraphs.length || 0,
+      total: chapter?Bookends.total(chapter):0,
       fontSize,
       view: shell.dataset.view || "text",
       backLabel: backLabel(),
@@ -362,6 +362,8 @@
       : null;
   }
   function renderParagraph(p) {
+    if(p.id===Bookends.credit)
+      return '<section class="reader-paragraph bookCredit" id="'+p.id+'" data-paragraph="'+p.id+'">'+Bookends.ending(p.text,safe)+'</section>';
     const spans = currentNotes()
       .filter((n) => n.paragraphId === p.id)
       .map((n) => ({ at: p.text.indexOf(n.term), length: n.term.length, n }))
@@ -578,7 +580,10 @@
       ? scene.title
       : eventContext?.title || `第${chapter.number}回`;
     el("reader-text").innerHTML =
-      `<header class="reader-page-heading"><div class="reader-eyebrow">${scene ? "核对选段 / CLOSE READING" : "本回全文 / ORIGINAL TEXT"}</div><h1>第${chapter.number}回</h1><h3 data-original-script>${safe(chapter.title)}</h3><p>${safe(scene ? scene.intro : "按回阅读原文；回目与事件的关联采用本站事件记录。")}</p><div class="reader-edition-line">底本原字 · Project Gutenberg #23950 · 注释与导读独立列示</div></header>${paragraphs.map(renderParagraph).join("")}<div class="reader-text-end">${full ? "本回终" : "选段终 · 可展开整回继续阅读"}</div><nav class="reader-end-nav" aria-label="继续阅读"><button data-reader-prev ${chapter.number === 1 ? "disabled" : ""}>← 上一回</button><button data-reader-next ${chapter.number === 120 ? "disabled" : ""}>下一回 →</button></nav><details class="reader-source"><summary>底本与编注说明</summary><p>${safe(metadata.editorialNote)}</p><p>${safe(metadata.source.credit)}</p><a href="${safe(metadata.source.url)}" target="_blank" rel="noopener noreferrer">查阅底本来源 ↗</a> · <a href="data/reading/source.txt" target="_blank" rel="noopener">完整底本与许可</a></details>`;
+      `<header class="reader-page-heading"><div class="reader-eyebrow">${scene ? "核对选段 / CLOSE READING" : "本回全文 / ORIGINAL TEXT"}</div><h1>第${chapter.number}回</h1><h3 data-original-script>${safe(chapter.title)}</h3><p>${safe(scene ? scene.intro : "按回阅读原文；回目与事件的关联采用本站事件记录。")}</p><div class="reader-edition-line">底本原字 · Project Gutenberg #23950 · 注释与导读独立列示</div></header>${paragraphs.map(renderParagraph).join("")}<div class="reader-text-end">${full ? chapter.number===120?"全书终":"本回终" : "选段终 · 可展开整回继续阅读"}</div><nav class="reader-end-nav" aria-label="继续阅读"><button data-reader-prev ${chapter.number === 1 ? "disabled" : ""}>← 上一回</button><button data-reader-next ${chapter.number === 120 ? "disabled" : ""}>下一回 →</button></nav><details class="reader-source"><summary>底本与编注说明</summary><p>${safe(metadata.editorialNote)}</p><p>${safe(metadata.source.credit)}</p><a href="${safe(metadata.source.url)}" target="_blank" rel="noopener noreferrer">查阅底本来源 ↗</a> · <a href="data/reading/source.txt" target="_blank" rel="noopener">完整底本与许可</a></details>`;
+    for(const id of [Bookends.lyric,Bookends.verse])Bookends.typeset(el(id)?.querySelector('p[data-original-script]'),id);
+    if(lastOptions.bookEdge&&el(lastOptions.paragraph))
+      el(lastOptions.paragraph).insertAdjacentHTML('beforeend','<button class="reader-jz" data-credit-return>回到卷末 ↩</button>');
     const at={
       1:['c001-p014','life=0','从桃园出发，跟刘备走一生'],
       40:['c040-p019','stories=letter','跟宋忠走一程，看看消息怎样到达新野'],
@@ -625,7 +630,7 @@
     el("reader-paragraphs").innerHTML = paragraphs
       .map(
         (p) =>
-          `<option value="${p.id}">第${Number(p.id.split("p")[1])}段</option>`,
+          `<option value="${p.id}">${p.id===Bookends.credit?"卷末 · 版本说明":"第"+Number(p.id.split("p")[1])+"段"}</option>`,
       )
       .join("");
     // A late script conversion rebuilds the options after jump() has run.
@@ -712,7 +717,7 @@
       paperLabel(ref);
     }
     if (!loadingChapter && paragraphId && full) window.Leaf?.set(chapter.number+"."+Number(paragraphId.split("p")[1]));
-    if (!loadingChapter && paragraphId) window.AtlasActivity?.record({key:"reader:"+chapter.number,kind:"reader",title:`继续原文 · 第${chapter.number}回第${Number(paragraphId.split("p")[1])}段`,detail:AtlasScript.simplified(chapter.title),href:(new URLSearchParams(location.search).get("from") === "reflection" ? "?from=reflection&game=letter" : "")+"#"+p});
+    if (!loadingChapter && paragraphId) window.AtlasActivity?.record({key:"reader:"+chapter.number,kind:"reader",title:paragraphId===Bookends.credit?"原文 · 回到卷末":`继续原文 · 第${chapter.number}回第${Number(paragraphId.split("p")[1])}段`,detail:AtlasScript.simplified(chapter.title),href:(new URLSearchParams(location.search).get("from") === "reflection" ? "?from=reflection&game=letter" : "")+"#"+p});
   }
   function jump(id, { persist = true, unit = null } = {}) {
     let target = document.getElementById(id);
@@ -739,7 +744,7 @@
         20;
     el("reader-paragraphs").value = id;
     el("reader-progress").textContent =
-      `第${chapter.number}回 · 第${Number(id.split("p")[1])}/${chapter.paragraphs.length}段`;
+      `第${chapter.number}回 · ${Bookends.label(chapter,id)}`;
     if (persist) sync();
     mapContext();
     applyScript();
@@ -1036,10 +1041,11 @@
   );
   function paperLabel(ref){
     const saved=Notebook.list().some(x=>x.ref===ref);
-    shell.querySelectorAll('[data-paper-ink]').forEach(b=>b.textContent=saved?'已摘':'摘句');
+    shell.querySelectorAll('[data-paper-ink]').forEach(b=>b.textContent=saved?'已摘':ref==='120.48'?'版本':'摘句');
   }
   shell.querySelectorAll('[data-paper-ink]').forEach(b=>b.addEventListener('click',()=>{
     if(!opened||!chapter||loadingChapter||!paragraphId)return;
+    if(paragraphId===Bookends.credit&&!Notebook.list().some(x=>x.ref==='120.48'))return Bookends.version(shell);
     const year=SANGUO_DATA.events.find(e=>eventLinks[e.id]?.chapters.includes(chapter.number))?.year;
     const p=Number(paragraphId.split('p')[1]);
     Ink.excerpt({ch:chapter,p,year,cn:AtlasScript.simplified,after:message=>{
@@ -1079,7 +1085,7 @@
         storyReader?.fromScroll(paragraphId);
         el("reader-paragraphs").value = paragraphId;
         el("reader-progress").textContent =
-          `第${chapter.number}回 · 第${Number(paragraphId.split("p")[1])}/${chapter.paragraphs.length}段`;
+          `第${chapter.number}回 · ${Bookends.label(chapter,paragraphId)}`;
         sync();
         mapContext();
         applyScript();
@@ -1112,6 +1118,15 @@
   document.addEventListener("focusin", warmReader);
   document.addEventListener("touchstart", warmReader, { passive: true });
   document.addEventListener("click", (e) => {
+    const edge=e.target.closest('#reader [data-book-edge]');
+    if(edge){
+      const target=Bookends.edges[edge.dataset.bookEdge];
+      if(target)open({chapter:target.chapter,paragraph:target.id,bookEdge:true});
+      return;
+    }
+    if(e.target.closest('#reader [data-credit-return]')){
+      open({chapter:120,paragraph:Bookends.credit});return;
+    }
     const chapterStep = e.target.closest(
       "[data-reader-prev],[data-reader-next]",
     );

@@ -4,6 +4,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
+  let edgeTarget=null;
   let baseScroll=0,current,prevWidth,prevHeight,prevTextHeight,timer,lastSaved,lastIndexed;
   const btn=(act,label,title=label)=>'<button data-act="'+act+'" title="'+title+'" aria-label="'+title+'">'+label+'</button>';
   const options=chapters.map(c=>'<option value="'+c.number+'">第 '+c.number+' 回　'+text(cn(c.title))+'</option>').join('');
@@ -59,14 +60,20 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     get('#leafOpening').innerHTML='<small>三 国 演 义　 ·　 第 '+ch.number+' 回</small><strong>'+pair+'</strong>';
     chapter.lang=prefs.simple?'zh-Hans':'zh-Hant';
     chapter.innerHTML=ch.paragraphs.map((a,i)=>{
-      const selected=ch.number===start&&i+1===first;
-      const pos=selected&&quote?(offset===undefined?a.text.indexOf(quote):a.text.slice(offset,offset+quote.length)===quote?offset:-1):-1;
-      const s=pos<0?show(a.text):show(a.text.slice(0,pos))+'<mark>'+show(quote)+'</mark>'+show(a.text.slice(pos+quote.length));
+      if(a.id===Bookends.credit)return '<section id="'+a.id+'">'+Bookends.ending(a.text,show)+'</section>';
+      const edge=a.id===edgeTarget?.id;
+      const selected=edge||ch.number===start&&i+1===first;
+      const highlight=edge?edgeTarget.quote:quote,at=edge?undefined:offset;
+      const pos=selected&&highlight?(at===undefined?a.text.indexOf(highlight):a.text.slice(at,at+highlight.length)===highlight?at:-1):-1;
+      const s=pos<0?show(a.text):show(a.text.slice(0,pos))+'<mark>'+show(highlight)+'</mark>'+show(a.text.slice(pos+highlight.length));
       return '<p id="'+a.id+'" data-num="'+(i+1)+'"'+(selected?' class="marked"':'')+'>'+s+'</p>';
     }).join('');
     lines=[...chapter.children];
-    get('#leafEnd').innerHTML='<small>Project Gutenberg #23950　·　'+(prefs.simple?'简体由 OpenCC 转换':'原文字形')+'</small>'+
-      (ch.number<120?'<button data-turn>下一回　→<strong>'+show(chapters[ch.number].title)+'</strong></button>':'<strong>三国演义　终</strong>');
+    for(const id of [Bookends.lyric,Bookends.verse])Bookends.typeset(get('#'+id),id);
+    act('anchor').textContent=edgeTarget?'卷末':quote?'引文':'起读处';
+    act('anchor').setAttribute('aria-label',edgeTarget?'返回卷末':'回到起读处');
+    get('#leafEnd').innerHTML=ch.number===120?'':'<small>Project Gutenberg #23950　·　'+(prefs.simple?'简体由 OpenCC 转换':'原文字形')+'</small>'+
+      '<button data-turn>下一回　→<strong>'+show(chapters[ch.number].title)+'</strong></button>';
   }
   function places(){
     const study=Collation.leaves.find(x=>x.ref.split('.')[0]===String(ch.number));
@@ -86,6 +93,9 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
   function inkLabel(){
     const b=get('[data-ink-excerpt]');
     const saved=Notebook.list().some(x=>x.ref===current.ref);
+    const ending=ch.paragraphs[current.p-1]?.id===Bookends.credit;
+    b.toggleAttribute('data-credit',ending&&!saved);
+    if(ending&&!saved){b.textContent='版本';b.title='查看版本说明';return}
     b.textContent=saved?'已摘':'摘句';
     b.title='第 '+current.p+' 段 · 摘句与随记';
   }
@@ -105,7 +115,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     if(changed)onPosition?.(ref);
     if(changed||force){
       para.value=p;inkLabel();
-      get('#leafPos').textContent=p+' / '+lines.length+' 段';
+      get('#leafPos').textContent=ch.paragraphs[i].id===Bookends.credit?'卷末':p+' / '+Bookends.total(ch)+' 段';
       const a=get('.booktools a');
       if(a)a.href='./#r='+ch.number+'&p='+ch.paragraphs[i].id+'&rf=1'+back;
       names.forEach(({hits},k)=>get('[data-name="'+k+'"]').closest('.leafPlace').classList.toggle('present',hits.includes(p)));
@@ -124,7 +134,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     // Also runs on pagehide when a reader closes the tab with the book open.
     if(lastIndexed===current.ref)return;
     lastIndexed=current.ref;
-    window.AtlasActivity?.record({key:'reader:room',kind:'reader',title:'继续读 · 第'+ch.number+'回第'+current.p+'段',
+    window.AtlasActivity?.record({key:'reader:room',kind:'reader',title:current.ref==='120.48'?'回到卷末':'继续读 · 第'+ch.number+'回第'+current.p+'段',
       detail:cn(ch.title),href:resume(current.ref)});
   }
   function restore({p,depth=0,gap=0,begin=false},highlight=false){
@@ -148,7 +158,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     get('.leafPage').inert=false;
     act('names').setAttribute('aria-expanded','false');
   }
-  async function turnTo(n,p=1,origin=false){
+  async function turnTo(n,p=1,origin=false,edge=null){
     if(n<1||n>120)return;
     const request=++turn;notice.hidden=true;
     fold();
@@ -170,6 +180,7 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
       }
       return;
     }
+    edgeTarget=edge;
     if(!origin){if(current)Notebook.remember({ref:current.ref});engaged=true}
     if(origin&&clip&&/^\d{1,3}\.\d{1,3}\.\d{1,5}\.\d{1,3}$/.test(clip)){
       const [bookNo,line,at,length]=clip.split('.').map(Number);
@@ -181,9 +192,10 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     names=Margins.index(ch,locations,cn);
     get('#drawerTitle').textContent='第 '+n+' 回';
     act('earlier').disabled=n===1;act('later').disabled=n===120;
-    para.innerHTML=ch.paragraphs.map((a,i)=>'<option value="'+(i+1)+'">第 '+(i+1)+' 段　'+text(cn(a.text.slice(0,12)))+'…</option>').join('');
+    para.innerHTML=ch.paragraphs.map((a,i)=>a.id===Bookends.credit?
+      '<option value="'+(i+1)+'">卷末 · 版本说明</option>':'<option value="'+(i+1)+'">第 '+(i+1)+' 段　'+text(cn(a.text.slice(0,12)))+'…</option>').join('');
     print();places();
-    restore({p,depth:origin?depth:0,begin:p===1&&!(origin&&(quote||depth))},origin&&!!quote);
+    restore({p,depth:origin?depth:0,begin:p===1&&!(origin&&(quote||depth))},!!edge||origin&&!!quote);
     if(document.activeElement!==toc)scroll.focus({preventScroll:true});
   }
   function click(e){
@@ -192,14 +204,20 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     const d=b.dataset;
     if('retry' in d)return +toc.value===start?turnTo(start,first,true):turnTo(+toc.value);
     if(!ch)return;
+    if('bookEdge' in d){
+      const target=Bookends.edges[d.bookEdge];
+      if(target)return turnTo(target.chapter,target.p,false,target);
+      return;
+    }
     if('inkExcerpt' in d){
       sync();
+      if(b.hasAttribute('data-credit'))return Bookends.version(chapter);
       Ink.excerpt({ch,p:current.p,quote:current.ref===entry?quote:null,offset,year:yearOf(ch.number),cn,
         after:message=>{if(active){inkLabel();note(message)}}});
       return;
     }
     if(d.act==='earlier'||d.act==='later'||'turn' in d)return turnTo(ch.number+(d.act==='earlier'?-1:1));
-    if(d.act==='anchor')return turnTo(start,first,true);
+    if(d.act==='anchor')return edgeTarget?turnTo(120,48):turnTo(start,first,true);
     if(d.act==='names'){
       const open=placeBox.classList.toggle('unfold');
       act('names').setAttribute('aria-expanded',open);

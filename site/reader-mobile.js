@@ -149,7 +149,7 @@ window.createMobileReader = function ({
         : "原文精读";
     el("reader-mobile-chapter").querySelector("small").textContent =
       data.chapter && !data.loading
-        ? `${Number((data.paragraphId || "").split("p")[1]) || 1} / ${data.total} 段`
+        ? data.paragraphId===Bookends.credit?"卷末":`${Number((data.paragraphId || "").split("p")[1]) || 1} / ${data.total} 段`
         : "";
     el("reader-mobile-back").textContent =
       data.view === "notes" ? "‹ 返回原文" : "‹ " + data.backLabel;

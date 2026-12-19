@@ -1,0 +1,36 @@
+/* Two verse passages share the same punctuation and lineation in both readers. */
+#reader .reader-paragraph p.bookVerse,#drawer #chapter p.bookVerse{
+  container:poem / inline-size;
+  text-align:center;text-indent:0;letter-spacing:.04em;
+  margin-block:1.8em;font-variant-numeric:normal;line-height:2.12;
+}
+.bookVerse .verseCaesura{display:none}
+@container poem (width < 18em){
+  .bookVerse .verseCaesura{display:inline}
+}
+.bookEnd{padding:44px 0 24px;border-top:1px solid currentColor;margin-top:38px;display:grid;justify-items:center;text-align:center;letter-spacing:.02em}
+.bookEnd>.bookSeal{padding:2px 6px;color:#fff0d4;background:#9a3e26;outline:1px solid #9a3e26;outline-offset:2px;font:20px/1.4 "Songti SC",serif}
+.bookEnd>strong{font-size:27px;line-height:1.5;letter-spacing:.33em;padding-left:.33em;margin-top:18px;font-weight:400}
+#reader .bookEnd p,#drawer #chapter .bookEnd p{margin:16px 0;text-align:center;padding:0;text-indent:0;line-height:1.85;font-size:16px}
+#reader .bookEnd p::before,#drawer #chapter .bookEnd p::before{content:none}
+#reader .bookEnd button,#drawer .bookEnd button{
+  appearance:none;display:block;color:inherit;border:0;border-top:1px solid color-mix(in srgb,currentColor 23%,transparent);
+  border-radius:0;text-align:center;background:none;padding:18px 0;width:min(100%,26em);line-height:1.9;font-size:clamp(16px,4vw,21px);font-family:inherit
+}
+.bookEnd button:hover span{text-decoration:underline;text-underline-offset:.35em}
+.bookEnd button small{font-size:14px;display:block;color:#9c4728;margin-bottom:4px}
+#drawer[data-night=true] .bookEnd button small,#reader .bookEnd button small{color:inherit}
+.bookEnd details{width:min(100%,32em);margin-top:22px}
+.bookEnd summary{cursor:pointer;padding:10px 0;font-size:14px}
+#reader .bookEnd .editionMarker,#drawer #chapter .bookEnd .editionMarker{font:14px/1.75 Georgia,serif;letter-spacing:0}
+@media(max-width:380px){
+  #reader .bookEnd button,#drawer .bookEnd button{font-size:16px;letter-spacing:0}
+}
+/* Reserve just one readable final page. The following chapter spacer is unnecessary. */
+#leafEnd:empty{display:none}
+#leafScroll:has(.bookEnd){container:finalpage / size}
+#leafScroll #c120-p048{display:flow-root;min-height:calc(100cqh - 12px)}
+#leafScroll .bookEnd{margin-top:10px;padding-top:clamp(36px,9cqh,82px)}
+#reader .reader-paragraph.bookCredit{padding-inline:12px}
+#reader .reader-paragraph.bookCredit .bookEnd{margin-top:10px}
+#reader .bookEnd .closingNote,#drawer #chapter .bookEnd .closingNote{text-wrap:balance}
