@@ -9,8 +9,26 @@
     paragraphs: ['c101-p003', 'c101-p025', 'c101-p029', 'c101-p035'],
     note: '纪年据本回第3段“建兴九年”；第35段才转入三年后的建兴十二年。小说称“剑阁木门道”，图上木门道为今地参考，两者不可视为精确的古道定位。',
   };
+  // These are novel summaries. Keep original IDs for bookmarks and chapter links.
+  const readings={
+    e087:{
+      title:'关羽出下邳，土山约三事', sourceParagraph:'c025-p002',
+      summary:'夏侯惇在城下搦战，关羽出城追赶，回路被截，只得屯兵土山。下邳城中火起，张辽次日上山劝降，关羽提出三件事。',
+      editorialNote:'第二十五回第 2–8 段写出城追赶、归路受阻。旧摘要所说的粮尽退守，在此段没有依据。'
+    },
+    e176:{
+      title:'合肥城外，张辽追孙权',locationId:'hefei',sourceParagraph:'c053-p022',
+      summary:'张辽与太史慈交锋。吴军阵乱，张辽追赶孙权，程普引军截住张辽，救下孙权。',
+      editorialNote:'第五十三回第 20–22 段写合淝城外的交战。旧索引混入了第六十七回的逍遥津断桥情节，两段按演义分读。'
+    },
+    e229:{
+      title:'逍遥津，孙权跃马过桥',locationId:'xiaoyaojin',sourceParagraph:'c067-p030',
+      summary:'张辽、李典两路杀出，凌统护着孙权奔小师桥。桥板已拆，孙权退回几丈，纵马跃过断处。吴军败退，收兵回濡须。',
+      editorialNote:'第六十七回第 28–31 段，逍遥津是小说中的战场标记。合肥守城与桥边追击应分开看。'
+    }
+  };
   function correct(data) {
-    if (!data || data.editorialRevision === '2026-12-16') return data;
+    if (!data || data.editorialRevision === '2026-12-19') return data;
     data.events = data.events.filter(e => e.id !== correction.duplicate);
     const event = data.events.find(e => e.id === correction.canonical);
     if (event) {
@@ -25,11 +43,14 @@
       coronation.editorialNote='底本第七十三回第五段写「築壇於沔陽」。本站旧索引作成都，现改用汉中示意。';
       coronation.sourceParagraph='c073-p005';
     }
+    for(const e of data.events)if(Object.hasOwn(readings,e.id))Object.assign(e,readings[e.id]);
+    const ford=data.locations.find(p=>p.id==='xiaoyaojin');
+    if(ford)ford.note='第六十七回写孙权兵败，跃马过小师桥。点位仅示合肥附近战场。';
     data.eventAliases = { ...data.eventAliases, [correction.duplicate]: correction.canonical };
     data.stats.eventCount = data.events.length;
     for (const n of [1, 2, 3]) data.stats.byImportance[n] = data.events.filter(e => e.importance === n).length;
     for (const l of data.locations) l.eventCount = data.events.filter(e => e.locationId === l.id).length;
-    data.editorialRevision = '2026-12-16';
+    data.editorialRevision = '2026-12-19';
     return data;
   }
   function chapterEvents(events, links, chapter, scope = 'chapter', currentIds = []) {

@@ -463,14 +463,17 @@ function eventInfo(id){
   const e=events.find(e=>e.id===id);
   const stars=mode==='world'&&cast.stars.match({event:id});
   const mail=id==='e258'||id==='e261';
-  panel(e.title,'<h3>'+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+e.summary+'</p>'+
+  const corrected=e.sourceParagraph?.match(/^c(\d+)-p(\d+)$/);
+  const proof=corrected?row('data-ref="'+(+corrected[1])+'.'+(+corrected[2])+'"','校读原段','第 '+(+corrected[1])+' 回 · 第 '+(+corrected[2])+' 段')+
+    '<details class="yearRoute"><summary>校订说明</summary><p>'+text(e.editorialNote)+'</p></details>':'';
+  panel(e.title,'<h3>演义 · '+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+e.summary+'</p>'+
     row('data-world="'+e.year+'" data-place="'+e.locationId+'"','地图',places[e.locationId].name)+
     (stars?row('data-starscene="'+stars.id+'" data-direct data-origin="'+id+'"','英雄如星',stars.title+' · 看这一幕'):'')+
     (mail&&stars?row('data-starscene="'+stars.id+'"','纵览群星','看 219 年的同代人物'):'')+
     (['e135','e145'].includes(id)?filmRow('letter'):id==='e166'?filmRow('oldfriend'):e.year===219&&e.figures.includes('关羽')?filmRow('city'):'')+
     (id==='e127'?'<p class="localNote">第三十七回末写新春再访的准备。刘备到草堂、孔明醒来，接在第三十八回。</p>':'')+
     (Visits.eventRefs[id]?visits.shelf()+row('data-vq="'+Visits.eventRefs[id]+'"','定位原句','第 '+Visits.passages[Visits.eventRefs[id]][0].replace('.',' 回第 ')+' 段　'+cn(Visits.passages[Visits.eventRefs[id]][1])):'')+
-    '<h3>读《三国演义》</h3>'+
+    '<h3>读《三国演义》</h3>'+proof+
     (mail?row('data-ref="76.15"','城中托信','第 76 回 · 第 15 段')+row('data-ref="76.16"','营中得信','第 76 回 · 第 16 段'):'')+
     links[id].chapters.map((n,i)=>row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
     '<h3>从这一件看人物</h3>'+e.figures.map(f=>'<button class="tag" data-who="'+text(f)+'" data-item="'+id+'">'+text(f)+' ↗</button>').join('')+

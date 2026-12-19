@@ -2,13 +2,24 @@ const {test}=require('node:test');const assert=require('node:assert/strict');con
 const root=path.resolve(__dirname,'../site');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const editorial=require('../site/editorial.js');const journey=require('../site/journey-data.js');const scenes=require('../site/story-scenes.js');
 function data(){const c={window:{}};vm.runInNewContext(read('data.js'),c);return JSON.parse(JSON.stringify(c.window.SANGUO_DATA));}
-test('校订层保留旧 ID 映射，仅变更木门道重复事件与沔阳登坛记录',()=>{const original=data(),d=editorial.correct(data());assert.equal(d.events.length,424);assert.equal(d.eventAliases.e365,'e363');assert.equal(d.events.find(e=>e.id==='e363').year,231);assert.equal(d.events.find(e=>e.id==='e363').sourceParagraph,'c101-p029');assert.ok(!d.events.some(e=>e.id==='e365'));for(const e of d.events.filter(e=>e.id!=='e363')){
+test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()=>{const original=data(),d=editorial.correct(data());assert.equal(d.events.length,424);assert.equal(d.eventAliases.e365,'e363');assert.equal(d.events.find(e=>e.id==='e363').year,231);assert.equal(d.events.find(e=>e.id==='e363').sourceParagraph,'c101-p029');assert.ok(!d.events.some(e=>e.id==='e365'));for(const e of d.events.filter(e=>e.id!=='e363')){
     const src=original.events.find(x=>x.id===e.id);
     if(e.id==='e247'){
       assert.deepEqual(e,{...src,locationId:'hanzhong',sourceParagraph:'c073-p005',
         summary:'建安二十四年秋七月，刘备在沔阳登坛，受贺为汉中王，立刘禅为王世子，封赏群臣。图上借汉中示意沔阳一带。',
         editorialNote:'底本第七十三回第五段写「築壇於沔陽」。本站旧索引作成都，现改用汉中示意。'});
       assert.ok(JSON.parse(read('data/reading/073.json')).paragraphs.find(p=>p.id===e.sourceParagraph).text.includes('築壇於沔陽'));
+    }else if(['e087','e176','e229'].includes(e.id)){
+      const [id,loc,quote]={
+        e087:['c025-p002','xiapi','引三千人馬出城'],
+        e176:['c053-p022','hefei','救了孫權'],
+        e229:['c067-p030','xiaoyaojin','那馬一跳飛過橋南']
+      }[e.id];
+      assert.equal(e.sourceParagraph,id);
+      assert.equal(e.locationId,loc);
+      assert.ok(JSON.parse(read('data/reading/'+id.slice(1,4)+'.json')).paragraphs.find(p=>p.id===id).text.includes(quote));
+      assert.ok(e.editorialNote&&e.title!==src.title&&e.summary!==src.summary);
+      assert.deepEqual(e,{...src,title:e.title,summary:e.summary,editorialNote:e.editorialNote,locationId:loc,sourceParagraph:id});
     }else assert.deepEqual(e,src);
   }assert.equal(editorial.correct(d).events.length,424);assert.equal(Object.values(d.stats.byImportance).reduce((a,b)=>a+b,0),424);assert.equal(d.locations.reduce((a,l)=>a+l.eventCount,0),424);});
 test('校订的纪年依据和新增第一回笺注逐字存在于底本',()=>{const chapter=JSON.parse(read('data/reading/101.json'));const text=id=>chapter.paragraphs.find(p=>p.id===id).text;assert.ok(text('c101-p003').includes('建興九年'));assert.ok(text('c101-p029').includes('張郃'));assert.ok(text('c101-p035').includes('不覺三年'));for(const n of editorial.notes){const c=JSON.parse(read(`data/reading/${String(n.chapter).padStart(3,'0')}.json`));assert.ok(c.paragraphs.find(p=>p.id===n.paragraphId)?.text.includes(n.quote),n.term);}});
