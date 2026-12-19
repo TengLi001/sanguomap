@@ -1297,7 +1297,7 @@ const actions={
     const choice=mode==='world'&&!hero?pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key}):null;
     const local=mode==='world'&&!compare&&!off&&GamePath.near(year,id,hero);
     const game=mode==='world'&&!compare&&Interludes.select({year,place:id,book:hero,actor:actor?.name,scene:moment?.scene?.id||together?.point.scene?.id});
-    directory.outings(year,id,choice,local,routeHash(),hero||actor||moment||together,game);
+    directory.outings({year,place:id,suggested:choice,local,origin:routeHash(),hero,actor,moment,pair:together,game});
   },
   pairs,chronicle,timeline,
   swap(){stop();[compare,year]=[year,compare];save(true);render()},
@@ -1396,7 +1396,7 @@ const actions={
 const cast=CastView({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
 const originals=NovelView.create({index:references,book:byAuthor,library,events,links,cn,text,load,panel,trail,model:cast.stars.library});
 const printView=NovelPrintView.create({print,book:byAuthor,cn,text,off,panel,trail,drawer});
-const directory=AtlasDirectory.create({cn,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
+const directory=AtlasDirectory.create({cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;

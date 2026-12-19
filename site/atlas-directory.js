@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const unique=arr=>[...new Set(arr)];
-  function create({cn,references,printView,index,panel,row,places,events,annual,thread,stars,links,life,river,off}){
+  function create({cn,text,picture,references,printView,index,panel,row,places,events,annual,thread,stars,links,life,river,off}){
     const short=e=>places[e.locationId].name.split('（')[0];
     const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
     const host=id=>document.getElementById(id);
@@ -83,42 +83,48 @@
       AtlasChoices.mount(hostNode,{items:list,groups,key,row:eventRow,search:list.length>5,
         size:5,placeholder:atPlace?'找年份、人物或事件':'找人物、地点或事件',format:cn});
     }
-    function play(g,origin,local){
-      const caption=local?'番外 · '+g.role:g.locationName+' · '+g.role;
+    function play(g,origin){
       return '<a class="indexEntry gameEntry" data-side-play="'+g.id+'" href="'+GamePath.launch(g.id,origin)+'"><strong>'+
-        (local?g.locationName:g.year+' 年')+'</strong><span>'+g.gameTitle+'<small>'+caption+'　'+g.mechanic.split(' · ')[0]+'</small></span><i aria-hidden="true">↗</i></a>';
+        g.locationName+'</strong><span>'+g.gameTitle+'<small>番外 · '+g.year+' 年　'+g.role+' · '+g.mechanic.split(' · ')[0]+'</small></span><i aria-hidden="true">↗</i></a>';
     }
     function games(year,origin){
       const all=[...Interludes.items,...(off?[]:AtlasSideData.stories)].sort((a,b)=>a.year-b.year);
+      const groups=OutingGuide.groups(all,year);
       const nearest=all.reduce((p,v)=>Math.abs(v.year-year)<Math.abs(p.year-year)?v:p);
-      const key=g=>[g.year,g.town,g.name,g.terms,g.locationName,g.gameTitle,g.role,g.mechanic,g.title,g.chapter].join(' ');
+      const key=g=>[g.year,g.town,g.name,g.terms,g.description,g.figures,g.locationName,g.gameTitle,g.role,g.mechanic,g.title,g.chapter].join(' ');
       panel('从故事入局','<div id="gameShelf"></div><p class="localNote">玩法为虚构。途中能原路返回，结局可看同年人物或原文。</p>');
-      AtlasChoices.mount(host('gameShelf'),{items:all,key,active:nearest,row:g=>g.model?Interludes.button(g):play(g,origin,false),search:all.length>4,size:4,placeholder:'找地方、年份或玩法',format:cn});
+      AtlasChoices.mount(host('gameShelf'),{items:all,key,groups,active:nearest,row:g=>g.model?Interludes.button(g):play(g,origin),search:all.length>3,size:3,placeholder:'找地方、年份或玩法',format:cn});
     }
-    function outings(year,place,suggested,local,origin,subject,game){
-      const same=life.findIndex(([y,id])=>y===year&&(!place||id===place));
-      const port=river.findIndex(([y,id])=>id===place||!place&&y===year);
-      const route=life.findIndex(([y])=>y===year);
-      const step=same>=0?same:route;
-      const primary=suggested?row('data-read-episode="'+suggested.key+'"',places[suggested.id].name,suggested.label+' · '+suggested.title):
-        place||subject?'':year===208?row('data-film="letter"','新野','刘备何时知道荆州已降？'):
-        year===219?row('data-film="city"','荆州','一封家书怎样改变军心？'):
-        year===207?row('data-v="open"','隆中','三顾草庐，等先生醒来'):
-        year===223?row('data-home="open"','白帝','江上人家 · 在渡口摆一天摊'):'';
-      if(game&&local&&place&&local.location===place&&game.place!==place)game=null;
-      const shown=game?Interludes.button(game):local?play(local,origin,true):'';
-      const optional=game?'<h3>'+game.year+' 年 · 演义</h3>'+shown+primary:primary||local?'<h3>'+(subject&&local&&!primary?local.year+' 年 · '+local.locationName+'的另一面':year+' 年 · 从这里读')+'</h3>'+
-        primary+shown:'';
-      const nearby=port>=0?river[port]:null;
-      const voyage=suggested?.key.startsWith('river-')?'':row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));
-      const path=suggested?.key.startsWith('life-')?'':step>=0?row('data-life="'+step+'"','行迹','刘备一生 · '+life[step][2]):row('data-mode="life"','行迹','刘备一生 · 十七站');
-      const games=off&&game&&Interludes.items.length===1?'':row('data-act="gameShelf"','入局','小游戏 · 按年代与地点');
-      panel('故事与游历',optional+'<h3>沿图走一程</h3>'+voyage+path+row('data-mode="stories"','书信','关羽三篇')+
-        row('data-mode="quest"','找城','山河寻踪 · 读线索辨地名')+
-        games+summary('更多故事与推演',row('data-v="open"','隆中','三顾草庐')+
-          row('data-home="open"','江上','江上人家 · 虚构番外')+
-          (!off?'<a class="indexEntry" href="journey.html"><strong>赤壁</strong><span>赤壁九幕 · 试做决断</span><i>↗</i></a>':''))+
-        row('data-act="contents"','全书','读《三国演义》'));
+    const guide=OutingGuide.create({annual,events,places,thread,collate:Collation.find});
+    function cover(p,origin){
+      const tag=p.side?'a':'button';
+      const attrs=p.side?'data-side-play="'+p.side.id+'" href="'+GamePath.launch(p.side.id,origin)+'"':p.action;
+      const mini=Mountains.mini[p.id]??({capital:0,pass:4,battle:7,region:5}[places[p.id]?.type]??1);
+      const image=p.image?picture(p.image):p.id?Mountains.source(mini):picture('study');
+      return '<'+tag+' class="outingLead'+(p.image||!p.id?' scenic':'')+'" '+attrs+'>'+
+        '<img src="'+image+'" alt=""><small>'+text(p.tag)+'</small>'+
+        '<strong>'+text(cn(p.title))+'</strong><span>'+text(cn(p.detail||''))+'</span><i aria-hidden="true">→</i></'+tag+'>';
+    }
+    function outings(context){
+      const {year,place,origin}=context;
+      const [feature,other]=guide.select(context);
+      const head=cover(feature,origin)+(other?row(other.action,other.name||places[other.id].name,other.title):'');
+      // Start at the same port if possible. If the voyage belongs to
+      // another year, say so before the reader leaves the current map.
+      const port=river.findIndex(([y,id])=>place?id===place:y===year);
+      const near=port>=0?river[port]:null;
+      const voyage=row('data-river="'+Math.max(0,port)+'"','沿长江',near?near[0]+' 年 · '+places[near[1]].name+'登舟':'大江东去 · 江行六泊');
+      const step=life.findIndex(([y,id])=>y===year&&(!place||id===place));
+      const path=step>=0?row('data-life="'+step+'"','跟刘备',life[step][2]):row('data-mode="life"','跟刘备','刘备一生 · 十七站');
+      const journey=off?'':'<a class="indexEntry" href="journey.html"><strong>做决断</strong><span>赤壁九幕</span><i>↗</i></a>';
+      const games=row('data-act="gameShelf"','玩一局','小游戏 · 按年代与地点');
+      const trip='<details class="outingRoutes"><summary><small>走一程</small><strong>随人访地、沿江读、找城</strong><i></i></summary>'+
+        path+voyage+row('data-mode="stories"','读书信','关羽三篇')+
+        row('data-mode="quest"','找城池','山河寻踪 · 据线索辨地名')+
+        row('data-v="open"','访草庐','三顾草庐 · 隆中')+
+        row('data-home="open"','看民生','江上人家 · 虚构番外')+journey+'</details>';
+      panel('故事与游历','<div class="outingShelf">'+head+
+        row('data-act="contents"','读原著','《三国演义》全 120 回')+games+trip+'</div>');
     }
     return {people,entries,outings,games};
   }
