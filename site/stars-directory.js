@@ -1,10 +1,10 @@
 // One index for the scene and the sky. Defaults stay near the reader.
 // Results carry the same ids as the full book, including indirect mentions.
-window.StarDirectory=function({model,modal,popup,text,context}){
+window.StarDirectory=function({model,modal,popup,text,references,context}){
   const get=key=>modal.querySelector(key);
   const person=id=>model.people.get(id),name=id=>person(id).name;
   const simple=AtlasOpenCC.Converter({from:'t',to:'cn'});
-  const personKey=p=>[p.name,p.style,...(AtlasSearch.aliases[p.name]||[])].join(' ');
+  const personKey=p=>[p.name,p.style,...(references.terms.get(p.name)||[]),...(AtlasSearch.aliases[p.name]||[])].join(' ');
   const sceneTerms=new Map();
   function sceneKey(s){
     if(!sceneTerms.has(s))sceneTerms.set(s,simple([s.recalled?'追叙':s.year,s.title,s.note,...s.groups.flatMap(g=>[g.place,g.quote]),...[...s.roles.keys()].map(id=>personKey(person(id)))].join(' ')));
@@ -28,7 +28,8 @@ window.StarDirectory=function({model,modal,popup,text,context}){
     const isPeople=mode==='people',current=[...scene?.roles.keys()||[]];
     const atYear=model.years.get(year)||[],yearIds=new Set(atYear.flatMap(s=>[...s.roles.keys()]));
     const roles=current.map(person);
-    const population=[...model.people.values()];
+    const added=options.onlyPeople?[]:references.names.filter(name=>!model.byName.has(name)).map(name=>({name,raw:true}));
+    const population=[...model.people.values(),...added];
     const around=[...yearIds].map(person);
     const peopleGroups=[
       {label:'此幕',items:roles},{label:year+' 年',items:around},{label:'全书',items:population}
@@ -45,6 +46,7 @@ window.StarDirectory=function({model,modal,popup,text,context}){
       const attr=view?'data-skyprofile':'data-follow';
       list({...common,items:population,groups:peopleGroups,key:personKey,active:person(focus),
         placeholder:'搜全书 · 姓名、字或别称',row:p=>{
+          if(p.raw)return '<button class="starRow" data-refs="'+references.token([p.name])+'"><div><b>'+text(p.name)+'</b></div><span>原著 · '+references.count(p.name)+' 段　›</span></button>';
           const role=scene?.roles.get(p.id);
           const feature=role?StarBook.kinds[role.kind]:yearIds.has(p.id)?'本年选读':'';
           return '<button class="starRow" '+attr+'="'+p.id+'"><div><b>'+text(p.name)+'</b>'+
@@ -80,6 +82,7 @@ window.StarDirectory=function({model,modal,popup,text,context}){
     const peers=model.circle(id);
     popup(p.name+(p.style?'　字'+p.style:''),'<small>'+(scene?.recalled?'追叙':year+' 年')+'　'+text(detail)+'</small>'+reference+
       '<button class="starRow" data-gold '+(view?'data-followstar':'data-follow')+'="'+id+'">跟随'+text(p.name)+'<span>顺读 '+all.length+' 幕　→</span></button>'+
+      (references.count(p.name)?'<button class="starRow" data-refs="'+references.token([p.name])+'">原著里的'+text(p.name)+'<span>全书 '+references.count(p.name)+' 段　↗</span></button>':'')+
       (peers.length?'<button class="starRow" data-social="'+id+'">见过哪些人？<span>同场 '+peers.length+' 人　↗</span></button>':'')+
       (all.length>1?'<button class="starRow subtle" data-past="'+id+'">挑一幕往事<span>'+text(all[0].title)+'起　›</span></button>':'')+
       (view?'<button class="starRow subtle" data-pin="'+id+'">'+(marked===id?'取消标记':'标在星图和年尺上')+'<span>◇</span></button>':''));

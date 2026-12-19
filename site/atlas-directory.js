@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const unique=arr=>[...new Set(arr)];
-  function create({cn,index,panel,row,places,events,annual,stars,links,life,river,off}){
+  function create({cn,references,index,panel,row,places,events,annual,stars,links,life,river,off}){
     const short=e=>places[e.locationId].name.split('（')[0];
     const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
     const host=id=>document.getElementById(id);
@@ -17,13 +17,13 @@
       const localNames=unique([...here.map(a=>a.name),...near.flatMap(e=>e.figures)]);
       const named=unique(readings.flatMap(e=>e.figures));
       const start=story?.peers.map(p=>p.name)||now.map(a=>a.name);
-      const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys()]);
+      const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys(),...references.names]);
       const groups=[
         {label:story?'此幕':year+' 年',items:story?start:unique([...here.map(a=>a.name),...start])},
         {label:place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named},
         {label:'全部',items:all}
       ];
-      const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,now.find(a=>a.name===name)?.where].join(' ');
+      const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
         const a=now.find(a=>a.name===name);
         if(story?.peers.some(p=>p.name===name)){
@@ -41,6 +41,7 @@
           const a=past.reduce((x,y)=>Math.abs(year-x.year)<=Math.abs(year-y.year)?x:y);
           return two('data-actor="'+name+'" data-at-year="'+a.year+'"',name,a.year+' · '+(a.where||'交趾')+' · '+a.action);
         }
+        if(!model.byName.has(name))return two('data-refs="'+references.token([name])+'"',name,'原著 · '+references.count(name)+' 段');
         const id=model.byName.get(name),s=model.nearest(id,null,year);
         return two('data-person-scene="'+s.id+'" data-role="'+id+'"',name,(s.recalled?'旧事':s.year)+' · '+s.title);
       };

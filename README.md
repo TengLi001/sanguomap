@@ -257,6 +257,8 @@ node build-atlas.cjs
 
 两个命令依次核对章节、势力数据与交互逻辑，生成 `artifacts/sanguomap.html`。生成文件不纳入 Git。若有意修订源数据，请同步检查 [文件校验值](tests/sources.json)。
 
+查阅[开发记录](DEVELOPMENT.md)可从最近的实测入口开始。要增补可检索的人名、别称或检查选段遗漏，请看[原著索引与校读](research/novel-index.md)。字面同段、小说同场和年图上的历史行动各有独立依据。
+
 发现地名、引文或人物关系有误，欢迎[提交问题](https://github.com/TengLi001/sanguomap/issues)，附上回目、原句和地图年份，方便一起核对。
 
 ## 许可

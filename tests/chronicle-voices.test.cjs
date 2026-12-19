@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {byPage,byScene,read,yearly}=require('../site/chronicle-voices');
-global.window={};require('../site/data');require('../site/editorial');
+global.window={};require('../site/data');require('../site/editorial').correct(window.SANGUO_DATA);
 const {locations,events}=window.SANGUO_DATA;
 const course=require('../site/chronicle').create(locations);
 const model=require('../site/stars-model').create(require('../site/stars-data'),events);

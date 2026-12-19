@@ -1,5 +1,5 @@
 // A reader above a portrait, map or story. Preserve the underlying reading position.
-window.StarView=function({events,picture,load,text,go}){
+window.StarView=function({events,picture,load,text,go,references}){
   let model;
   const kinds=StarBook.kinds;
   const person=id=>model.people.get(id),name=id=>person(id).name;
@@ -12,9 +12,9 @@ window.StarView=function({events,picture,load,text,go}){
     return model;
   }
   // Match the actual year, event or quotation. Never send a map reader to a nearby year.
-  function match({year,event,ref}){
+  function match({year,event,ref,figures}){
     if(!library())return;
-    if(event)return model.scenes.find(s=>s.event===event);
+    if(event)return model.scenes.find(s=>s.event===event&&(!figures||figures.some(n=>s.roles.has(model.byName.get(n)))));
     if(ref)return model.scenes.find(s=>s.year===year&&s.groups.some(g=>g.ref===ref));
     return model.years.get(year)?.[0];
   }
@@ -84,7 +84,7 @@ window.StarView=function({events,picture,load,text,go}){
       if(!landing){landing=target;stop();history.back()}
       return true;
     }
-    const directory=StarDirectory({model,modal,popup,text,context:()=>({
+    const directory=StarDirectory({model,modal,popup,text,references,context:()=>({
       view:sky.state,scene:sky.state?sky.state.scene:scene,year:sky.state?.year||scene.year,marked:sky.pinned,
       collection:sky.state?.scope.items||list(),focus:sky.state?sky.pinned:focus,filter,volume
     })});
@@ -343,6 +343,12 @@ window.StarView=function({events,picture,load,text,go}){
       }
       if('exit'in d)return circle.active?leaveCircle():exit();
       if('moment'in d)return onMap(scene,focus);
+      if(d.refs&&references.decode(d.refs)){
+        const year=sky.state?.year||scene.year;
+        const label=sky.state?year+' 年星图':scene.title;
+        teardown();
+        return go('world='+year+'&open='+d.refs,false,{returnStar:label,atlasSteps:1});
+      }
       if('directory'in d)return directory.menu();
       if('newCamp'in d||'nearbyPeople'in d)return sky.selectScope(d);
       if('storiesIndex'in d)return directory.stories();

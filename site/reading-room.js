@@ -1,6 +1,10 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
 window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
+  // A concordance can cite two literal names in separate parts of one
+  // paragraph. Keep the first spelling as the excerpt anchor for Ink.
+  const mentions=Array.isArray(quote)?quote:null;
+  if(mentions)quote=mentions[0];
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
@@ -66,7 +70,17 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
       const selected=edge||ch.number===start&&i+1===first;
       const highlight=edge?edgeTarget.quote:quote,at=edge?undefined:offset;
       const pos=selected&&highlight?(at===undefined?a.text.indexOf(highlight):a.text.slice(at,at+highlight.length)===highlight?at:-1):-1;
-      const s=pos<0?show(a.text):show(a.text.slice(0,pos))+'<mark>'+show(highlight)+'</mark>'+show(a.text.slice(pos+highlight.length));
+      let s=pos<0?show(a.text):show(a.text.slice(0,pos))+'<mark>'+show(highlight)+'</mark>'+show(a.text.slice(pos+highlight.length));
+      if(mentions&&mentions.length>1&&selected&&!edge&&pos>=0){
+        let cursor=0;s='';
+        const hits=mentions.map(word=>({word,at:a.text.indexOf(word)})).sort((a,b)=>a.at-b.at);
+        for(const hit of hits){
+          if(hit.at<cursor)continue;
+          s+=show(a.text.slice(cursor,hit.at))+'<mark>'+show(hit.word)+'</mark>';
+          cursor=hit.at+hit.word.length;
+        }
+        s+=show(a.text.slice(cursor));
+      }
       return '<p id="'+a.id+'" data-num="'+(i+1)+'"'+(selected?' class="marked"':'')+'>'+s+'</p>';
     }).join('');
     lines=[...chapter.children];

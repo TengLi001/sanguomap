@@ -17,7 +17,7 @@
     const current=Math.min(pages-1,Math.max(0,page??Math.floor(list.indexOf(active)/size)));
     return {current,pages,count:list.length,visible:list.slice(current*size,(current+1)*size)};
   }
-  function mount(host,{items,groups=[],key,active,row,placeholder='查找',size=5,empty='没有找到，试试别的字。',extra='',search=true,query='',format=String}){
+  function mount(host,{items,groups=[],key,active,row,placeholder='查找',size=5,empty='没有找到，试试别的字。',extra='',search=true,query='',format=String,onRows}){
     const scopes=groups.filter(g=>g.items.length);
     let group=0,page;
     host.innerHTML='<div class="choiceList">'+(search?'<input type="search" class="choiceQuery" aria-label="'+placeholder+'" placeholder="'+placeholder+'" autocomplete="off">':'')+
@@ -34,6 +34,7 @@
       switches.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===group?'true':'false'));
       hint.hidden=!term;hint.textContent=term?'全部结果 · '+count+' 项':'';
       rows.innerHTML=count?visible.map(row).join(''):'<p class="nothing">'+empty+'</p>';
+      if(onRows&&count)onRows(visible,rows);
       bar.hidden=pages<2;
       bar.innerHTML=pages<2?'':'<button data-page="-1" '+(!page?'disabled':'')+'>‹　上一页</button>'+
         '<span role="status">'+(current*size+1)+'–'+Math.min(count,(current+1)*size)+' / '+count+'</span>'+

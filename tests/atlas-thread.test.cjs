@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-global.window={};require('../site/data');require('../site/editorial');
+global.window={};require('../site/data');require('../site/editorial').correct(window.SANGUO_DATA);
 const {events,locations}=window.SANGUO_DATA;
 const m=require('../site/stars-model').create(require('../site/stars-data'),events);
 const {create,pick,paragraphs}=require('../site/atlas-thread');

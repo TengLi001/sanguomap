@@ -110,3 +110,16 @@
  #drawer .choiceGroups{gap:14px}
  #drawer .choiceGroups button{font-size:14px}
 }
+#drawer .referenceRow{padding:14px 0 12px;border-bottom:1px solid #9a724648}
+#drawer .referenceRow>div{display:flex;align-items:center;justify-content:space-between;color:#86502c;font-size:14px;min-height:30px;letter-spacing:.05em}
+#drawer .referenceRow>div button{color:#873523;min-height:36px}
+#drawer .referenceRow .citation{width:100%;display:grid;grid-template-columns:1fr 14px;gap:18px;font:17px/1.8 var(--song);letter-spacing:.04em;text-align:left;min-height:57px}
+#drawer .referenceRow .citation i{color:#8e4427;font:21px Georgia}
+#drawer .referenceRow mark{color:#8a2a18;background:#ecc87978}
+#drawer #body .referenceScope{font-size:14px;color:#755937;line-height:1.85}
+#intro .actorMeta .actorBooks{font-size:15px}
+#intro .actorBooks::before{content:'✦';font-size:.85em;margin-right:.5em}
+@media(max-width:415px){
+ #drawer .referenceRow .citation{font-size:16px}
+ #intro .actorMeta .actorBooks{font-size:14px}
+}

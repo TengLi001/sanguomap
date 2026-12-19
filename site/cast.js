@@ -1,8 +1,8 @@
 (function(root){
 'use strict';
-root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links}){
+root.CastView=function({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links}){
   const index=People.create(events,AtlasSearch.aliases,cn),$=id=>document.getElementById(id);
-  const stars=StarView({events,picture,load,text,go});
+  const stars=StarView({events,picture,load,text,go,references});
   let state,back;
   const aliases=n=>AtlasSearch.aliases[n]||[];
   const short=e=>places[e.locationId].name.split('（')[0];
@@ -70,7 +70,9 @@ root.CastView=function({events,load,places,chart,cn,text,picture,snap,book,go,pa
     const previous=from.has('find')?'查找结果':from.get('open')?.endsWith('people')?'人物索引':from.has('open')?'回到纪事':from.has('vs')?'两图对读':from.has('quest')?'山河寻踪':from.has('river')?'大江东去':
       from.has('life')?'刘备一生':from.has('stories')?'关羽三篇':places[from.get('at')]?.name||'天下大势';
     const art=note?.art||({battle:'mist',pass:'outside',city:'city',capital:'city'}[places[e.locationId].type]||'road');
+    const raw=partner?[who,partner]:[who],matched=references.lookup(raw);
     const primary=note?'<button class="castQuote" data-cast="quote">「'+text(cn(note.quote))+'」<small>第 '+note.ref.split('.')[0]+' 回原段 ↗</small></button>':
+      matched.length?'<button class="castQuote" data-refs="'+references.token(raw)+'">原著 · '+raw.join('、')+'<small>'+(partner?'同段提及 ':'全书 ')+matched.length+' 段　↗</small></button>':
       '<button class="castQuote" data-ref="'+links[e.id].chapters[0]+'.1">从第 '+links[e.id].chapters[0]+' 回读起 ↗</button>';
     $('cast').innerHTML='<div class="castPortrait" style="background-image:linear-gradient(0deg,#061b21 0%,transparent 55%),linear-gradient(90deg,#02151edb,transparent 80%),url('+picture(art)+')">'+
       '<div class="castReturn"><button data-cast="return">← '+previous+'</button><button data-world="'+e.year+'">'+e.year+' 年图 ↗</button></div>'+

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-global.window={};require('../site/data');require('../site/editorial');
+global.window={};require('../site/data');require('../site/editorial').correct(window.SANGUO_DATA);
 const {locations}=window.SANGUO_DATA;
 const book=require('../site/year-people').create(require('../site/data/annual.json'),locations);
 const map=require('../site/year-map');

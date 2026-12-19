@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create(catalog,course,thread,historyByYear){
+  function create(catalog,course,thread,historyByYear,references){
     const date=y=>'<div class="meta"><i></i>公元 <b>'+y+'</b> 年<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>';
     const button=(actor,copy=actor.name)=>'<button class="personInk" data-actor="'+actor.name+'">'+copy+'</button>';
     function withNames(year,summary){
@@ -36,6 +36,8 @@
       const inText=companions.filter(p=>a.note.includes(p.name));
       let note=a.note;
       for(const actor of inText)note=note.replace(actor.name,button(actor));
+      const count=references.count(name);
+      const refs=count?'<button class="actorBooks" data-refs="'+references.token([name])+'">英雄如星 · 原著 '+count+' 段 ↗</button>':'<span>英雄如星</span>';
       const result=thread().fromActor(a);
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
         result.kind==='scene'?'演义 · '+result.title:
@@ -48,7 +50,7 @@
         (next?'后来':'此前')+'　'+tip.year+' · '+tip.action+' '+(next?'→':'↖')+'</button>':'';
       return '<button class="actorBack" data-actor-back>← '+(from||year+' 年　<span>'+entry.title+'</span>')+'</button>'+
         '<h1 tabindex="-1" class="actorHeading">'+name+'<small>'+a.action+'</small></h1>'+
-        '<div class="actorMeta"><span>英雄如星</span> · '+place+'</div><p>'+note+'</p>'+
+        '<div class="actorMeta">'+refs+' · '+place+'</div><p>'+note+'</p>'+
         '<div class="actorChoices">'+bridge+
           '<button data-act="events">纪事与出处</button></div>'+direction;
     }

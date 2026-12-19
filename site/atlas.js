@@ -6,6 +6,7 @@ const places=Object.fromEntries(locations.map(p=>[p.id,p]));
 const local=Localities.create(locations,events);
 const off=window.Folio;
 const cn=AtlasOpenCC.Converter({from:'t',to:'cn'});
+const references=NovelReferences.create(NovelPostings,cn);
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const pad=n=>('0'+n).slice(-2), clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(Number(n)||0)));
 const chapters=new Map();
@@ -60,7 +61,7 @@ const course=Chronicle.create(locations);
 const annualPeople=YearPeople.create(annual,locations);
 let worldThread,yearSky;
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations);
-const annualReader=YearReading.create(annualPeople,course,thread,historyByYear);
+const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references);
 let turn=null,actor=null,moment=null;
 let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
@@ -168,6 +169,7 @@ function restoreStep(token,last,previous){
   else if(token==='people')actions.castShelf();
   else if(token==='outings')actions.outings();
   else if(token==='novel')actions.contents();
+  else if(type==='refs'||type==='passages')return originals.open(token,year);
   else if(token==='basis'&&turn)sourcePanel();
   else if(token==='year')nearby();
   else if(token==='years'&&compare)chronicle();
@@ -184,7 +186,7 @@ function restoreStep(token,last,previous){
     const placeLine=previous?.startsWith('names-')&&PlaceReadings.line(previous.slice(6),ref);
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
-    book(ref,match?.quote||placeLine?.quote||actorQuote||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,originals.line(previous||'',ref)||match?.quote||placeLine?.quote||actorQuote||(moment?.ref===ref?moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -688,7 +690,9 @@ function place(id){
 function eventInfo(id){
   trail.enter('event-'+id);
   const e=events.find(e=>e.id===id);
-  const stars=mode==='world'&&cast.stars.match({event:id});
+  const stars=mode==='world'&&cast.stars.match({event:id,figures:e.figures});
+  const lines=originals.passages(e);
+  const lookup=lines.length?row('data-refs="passages-'+id+'"','按人名找','相关回目中的 '+lines.length+' 段') : '';
   const mail=id==='e258'||id==='e261';
   const corrected=e.sourceParagraph?.match(/^c(\d+)-p(\d+)$/);
   const proof=corrected?row('data-ref="'+(+corrected[1])+'.'+(+corrected[2])+'"','校读原段','第 '+(+corrected[1])+' 回 · 第 '+(+corrected[2])+' 段')+
@@ -701,7 +705,7 @@ function eventInfo(id){
     (id==='e127'?'<p class="localNote">第三十七回末写新春再访的准备。刘备到草堂、孔明醒来，接在第三十八回。</p>':'')+
     (Visits.eventRefs[id]?visits.shelf()+row('data-vq="'+Visits.eventRefs[id]+'"','定位原句','第 '+Visits.passages[Visits.eventRefs[id]][0].replace('.',' 回第 ')+' 段　'+cn(Visits.passages[Visits.eventRefs[id]][1])):'')+
     pairedReading(Collation.leaves.find(x=>x.event===id))+
-    '<h3>读《三国演义》</h3>'+proof+
+    '<h3>读《三国演义》</h3>'+proof+lookup+
     (mail?row('data-ref="76.15"','城中托信','第 76 回 · 第 15 段')+row('data-ref="76.16"','营中得信','第 76 回 · 第 16 段'):'')+
     links[id].chapters.map((n,i)=>row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
     '<h3>从这一件看人物</h3>'+e.figures.map(f=>'<button class="tag" data-who="'+text(f)+'" data-item="'+id+'">'+text(f)+' ↗</button>').join('')+
@@ -752,6 +756,7 @@ function results(q){
   const out=$('results');
   if(query){
     out.innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
+    out.querySelector('.queryHead')?.insertAdjacentHTML('afterend',references.entry(query.who,row));
     return;
   }
   const spot=Inquiry.locate(q,locations,cn);
@@ -793,7 +798,7 @@ function results(q){
   const town=spot?quick(spot.id)+row('data-city="'+spot.id+'"','历年纪事',places[spot.id].name+' · '+places[spot.id].modern):'';
   const featured=PlaceReadings.search(term,spot?.id).map(nameLink).join('')+puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'');
-  const direct=portrait+town;
+  const direct=portrait+town+references.entry(references.parse(q),row);
   const rest=loc.filter(p=>p.id!==spot?.id);
   out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+
     (hits[0]?.score===0?scenes+featured:featured+scenes)+(!/^\d{3}$/.test(term)?annals:'')+
@@ -1102,8 +1107,9 @@ const actions={
   echo(){panel('桃园与白帝城','<h3>最初，三个人一起说</h3><p>「上报国家，下安黎庶。」</p>'+row('data-ref="1.14"','第一回','重读桃园誓言')+'<h3>最后，只剩一个人说</h3><p>「若嗣子可辅，则辅之。」</p>'+row('data-ref="85.14"','第八十五回','重读白帝托孤')+'<p>从桃园到白帝，他最初答应要照顾的人，和最后放不下的人，你在沿途都见过了吗？</p>'+row('data-life="0"','回到起点','涿郡')+row('data-world="223"','地图','此后的天下'))},
   forward:()=>forward(1),back:()=>forward(-1)
 };
-const cast=CastView({events,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
-const directory=AtlasDirectory.create({cn,index:cast.index,panel,row,places,events,annual:annualPeople,stars:cast.stars,links,life,river,off});
+const cast=CastView({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
+const originals=NovelView.create({index:references,library,events,links,cn,text,load,panel,trail,model:cast.stars.library});
+const directory=AtlasDirectory.create({cn,references,index:cast.index,panel,row,places,events,annual:annualPeople,stars:cast.stars,links,life,river,off});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
@@ -1120,6 +1126,11 @@ document.addEventListener('click',e=>{
   if(moment&&'storyProof'in d)return book(moment.ref,moment.g.quote);
   if(moment&&'storyHistory'in d){
     return go('world='+year+(d.storyHistory?'&actor='+encodeURIComponent(d.storyHistory):''));
+  }
+  if(d.refs){
+    if(!references.decode(d.refs)&&!/^passages-e[0-9]{3}$/.test(d.refs))return;
+    if(mode!=='world')return go('world='+year+'&open='+d.refs,false,{atlasSteps:1});
+    return originals.open(d.refs,year);
   }
   if(d.personScene){
     const target=thread().moment(d.personScene,d.role);
@@ -1311,7 +1322,7 @@ document.addEventListener('click',e=>{
     const entry=offset&&b.closest('#intro')&&Notebook.list().find(x=>x.ref===d.continue&&x.place===focus&&x.start+'.'+x.quote.length===offset);
     return entry?book(entry.ref,entry.quote,true,entry.start):book(d.continue,null,true);
   }
-  if(d.ref)return book(d.ref,null,b.hasAttribute('data-full'));
+  if(d.ref)return book(d.ref,d.withNames?originals.line(d.withNames,d.ref):null,b.hasAttribute('data-full'));
   if(d.find){
     if(!$('query'))return search(d.find);
     $('query').value=d.find;$('query').dispatchEvent(new Event('change'));
