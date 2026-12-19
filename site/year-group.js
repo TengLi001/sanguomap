@@ -88,20 +88,53 @@
         count:rows.filter(r=>r.point?.id).length,
         before:stops.filter(y=>y<year).at(-1),after:stops.find(y=>y>year)};
     }
-    return {choose,valid,index};
+    function compose(names,year,origin,preferred=[]){
+      const current=choose(names,year);
+      if(!current)return null;
+      const prior=origin?.year===year?origin.rows.map(r=>r.point).filter(Boolean):preferred;
+      const keys=current.rows.map(r=>{
+        const p=prior.find(a=>a.name===r.name&&a.year===year&&r.items.some(t=>a.key===t.key));
+        return p?.key||'_';
+      });
+      return choose(names,year,keys.join('.'));
+    }
+    // Selection is restricted to subjects that can actually place a mark.
+    // The full person directory separately includes textual mentions.
+    function roster(year,candidates,priority=[],place){
+      const now=[],other=[];
+      for(const name of new Set([...priority,...candidates])){
+        const byYear=index(name);
+        const dates=[...byYear.keys()].filter(y=>byYear.get(y).some(a=>a.id));
+        if(!dates.length)continue;
+        const nearest=dates.sort((a,b)=>Math.abs(a-year)-Math.abs(b-year)||a-b)[0];
+        const dated=byYear.get(nearest).filter(t=>t.id);
+        const point=dated.find(a=>a.id===place)||dated[0];
+        const first=priority.indexOf(name);
+        const rank=first>=0?first:priority.length+(place&&point.id===place?0:1);
+        (nearest===year?now:other).push({name,point,rank});
+      }
+      now.sort((a,b)=>a.rank-b.rank);
+      other.sort((a,b)=>Math.abs(a.point.year-year)-Math.abs(b.point.year-year)||a.point.year-b.point.year);
+      return {now,all:[...now,...other]};
+    }
+    return {choose,valid,index,compose,roster};
   }
-  function address(state,layer='relief',row,point){
+  function picks(state,row,point){
     const keys=state.rows.map(r=>{
       const a=r===row?point:r.point;
       return a&&a!==r.initial?a.key:'_';
     });
+    return keys.every(k=>k==='_')?'':keys.join('.');
+  }
+  function address(state,layer='relief',row,point){
+    const key=picks(state,row,point);
     return 'world='+state.year+'&co='+encodeURIComponent(state.names.join('.'))+
-      (keys.every(k=>k==='_')?'':'&pick='+keys.join('.'))+(layer==='relief'?'':'&layer='+layer);
+      (key?'&pick='+key:'')+(layer==='relief'?'':'&layer='+layer);
   }
   function quotes(state,ref){
     const entries=state?.rows.map(r=>r.point).filter(a=>a?.ref===ref&&a.quote);
     if(!entries?.length)return;
     return [...new Set(entries.map(a=>a.quote))];
   }
-  return {create,address,quotes};
+  return {create,address,quotes,picks};
 });

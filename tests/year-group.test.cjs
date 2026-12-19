@@ -92,3 +92,22 @@ test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之�
   }
   assert(count>23000);
 });
+
+test('多人选择只收确有图上锚点的人，旧人换组保留手选的樊城，同年与历年排序稳定',()=>{
+  const names=[...model.byName.keys(),...annual.people.keys()];
+  const choices=index.roster(208,names,['刘备','曹操','孙权']);
+  assert.equal(choices.all.length,182);
+  assert.equal(choices.now.length,19);
+  assert.deepEqual(choices.now.slice(0,3).map(r=>r.name),['刘备','曹操','孙权']);
+  assert.ok(choices.all.every(r=>r.point.id&&r.name===r.point.name));
+  assert(!choices.all.some(r=>r.name==='陶璜'));
+  const before=index.choose(three,208,'crowd._._');
+  const after=index.compose(['曹操','关羽','刘备','孙权'],208,before);
+  assert.equal(group.picks(after),'_._.crowd._');
+  assert.equal(after.rows[2].point.where,'樊城');
+  assert(!index.compose(['曹操'],208,before));
+  const fromActor=index.compose(three,208,null,index.index('刘备').get(208).filter(a=>a.actor));
+  assert.equal(fromActor.rows[0].point.where,'长坂坡');
+  assert.equal(group.picks(fromActor),'annal._._');
+  assert.equal(index.compose(three,211,before).rows[0].point.year,211);
+});

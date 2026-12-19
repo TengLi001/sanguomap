@@ -110,6 +110,8 @@ const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importa
 let mode,year,station,story,step,compare,focus,timer,view=0,stack=[],returnLeaf=null;
 const trail=AtlasTrail.create(drawer,()=>({world:mode==='world',depth:drawer.open?stack.length+1:0}));
 const groupView=YearGroupView.create({model:groups,historyByYear,cn,panel,text,trail,references});
+const groupPicker=YearGroupPicker.create({groups,annual:annualPeople,stars:{library:()=>cast.stars.library()},panel,trail,cn,references,view:groupView,
+  open:state=>go(YearGroup.address(state,co?layer:'relief'),false,{coFrom:'多人同图 · 选人'})});
 const waterView=WaterView.create({waters,places,panel,trail,cn,text,row:(...args)=>row(...args)});
 let remembered=0;
 try{remembered=clamp(localStorage.getItem('atlas-life'),0,life.length-1)}catch{}
@@ -251,6 +253,7 @@ function restoreStep(token,last,previous){
   const leaf=Collation.leaves.find(x=>x.id===id);
   if(token==='chapters')chaptersPanel();
   else if(token==='fullText')return printView.open(new URLSearchParams(location.hash.slice(1)).get('find'),last);
+  else if(token==='coNames')actions.coNames();
   else if(token==='coYears'&&co)return groupView.dates(co);
   else if(/^coPick-[0-3]$/.test(token)&&co)return groupView.select(co,+id);
   else if(token==='people')actions.castShelf();
@@ -331,7 +334,7 @@ function save(push=false){
   if(location.hash!=='#'+hash){
     const old=!push&&history.state;
     let state=null;
-    if(co&&old?.coFrom)state={coFrom:old.coFrom};
+    if(co&&old)state={coFrom:old.coFrom,coYears:old.coYears};
     else if(hero&&old?.heroFrom)state={heroFrom:old.heroFrom};
     else if((actor||moment||together)&&old&&personOrigin())state={personFrom:personOrigin()};
     else if(actor&&push)state={actorBase:year};
@@ -614,7 +617,11 @@ function change(t){
     if(along&&y!==year&&focus){
       focus=waters().changeYear(along,focus,y);banks=[];
     }
-    if(co&&y!==year)co=groups().choose(co.names,y);
+    if(co&&y!==year){
+      const coYears={...history.state?.coYears,[co.year]:YearGroup.picks(co)};
+      history.replaceState({...history.state,coYears},'');
+      co=groups().choose(co.names,y,coYears[y]);
+    }
     year=y;
     if(actor)actor=annualPeople.find(year,actor.name);
     if(moment?.year!==year)moment=null;
@@ -1326,7 +1333,8 @@ const actions={
     if(together)return pairView.list(together);
     PersonTrack.list(personal,panel,cn);
   },
-  castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment,actor,hero)},
+  coNames(){groupPicker.launch({year,actor,moment,co,pair:together,place:focus||moment?.city.id||actor?.id})},
+  castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment,actor,hero,co,groupPicker)},
   gameShelf(){
     trail.enter('games');
     directory.games(year,routeHash());
@@ -1466,10 +1474,11 @@ document.addEventListener('click',e=>{
     if(d.coQuote)return book(d.coQuote,YearGroup.quotes(co,d.coQuote));
     if('coSet'in d||d.coJump){
       const r=co.rows[+d.coSet],a=r?.items.find(item=>item.key===d.coKey);
-      const next=d.coJump?groups().choose(co.names,+d.coJump):co;
+      const coYears={...history.state?.coYears,[co.year]:YearGroup.picks(co)};
+      const next=d.coJump?groups().choose(co.names,+d.coJump,coYears[d.coJump]):co;
       if(!next||!d.coJump&&!a)return;
       if(d.coJump?next.year===year:r.point===a)return dismissDrawer();
-      return go(YearGroup.address(next,layer,r,a),true,history.state?.atlasSteps===1?{coFrom:year+' 年 · 上一组'}:null);
+      return go(YearGroup.address(next,layer,r,a),true,{coYears,coFrom:history.state?.atlasSteps===1?year+' 年 · 上一组':null});
     }
   }
   if(d.sketch){

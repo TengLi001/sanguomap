@@ -1,10 +1,10 @@
 /* Keep the annual map visible. Each person has one short line and one source. */
-#results .groupPrompt{display:grid;width:100%;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;justify-items:start;text-align:left;padding:17px 18px 19px;margin:10px 0 14px;background:linear-gradient(120deg,#163842,#0b2029);color:#fff2cf}
+:is(#results,#nameIndex) .groupPrompt{display:grid;width:100%;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;justify-items:start;text-align:left;padding:17px 18px 19px;margin:10px 0 14px;background:linear-gradient(120deg,#163842,#0b2029);color:#fff2cf}
 .groupPrompt small{font:14px/1.55 var(--song);letter-spacing:.09em;color:#efcc90}
 .groupPrompt strong{font:600 21px/1.5 var(--song);letter-spacing:.045em}
 .groupPrompt span{font:15px/1.55 var(--song);color:#d1e5df}
 .groupPrompt i{grid-column:2;grid-row:1/4;color:#f5d695;font:26px Georgia}
-#results .groupPrompt:hover{background:#214752}
+:is(#results,#nameIndex) .groupPrompt:hover{background:#214752}
 .coLines{margin:17px 0 15px;border-top:1px solid #ebce973d}
 .coEntry{display:flex;align-items:stretch;border-bottom:1px solid #ebce973d;padding:3px 0;font:16px/1.5 var(--song);gap:9px}
 .coEntry .coMain{display:grid;text-align:left;grid-template-columns:minmax(3.65em,auto) 1fr auto;flex:1;align-items:center;gap:8px 12px;color:#f6e6c3;padding:5px 0;min-height:48px}
@@ -32,7 +32,7 @@ button.coSource{text-decoration:underline;text-decoration-color:#ddc28d73;text-u
  .coSource{min-width:5.6em}
  #intro p.coScope{font-size:14px}
  #intro .coTogether{font-size:15px}
- #results .groupPrompt{padding:13px 12px;gap:5px 9px}
+ :is(#results,#nameIndex) .groupPrompt{padding:13px 12px;gap:5px 9px}
  .groupPrompt strong{font-size:18px}
 }
 @media(max-width:480px) and (orientation:portrait){
@@ -49,3 +49,49 @@ button.coSource{text-decoration:underline;text-decoration-color:#ddc28d73;text-u
  #results .profileMore .choiceGroups{gap:2px 14px}
  #results .profileMore summary{font-size:15px}
 }
+
+/* The directory has one way to change from reading a person to choosing
+   several. Once choosing, every row has the same checkbox behaviour. */
+#nameIndex{position:relative}
+#nameIndex:has(.buildGroup) input.choiceQuery{padding-inline-end:90px}
+#nameIndex .buildGroup{position:absolute;right:0;top:0;color:#853e2d;min-height:43px;font-size:15px;letter-spacing:.05em}
+#nameIndex .buildGroup:before{content:'';display:block;width:1px;height:20px;background:#bb9874;margin-right:10px}
+#nameIndex .buildGroup:hover,.coPicker .coBatch:hover{color:#b34313}
+.coPicks{display:flex;flex-wrap:wrap;align-items:center;min-height:40px;gap:3px 8px;margin:4px 0 9px}
+.coPicks>span{color:#795437;font-size:15px;line-height:1.6}
+.coPicks>button{background:#e6d9b7;color:#462d21;gap:5px;padding:6px 10px;font-size:16px;min-height:37px}
+.coPicks>button:hover{background:#dfcda3}
+.coPicks>button i{font:17px Georgia;color:#97512d}
+.coPicker label.coOption{display:grid;width:100%;grid-template-columns:23px 5.1em 1fr;gap:7px;align-items:center;min-height:54px;line-height:1.5;border-bottom:1px solid #ad865e4f;color:#30241b;cursor:pointer}
+.coOption:has(:disabled){opacity:.56;cursor:default}
+.coOption:has(:checked),.coOption:has(:enabled):hover{background:#decb995c}
+.coOption input[type=checkbox]{width:18px;height:18px;accent-color:#873f29;margin:0 2px;cursor:inherit}
+.coOption strong{font-weight:500;font-size:17px;letter-spacing:.05em}
+.coOption span{font-size:15px;color:#71451e}
+#body .coSubmit{padding:7px 0 10px;background:var(--sheet,#f5efdc)}
+#body .coPicker .coStatus{color:#755636;font-size:14px;line-height:1.65;margin:4px 0 9px}
+.coShow{background:#123740;color:#ffe8bd;min-height:46px;letter-spacing:.06em;width:100%}
+.coShow:disabled{background:#e1d8bd;color:#7a6f52;cursor:default}
+.coShow:enabled:hover{background:#803923}
+.coPicker .coBatch{display:block;width:100%;color:#823b24;text-align:left;min-height:44px}
+@media(max-width:420px){
+ #nameIndex .buildGroup{font-size:14px}
+ .coPicker label.coOption{grid-template-columns:21px 4.45em 1fr;gap:5px;min-height:48px}
+ .coOption strong{font-size:16px;letter-spacing:.01em}
+ .coOption span{font-size:14px}
+ .coPicks{gap:3px 5px}
+ .coPicks>button{padding:5px 7px;gap:4px;font-size:15px}
+ #body .coSubmit{padding:4px 0}
+}
+#nameIndex .buildGroup{padding-right:8px}
+.coPicks>button span{line-height:1.5;display:block}
+.coPicks>button small{display:block;font-size:13px;color:#65532f}
+@media(max-height:645px){
+ .coPicker label.coOption{min-height:44px}
+ .coPicks{margin:0 0 6px}
+ #body .coSubmit{padding:0}
+ #body .coPicker .coStatus{margin-bottom:5px}
+}
+#nameIndex .choiceList:has(.groupPrompt) .choiceHint,.coRoster .choiceList:has(.coBatch) .choiceHint{display:none}
+#nameIndex .buildGroup{min-height:47px}
+#nameIndex .choiceRows:has(.groupPrompt) .nothing{padding:0;margin:0}

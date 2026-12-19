@@ -9,7 +9,7 @@
     const host=id=>document.getElementById(id);
     const summary=(title,body)=>'<details class="yearRoute"><summary>'+title+'</summary>'+body+'</details>';
     const two=(data,name,note)=>'<button '+data+' class="indexEntry"><strong>'+name+'</strong><span>'+note+'</span><i aria-hidden="true">›</i></button>';
-    function people(year,place,story,actor,hero){
+    function people(year,place,story,actor,hero,co,picker){
       const now=annual.get(year).actors;
       const here=now.filter(a=>a.id===place);
       const readings=events.filter(e=>e.year===year);
@@ -18,13 +18,15 @@
       const named=unique(readings.flatMap(e=>e.figures));
       const start=story?.peers.map(p=>p.name)||now.map(a=>a.name);
       const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys(),...references.names]);
-      const groups=hero?[{label:'同篇',items:hero.part.names},{label:'原著',items:references.names},{label:'全部',items:all}]:[
+      const groups=co?[{label:'同图',items:co.names},{label:year+' 年',items:start},{label:'全部',items:all}]:hero?[{label:'同篇',items:hero.part.names},{label:'原著',items:references.names},{label:'全部',items:all}]:[
         {label:story?'此幕':year+' 年',items:story?start:unique([...here.map(a=>a.name),...start])},
         {label:place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named},
         {label:'全部',items:all}
       ];
       const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
+        const seen=co?.rows.find(r=>r.name===name);
+        if(seen?.point)return two('data-co-read="'+seen.index+'"',name,seen.point.where+' · '+seen.point.title);
         if(hero&&hero.part.spans.has(name))return two('data-book-peer="'+name+'"',name,'第 '+hero.part.spans.get(name).n+' 段 · '+(name===hero.name?'正在读':'留在同篇'));
         if(hero&&references.count(name))return two('data-hero="'+name+'"',name,'沿原著读 · '+references.count(name)+' 段');
         const a=now.find(a=>a.name===name);
@@ -69,7 +71,13 @@
         (hero?'<p class="localNote">选择同篇的人会留在这一段。片段也可能提到未在场的人。</p>':(pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
         '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>'));
       AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn,
-        empty:term=>'名录里没找到这个写法。'+(printView.entry(term)||'可以试试姓名或别称。')});
+        empty:term=>picker.suggestion(term,year)||('名录里没找到这个写法。'+(printView.entry(term)||'可以试试姓名或别称。'))});
+      if(!hero){
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='buildGroup';btn.dataset.act='coNames';
+        btn.textContent=co?'换一组人':'多人同图';
+        host('nameIndex').append(btn);
+      }
     }
     function entries(hostNode,list,{year,actor,eventRow,allLabel='全部',atPlace=false}){
       if(!list.length)return;

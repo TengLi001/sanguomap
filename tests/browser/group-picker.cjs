@@ -1,0 +1,67 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
+const site=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
+const file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
+async function test(b,width,height,offline=false){
+  const p=await b.newPage({viewport:{width,height},offline,hasTouch:width<900,reducedMotion:offline?'reduce':'no-preference'});
+  const src=offline?file:site,errors=[];
+  p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
+  if(offline)p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  const at=s=>p.locator(s).filter({visible:true}).first(),see=s=>at(s).waitFor(),hit=s=>width<900?at(s).tap():at(s).click();
+  const key=k=>new URLSearchParams(new URL(p.url()).hash.slice(1)).get(k);
+  const tick=n=>hit('.coOption:has(input[value="'+n+'"])');
+  const input=()=>at('.coRoster .choiceQuery');
+  const add=async q=>{await input().fill(q);await input().press('Enter')};
+  const chosen=()=>p.locator('.coPicks button').evaluateAll(list=>list.map(el=>[el.dataset.unpick,el.querySelector('small')?.textContent]));
+  const picks=[['刘备','新野'],['曹操','宛城'],['孙权','柴桑']];
+  await p.goto(src+'#world=208');
+  await hit('nav [data-act=castShelf]');await see('#nameIndex .buildGroup');
+  await at('#nameIndex input').fill('玄德 孟德 孙权');
+  await see('#nameIndex [data-co]');assert(!await p.locator('#nameIndex .choiceHint').isVisible());
+  await hit('#nameIndex .buildGroup');
+  assert.equal(key('open'),'people.coNames');
+  assert(await at('.coShow').isDisabled());
+  await tick('刘备');await tick('曹操');await add('孫權');
+  assert.deepEqual(await chosen(),picks);
+  assert.match(await at('.coOption:has(input[value="刘备"])').innerText(),/新野/);
+  await p.reload();await see('.coShow');
+  assert.deepEqual(await chosen(),picks);
+  await hit('.coShow');await see('#yearMarks [data-city=xinye]');
+  assert.equal(key('co'),'刘备.曹操.孙权');
+  await hit('[data-co-select="0"]');await hit('[data-co-key=crowd]');
+  await see('#yearMarks [data-city=fancheng]');
+  await hit('#track [data-act=next]');await see('#yearMarks [data-city=tongguan]');
+  await hit('#track [data-act=prev]');await see('#yearMarks [data-city=fancheng]');
+  assert.equal(key('pick'),'crowd._._');
+  await hit('nav [data-act=castShelf]');await hit('#nameIndex .buildGroup');await tick('刘琮');
+  const changed=[['刘备','樊城'],...picks.slice(1),['刘琮','襄阳']];
+  assert.deepEqual(await chosen(),changed);
+  await hit('.coRoster [data-page="1"]');
+  assert.equal(await p.locator('.coOption input:disabled').count(),4);
+  assert(await p.locator('#drawer').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await hit('.coShow');await see('#yearMarks [data-co-read="3"]');
+  assert.equal(key('pick'),'crowd._._._');
+  await hit('[data-co-back]');await see('.coPicker');
+  assert.deepEqual(await chosen(),changed);
+  await hit('[data-unpick=曹操]');assert.equal(await p.locator('.coOption input:disabled').count(),0);
+  await add('刘备 关羽 张飞');
+  assert.deepEqual((await chosen()).map(a=>a[0]),['刘备','关羽','张飞']);
+  await p.goto(src+'#world=198&actor=吕布&open=people.coNames');
+  await see('[data-unpick=吕布]');await add('曹操');
+  await hit('.coShow');await see('[data-co-back]');
+  assert.equal(key('pick'),'annal._');
+  await p.goto(src+'#world=280&open=people.coNames');
+  await add('刘备');await add('曹操');
+  assert.match(await at('.coStatus').innerText(),/280 年未标/);
+  const target=Number((await at('.coShow').innerText()).match(/\d{3}/)[0]);
+  assert(target<280);
+  await hit('.coShow');await see('[data-co-back]');assert.equal(+key('world'),target);
+  assert.deepEqual(errors,[]);
+  console.log(width,offline?'断网':'站点','人物勾选、别称、预览、刷新、换年、保留手选与跨年提示');
+  await p.close();
+}
+(async()=>{
+  const b=await chromium.launch({channel:'chrome'});
+  try{for(const screen of [[320,590,true],[390,844],[820,1024],[1440,900]])await test(b,...screen)}
+  finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
