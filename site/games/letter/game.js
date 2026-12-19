@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const E = window.LetterGame;
+  const E = window.LetterGame, signals=window.LetterSignals;
   if (!E) return;
   const $ = (s) => document.querySelector(s);
   const main = $("#game-main"),
@@ -174,7 +174,7 @@
     const reed = s.route === "reed",
       town = s.route === "town",
       ridge = s.route === "ridge";
-    const step = s.ending ? s.log.at(-1).step : E.view(s).step;
+    const step = s.ending ? Math.min(8,s.log.at(-1).step+1) : E.view(s).step;
     const atCamp = step >= 7 && (!s.flags.wrongbank || s.flags.corrected);
     const dots = [
       [35, 100, "出发营", step > 1],
@@ -202,26 +202,69 @@
         <path class="${ridge ? "map-visited" : ""}" d="M35 100L155 153L280 100"/>
         <path class="${step >= 4 ? "map-visited" : ""}" d="M280 100H380"/>
         <path class="${step >= 6 ? "map-visited" : ""}" d="M380 100L470 153"/>
-        <path class="${atCamp ? "map-visited" : ""}" d="M470 153L555 100"/>
+        <path class="${atCamp&&!s.flags.wrongbank ? "map-visited" : ""}" d="M470 153L555 100"/>
         <path class="${s.ending?.success ? "map-visited" : ""}" d="M555 100H650"/>
         <path d="M470 153Q500 65 555 35" stroke-dasharray="4 5" style="stroke:${s.flags.wrongbank ? "#9c493c" : "#b9c1b0"}"/>
         ${s.flags.corrected ? '<path d="M555 35Q604 65 555 100" class="map-visited" stroke-dasharray="4 5"/>' : ""}
       </g>${dots.map(([x, y, name, active]) => `<circle cx="${x}" cy="${y}" r="4" fill="${active ? "#315b4b" : "#b6bfaf"}"/><text class="map-label ${active ? "map-active" : ""}" x="${x}" y="${y - 13}" text-anchor="middle">${name}</text>`).join("")}</svg>
       <small>虚构路线示意，不对应实际地理位置。</small></details>`;
   }
+  function clueList(s){
+    return `<dl class="signalClues">${signals.evidence(s).map(([who,what])=>
+      `<div><dt>${esc(who)}</dt><dd>${esc(what)}</dd></div>`).join('')}</dl>`;
+  }
+  function riverPanel(s){
+    return `<section class="riverLook" aria-label="江上辨灯，虚构情境">
+      <div class="lookOut">
+        ${signals.picture(s.night)}
+        <button type="button" data-signal="low" aria-pressed="false" aria-label="察看水边的两盏低灯"><span>看低灯</span></button>
+        <button type="button" data-signal="high" aria-pressed="false" aria-label="察看岸上的一盏高灯"><span>看高灯</span></button>
+      </div>
+      <p role="status" class="lampReading">${signals.observe(s)}</p>
+      <details><summary>对照原信和沿途见闻</summary>${clueList(s)}</details>
+    </section>`;
+  }
+  function storyText(v){
+    if(state.node==='river'){
+      const [,second,third]=v.paragraphs;
+      return riverPanel(state)+`<div class="story-text"><p>船底又涌上水，船夫腾不出手辨灯。${second}</p><p>${third}</p></div>`;
+    }
+    const record=state.node==='report'?`<details class="reportNotes"><summary>交信前，再核对一遍消息来处</summary>${clueList(state)}</details>`:'';
+    return `<div class="story-text">${v.paragraphs.map(p=>`<p>${p}</p>`).join('')}</div>`+record;
+  }
+  function orderHTML(){
+    const q=signals.order(state);
+    if(!q)return '';
+    return `<section class="readOrder" aria-labelledby="orderTitle">
+      <div class="eyebrow">换到演义里 · 第四十九回</div>
+      <h2 id="orderTitle">${q.question}</h2>
+      <p>小说里周瑜给各路兵马约了不同的信号。任选一个，看看他怎么说。</p>
+      <div class="pickOrder">${signals.orders.map((a,i)=>`<button type="button" class="secondary" data-order="${i}" aria-pressed="false">${a.answer}</button>`).join('')}</div>
+      <div class="orderResponse" role="status"></div>
+      <a href="../../?from=reflection&game=letter#r=49&p=c049-p019">读周瑜排兵布阵的原段 →</a>
+    </section>`;
+  }
+  function chooseOrder(button){
+    const q=signals.order(state),picked=signals.orders[Number(button.dataset.order)];
+    if(!q||!picked)return;
+    main.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+    const right=q===picked;
+    const note=right?picked.detail:'这是给'+picked.who+'的信号。再找找给'+q.who+'的那一道。';
+    main.querySelector('.orderResponse').innerHTML=`<p>${note}</p><blockquote>“${picked.quote}”</blockquote>`;
+  }
   function renderRun() {
     const v = E.view(state),
       last = state.log.at(-1);
-    main.innerHTML = `<div class="run-head"><div class="run-name">一封军报<small>${E.NIGHTS[state.night].name} · ${state.route ? E.ROUTES[state.route] : "尚未选路"}</small></div><div class="run-menu"><button class="text-button" type="button" data-action="journal">行囊·手记</button><button class="text-button" type="button" data-action="restart">重开</button></div></div><div class="stats" aria-label="当前状况"><div class="stat ${state.time >= 10 ? "urgent" : ""}">天亮前还剩<b>${12 - state.time} <small>/ 12 刻</small></b></div><div class="stat">体力<b>${state.strength} <small>/ 8</small></b></div><div class="stat">原信<b>${state.letter === 2 ? "完好" : "受潮"}</b></div></div><div class="progress" aria-label="第 ${v.step} 次选择，共八次">${Array.from({ length: 8 }, (_, i) => `<i class="${i + 1 < v.step ? "done" : i + 1 === v.step ? "current" : ""}"></i>`).join("")}</div><p class="scene-meta">第 ${v.step} / 8 抉择 · ${v.place}</p><div class="story-layout"><section class="story">${last ? `<div class="receipt">${last.after}<span>${costText(last.time, last.strength)}${last.letter ? " · 原信受潮" : ""}</span></div>` : ""}<h1 tabindex="-1">${v.title}</h1><div class="story-text">${v.paragraphs.map((p) => `<p>${p}</p>`).join("")}</div><div class="choices" aria-label="作出选择">${v.choices.map((c, i) => `<button class="choice" type="button" data-choice="${c.id}" ${c.disabled ? "disabled" : ""}><span class="choice-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><strong>${c.label}</strong><span class="choice-hint">${c.disabled ? `暂不可选：${c.disabled}` : c.hint}</span><span class="cost"><span>${costText(c.time, c.strength)}</span>${c.late && !c.disabled ? '<span class="late">将超过时限，本局会结束</span>' : ""}</span></button>`).join("")}</div></section><aside class="side-notes"><h2>原信里写着</h2><p>旧柳渡<br />两盏低灯<br />没有换渡口的命令</p><h2>随身携带</h2>${itemsHTML(state)}</aside></div>${routeHTML(state)}`;
+    main.innerHTML = `<div class="run-head"><div class="run-name">一封军报<small>${E.NIGHTS[state.night].name} · ${state.route ? E.ROUTES[state.route] : "尚未选路"}</small></div><div class="run-menu"><button class="text-button" type="button" data-action="journal">行囊·手记</button><button class="text-button" type="button" data-action="restart">重开</button></div></div><div class="stats" aria-label="当前状况"><div class="stat ${state.time >= 10 ? "urgent" : ""}">天亮前还剩<b>${12 - state.time} <small>/ 12 刻</small></b></div><div class="stat">体力<b>${state.strength} <small>/ 8</small></b></div><div class="stat">原信<b>${state.letter === 2 ? "完好" : "受潮"}</b></div></div><div class="progress" aria-label="第 ${v.step} 次选择，共八次">${Array.from({ length: 8 }, (_, i) => `<i class="${i + 1 < v.step ? "done" : i + 1 === v.step ? "current" : ""}"></i>`).join("")}</div><p class="scene-meta">第 ${v.step} / 8 抉择 · ${state.node==="gate"&&state.flags.wrongbank?"新渡 · 空哨":v.place}</p><div class="story-layout"><section class="story">${last ? `<div class="receipt">${last.after}<span>${costText(last.time, last.strength)}${last.letter ? " · 原信受潮" : ""}</span></div>` : ""}<h1 tabindex="-1">${v.title}</h1>${storyText(v)}<div class="choices" aria-label="作出选择">${v.choices.map((c, i) => `<button class="choice" type="button" data-choice="${c.id}" ${c.disabled ? "disabled" : ""}><span class="choice-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><strong>${c.label}</strong>${c.disabled||c.hint!==costText(c.time,c.strength)?`<span class="choice-hint">${c.disabled ? `暂不可选：${c.disabled}` : c.hint}</span>`:""}<span class="cost"><span>${costText(c.time, c.strength)}</span>${c.late && !c.disabled ? '<span class="late">将超过时限，本局会结束</span>' : ""}</span></button>`).join("")}</div></section><aside class="side-notes"><h2>原信里写着</h2><p>旧柳渡<br />两盏低灯<br />没有换渡口的命令</p><h2>随身携带</h2>${itemsHTML(state)}</aside></div>${routeHTML(state)}`;
   }
   function reflectionHTML() {
     const cards = window.LetterReflection?.build(state) || [];
-    return `<section class="personal-reflection"><p class="eyebrow">从你刚才的选择，回到原文</p><h2>这一局，谁与你有关？</h2>${cards.map(c => `<article><h3>${esc(c.title)}</h3><p class="chosen">你选择：${esc(c.choice)} · 用时 ${c.cost} 刻</p><p>${esc(c.consequence)}</p><p>${esc(c.connection)}</p><blockquote>“${esc(c.quote)}”</blockquote><a class="secondary" href="../../?from=reflection&game=letter#r=${c.chapter}&p=${c.paragraph}">读第${c.chapter}回这一段 →</a></article>`).join('')}</section>`;
+    return `<details class="personal-reflection"><summary>从渡口到军报 · 对读第四十一、四十九回</summary>${cards.map(c => `<article><h3>${esc(c.title)}</h3><p class="chosen">你选择：${esc(c.choice)} · 用时 ${c.cost} 刻</p><p>${esc(c.consequence)}</p><p>${esc(c.connection)}</p><blockquote>“${esc(c.quote)}”</blockquote><a class="secondary" href="../../?from=reflection&game=letter#r=${c.chapter}&p=${c.paragraph}">读第${c.chapter}回这一段 →</a></article>`).join('')}</details>`;
   }
   function renderEnding() {
     const e = state.ending,
       savedOriginal = state.flags.copy ? "有抄件" : "无抄件";
-    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">${E.NIGHTS[state.night].name} · 这一夜，你的结局</p><span class="seal">${e.seal}</span><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>累计用时<b>${state.time} / 12 刻</b></span><span>途经<b>${E.ROUTES[state.route] || "出发营"}</b></span><span>原信<b>${state.letter === 2 ? "完好" : "受潮"} · ${savedOriginal}</b></span></div></div><p class="result-tip">${e.lesson}</p>${reflectionHTML()}<div class="actions"><button class="primary" type="button" data-action="retry">再走这一夜 →</button><button class="secondary" type="button" data-action="share">邀朋友走同一夜</button></div><div class="actions"><button class="text-button save-image" type="button" data-action="image">保存结局卡</button><button class="text-button" type="button" data-action="home">换一夜风雾</button></div><details class="result-review"><summary>复盘这 ${state.path.length} 次选择</summary>${journalHTML(state)}</details>${routeHTML(state)}${collectionHTML()}<section class="source-note"><div class="eyebrow">故事之外 · 从游戏回到原著</div><h2>赤壁的这一夜，小说怎么写？</h2><blockquote>“将近三更时分，忽听风声响，旗旛转动。”</blockquote><small>第四十九回原文节选，简体显示。</small><p>小说把风向的变化与军队调动接在一起。游戏里的十二刻，是让你体会传令取舍的规则；并非原著中的计时，也不对应实际古代时长。</p><p>本回还写到火船以“青布油单”遮盖引火之物，油布在小说中有具体用途。游戏把它改作护信、补船的物品。传令兵、真假改令、候渡人家和七种结局均为本站虚构，不是小说佚文。</p><div class="source-links"><a href="../../?from=letter&r=49&p=c049-p012#s=4&r=49&p=c049-p012" target="_blank" rel="noopener">读东风起处原文 ↗</a><a href="../../?from=letter&r=49&p=c049-p009#s=4&r=49&p=c049-p009" target="_blank" rel="noopener">读火船与油单原文 ↗</a><a href="../../?from=letter&r=49&p=c049-p030#s=4&r=49&rp=chibi-05&p=c049-p030" target="_blank" rel="noopener">读赤壁选段与编注 ↗</a></div><small>在新页面打开三国图志；本页结局保留。</small></section></section>`;
+    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">${E.NIGHTS[state.night].name} · 这一夜，你的结局</p><span class="seal">${e.seal}</span><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>累计用时<b>${state.time} / 12 刻</b></span><span>途经<b>${E.ROUTES[state.route] || "出发营"}</b></span><span>原信<b>${state.letter === 2 ? "完好" : "受潮"} · ${savedOriginal}</b></span></div></div><p class="result-tip">${e.lesson}</p>${signals.beforeRiver(state)?'<button class="text-button returnRiver" type="button" data-action="river">保留前五次选择，回江心重选 ↺</button>':''}${orderHTML()}${reflectionHTML()}<div class="actions"><button class="primary" type="button" data-action="retry">再走这一夜 →</button><button class="secondary" type="button" data-action="share">邀朋友走同一夜</button></div><div class="actions"><button class="text-button save-image" type="button" data-action="image">保存结局卡</button><button class="text-button" type="button" data-action="home">换一夜风雾</button></div><details class="result-review"><summary>复盘这 ${state.path.length} 次选择</summary>${journalHTML(state)}</details>${routeHTML(state)}${collectionHTML()}<details class="source-note"><summary>从东风到油布 · 小说与番外的差别</summary><blockquote>“将近三更时分，忽听风声响，旗旛转动。”</blockquote><small>第四十九回原文节选，简体显示。</small><p>小说把风向的变化与军队调动接在一起。游戏里的十二刻，是让你体会传令取舍的规则；并非原著中的计时，也不对应实际古代时长。</p><p>本回还写到火船以“青布油单”遮盖引火之物，油布在小说中有具体用途。游戏把它改作护信、补船的物品。传令兵、真假改令、候渡人家和七种结局均为本站虚构，不是小说佚文。</p><div class="source-links"><a href="../../?from=letter&r=49&p=c049-p012#s=4&r=49&p=c049-p012" target="_blank" rel="noopener">读东风起处原文 ↗</a><a href="../../?from=letter&r=49&p=c049-p009#s=4&r=49&p=c049-p009" target="_blank" rel="noopener">读火船与油单原文 ↗</a><a href="../../?from=letter&r=49&p=c049-p030#s=4&r=49&rp=chibi-05&p=c049-p030" target="_blank" rel="noopener">读赤壁选段与编注 ↗</a></div><small>在新页面打开三国图志；本页结局保留。</small></details></section>`;
   }
   function render(focus = false) {
     if (!state) renderHome();
@@ -284,7 +327,8 @@
       `<p>长按或全选下方文字复制。朋友会从同一夜况的开场出发，不会读取你的存档。</p><label for="share-text" class="eyebrow">挑战文字与链接</label><textarea id="share-text" readonly>${esc(text)}</textarea><button class="secondary wide" type="button" data-dialog="select-share">全选文字</button>`,
     );
   }
-  function saveImage() {
+  async function saveImage() {
+    const snapshot=state;
     try {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
@@ -293,23 +337,30 @@
       if (!ctx) throw new Error("canvas unavailable");
       ctx.fillStyle = "#f5f0e4";
       ctx.fillRect(0, 0, 1080, 1420);
-      ctx.fillStyle = "#19373b";
-      ctx.fillRect(55, 55, 970, 490);
-      ctx.fillStyle = "#c9d6c1";
-      ctx.font = "24px sans-serif";
-      ctx.fillText("三国图志 · 江上短篇", 105, 125);
-      ctx.fillStyle = "#f5f0e4";
-      ctx.font = "96px serif";
-      ctx.fillText("一封军报", 100, 285);
-      ctx.font = "32px serif";
-      ctx.fillText("天亮前，你能把信送到吗？", 105, 365);
-      ctx.fillStyle = "#c9d6c1";
-      ctx.font = "24px sans-serif";
-      ctx.fillText(
-        `${E.NIGHTS[state.night].name} / 八次抉择 / 三条路线`,
-        105,
-        475,
-      );
+      const sky={wind:'#122c36',mist:'#49606a',cold:'#17243c'}[state.night];
+      ctx.fillStyle=sky;
+      ctx.fillRect(55,55,970,490);
+      try{
+        const view=new Image();
+        const svg=signals.picture(snapshot.night).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" ');
+        view.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+        await view.decode();
+        ctx.drawImage(view,55,242,970,304);
+      }catch{
+        ctx.fillStyle="#f5f0e4";
+        ctx.font="38px serif";
+        ctx.fillText("接应仍在旧柳渡，以两盏低灯为记。",105,423);
+      }
+      if(state!==snapshot)return;
+      ctx.fillStyle="#efe9d3";
+      ctx.font="25px sans-serif";
+      ctx.fillText("三国图志 · 江上短篇",105,123);
+      ctx.font="80px serif";
+      ctx.fillText("一封军报",100,225);
+      ctx.font="30px serif";
+      ctx.textAlign="right";
+      ctx.fillText(E.NIGHTS[state.night].name+"　/　"+state.path.length+" 次抉择",965,223);
+      ctx.textAlign="left";
       ctx.fillStyle = "#9c493c";
       ctx.font = "26px sans-serif";
       ctx.fillText("这一夜，我抵达了", 100, 650);
@@ -342,7 +393,10 @@
       );
       y += 35;
       ctx.font = "32px serif";
-      wrap("同一夜，没有暗骰。换你来走，会留下些什么？", 100, 850, 54);
+      wrap(state.flags.wrongbank
+        ?"我追过一盏高灯。你会信那张没有来处的改令吗？"
+        :state.flags.rescued?"我替一家人留了船位。换你，会让谁同渡？"
+        :"两盏低灯，一道改令。换你，会把信送到哪里？",100,850,54);
       ctx.strokeStyle = "#bdc9b7";
       ctx.beginPath();
       ctx.moveTo(100, 1110);
@@ -350,12 +404,13 @@
       ctx.stroke();
       ctx.font = "22px sans-serif";
       ctx.fillStyle = "#657271";
-      ctx.fillText("挑战同一夜况（可复制页面中的挑战链接）", 100, 1170);
+      const local=['localhost','127.0.0.1','[::1]',''].includes(location.hostname);
+      ctx.fillText(local?"同一夜，再走一条路":"挑战同一夜况（可复制页面中的挑战链接）",100,1170);
       ctx.font = "21px monospace";
       y = 1220;
       const link = new URL(location.pathname, location.href);
       link.searchParams.set("night", state.night);
-      wrap(link.href, 100, 860, 32);
+      wrap(local?"《三国图志》 / 众生小传 / 一封军报 / "+E.NIGHTS[state.night].name:link.href,100,860,32);
       ctx.font = "19px sans-serif";
       ctx.fillText("赤壁背景假想推演 · 人物与路线虚构", 100, 1350);
       const a = document.createElement("a");
@@ -369,7 +424,11 @@
         "结局卡已生成",
         "<p>点击下方按钮保存。手机若在新页面打开图片，可长按图片保存。</p>",
       );
-      $("#panel-body").append(a);
+      const preview=new Image();
+      preview.alt="一封军报 · "+state.ending.title+" 结局卡预览";
+      preview.className="letterPreview";
+      preview.src=a.href;
+      $("#panel-body").append(preview,a);
     } catch {
       notify(
         "此浏览器暂不支持生成图片，可以使用「邀朋友走同一夜」复制挑战文字。",
@@ -379,6 +438,20 @@
   main.addEventListener("click", async (event) => {
     const btn = event.target.closest("button");
     if (!btn || btn.disabled) return;
+    if(btn.dataset.signal&&state?.node==='river'){
+      const which=btn.dataset.signal;
+      main.querySelectorAll('[data-signal]').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+      main.querySelector('.lookOut').dataset.look=which;
+      main.querySelector('.lampReading').textContent=signals.observe(state,which);
+      return;
+    }
+    if(btn.dataset.order!==undefined&&state?.ending){chooseOrder(btn);return}
+    if(btn.dataset.action==='river'&&state?.ending){
+      if(changedElsewhere())return;
+      const earlier=signals.beforeRiver(state);
+      if(earlier){state=earlier;persist();render(true)}
+      return;
+    }
     if (btn.dataset.choice) {
       if (busy || !state || changedElsewhere()) return;
       busy = true;

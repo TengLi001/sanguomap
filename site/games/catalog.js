@@ -157,6 +157,8 @@
       "assets": [
         "index.html",
         "engine.js",
+        "reflection.js",
+        "signals.js",
         "game.js",
         "game.css"
       ],

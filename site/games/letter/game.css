@@ -1006,3 +1006,54 @@ html:has(dialog[open]) {
 .personal-reflection .chosen { color:#d5ba85; font-size:13px; }
 .personal-reflection blockquote { margin:18px 0; padding-left:14px; border-left:2px solid #a08b60; }
 .personal-reflection a { display:inline-block; text-decoration:none; }
+
+/* Reading lanterns from the bow */
+.riverLook,.reportNotes{margin:0 0 18px;border-bottom:1px solid #b7bead;background:#ece9da}
+.lookOut{position:relative;overflow:hidden;background:#142c32;aspect-ratio:16/5}
+.signalArt{display:block;width:100%;height:100%;position:absolute;inset:0}
+.lookOut button{position:absolute;width:50%;inset:0 auto 0 0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;color:#f5eddb;background:transparent;border:0;padding:0 0 10px}
+.lookOut [data-signal=high]{left:50%}
+.lookOut button span{padding:5px 12px;border:1px solid #d9d5b875;color:#eee4c5;background:#11212bdd;border-radius:2px;font-size:13px;line-height:1.3}
+.lookOut button:focus-visible{outline:2px solid #feebbb;outline-offset:-4px}
+.lookOut button[aria-pressed=true] span,.lookOut button:hover span{color:#172e31;background:#fbe0a8;border-color:#e9c37b}
+.lookOut[data-look=high] .low,.lookOut[data-look=low] .high{opacity:.42}
+.lampReading{font:16px/1.7 var(--serif);padding:12px 15px 0;margin:0}
+.riverLook details,.reportNotes{padding:0 15px}
+.riverLook summary,.reportNotes summary{cursor:pointer;padding:11px 0;color:#395a4e;font-size:14px}
+.signalClues{margin:0;padding:0 0 12px;line-height:1.6;font-size:15px}
+.signalClues div{border-top:1px solid #cfcab9;padding:7px 0}
+.signalClues dt{font-size:13px;font-weight:600;color:#874636}
+.signalClues dd{margin:0}
+.readOrder{padding:22px 24px;border-block:1px solid #adb9a7;background:#e9ecdd;margin:24px 0 28px;font-size:15px;line-height:1.7}
+.readOrder h2{font:600 22px/1.45 var(--serif);margin:10px 0 7px}
+.readOrder p{margin:6px 0 10px}
+.pickOrder{display:flex;gap:10px;margin:14px 0}
+.pickOrder button{flex:1;font-size:16px;padding:8px;min-height:44px}
+.pickOrder button[aria-pressed=true]{color:#fdf4e0;background:#294a3f}
+.orderResponse blockquote{font:19px/1.6 var(--serif);padding-left:12px;border-left:2px solid #a3603b;color:#75442f;margin:10px 0 15px}
+.readOrder a{display:inline-block;padding:6px 0;text-underline-offset:4px}
+.result .returnRiver{padding:10px 0;min-height:44px}
+@media(max-width:650px){
+  .lookOut{aspect-ratio:2.3}
+  .lampReading{font-size:15px}
+  .lookOut button{padding-bottom:6px}
+  .lookOut button span{font-size:12px;padding:4px 10px}
+  .readOrder{padding:18px 14px}
+  .readOrder h2{font-size:20px}
+  .pickOrder{gap:6px}
+  .pickOrder button{padding:6px 2px;font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .lookOut .drift{animation:eveningMist 5s ease-out forwards}
+  .lookOut .bow{animation:riseOnWave 2.3s ease-in-out 2}
+  .lookOut .glimmer{transition:opacity .25s}
+  .lookOut[data-look=high] .high,.lookOut[data-look=low] .low{animation:catchLight .9s ease-in-out}
+}
+@keyframes eveningMist{from{transform:translateX(-76px)}to{transform:translateX(49px)}}
+@keyframes riseOnWave{50%{transform:translateY(5px)}}
+@keyframes catchLight{40%{transform:translateY(-1px);opacity:.8}}
+.letterPreview{display:block;max-height:52vh;max-width:100%;margin:12px auto 18px;border:1px solid #d3c9b4}
+details.personal-reflection,details.source-note{margin:18px 0;border:1px solid #b1b9a5;border-radius:2px;padding:0 15px}
+details.personal-reflection summary,details.source-note summary{cursor:pointer;line-height:1.6;font-size:15px;padding:13px 0;color:#365845}
+.personal-reflection .chosen{color:#765232}
+details.source-note[open]{padding-bottom:15px}
