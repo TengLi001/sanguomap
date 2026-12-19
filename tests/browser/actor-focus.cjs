@@ -30,15 +30,29 @@ async function inspect(b,width,height,offline=false){
       location.hash='world='+y+'&actor='+encodeURIComponent(name);
       await wait();await wait();
       const buttons=[...document.querySelectorAll('#yearMarks:not([hidden]) [data-actor]')];
-      if(buttons.map(b=>b.dataset.actor).sort().join()!=expected.slice().sort().join())errors.push([y,name,'同年人物',buttons.map(b=>b.dataset.actor)]);
+      if(buttons.some(b=>!expected.includes(b.dataset.actor)))errors.push([y,name,'异年人物']);
+      const near=y===224?['徐盛','曹丕']:y===219?(['关羽','吕蒙'].includes(name)?['关羽','吕蒙']:['曹操','夏侯渊']):[];
+      if(near.some(n=>!buttons.some(b=>b.dataset.actor===n)))errors.push([y,name,'近邻缺失']);
+      if(y===217&&name==='吕蒙'&&buttons.length!==1)errors.push([y,name,'陆口应可独读']);
       if(expected.length&&!buttons.some(b=>b.dataset.actor===name&&b.matches('[aria-pressed=true]')))errors.push([y,name,'当前人物']);
-      const marks=[...document.querySelectorAll('#yearMarks:not([hidden]) button')];
-      for(const [i,button] of marks.entries()){
-        const box=button.getBoundingClientRect();
-        if(!box.width||!box.height)errors.push([y,name,'不可见']);
-        for(const peer of [...marks.slice(i+1),...document.querySelectorAll('#layers,#legend,#zoom')]){
-          if(peer.offsetWidth&&overlaps(box,peer.getBoundingClientRect()))errors.push([y,name,button.textContent,peer.id||peer.textContent]);
+      const inspect=()=>{
+        const marks=[...document.querySelectorAll('#yearMarks:not([hidden]) button')];
+        const map=document.querySelector('#map').getBoundingClientRect();
+        for(const [i,button] of marks.entries()){
+          const box=button.getBoundingClientRect();
+          if(!box.width||!box.height||box.top<map.top||box.left<map.left||box.right>map.right||box.bottom>map.bottom)errors.push([y,name,'不可见']);
+          for(const peer of [...marks.slice(i+1),...document.querySelectorAll('#layers,#legend,#zoom')]){
+            if(peer.offsetWidth&&overlaps(box,peer.getBoundingClientRect()))errors.push([y,name,button.textContent,peer.id||peer.textContent]);
+          }
         }
+      };
+      inspect();
+      if(buttons.length<expected.length){
+        for(let n=0;n<8;n++)document.querySelector('#zoom [data-act=out]').click();
+        await wait();await wait();
+        const wide=[...document.querySelectorAll('#yearMarks:not([hidden]) [data-actor]')];
+        if(wide.map(b=>b.dataset.actor).sort().join()!=expected.slice().sort().join())errors.push([y,name,'缩小后同年人物',wide.map(b=>b.dataset.actor)]);
+        inspect();
       }
     }
     return errors;

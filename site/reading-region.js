@@ -55,10 +55,39 @@
     const scale=Math.min(s*magnify,width/Math.max(.01,r-l),height/Math.max(.01,b-t));
     return {s:scale,ox:(x0+x1-(l+r)*scale)/2,oy:(y0+y1-(t+b)*scale)/2};
   }
+  // A portrait is centred on the selected point. Keep neighbouring
+  // people in view when possible. Distant people are still on the map,
+  // and the minimum zoom fits the same sites as the unselected year.
+  function portrait(points,home,view){
+    const {w,h,left,mobile}=view;
+    const close=frame([home],view);
+    const x=(home.lng-111)*.85,y=33-home.lat;
+    const cx=close.ox+x*close.s,cy=close.oy+y*close.s;
+    let radius=close.s;
+    for(const p of points){
+      const dx=Math.abs((p.lng-home.lng)*.85),dy=Math.abs(p.lat-home.lat);
+      if(Math.hypot(dx,dy)>2.35)continue;
+      radius=Math.min(radius,((w-left)/2-(mobile?64:105))/Math.max(dx,.01),
+        (h/2-(mobile?76:106))/Math.max(dy,.01));
+    }
+    const scale=Math.max(close.s*.58,radius);
+    const full=frame(points,view);
+    const min=Math.min(.58,full.s/scale);
+    const wide=scale*min/full.s;
+    return {s:scale,ox:cx-x*scale,oy:cy-y*scale,min,cx,cy,
+      farX:cx+(full.ox-cx)*wide,farY:cy+(full.oy-cy)*wide};
+  }
+  function zoomPortrait(camera,zoom){
+    const {s,ox,oy,cx,cy,farX,farY,min}=camera;
+    const z=Math.max(min,zoom),mix=clamp((1-z)/(1-min),0,1);
+    return {s:s*z,ox:cx+(ox-cx)*z+(farX-cx-(ox-cx)*min)*mix,
+      oy:cy+(oy-cy)*z+(farY-cy-(oy-cy)*min)*mix};
+  }
   // Preserve a reader's zoom while they change eyes within one frame.
   // A different region cannot inherit the old screen-space displacement.
   function viewKey(subjects){
     if(!subjects?.regional)return '';
+    if(subjects.portrait)return 'actor/'+subjects.focusSite;
     return subjects.sites.map(p=>p.id).sort().join(',');
   }
   const waterNames={Yangtze:'长江','Chang Jiang':'长江',Huang:'黄河',Han:'汉水',Gan:'赣江',Yuan:'沅江',Min:'岷江',Dadu:'大渡河',Jinsha:'金沙江',Xi:'西江',Xun:'浔江'};
@@ -129,5 +158,5 @@
     }
     return selected;
   }
-  return {relation,stops,subjects,frame,viewKey,channels,labels};
+  return {relation,stops,subjects,frame,portrait,zoomPortrait,viewKey,channels,labels};
 });

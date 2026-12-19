@@ -588,6 +588,10 @@ function render(full=false){
     data.active=moment?.city.id||actor?.id||historyByYear.get(year).id;
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name,
       regional:!!(moment||actor?.id),focusSite:moment?.city.id||actor?.id};
+    if(actor?.id){
+      data.subjects.portrait=true;
+      $('chart').setAttribute('aria-label',actor.name+' · '+actor.where+'附近。缩小地图可看同年各地的人物。');
+    }
     if(personal&&moment)Object.assign(data.subjects,ReadingRegion.subjects(personal,sites[0],places));
     const from=text(personOrigin());
     intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar,personal,available,from):

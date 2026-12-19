@@ -103,3 +103,37 @@ test('进入当事人或单幕时用局部取景，换同地视角保留视野�
   }
   assert.deepEqual(errors.slice(0,5),[],errors.length+' 处取景');
 });
+
+test('人物默认居中，同城同一取景，按比例缩小后同年各地都能入画',()=>{
+  let count=0;
+  for(const [year,{sites,actors}] of annual.years){
+    const points=sites.map(site=>places[site.id]);
+    for(const actor of actors){
+      const home=places[actor.id];
+      if(!home)continue;
+      count++;
+      for(const [w,h] of screens){
+        const {view}=frame(sites,w,h);
+        const close=Region.portrait(points,home,view);
+        const project=(p,c)=>[c.ox+(p.lng-111)*.85*c.s,c.oy+(33-p.lat)*c.s];
+        const [x,y]=project(home,Region.zoomPortrait(close,1));
+        assert(Math.abs(x-(view.left+w)/2)<16&&Math.abs(y-h/2)<12);
+        const larger=Region.zoomPortrait(close,2);
+        const [xx,yy]=project(home,larger);
+        assert(Math.abs(x-xx)<.01&&Math.abs(y-yy)<.01);
+        const wide=Region.zoomPortrait(close,0);
+        assert(close.min>0&&close.min<1&&wide.s<close.s);
+        for(const p of points){
+          const [a,b]=project(p,wide);
+          assert(a>view.left+24&&a<w-36&&b>50&&b<h-30,[year,actor.name,p.name,w,h,a,b]);
+          const [u,v]=project(p,close);
+          const [l,t]=project(p,Region.zoomPortrait(close,(1+close.min)/2));
+          assert(Math.abs((u+a)/2-l)<.001&&Math.abs((v+b)/2-t)<.001);
+        }
+      }
+    }
+  }
+  assert.equal(count,192);
+  const key=id=>Region.viewKey({regional:true,portrait:true,focusSite:id,sites:annual.get(217).sites});
+  assert.notEqual(key('lukou'),key('hanzhong'));
+});

@@ -53,7 +53,7 @@ function create(geo,territory,places,select){
   const byId=Object.fromEntries(places.map(p=>[p.id,p]));
   let course;
   let yearMap;
-  let rivers,regionalCenter;
+  let rivers,regionalCenter,portrait;
   const channel=Voyage.channel(geo,byId);
   let leg,progress=0;
   const toScreen=(p)=>[ox+(p.lng-111)*s*.85,oy+(33-p.lat)*s];
@@ -337,7 +337,7 @@ function create(geo,territory,places,select){
       {...model.subjects,sites:model.subjects.sites.slice(0,1)}:model.subjects;
     const regional=subjects?.regional&&model.layer!=='events';
     const hasSubjects=!!subjects?.sites.length;
-    regionalCenter=null;
+    regionalCenter=portrait=null;
     if(hasSubjects)yearMap??=YearMap.create(document.getElementById('yearMarks'));
     else yearMap?.hide();
     const mobile=window.matchMedia('(max-width: 830px), (max-height:530px) and (max-width:950px) and (orientation:landscape)').matches;
@@ -353,14 +353,24 @@ function create(geo,territory,places,select){
       ox=frame.x+panX-(frame.lng-111)*.85*s;oy=frame.y+panY-(33-frame.lat)*s;
     }
     if(hasSubjects){
-      const frame=regional?ReadingRegion.frame:YearMap.frame;
-      const bounds=frame(subjects.sites.map(site=>byId[site.id]),{w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465});
-      s=bounds.s*zoom;
-      ox=bounds.ox+panX;oy=bounds.oy+panY;
-      if(regional){
-        regionalCenter=[(w+margin)*.5,h*.465];
-        ox+=(zoom-1)*(bounds.ox-regionalCenter[0]);
-        oy+=(zoom-1)*(bounds.oy-regionalCenter[1]);
+      const points=subjects.sites.map(site=>byId[site.id]);
+      const view={w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465};
+      if(regional&&subjects.portrait){
+        portrait=ReadingRegion.portrait(points,byId[subjects.focusSite],view);
+        regionalCenter=[portrait.cx,portrait.cy];
+        zoom=Math.max(zoom,portrait.min);
+        const camera=ReadingRegion.zoomPortrait(portrait,zoom);
+        s=camera.s;ox=camera.ox+panX;oy=camera.oy+panY;
+      }else{
+        const frame=regional?ReadingRegion.frame:YearMap.frame;
+        const bounds=frame(points,view);
+        s=bounds.s*zoom;
+        ox=bounds.ox+panX;oy=bounds.oy+panY;
+        if(regional){
+          regionalCenter=[view.ox,view.oy];
+          ox+=(zoom-1)*(bounds.ox-regionalCenter[0]);
+          oy+=(zoom-1)*(bounds.oy-regionalCenter[1]);
+        }
       }
     }else if(!focus&&!other&&!model.river&&active&&zoom===1&&!panX&&!panY){
       const [x,y]=toScreen(byId[active]);
@@ -663,7 +673,7 @@ function create(geo,territory,places,select){
     // Adjacent towns are useful references in a close reading. Give their
     // names room before laying the broad political labels over the terrain.
     if(regional&&subjects.focusSite){
-      const centers=subjects.sites.map(site=>byId[site.id]);
+      const centers=portrait?[byId[subjects.focusSite]]:subjects.sites.map(site=>byId[site.id]);
       const nearby=[];
       for(const p of places){
         if(markedSites?.has(p.id)||p.id==='xudu')continue;
@@ -691,7 +701,7 @@ function create(geo,territory,places,select){
     if(!model.river)for(const p of sorted.slice(physical?0:mobile?8:13))if((hasSubjects||other||p.id!==active)&&!route?.includes(p.id))city(p);
   }
   function scale(factor,x=w/2,y=h/2){
-    const ratio=clamp(zoom*factor,.76,11)/zoom;
+    const ratio=clamp(zoom*factor,portrait?.min??.76,11)/zoom;
     if(regionalCenter){
       panX+=(x-regionalCenter[0]-panX)*(1-ratio);panY+=(y-regionalCenter[1]-panY)*(1-ratio);
     }else{panX+=(x-ox)*(1-ratio);panY+=(y-oy)*(1-ratio)}
@@ -810,7 +820,7 @@ function create(geo,territory,places,select){
     },
     zoom(act){
       if(act!=='reset'){
-        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.focusSite||model.subjects.sites[0].id]):model.course?regionalCenter||[]:[];
+        const [x,y]=portrait?regionalCenter:regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.focusSite||model.subjects.sites[0].id]):model.course?regionalCenter||[]:[];
         return scale(act==='in'?1.45:1/1.45,x,y);
       }
       focus=model.local?byId[model.active]:null;reset();if(model.local)zoom=2.15;else if(model.other)moveDivider(39);
