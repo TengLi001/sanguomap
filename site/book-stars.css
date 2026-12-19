@@ -1,0 +1,71 @@
+/* A reader on the same canvas as the year map. The orbit is an index,
+   never an overlay on a legible geographic point or a political boundary. */
+.readingNames:not(.bookLand) #yearSky{opacity:1;background:radial-gradient(ellipse at 64% 48%,#0f324cf7,#041422 76%)}
+.readingNames:not(.bookLand) :is(#north,#legend,#zoom,#signal,#map-tip,#modernKey){display:none}
+.readingNames:not(.bookLand) #chart{visibility:hidden}
+#nameSky{position:absolute;inset:0 0 0 34%;display:grid;place-items:center;isolation:isolate}
+.bookOrbit{position:absolute;inset:0 4% 7%;max-width:870px;margin:auto}
+.bookOrbit svg{width:100%;height:100%;overflow:visible}
+.bookOrbit :is(ellipse,line){fill:none;stroke:#f5dca756;stroke-width:1;vector-effect:non-scaling-stroke}
+.bookOrbit ellipse{stroke-dasharray:3 7}
+.bookOrbit ellipse+ellipse{stroke:#fde7a822;stroke-dasharray:1 3}
+.bookOrbit button,.bookOrbit strong{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:translate(-50%,-50%);gap:9px;letter-spacing:.07em;font:normal clamp(20px,1.8vw,30px)/1.24 var(--song);white-space:nowrap;padding:6px 14px;color:#fff3d4;text-shadow:0 0 5px #051121,0 0 10px #051121,0 0 18px #051121}
+.bookOrbit strong{left:50%;top:49%;font:normal clamp(29px,3.55vw,56px)/1.18 Brush,var(--song);color:#ffdf9b}
+.bookOrbit i{display:grid;place-items:center;position:relative;width:1em;height:1em;filter:drop-shadow(0 0 .3em #ebc47d)}
+.bookOrbit i:before,.bookOrbit i:after{content:'';display:block;position:absolute}
+.bookOrbit i:before{width:1em;height:1em;background:#ffefca;clip-path:polygon(50% 0,60% 38%,100% 49%,60% 58%,50% 100%,40% 58%,0 49%,40% 38%)}
+.bookOrbit i:after{border-radius:50%;width:1.7em;height:1.7em;background:radial-gradient(#fff2bf75,#ffc55918 45%,transparent 70%)}
+.bookOrbit strong i:after{width:1.45em;height:1.45em;border:1px solid #f0c8885c;box-shadow:0 0 1em #e9c67832,inset 0 0 .56em #ffc7532b}
+.bookOrbit button:is(:hover,:focus-visible){color:white;text-decoration:underline;text-underline-offset:.2em}
+.bookOrbit button:is(:hover,:focus-visible) i{transform:scale(1.3);filter:drop-shadow(0 0 .31em #fff4b4)}
+.bookLegend{position:absolute;bottom:5%;display:flex;gap:1em;align-items:center;color:#c4ced1;font-size:15px;letter-spacing:.11em}
+.bookLegend button{font:inherit;color:var(--gold);min-height:38px}
+.readingNames #intro .actorBack{margin-bottom:12px}
+.bookOverline{font:15px var(--song);color:var(--gold);letter-spacing:.13em}
+#intro .bookHeading{font:normal clamp(18px,1.5vw,24px)/1.65 var(--song);letter-spacing:.06em;margin:9px 0;color:#fff2d7;text-wrap:pretty}
+#intro [data-book-read]{position:relative;display:block;text-align:left;width:100%;margin-top:18px;border-left:1px solid #e7c88980;padding:0 0 0 16px;font:normal clamp(16px,1.22vw,22px)/1.86 var(--song);color:#e4e6db;letter-spacing:.04em}
+#intro [data-book-read] small{display:block;margin-top:5px;font:14px var(--song);color:#c6cfc8}
+#intro [data-book-read] mark{color:#ffda8d;background:none;border-bottom:1px dotted #ffda8d}
+.bookActions,.bookLinks{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;margin-top:18px}
+.bookActions button,.bookLinks button,.bookPlaces button,.bookLaunch{color:#dfded0;font:15px/1.7 var(--song);min-height:40px;letter-spacing:.04em;text-align:left}
+.bookActions .bookLens,.bookPlaces button,.bookLaunch{color:var(--gold);font-size:17px}
+.bookLinks{margin-top:9px;padding-top:8px;border-top:1px solid #daba7a38;gap:1px 18px}
+.bookLinks button{color:#cbd4d8;min-height:35px}
+.bookPlaces>div{display:flex;align-items:center;gap:12px}
+.bookPlaces button{white-space:nowrap}
+.bookPlaces span{font-size:14px;line-height:1.7;color:#d1d7cc}
+#intro .bookAbout{font-size:16px;line-height:1.75;margin-top:10px}
+.yearLabel [data-book-place]{font-size:17px}
+:is(.bookLinks,.bookActions,.bookPlaces) button:hover,#intro [data-book-read]:hover small,.bookLaunch:hover{color:white;text-decoration:underline;text-underline-offset:.2em}
+.bookLaunch{justify-content:space-between;gap:3px;flex-wrap:wrap;width:100%;margin-bottom:12px}
+.bookLaunch span{font-size:15px}
+.readingNames #track .personList:only-child{margin-inline:auto}
+@media(prefers-reduced-motion:no-preference){
+ .bookOrbit{animation:bookLight .5s ease-out both}
+ .bookOrbit i{transition:transform .25s}
+ @keyframes bookLight{from{opacity:.25;transform:scale(.978)}}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ #nameSky{inset:0}
+ .bookOrbit{inset:0 0 11%;max-width:620px}
+ .bookOrbit button,.bookOrbit strong{padding:3px 6px;font-size:18px;gap:4px;min-height:43px}
+ .bookOrbit strong{font-size:26px}
+ .bookLegend{bottom:0;min-height:34px;font-size:13px;letter-spacing:.05em}
+ .readingNames #intro .actorBack{margin:0 12px 2px 0;display:inline-flex}
+ .bookOverline{font-size:13px;display:inline-block;letter-spacing:.035em}
+ #intro .bookHeading{line-height:1.55;font-size:17px;margin:6px 0}
+ #intro [data-book-read]{margin-top:10px;line-height:1.68;padding-left:11px}
+ #intro [data-book-read] small{font-size:13px;margin-top:3px}
+ .bookActions{margin-top:8px}
+ .bookActions .bookLens,.bookPlaces button{font-size:16px}
+ .bookLinks{margin-top:4px;padding-top:5px}
+ .bookPlaces button{min-height:34px}
+ #intro .bookAbout{margin-top:4px;font-size:15px}
+ .yearLabel [data-book-place]{font-size:15px}
+}
+@media(max-width:360px){
+ .bookOrbit button{font-size:16px}
+ .bookOrbit strong{font-size:22px}
+ .bookOverline{font-size:12px}
+ .bookLegend{font-size:12px}
+}

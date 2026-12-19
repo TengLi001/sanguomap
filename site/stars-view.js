@@ -33,6 +33,13 @@ window.StarView=function({events,picture,load,text,go,references}){
       !s.recalled&&s.roles.has(who)&&(!state.partner||s.roles.has(fellow))):[];
     const scene=matches.find(s=>s.roles.get(who).ref===state.note?.ref)||matches[0];
     button.hidden=!scene;
+    if(!scene&&!state.partner&&references.count(state.who)){
+      button.hidden=false;button.removeAttribute('aria-haspopup');
+      button.textContent='✦ 沿原著读　↗';
+      button.dataset.hero=state.who;
+      button.dataset.heroEvent=state.e.id;
+      if(state.note?.ref)button.dataset.heroRef=state.note.ref;
+    }
     if(scene){
       button.textContent='✦ '+scene.title+'　↗';
       button.title='英雄如星 · '+state.who;
@@ -346,6 +353,14 @@ window.StarView=function({events,picture,load,text,go,references}){
       }
       if('exit'in d)return circle.active?leaveCircle():exit();
       if('moment'in d)return onMap(scene,focus);
+      if(d.hero&&references.count(d.hero)){
+        const year=sky.state?.year||scene.year;
+        const label=sky.state?year+' 年星图':scene.title;
+        const focus=scene?.groups.find(g=>g.ids.includes(model.byName.get(d.hero)));
+        const base=new URLSearchParams({world:year,hero:d.hero});
+        if(focus)base.set('within',focus.ref);
+        teardown();return go(base.toString(),false,{heroFrom:label});
+      }
       if(d.refs&&references.decode(d.refs)){
         const year=sky.state?.year||scene.year;
         const label=sky.state?year+' 年星图':scene.title;

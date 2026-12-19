@@ -1,0 +1,123 @@
+// The sky is an index of mentions in one passage. The land view uses the
+// same passage's guide, never a position interpolated from a person's life.
+(function(root){
+  'use strict';
+  const pointTitle=p=>p.role==='character'&&p.label?.length<=5?p.label:p.kind;
+  const cities=part=>part.points.map(p=>p.name).join('、');
+  const chapter=p=>'第 '+p.ch+' 回';
+  function create({host,intro,track,load,cn,text,panel,references,places,row}){
+    const copy=value=>text(cn(value));
+    function constellation({name,part}){
+      const others=part.names.filter(n=>n!==name),shown=others.slice(0,6);
+      const count=shown.length;
+      const points=shown.map((n,i)=>{
+        // With a pair, keep both labels well apart. With three or more, the
+        // positions refer only to the order in which names occur in the text.
+        const angle=(count===1?-.24:count===2?-.1:count%2?-.5:0)*Math.PI+2*Math.PI*i/count;
+        return {n,x:50+34*Math.cos(angle),y:49+34*Math.sin(angle)};
+      });
+      const threads=points.map(({x,y})=>'<line x1="50" y1="49" x2="'+x+'" y2="'+y+'"/>').join('');
+      host.innerHTML='<div class="bookOrbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+        '<ellipse cx="50" cy="49" rx="34" ry="34"/><ellipse cx="50" cy="49" rx="41" ry="41"/>'+threads+'</svg>'+
+        '<strong class="bookCenter"><i aria-hidden="true"></i>'+name+'</strong>'+
+        points.map(({n,x,y})=>'<button data-book-peer="'+n+'" style="left:'+x+'%;top:'+y+'%" aria-label="改读'+n+'，留在这一段"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
+        '<div class="bookLegend">'+(count?'同一片段提及 · 未必同场':'此处只检出一个名字')+
+        (others.length>count?'<button data-act="bookPeers">另 '+(others.length-count)+' 人　⌄</button>':'')+'</div>';
+    }
+    async function proof(target,{span,part}){
+      try{
+        const ch=await load('reading/'+String(part.ch).padStart(3,'0'));
+        if(!target.isConnected)return;
+        const q=BookStars.excerpt(ch.paragraphs[span.n-1].text,span,innerWidth<540?39:58);
+        if(q)target.innerHTML=copy(q.before)+'<mark>'+copy(q.word)+'</mark>'+copy(q.after);
+      }catch{if(target.isConnected)target.textContent='原著暂时未载入，点此重试'}
+    }
+    function draw(s,origin){
+      const {name,year,part,span,land,scene,dates,who}=s;
+      host.hidden=land;
+      if(!land)constellation(s);
+      const toggle='<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
+      const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
+      const relatedLink=dates.length?'<button data-act="bookDates">同回纪事 · '+dates.join('、')+' 年　⌄</button>':'';
+      const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
+      const location=part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
+      intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
+        '<div class="bookOverline">英雄如星　·　演义 '+chapter(part)+'</div>'+
+        '<h1 class="actorHeading" tabindex="-1">'+name+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>'+
+        (land?'<div class="bookPlaces">'+location+'</div><p class="bookAbout">'+copy(part.summary)+'</p>':
+          '<button data-book-read><span>'+copy(part.summary)+'</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>')+
+        '<div class="bookActions">'+toggle+
+          refs+'</div>'+
+          (sceneLink||relatedLink?'<div class="bookLinks">'+sceneLink+relatedLink+'</div>':'');
+      if(!land)proof(intro.querySelector('[data-book-read] span'),s);
+    }
+    function rail(s,move){
+      const {name,items}=s,one=items.length===1;
+      // A dense novel like Cao Cao's has hundreds of stops. The live range
+      // uses every stop, the printed scale only the beginning of each chapter.
+      const list=items.map((a,i)=>items[i-1]?.ch===a.ch?'':'<i class="literary" style="left:'+(100*i/Math.max(1,items.length-1))+'%"></i>').join('');
+      track.innerHTML='<div class="playback" '+(one?'hidden':'')+'><button data-act="prev" aria-label="上一段">‹</button><button id="play" data-act="play" aria-label="自动播放">▶</button><button data-act="next" aria-label="下一段">›</button></div>'+
+        '<div class="rail" '+(one?'hidden':'')+'><div class="line"></div><div class="ticks">'+list+'</div>'+
+        '<input id="time" type="range" aria-label="'+name+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
+        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog">'+name+' · 片段 <span></span> ⌄</button>';
+      track.querySelector('#time').oninput=e=>move(+e.target.value);
+    }
+    function progress(s){
+      const {index,items,part}=s;
+      const max=Math.max(1,items.length-1);
+      const input=track.querySelector('#time');
+      input.value=index;input.setAttribute('aria-valuetext',chapter(part)+' · '+part.title);
+      track.querySelector('[data-act=prev]').disabled=index===0;
+      track.querySelector('[data-act=next]').disabled=index===items.length-1;
+      track.querySelector('.personList span').textContent=(index+1)+' / '+items.length;
+      track.style.setProperty('--pos',100*index/max+'%');
+      const line=track.querySelector('.names'),seen=new Set([part.ch]);
+      const indices=PersonTrack.ticks(items.length,index,line.clientWidth);
+      const focused=line.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+      line.innerHTML=indices.map(i=>{
+        const p=items[i];
+        if(i!==index&&seen.has(p.ch))return '';
+        seen.add(p.ch);
+        return '<button data-book-part="'+p.id+'" style="left:'+100*i/max+'%" '+(i===index?'aria-current="step"':'')+
+          ' aria-label="'+chapter(p)+'，'+text(p.title)+'">'+chapter(p)+'</button>';
+      }).join('');
+      if(focused)line.querySelector('[aria-current]')?.focus({preventScroll:true});
+    }
+    function parts({name,items,part}){
+      panel(name+' · 原著片段','<div id="bookParts"></div><p class="referenceScope">按原著回次排列。地名取自本段导读，可能是去向、消息来源或旧事发生地。</p>');
+      const key=p=>[p.ch,'第'+p.ch+'回',p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
+      const row=p=>'<button class="indexEntry stopRow" data-book-part="'+p.id+'" '+(p===part?'aria-current="true"':'')+'>'+
+        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
+      AtlasChoices.mount(document.getElementById('bookParts'),{items,active:part,size:5,key,format:cn,row,search:items.length>5,
+        placeholder:'查地点、回次或同篇的人'});
+    }
+    function peers({name,part}){
+      const items=part.names.filter(n=>n!==name);
+      panel(chapter(part)+' · 同篇提及','<div id="bookPeers"></div><p class="referenceScope">换人只换阅读线索。谈话、来信和回忆里也会提及未在场的人。</p>');
+      const row=n=>'<button class="indexEntry" data-book-peer="'+n+'"><strong>'+n+'</strong><span>第 '+part.spans.get(n).n+' 段</span><i>›</i></button>';
+      AtlasChoices.mount(document.getElementById('bookPeers'),{items,size:5,key:n=>[n,...references.terms.get(n)||[]].join(' '),row,format:cn,placeholder:'查同篇的人'});
+    }
+    function dates(s){
+      const {part,name,context,scene}=s;
+      const byCity=e=>part.points.some(p=>p.id===e.locationId);
+      const rank=e=>(e.id===scene?.event?8:0)+(e.figures.includes(name)?4:0)+(byCity(e)?2:0);
+      const items=context.slice().sort((a,b)=>rank(b)-rank(a)||a.year-b.year);
+      const primary=items[0];
+      const groups=s.dates.length>1?[{label:'全部',items},...s.dates.map(y=>({label:y+' 年',items:items.filter(e=>e.year===y)}))]:[];
+      const toMap=y=>row('data-book-year="'+y+'"',y+' 年','看这一年的地图');
+      panel(chapter(part)+' · 相关纪事',
+        '<div id="bookDates"></div><p class="referenceScope">下列年份沿用演义纪事索引。一回可能跨年，谈到的人也可能身在别处。</p>'+
+        s.dates.map(toMap).join(''));
+      const key=e=>[e.year,places[e.locationId].name,e.title,...e.figures].join(' ');
+      const item=e=>row('data-event="'+e.id+'"',e.year+' · '+places[e.locationId].name+
+        (e.id===scene?.event?' · 本幕':e.figures.includes(name)?' · '+name:byCity(e)?' · 同地':''),e.title);
+      AtlasChoices.mount(document.getElementById('bookDates'),{items,groups,active:primary,key,format:cn,row:item,size:4,search:items.length>4,placeholder:'查姓名、地名或纪事'});
+    }
+    function map(s){
+      if(!s.land)return;
+      return {year:s.year,book:true,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
+    }
+    return {draw,rail,progress,parts,peers,dates,map};
+  }
+  root.BookStarsView={create};
+})(globalThis);

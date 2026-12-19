@@ -1,10 +1,33 @@
 // A local reading queue. Nothing here is published into the scene graph.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {compile,library,links,events,model,sources,skip,cn}=require('./index-original.cjs');
+const {compile,library,links,events,model,sources,skip,cn,annual}=require('./index-original.cjs');
 const {create}=require('../site/novel-references');
 const physical=require('../site/stars-journey').physical;
-function review({data,ambiguous}){
+function guideReview(source,reference){
+  const {locations}=window.SANGUO_DATA;
+  const places=Object.fromEntries(locations.map(p=>[p.id,p]));
+  const segments=require('./index-guides.cjs').build(source,library,locations,model);
+  const thread=require('../site/atlas-thread').create(model,events,locations);
+  const index=require('../site/book-stars').create(segments,{links,events,places,references:reference,annual,stars:()=>model,thread:()=>thread});
+  const matches=[],wrong=[],ambiguous=[],spans=[];
+  for(let y=184;y<=280;y++)for(const a of annual.get(y).actors){
+    const src=thread.fromActor(a),h=index.choose(a.name,null,y);
+    if(!src?.scene)continue;
+    if(h?.scene?.id===src.scene.id&&h.span.ref===src.ref)matches.push(a);
+    else wrong.push([y,a.name,src.ref,h?.span.ref||'缺']);
+  }
+  for(const part of index.byId.values())for(const name of part.names){
+    const h=index.choose(name,part.id,208);
+    spans.push(h);
+    if(h.matches.length>1)ambiguous.push(h);
+  }
+  const titles=[...index.byName.keys()].filter(name=>!reference.count(name));
+  const frame=spans.filter(h=>h.part.points.every(p=>p.role==='frame')).length;
+  return {spans,frame,titles,ambiguous,matches,wrong,index};
+}
+function review(source){
+  const {data,ambiguous}=source;
   const reference=create(data,cn),used=new Set(),evidence=new Map();
   for(const s of model.scenes){
     for(const group of s.groups){
@@ -32,10 +55,10 @@ function review({data,ambiguous}){
     const lines=hits.filter(h=>h.names.some(n=>absent.includes(n))).sort((a,b)=>value(b)-value(a)||a.key-b.key);
     return {e,persons,hits:hits.length,absent,first:lines[0],multiple:hits.some(h=>h.names.length>=2)};
   });
-  return {added,missing,unselected,sample,excluded:[...skip],ambiguous:[...ambiguous],selected:used.size};
+  return {guides:guideReview(source,reference),added,missing,unselected,sample,excluded:[...skip],ambiguous:[...ambiguous],selected:used.size};
 }
 function write(result){
-  const {added,missing,unselected,sample,excluded,ambiguous,selected}=result;
+  const {added,missing,unselected,sample,excluded,ambiguous,selected,guides:g}=result;
   const base=process.env.ATLAS_BASE||'http://127.0.0.1:8788/';
   const date=key=>[Math.floor(key/1000),key%1000].join('.');
   const body=[
@@ -46,6 +69,14 @@ function write(result){
     '- 以下 '+missing.length+' 个检索名没有命中。请先核对版本和称谓。'+missing.join('、')+'。',
     '- 暂不自动归入个人的群体、官称或姓氏有 '+excluded.join('、')+'。',
     '- 表字有歧义，跳过 '+ambiguous.join('、')+'。','',
+    '## 片段、地点与年图的复核','',
+    '- '+g.index.byId.size+' 个导读片段，'+g.index.byName.size+' 种姓名或角色，共 '+g.spans.length+' 条对应。'+g.spans.filter(h=>h.part.spans.get(h.name).verified).length+' 条只靠选段中的在场证据补入。',
+    '- 只在选段中按角色读取的称呼有 '+g.titles.join('、')+'。全书不能使用这些称呼泛指同一人。',
+    '- '+g.frame+' 条只标背景。'+g.spans.filter(h=>h.dates.length>1).length+' 条涉及跨年回目。地点与年度不得批量写成人物履历。',
+    '- 年图有明确在场证据的 '+(g.matches.length+g.wrong.length)+' 条中，'+g.matches.length+' 条回到对应选段及原段。',...g.wrong.map(item=>'- 需核对 '+item.join(' · ')),'',
+    '### 同一人物在一个导读片段内有多个选段','',
+    '下列情形需确认打开的是否为当时读到的那一幕。以年图点入时优先匹配已核对的选段。','',
+    ...g.ambiguous.map(h=>'- [第 '+h.part.ch+' 回 · '+h.name+']('+base+'atlas.html#'+g.index.address({...h,year:h.matches[0].year})+')　'+h.matches.map(s=>s.title).join('、')),'',
     '## 从姓名介绍发现的补充人名','',
     '新识别 '+added.length+' 人。原段写法保留供复查。','',
     ...added.map(a=>'- 第 '+date(a.ref).replace('.',' 回第 ')+' 段　'+a.literal),'',

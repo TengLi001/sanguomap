@@ -75,12 +75,12 @@
     function draw(data,viewport,project,ctx,spots,add){
       const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.story,a.event,a.excerpt,a.related,a.role,a.episode,a.action].join(':')).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.bookPlace,a.story,a.event,a.excerpt,a.related,a.role,a.episode,a.action].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>'<div class="yearLabel">'+
           '<div>'+r.actors.map(a=>{
-            const link=a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
+            const link=a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
               a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
             return '<button '+link+' aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>';
           }).join('<i aria-hidden="true">·</i>')+'</div>'+

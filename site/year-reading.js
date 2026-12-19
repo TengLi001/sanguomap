@@ -37,7 +37,7 @@
       let note=a.note;
       for(const actor of inText)note=note.replace(actor.name,button(actor));
       const count=references.count(name);
-      const refs=count?'<button class="actorBooks" data-refs="'+references.token([name])+'">英雄如星 · 原著 '+count+' 段 ↗</button>':'<span>英雄如星</span>';
+      const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button> · <button class="actorBooks" data-refs="'+references.token([name])+'">原著 '+count+' 段</button>':'<span>英雄如星</span>';
       const result=thread().fromActor(a);
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
         result.kind==='scene'?'演义 · '+result.title:

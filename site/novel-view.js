@@ -32,7 +32,9 @@
         }
       }
       const heading=event?event.title+' · 原著':names.join('与')+' · '+(names.length>1?'同段 ':'原著 ')+list.length+' 段';
-      panel(heading,'<div id="concordance"></div>'+note);
+      const launch=names.length===1&&!event&&new URLSearchParams(location.hash.slice(1)).get('hero')!==names[0]?
+        '<button class="bookLaunch" data-hero="'+names[0]+'">✦ 英雄如星　<span>沿原著读'+names[0]+'　→</span></button>':'';
+      panel(heading,launch+'<div id="concordance"></div>'+note);
       const host=document.getElementById('concordance');
       const key=r=>[r.ch,'第'+r.ch+'回',r.ref,title(r.ch),...index.around(r.key).flatMap(n=>index.terms.get(n))].join(' ');
       const row=r=>{

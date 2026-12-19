@@ -3,13 +3,13 @@
 (function(root){
   'use strict';
   const unique=arr=>[...new Set(arr)];
-  function create({cn,references,index,panel,row,places,events,annual,stars,links,life,river,off}){
+  function create({cn,references,index,panel,row,places,events,annual,thread,stars,links,life,river,off}){
     const short=e=>places[e.locationId].name.split('（')[0];
     const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
     const host=id=>document.getElementById(id);
     const summary=(title,body)=>'<details class="yearRoute"><summary>'+title+'</summary>'+body+'</details>';
     const two=(data,name,note)=>'<button '+data+' class="indexEntry"><strong>'+name+'</strong><span>'+note+'</span><i aria-hidden="true">›</i></button>';
-    function people(year,place,story){
+    function people(year,place,story,actor,hero){
       const now=annual.get(year).actors;
       const here=now.filter(a=>a.id===place);
       const readings=events.filter(e=>e.year===year);
@@ -18,13 +18,15 @@
       const named=unique(readings.flatMap(e=>e.figures));
       const start=story?.peers.map(p=>p.name)||now.map(a=>a.name);
       const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys(),...references.names]);
-      const groups=[
+      const groups=hero?[{label:'同篇',items:hero.part.names},{label:'原著',items:references.names},{label:'全部',items:all}]:[
         {label:story?'此幕':year+' 年',items:story?start:unique([...here.map(a=>a.name),...start])},
         {label:place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named},
         {label:'全部',items:all}
       ];
       const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
+        if(hero&&hero.part.spans.has(name))return two('data-book-peer="'+name+'"',name,'第 '+hero.part.spans.get(name).n+' 段 · '+(name===hero.name?'正在读':'留在同篇'));
+        if(hero&&references.count(name))return two('data-hero="'+name+'"',name,'沿原著读 · '+references.count(name)+' 段');
         const a=now.find(a=>a.name===name);
         if(story?.page&&story.peers.some(p=>p.name===name)){
           if(story.page.other&&name!==story.name)return two('data-episode-eye="'+story.page.other+'"',name,'换个视角 · '+story.title);
@@ -50,16 +52,18 @@
         return two('data-person-scene="'+s.id+'" data-role="'+id+'"',name,(s.recalled?'旧事':s.year)+' · '+s.title);
       };
       const scenes=(model.years.get(year)||[]).filter(s=>!s.recalled);
-      const pair=scenes[0];
+      const lead=actor||here[0]||now[0];
+      const annualScene=lead&&thread?.().fromActor(lead)?.scene;
+      const pair=[story?.scene,annualScene,...scenes.filter(s=>readings.some(e=>e.id===s.event&&e.locationId===place)),scenes[0]].find(s=>s&&scenes.includes(s));
       const more=summary('人物选读与小测',
         row('data-start-quiz="1"','五问','谁在场？')+
         row('data-who="关羽" data-item="e258"','关羽','一封没有亲送的信')+
         row('data-who="刘禅" data-item="e301"','刘禅','托孤时他在哪里')+
         row('data-who="张飞" data-item="e075"','张飞','雨停以后才赶到'));
-      panel((place?places[place].name+' · ':'')+year+' 年的人物',
+      panel(hero?'第 '+hero.part.ch+' 回 · 人物':(place?places[place].name+' · ':'')+year+' 年的人物',
         '<div id="nameIndex"></div>'+
-        (pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
-        '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>');
+        (hero?'<p class="localNote">选择同篇的人会留在这一段。片段也可能提到未在场的人。</p>':(pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
+        '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>'));
       AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn});
     }
     function entries(hostNode,list,{year,actor,eventRow,allLabel='全部',atPlace=false}){

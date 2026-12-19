@@ -1,0 +1,103 @@
+// One label is a literal reading of the installed novel. A second label in
+// the same guide is never, by itself, an encounter or a person's location.
+(function(root){
+  'use strict';
+  const roles={current:'发生地',frame:'叙述背景',character:'人物所在',departure:'出发地',destination:'去向',history:'旧事',message:'消息来源'};
+  function create(segments,{events,links,places,references,annual,stars,thread}){
+    const byName=new Map(),byId=new Map(),byChapter=new Map();
+    const years=new Map();
+    for(const e of events)for(const ch of links[e.id]?.chapters||[]){
+      if(!years.has(ch))years.set(ch,[]);
+      years.get(ch).push(e);
+    }
+    for(const [id,ch,title,summary,geo,hits] of segments.entries){
+      const names=[],spans=new Map(),points=geo.map(([key,role,label])=>({
+        id:key,name:places[key].name,role:segments.roles[role],kind:roles[segments.roles[role]],label
+      }));
+      const proofs=segments.proofs[id]||{};
+      const part={id,ch,title,summary,points,names,spans,proofs};
+      byId.set(id,part);
+      if(!byChapter.has(ch))byChapter.set(ch,[]);
+      byChapter.get(ch).push(part);
+      for(let i=0;i<hits.length;i+=4){
+        const name=segments.people[hits[i]];
+        names.push(name);
+        spans.set(name,{ref:ch+'.'+hits[i+1],n:hits[i+1],index:hits[i+2],length:Math.abs(hits[i+3]),verified:hits[i+3]<0});
+        if(!byName.has(name))byName.set(name,[]);
+        byName.get(name).push(part);
+      }
+    }
+    function listed(person,part){
+      return (years.get(part.ch)||[]).filter(e=>e.figures.includes(person));
+    }
+    function nearest(name,year,ref,city,event){
+      const list=byName.get(name);
+      if(!list)return null;
+      const actor=annual.find(year,name);
+      const source=actor&&thread?.().fromActor(actor);
+      const preferred=ref||(!event&&source?.ref);
+      const scene=!ref&&!event&&source?.scene?.id,who=stars?.()?.byName.get(name);
+      const place=city||actor?.id;
+      let best,score=-1;
+      for(const part of list){
+        const span=part.spans.get(name);
+        const matching=(years.get(part.ch)||[]).filter(e=>e.year===year);
+        const value=(span.ref===preferred?1000:0)+
+          (event&&matching.some(e=>e.id===event)?190:0)+
+          (scene&&part.proofs[who]?.[scene]?2000:0)+
+          (matching.some(e=>e.figures.includes(name))?80:matching.length?18:0)+
+          (place&&part.points.some(p=>p.id===place)?20:0)+
+          (part.title.includes(name)?10:part.summary.includes(name)?5:0);
+        if(value>score){score=value;best=part}
+      }
+      return score<18?list[0]:best;
+    }
+    function choose(name,partId,year,land=false,ref=null,city=null,event=null){
+      const items=byName.get(name);
+      if(!items)return null;
+      const part=partId?byId.get(partId):nearest(name,year,ref,city,event);
+      if(!part?.spans.has(name))return null;
+      let span=part.spans.get(name);
+      const candidates=listed(name,part);
+      const related=candidates.find(e=>e.year===year&&part.points.some(p=>p.id===e.locationId))||
+        candidates.find(e=>e.year===year)||candidates.find(e=>part.points.some(p=>p.id===e.locationId))||
+        (new Set(candidates.map(e=>e.year)).size===1?candidates[0]:null);
+      const model=stars?.(),who=model?.byName.get(name);
+      // A shared paragraph alone cannot select one of several sub-scenes.
+      // The compiler verifies that the original quotation is inside this range.
+      const proof=who&&part.proofs[who];
+      const matches=Object.keys(proof||{}).map(id=>model.byId.get(id));
+      const a=annual.find(year,name);
+      const preferred=a&&thread?.().fromActor(a)?.scene;
+      const scene=matches.find(s=>ref===part.ch+'.'+proof[s.id][0])||
+        (matches.includes(preferred)?preferred:null)||matches.find(s=>s.event===related?.id)||
+        matches.find(s=>s.year===year)||matches[0]||null;
+      if(scene&&(span.verified||scene===preferred)){
+        const [n,index,length]=proof[scene.id];
+        span={ref:part.ch+'.'+n,n,index,length,verified:true};
+      }
+      const context=years.get(part.ch)||[];
+      const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
+      const index=items.indexOf(part);
+      return {name,part,items,index,span,year,land,context,dates,related,scene,matches,who,count:references.count(name),
+        yearActor:related&&annual.find(related.year,name)};
+    }
+    function address(s){
+      return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.land?'&land=1':'');
+    }
+    return {byId,byName,byChapter,choose,address,nearest,listed};
+  }
+  function excerpt(raw,span,limit=56){
+    if(!raw||span.index<0||span.index+span.length>raw.length)return null;
+    const {index,length}=span,end=index+length;
+    const stop=/[。！？；]/;
+    let start=index,ahead=end;
+    while(start>0&&!stop.test(raw[start-1])&&index-start<Math.floor(limit*.43))start--;
+    while(ahead<raw.length&&ahead-start<limit&&!stop.test(raw[ahead-1]))ahead++;
+    while(ahead<raw.length&&/[」』”]/.test(raw[ahead]))ahead++;
+    return {before:(start&&!stop.test(raw[start-1])?'…':'')+raw.slice(start,index),
+      word:raw.slice(index,end),after:raw.slice(end,ahead)+(ahead<raw.length&&!/[。！？；」』”]/.test(raw[ahead-1])?'…':'')};
+  }
+  const api={create,excerpt,roles};
+  if(typeof module==='object')module.exports=api;else root.BookStars=api;
+})(globalThis);

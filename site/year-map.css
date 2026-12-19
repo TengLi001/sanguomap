@@ -103,7 +103,6 @@ body[data-mode=world] #track.personRail .names button[aria-current]{color:#ffdaa
  body[data-mode=world] #track.personRail .personList{border-color:#e6c98d50;justify-content:center}
  body[data-mode=world] #track.personRail .playback{gap:1px}
  body[data-mode=world] #track.personRail #play{width:41px;height:41px}
- body[data-mode=world].tracing #map{height:clamp(260px,36svh,450px)}
  body[data-mode=world].tracing #intro{padding-top:3px;padding-bottom:14px}
  body[data-mode=world].tracing #intro p{line-height:1.66}
  body[data-mode=world].tracing #intro .actorChoices{margin-top:3px}
