@@ -110,6 +110,12 @@ window.StarView=function({events,picture,load,text,go,references}){
     }
     const sky=StarOverview({model,directory,onMap,modal,text,popup,jump,save,closePanel,motion,read:proof,enterCircle,rememberSky,leaveReel,cohort:params.get('cohort')==='1'});
     const circle=StarCircle({model,modal,text,save,popup,closePanel,read:proof,choose:()=>directory.index('people',{onlyPeople:true}),
+      readPair:(a,b,scene)=>{
+        const pair=name(a)+'.'+name(b);
+        const params=new URLSearchParams({world:scene.year,pair,when:scene.id});
+        if('#'+params===base&&!history.state?.starStep)return exit();
+        teardown();go(params.toString(),false,{personFrom:'英雄如星 · 人物交游'});
+      },
       locate:s=>{leaveCircle();sky.go(s)}});
     const journey=StarJourneyView({model,modal,events,load,text,popup,jump,save,closePanel,motion,read:proof});
     function enterCircle(id,peer,meeting){

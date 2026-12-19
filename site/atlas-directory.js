@@ -55,6 +55,9 @@
       const lead=actor||here[0]||now[0];
       const annualScene=lead&&thread?.().fromActor(lead)?.scene;
       const pair=[story?.scene,annualScene,...scenes.filter(s=>readings.some(e=>e.id===s.event&&e.locationId===place)),scenes[0]].find(s=>s&&scenes.includes(s));
+      const subject=hero?.sample?null:hero?.name||story?.name||actor?.name;
+      const together=subject&&references.count(subject)?
+        row('data-partners="'+subject+'"','两人合读',subject+'与谁合读'):'';
       const more=summary('人物选读与小测',
         row('data-start-quiz="1"','五问','谁在场？')+
         row('data-who="关羽" data-item="e258"','关羽','一封没有亲送的信')+
@@ -62,6 +65,7 @@
         row('data-who="张飞" data-item="e075"','张飞','雨停以后才赶到'));
       panel(hero?'第 '+hero.part.ch+' 回 · 人物':(place?places[place].name+' · ':'')+year+' 年的人物',
         '<div id="nameIndex"></div>'+
+        together+
         (hero?'<p class="localNote">选择同篇的人会留在这一段。片段也可能提到未在场的人。</p>':(pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
         '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>'));
       AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn,

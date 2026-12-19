@@ -7,7 +7,7 @@
   const chapter=p=>'第 '+p.ch+' 回';
   function create({host,intro,track,load,cn,text,panel,references,places,row}){
     const copy=value=>text(cn(value));
-    function constellation({name,part}){
+    function constellation({name,part,sample}){
       const others=part.names.filter(n=>n!==name),shown=others.slice(0,6);
       const count=shown.length;
       const points=shown.map((n,i)=>{
@@ -21,8 +21,8 @@
         '<ellipse cx="50" cy="49" rx="34" ry="34"/><ellipse cx="50" cy="49" rx="41" ry="41"/>'+threads+'</svg>'+
         '<strong class="bookCenter"><i aria-hidden="true"></i>'+name+'</strong>'+
         points.map(({n,x,y})=>'<button data-book-peer="'+n+'" style="left:'+x+'%;top:'+y+'%" aria-label="改读'+n+'，留在这一段"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
-        '<div class="bookLegend">'+(count?'同一片段提及 · 未必同场':'此处只检出一个名字')+
-        (others.length>count?'<button data-act="bookPeers">另 '+(others.length-count)+' 人　⌄</button>':'')+'</div>';
+        '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>提及未必同场':'此处只检出一个名字')+
+        (sample?'':'<button data-partners="'+name+'">两人合读 ⌄</button>')+'</div>';
     }
     async function proof(target,{span,part}){
       try{
@@ -32,7 +32,40 @@
         if(q)target.innerHTML=copy(q.before)+'<mark>'+copy(q.word)+'</mark>'+copy(q.after);
       }catch{if(target.isConnected)target.textContent='原著暂时未载入，点此重试'}
     }
+    async function jointLines(target,s,ref){
+      try{
+        const ch=await load('reading/'+String(s.part.ch).padStart(3,'0'));
+        if(!target.isConnected)return;
+        const original=ch.paragraphs[Number(ref.split('.')[1])-1].text;
+        const bounds=BookStars.ranges(s.spans,ref);
+        const parts=BookStars.lines(original,bounds,innerWidth<540?42:56);
+        target.innerHTML=parts.map(([str,hit])=>hit?'<mark>'+copy(str)+'</mark>':copy(str)).join('');
+      }catch{if(target.isConnected)target.textContent='原著暂未载入，点此重试'}
+    }
+    function both(s,origin){
+      const {part,year,names,spans,count}=s;
+      const title=names.map(n=>'<button data-book-peer="'+n+'" aria-label="留在这一篇，单读'+n+'">'+n+'</button>').join('<small>与</small>');
+      const branch=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
+      const entries=[...new Set(spans.slice().sort((a,b)=>a.n-b.n).map(p=>p.ref))];
+      const marks=entries.map(ref=>{
+        const label=spans.map((p,i)=>p.ref===ref?names[i]:'').filter(Boolean).join('、');
+        return '<button data-book-read="'+ref+'"><span>读原段</span><small>'+label+'　·　第 '+ref.split('.')[1]+' 段　↗</small></button>';
+      }).join('');
+      const refs=count?'<button data-refs="'+references.token(names)+'">全书同段 '+count+' 处　⌄</button>':'';
+      const dates=s.dates.length?'<button data-act="bookDates">同回纪事 · '+s.dates.join('、')+' 年　⌄</button>':'';
+      const to=s.mapPair;
+      const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+to.point.key+'">'+
+        to.point.year+' 年 · '+PairReading.labels[to.point.kind]+' ↗</button>';
+      intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
+        '<div class="bookOverline">演义　·　'+chapter(part)+'</div>'+
+        '<h1 class="actorHeading pairNames" tabindex="-1">'+title+'</h1>'+branch+
+        '<h2 class="bookHeading">'+copy(part.title)+'</h2>'+marks+
+        '<p class="anchorNote">'+(s.shared?'同段提及':'同篇不同段')+'。图上标出导读涉及的地点，不据此判断两人是否见面。</p>'+
+        '<div class="bookActions">'+(scene||'')+dates+refs+'</div>';
+      for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
+    }
     function draw(s,origin){
+      if(s.partner)return both(s,origin);
       const {name,year,part,span,land,scene,dates,who}=s;
       host.hidden=land;
       if(!land)constellation(s);
@@ -62,7 +95,7 @@
       track.innerHTML='<div class="playback" '+(one?'hidden':'')+'><button data-act="prev" aria-label="上一段">‹</button><button id="play" data-act="play" aria-label="自动播放">▶</button><button data-act="next" aria-label="下一段">›</button></div>'+
         '<div class="rail" '+(one?'hidden':'')+'><div class="line"></div><div class="ticks">'+list+'</div>'+
         '<input id="time" type="range" aria-label="'+name+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
-        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog">'+name+' · 片段 <span></span> ⌄</button>';
+        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog">'+(s.partner?'两人合读':name+' · 片段')+' <span></span> ⌄</button>';
       track.querySelector('#time').oninput=e=>move(+e.target.value);
     }
     function progress(s){
@@ -86,13 +119,14 @@
       }).join('');
       if(focused)line.querySelector('[aria-current]')?.focus({preventScroll:true});
     }
-    function parts({name,corpus:items,part,groups,branch}){
+    function parts({name,partner,corpus:items,part,groups,branch}){
       const sets=branch?[branch,...groups.filter(g=>g!==branch)]:[];
       const caution=branch?'同一个写法在不同情节中有不同所指。按回次分读，切换后只播放所选一组。':'';
-      panel(name+' · 原著片段','<div id="bookParts"></div><p class="referenceScope">'+caution+'地名取自本段导读，可能是去向、消息来源或旧事发生地。</p>');
-      const key=p=>[p.ch,'第'+p.ch+'回',references.context(name,p.ch),p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
+      panel(name+(partner?'与'+partner:'')+' · 原著片段','<div id="bookParts"></div><p class="referenceScope">'+caution+'地名取自本段导读，可能是去向、消息来源或旧事发生地。</p>');
+      const branchOf=p=>groups.find(g=>g.items.includes(p))?.label||'';
+      const key=p=>[p.ch,'第'+p.ch+'回',branchOf(p),p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
       const row=p=>'<button class="indexEntry stopRow" data-book-part="'+p.id+'" '+(p===part?'aria-current="true"':'')+'>'+
-        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+(branch?references.context(name,p.ch)+' · ':'')+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
+        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+(branch?branchOf(p)+' · ':'')+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
       AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,search:items.length>5,
         placeholder:'查地点、回次或同篇的人'});
     }

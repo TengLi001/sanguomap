@@ -1,6 +1,6 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({resume,film,clip,literal,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
   // A concordance can cite two literal names in separate parts of one
   // paragraph. Keep the first spelling as the excerpt anchor for Ink.
   const mentions=Array.isArray(quote)?quote:null;
@@ -71,7 +71,14 @@ window.ReadingRoom=function({resume,film,clip,literal,onPosition,drawer,chapters
       const highlight=edge?edgeTarget.quote:quote,at=edge?undefined:offset;
       const pos=selected&&highlight?(at===undefined?a.text.indexOf(highlight):a.text.slice(at,at+highlight.length)===highlight?at:-1):-1;
       let s=pos<0?show(a.text):show(a.text.slice(0,pos))+'<mark>'+show(highlight)+'</mark>'+show(a.text.slice(pos+highlight.length));
-      if(mentions&&mentions.length>1&&selected&&!edge&&pos>=0){
+      if(bounds?.length&&selected&&!edge&&AtlasAddress.citeAt(a,bounds)){
+        let end=0;s='';
+        for(const [i,len] of bounds){
+          s+=show(a.text.slice(end,i))+'<mark>'+show(a.text.slice(i,i+len))+'</mark>';
+          end=i+len;
+        }
+        s+=show(a.text.slice(end));
+      }else if(mentions&&mentions.length>1&&selected&&!edge&&pos>=0){
         let cursor=0;s='';
         const hits=mentions.map(word=>({word,at:a.text.indexOf(word)})).sort((a,b)=>a.at-b.at);
         for(const hit of hits){
@@ -143,7 +150,7 @@ window.ReadingRoom=function({resume,film,clip,literal,onPosition,drawer,chapters
       const a=get('.booktools a');
       if(a){
         const line=ch.paragraphs[i];
-        const citation=ref===entry?AtlasAddress.cite(line,mentions||quote,offset):'';
+        const citation=ref!==entry?'':bounds?.length?AtlasAddress.citeAt(line,bounds):AtlasAddress.cite(line,mentions||quote,offset);
         a.href='./#r='+ch.number+'&p='+line.id+'&rf=1'+back(ref)+citation;
       }
       names.forEach(({hits},k)=>get('[data-name="'+k+'"]').closest('.leafPlace').classList.toggle('present',hits.includes(p)));

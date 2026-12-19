@@ -1,5 +1,5 @@
 // A separate lens on the same book. Only a shared 'meet' paragraph creates a spoke.
-window.StarCircle=function({model,modal,save,closePanel,text,read,locate,choose,popup}){
+window.StarCircle=function({model,modal,save,closePanel,text,read,locate,choose,popup,readPair}){
   const shell=modal.querySelector('.starShell'),view=document.createElement('section');
   view.className='starCircle';view.setAttribute('aria-label','人物交游图');
   const who=id=>model.people.get(id),name=id=>text(who(id).name);
@@ -76,8 +76,8 @@ window.StarCircle=function({model,modal,save,closePanel,text,read,locate,choose,
       const start=row.items[0].scene.year,end=row.items.at(-1).scene.year;
       story='<h2>'+name(center)+'<em>与</em>'+name(row.peer)+'</h2>'+
         '<div class="arcYears">'+start+(end===start?'':' — '+end)+' 年　·　同场 '+row.items.length+' 幕</div>'+
-        '<div aria-live="polite"><h3>'+s.year+' 年　'+text(s.title)+'</h3><p>'+text(s.note)+'</p></div>'+
-        '<div class="arcActions"><button data-evidence>第 '+g.ref.split('.')[0]+' 回 · 原段 ↗</button><button data-locate>定位星图 ↗</button></div>'+
+        '<div aria-live="polite"><h3><button data-locate aria-label="在星图定位此幕">'+s.year+' 年　'+text(s.title)+' ↗</button></h3><p>'+text(s.note)+'</p></div>'+
+        '<div class="arcActions"><button data-evidence>第 '+g.ref.split('.')[0]+' 回 · 原段 ↗</button><button data-read-both>沿图合读 ↗</button></div>'+
         '<button data-recenter>以'+name(row.peer)+'为中心　⇄</button>';
     }
     const timeline=row?'<div class="arcFoot"><button data-back aria-label="前一次同场" '+(!position?'disabled':'')+'>←</button><div class="arcTimes">'+
@@ -104,6 +104,7 @@ window.StarCircle=function({model,modal,save,closePanel,text,read,locate,choose,
     if('pick'in d)return choose();
     if('recenter'in d)return open(peers[selected].peer,center,current().scene);
     if('lone'in d)return locate(model.list(center)[0]);
+    if('readBoth'in d)return readPair(center,peers[selected].peer,current().scene);
     if('locate'in d)return locate(current().scene);
     if('evidence'in d)return read(current().group,current().scene);
     if('back'in d)return advance(-1);

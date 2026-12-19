@@ -24,3 +24,6 @@
  #body .pairLead{grid-template-columns:auto}
  #body .pairLead span{text-align:right}
 }
+body.readingNames #intro .pairNames{font-size:clamp(27px,2.8vw,42px);column-gap:10px;margin-bottom:8px}
+.pairNames [data-book-peer],.starCircle h3 [data-locate]{display:inline;min-height:36px;font:inherit;color:inherit;letter-spacing:inherit;text-align:left}
+.pairNames [data-book-peer]:hover,.starCircle h3 [data-locate]:hover{color:#ffd89a}

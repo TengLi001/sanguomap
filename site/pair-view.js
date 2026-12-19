@@ -29,6 +29,18 @@
       return head+launch(s)+'<p class="pairHint">'+text(notes)+'</p>'+original+entries+others+
         (common.length?'<p class="localNote">同段或同列纪事，可能只是提及，不能据此判作见面。</p>':'');
     }
+    function original(s,answer){
+      const {names,shared,part,corpus}=s;
+      const action='<button class="pairLead" data-twin="'+names.join('.')+'" data-twin-part="'+part.id+'">'+
+        '<small>同篇提及 '+corpus.length+' 处 · 按回次排列</small><strong>第 '+part.ch+' 回</strong><span>沿图读两人　→</span></button>';
+      const common=answer?.common||[];
+      const entries=common.length?row('data-who="'+names[0]+'" data-with-person="'+names[1]+'" data-item="'+common[0].id+'"','共同纪事',common.length+' 件 · 从 '+common[0].year+' 年读起'):'';
+      const separate=names.map(n=>row('data-hero="'+n+'"',n,'沿原著单读')).join('');
+      return '<div class="queryHead"><small>原著合读</small><strong>'+names.join(' · ')+'</strong></div>'+action+
+        '<p class="pairHint">'+text(cn(part.title))+'</p>'+references.entry(names,row)+entries+
+        '<details class="yearRoute"><summary>分开读两人</summary>'+separate+'</details>'+
+        '<p class="localNote">同篇'+(shared?'和同段':'')+'收录书信或回忆里的姓名，未必同场。</p>';
+    }
     function quote(p,g,i){
       const [ch,n]=g.ref.split('.');
       const id=p.proofs.length>1?p.sides.find(x=>x.g===g):null;
@@ -69,7 +81,36 @@
         row:p=>'<button class="indexEntry stopRow" data-person-stop="'+p.index+'" '+(p===point?'aria-current="true"':'')+'>'+
           '<strong>'+p.year+' · '+kind(p)+'</strong><span>'+text(p.title)+'</span><i>'+(p===point?'●':'›')+'</i></button>'});
     }
-    return {link,launch,draw,list,results};
+    function partners(set,part){
+      const {name,items,groups}=set;
+      const key=v=>[v.name,...references.terms.get(v.name)||[],...v.selection?.items.map(p=>[p.year,p.title,p.where].join(' '))||[]].join(' ');
+      const row=item=>{
+        const {names,selection:dated,same,refs,parts}=item;
+        const here=part&&parts.includes(part);
+        const scene=dated?.point.scene;
+        const exact=scene&&here&&dated.ids.every(id=>part.proofs[id]?.[scene.id]);
+        let attrs,label;
+        if(dated&&(!here||exact)){
+          const p=dated.point;
+          const more=same>1?'　同场 '+same+' 幕':'';
+          label=p.year+' · '+(p.scene?p.title:'同年史事')+more;
+          attrs=link(dated);
+        }else if(parts.length){
+          const id=here?' data-twin-part="'+part.id+'"':'';
+          attrs='data-twin="'+names.join('.')+'"'+id;
+          label=(here?'留在这篇 · ':'')+'同篇 '+parts.length+' 处';
+        }else{
+          attrs='data-refs="'+references.token(names)+'"';
+          label='仅同段提及 '+refs.length+' 处';
+        }
+        return '<button class="indexEntry" '+attrs+'><strong>'+item.name+'</strong><span>'+text(label)+'</span><i>›</i></button>';
+      };
+      panel(name+'与谁合读','<div id="partners"></div><p class="referenceScope">有年份的条目回到年图。同篇和同段按原文排列，可能写的是信中人或旧事。</p>');
+      AtlasChoices.mount(document.getElementById('partners'),{
+        items,groups,key,row,format:cn,placeholder:'找另一人的姓名、字或别称',size:5,search:items.length>5
+      });
+    }
+    return {link,launch,draw,list,partners,original,results};
   }
   root.PairView={create};
 })(globalThis);

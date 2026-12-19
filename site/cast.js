@@ -16,6 +16,9 @@ root.CastView=function({events,references,load,places,chart,cn,text,picture,snap
     const actor=params.get('actor');
     if(actor!==null&&(!params.has('world')||!/^[\u3400-\u9fff]{1,8}$/.test(actor)||params.getAll('actor').length!==1))return '';
     const route=params.toString();
+    // Keep newer map destinations and their public panels. Only allow
+    // a complete round trip through the atlas address schema.
+    if(params.has('world')&&route===AtlasAddress.capture(route))return route+(q===null?'':'&find='+encodeURIComponent(q));
     if(route.length>500||!/^(world|quest|stories|life|river)=[a-z0-9]*(?:&(?:(?:vs|layer|at|lens|fromRun|fromChibi|step|port|turn|scene|role)=[a-z0-9]+|actor=(?:%[0-9A-F]{2})+))*(?:&open=[a-zA-Z0-9._-]{1,360})?$/.test(route))return '';
     return route+(q===null?'':'&find='+encodeURIComponent(q));
   }
@@ -67,7 +70,7 @@ root.CastView=function({events,references,load,places,chart,cn,text,picture,snap
     const other=e.figures.filter(n=>n!==who);
     const title=partner?who+' · '+partner:who;
     const from=new URLSearchParams(back);
-    const previous=from.has('find')?'查找结果':from.get('open')?.endsWith('people')?'人物索引':from.has('open')?'回到纪事':from.has('vs')?'两图对读':from.has('quest')?'山河寻踪':from.has('river')?'大江东去':
+    const previous=from.has('find')?'查找结果':from.get('open')?.endsWith('people')?'人物索引':from.has('open')?'回到纪事':from.has('pair')?'两人合读':from.has('hero')?'英雄如星':from.has('vs')?'两图对读':from.has('quest')?'山河寻踪':from.has('river')?'大江东去':
       from.has('life')?'刘备一生':from.has('stories')?'关羽三篇':places[from.get('at')]?.name||'天下大势';
     const art=note?.art||({battle:'mist',pass:'outside',city:'city',capital:'city'}[places[e.locationId].type]||'road');
     const raw=partner?[who,partner]:[who],matched=references.lookup(raw);

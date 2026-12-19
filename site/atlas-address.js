@@ -14,7 +14,7 @@
     world:year,along:/^(han|jiang|huang)$/,banks:/^[a-z0-9_]{1,19}(?:[.][a-z0-9_]{1,19}){0,2}$/,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,episode:id,trace:/^1$/,
     pair:/^\p{Script=Han}{1,10}\.\p{Script=Han}{1,10}$/u,when:id,
     sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,
-    hero:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,
+    hero:name,with:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,
     port:/^[0-5]b?$/,layer:/^(realm|near|relief|events)$/,leaf:ref,read:ref,
     fromRun:/^[012]$/,fromChibi:/^[0-8]b?(?:x[012]{9})?$/,
     people:name,item:/^e\d{3}$/,peer:name,life:/^(?:[0-9]|1[0-6])$/
@@ -48,7 +48,7 @@
       p.has('pair')?p.get('pair').replace('.','与')+' · '+p.get('world')+' 年':
       p.has('along')?p.get('world')+' 年 · 沿'+({han:'汉水',jiang:'长江',huang:'黄河'})[p.get('along')]+'看':
       p.has('sample')?'原著摘读 · 第 '+p.get('sample').split('.')[0]+' 回':
-      p.has('hero')?'英雄如星 · '+p.get('hero'):p.has('actor')?p.get('actor')+' · '+p.get('world')+' 年':
+      p.has('hero')?'英雄如星 · '+p.get('hero')+(p.has('with')?'与'+p.get('with'):''):p.has('actor')?p.get('actor')+' · '+p.get('world')+' 年':
       p.has('scene')||p.has('episode')?p.get('world')+' 年 · 演义':
       p.has('turn')?p.get('world')+' 年 · 大势':
       p.has('vs')?'两图对读':p.get('world')+' 年地图';
@@ -92,5 +92,9 @@
     }
     return pairs;
   }
-  return {capture,read,append,base,paper,cite,spans,citation};
+  function citeAt(line,bounds){
+    const value=[line.id,...bounds.flat()].join('.');
+    return spans(value,line).length?'&cite='+value:'';
+  }
+  return {capture,read,append,base,paper,cite,spans,citation,citeAt};
 });

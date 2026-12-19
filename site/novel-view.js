@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create({index,library,events,links,cn,text,load,panel,trail,model}){
+  function create({index,library,events,links,cn,text,load,panel,trail,model,book}){
     const title=n=>cn(library.chapters[n-1].title);
     const eventIndex=new Map(events.map(e=>['passages-'+e.id,e]));
     const passages=e=>index.passages(e,links[e.id].chapters);
@@ -36,7 +36,10 @@
       const heading=event?event.title+' · 原著':names.join('与')+' · '+(names.length>1?'同段 ':'原著 ')+list.length+' 段';
       const launch=names.length===1&&!event&&new URLSearchParams(location.hash.slice(1)).get('hero')!==names[0]?
         '<button class="bookLaunch" data-hero="'+names[0]+'">✦ 英雄如星　<span>沿原著读'+names[0]+'　→</span></button>':'';
-      panel(heading,launch+'<div id="concordance"></div>'+note);
+      const paired=!event&&names.length===2&&!new URLSearchParams(location.hash.slice(1)).has('with')&&
+        book().byName.get(names[0])?.filter(p=>p.spans.has(names[1]));
+      const together=paired?.length?'<button class="bookLaunch" data-twin="'+names.join('.')+'">✦ 两人合读　<span>按回次看 '+paired.length+' 篇所涉地点　→</span></button>':'';
+      panel(heading,launch+together+'<div id="concordance"></div>'+note);
       const host=document.getElementById('concordance');
       const key=r=>[r.ch,'第'+r.ch+'回',r.ref,title(r.ch),...index.around(r.key).flatMap(n=>index.terms.get(n))].join(' ');
       const row=r=>{

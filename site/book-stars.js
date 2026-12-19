@@ -97,11 +97,43 @@
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
       return {sample:true,name:'第'+part.ch+'回',part,span,items:[part],corpus:[part],index:0,year,land,context,dates};
     }
+    // Keep a pair in the common reading guide, never in an inferred year.
+    // A name with documented homonyms keeps its own reading branch.
+    function both(name,partner,partId,year){
+      if(name===partner||!byName.has(name)||!byName.has(partner))return null;
+      const corpus=byName.get(name).filter(p=>p.spans.has(partner));
+      if(!corpus.length)return null;
+      function score(p){
+        const nearby=(years.get(p.ch)||[]).filter(e=>e.year===year);
+        return Number(nearby.length>0)+2*Number(nearby.some(e=>[name,partner].every(n=>e.figures.includes(n))))+
+          Number(p.spans.get(name).ref===p.spans.get(partner).ref)*.5;
+      }
+      const part=partId?byId.get(partId):corpus.reduce((a,b)=>score(a)>=score(b)?a:b);
+      if(!part||!corpus.includes(part))return null;
+      const names=[name,partner];
+      const grouped=new Map();
+      for(const p of corpus){
+        const label=names.map(n=>references.context(n,p.ch)).filter(Boolean).join(' · ');
+        if(!label)continue;
+        if(!grouped.has(label))grouped.set(label,{label,items:[]});
+        grouped.get(label).items.push(p);
+      }
+      const groups=[...grouped.values()];
+      const branch=groups.find(g=>g.items.includes(part));
+      const items=branch?.items||corpus;
+      const left=choose(name,part.id,year,true),right=choose(partner,part.id,year,true);
+      const joint=left.matches.find(s=>right.matches.includes(s))||null;
+      const spans=names.map(n=>part.spans.get(n));
+      const shared=spans[0].ref===spans[1].ref;
+      return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
+        span:spans[0],spans,shared,scene:joint,count:references.lookup(names).length};
+    }
     function address(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
+      if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id;
       return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.land?'&land=1':'');
     }
-    return {byId,byName,byChapter,choose,sample,address,nearest,listed};
+    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
@@ -111,9 +143,41 @@
     while(start>0&&!stop.test(raw[start-1])&&index-start<Math.floor(limit*.43))start--;
     while(ahead<raw.length&&ahead-start<limit&&!stop.test(raw[ahead-1]))ahead++;
     while(ahead<raw.length&&/[」』”]/.test(raw[ahead]))ahead++;
+    if(start&&/[」』”]/.test(raw[start])&&start<index)start++;
     return {before:(start&&!stop.test(raw[start-1])?'…':'')+raw.slice(start,index),
       word:raw.slice(index,end),after:raw.slice(end,ahead)+(ahead<raw.length&&!/[。！？；」』”]/.test(raw[ahead-1])?'…':'')};
   }
-  const api={create,excerpt,roles};
+  function ranges(spans,ref){
+    const out=[];
+    const hits=spans.filter(p=>p.ref===ref).sort((a,b)=>a.index-b.index);
+    for(const p of hits){
+      const last=out.at(-1);
+      if(last&&last[0]+last[1]>p.index)last[1]=Math.max(last[1],p.index+p.length-last[0]);
+      else out.push([p.index,p.length]);
+    }
+    return out;
+  }
+  function lines(raw,bounds,limit=64){
+    if(!raw||!bounds.length||bounds.some(([i,n])=>i<0||!n||i+n>raw.length))return [];
+    const words=[];
+    let end=0;
+    for(const [j,[i,length]] of bounds.entries()){
+      const first=!words.length;
+      const before=first?Math.floor(limit*.25):Math.floor(limit*.35);
+      const from=!first&&i-end<=limit*.45?end:Math.max(end,i-before);
+      if(from>end)words.push(['…']);
+      if(from<i)words.push([raw.slice(from,i)]);
+      words.push([raw.slice(i,i+length),true]);
+      const next=bounds[j+1];
+      end=i+length;
+      if(!next||next[0]-end>limit*.45){
+        const tail=Math.min(end+Math.floor(limit*.3),raw.length);
+        words.push([raw.slice(end,tail)]);end=tail;
+      }
+    }
+    if(raw.length>end)words.push(['…']);
+    return words;
+  }
+  const api={create,excerpt,roles,ranges,lines};
   if(typeof module==='object')module.exports=api;else root.BookStars=api;
 })(globalThis);
