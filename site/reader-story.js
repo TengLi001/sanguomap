@@ -175,6 +175,10 @@ window.createReaderStory = function ({
     const top = scrollRoot.getBoundingClientRect().top + 24;
     let found = compiled.locate(id, 0);
     for (const marker of boundaries) {
+      // The leading line can still sit below the guide rail on mobile.
+      // A marker in the previous paragraph cannot override this paragraph.
+      if (marker.point.paragraph < id) continue;
+      if (marker.point.paragraph > id) break;
       if (marker.element.getBoundingClientRect().top <= top)
         found = marker.unit;
       else break;

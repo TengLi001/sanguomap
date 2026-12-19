@@ -73,7 +73,7 @@ try{remembered=clamp(localStorage.getItem('atlas-life'),0,life.length-1)}catch{}
 if(off){$('brand').href='#cover=';$('brand').title='回到卷首'}
 const picture=id=>off?off.pics[id]:'images/'+(['city','camp','road','outside'].includes(id)?'jingzhou/':'atlas/')+id+'.webp';
 const itinerary=()=>mode==='river'?river:mode==='life'?life:null;
-let volume=-1,fromRun=null,fromChibi=null,returnPlace=null;
+let volume=-1,fromRun=null,fromChibi=null,returnPlace=null,readerOrigin=null;
 function go(hash,replace=false,state=null){
   trail.savePosition();close(true);history[replace?'replaceState':'pushState'](state,'','#'+hash);parse();window.scrollTo(0,0);
 }
@@ -102,6 +102,7 @@ function parse(){
   const lastYear=mode==='world'&&!compare&&!focus&&!turn?year:null;
   const a=new URLSearchParams(location.hash.slice(1));
   returnLeaf=Leaf.check(a.get('leaf'),library.chapters)?a.get('leaf'):null;
+  readerOrigin=returnLeaf?AtlasAddress.read(a.get('fromMap')):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
   fromChibi=!off&&/^[0-8]b?(?:x[012]{9})?$/.test(a.get('fromChibi'))?a.get('fromChibi'):null;
   year=clamp(a.get('world')||208,184,280);
@@ -198,7 +199,7 @@ function routeHash(){
   if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name);
   if(mode==='river'&&byBook)hash+='&order=book';
   if(mode==='world'&&port!==null)hash+='&port='+port;
-  if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf;
+  if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf+(readerOrigin?AtlasAddress.append(readerOrigin.value):'');
   if(compare&&lens)hash+='&lens='+lens;
   if(mode==='world'&&fromChibi!==null)hash+='&fromChibi='+fromChibi;
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
@@ -278,7 +279,8 @@ function render(full=false){
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden){
     const city=focus||actor?.id||moment?.city.id;
-    paper.href='./#view=atlas&y='+year+(city?'&l='+city:'');
+    paper.href='./#view=atlas&y='+year+(city?'&l='+city:'')+
+      (actor||turn||moment||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
   }
   const biog=itinerary(),reading=mode==='stories';
   $('wake').hidden=mode!=='river';
@@ -816,11 +818,11 @@ function endRoom(keepRoute=false){
   if(!keepRoute&&returnLeaf&&ref&&mode==='world'&&focus&&ref!==returnLeaf){
     const link=intro.querySelector('[data-continue]');
     if(!link)return;
-    link.dataset.continue=returnLeaf=ref;
+    link.dataset.continue=returnLeaf=ref;readerOrigin=null;
     link.textContent='续读第 '+ref.split('.')[0]+' 回 →';
     const params=new URLSearchParams(location.hash.slice(1));
     if(params.get('at')===focus&&params.has('leaf')){
-      params.set('leaf',ref);params.delete('ink');history.replaceState(null,'','#'+params);
+      params.set('leaf',ref);params.delete('ink');params.delete('fromMap');history.replaceState(null,'','#'+params);
     }
   }
 }
@@ -847,9 +849,14 @@ function book(ref,highlight,readOn=false,offset){
     'open='+[...path.slice(0,-1),'read-'+ref.replace('.','-')].join('.'):'read='+ref);
   const args=new URLSearchParams(location.hash.slice(1));
   const film=!stack.length&&args.has('read')&&Frontispiece.fromDream();
-  room=ReadingRoom({resume,film,clip:film?args.get('clip'):null,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back,pop:stack.length,readOn,
+  const readerRoute=ref=>resume(ref).split('#')[1];
+  const paperBack=ref=>back+(mode==='world'?AtlasAddress.append(readerRoute(ref)):'');
+  room=ReadingRoom({resume,film,clip:film?args.get('clip'):null,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back:paperBack,pop:stack.length,readOn,
     datesFor,
-    visit:(y,id,leaf)=>go('world='+y+'&at='+id+'&leaf='+leaf)});
+    visit:(y,id,leaf)=>{
+      const route=mode==='world'?AtlasAddress.append(readerRoute(leaf)):'';
+      go('world='+y+'&at='+id+'&leaf='+leaf+route,false,route?{fromReader:location.hash}:null);
+    }});
 }
 function readingRow(){
   const saved=Leaf.last(library.chapters);
@@ -1319,6 +1326,11 @@ document.addEventListener('click',e=>{
   if(d.city)return place(d.city);
   if(d.event)return eventInfo(d.event);
   if(d.continue){
+    if(b.closest('#intro')&&readerOrigin&&returnLeaf===d.continue){
+      const saved=history.state?.fromReader;
+      if(saved&&history.length>1&&AtlasAddress.capture(saved)===readerOrigin.value)return history.back();
+      return go(readerOrigin.value,true);
+    }
     const offset=new URLSearchParams(location.hash.slice(1)).get('ink');
     const entry=offset&&b.closest('#intro')&&Notebook.list().find(x=>x.ref===d.continue&&x.place===focus&&x.start+'.'+x.quote.length===offset);
     return entry?book(entry.ref,entry.quote,true,entry.start):book(d.continue,null,true);

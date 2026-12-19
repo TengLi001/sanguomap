@@ -141,7 +141,11 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
       para.value=p;inkLabel();
       get('#leafPos').textContent=ch.paragraphs[i].id===Bookends.credit?'卷末':p+' / '+Bookends.total(ch)+' 段';
       const a=get('.booktools a');
-      if(a)a.href='./#r='+ch.number+'&p='+ch.paragraphs[i].id+'&rf=1'+back;
+      if(a){
+        const line=ch.paragraphs[i];
+        const citation=ref===entry?AtlasAddress.cite(line,mentions||quote,offset):'';
+        a.href='./#r='+ch.number+'&p='+line.id+'&rf=1'+back(ref)+citation;
+      }
       names.forEach(({hits},k)=>get('[data-name="'+k+'"]').closest('.leafPlace').classList.toggle('present',hits.includes(p)));
       for(const b of placeBox.querySelectorAll('[data-jump]'))b.classList.toggle('present',+b.dataset.jump===p);
     }

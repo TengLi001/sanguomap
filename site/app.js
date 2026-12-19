@@ -880,8 +880,13 @@ function selectLocation(locId, { pan = false, zoom = null } = {}) {
   syncHash();
 }
 
+const atlasSource=AtlasAddress.paper(new URLSearchParams(AtlasNavigation.initialHash.slice(1)));
 function updateAtlasJump(){
-  $("#atlas-jump").href='atlas.html#world='+state.year+(state.selectedLoc?'&at='+state.selectedLoc:'');
+  const source=atlasSource?.(state.year,state.selectedLoc);
+  const link=$("#atlas-jump");
+  link.href=source?.href||'atlas.html#world='+state.year+(state.selectedLoc?'&at='+state.selectedLoc:'');
+  link.textContent=source?'← '+source.label:'山河地图 ↗';
+  link.title=source?'回到山河地图 · '+source.label:'山河地图 · 看当年天下大势';
 }
 function closePlace() {
   state.selectedLoc = null;
@@ -1604,6 +1609,8 @@ function syncHash() {
     if (state.fig) p.set("f", state.fig);
     if (state.basemap !== DEFAULT_BASEMAP) p.set("b", state.basemap);
     if (storyIndex !== null) p.set("s", String(storyIndex));
+    const source=atlasSource?.(state.year,state.selectedLoc);
+    if(source)p.set('fromMap',source.value);
     window.AtlasGuide?.writeHash(p);
     window.AtlasJourneyReturn?.writeHash(p);
     if (!terrVisible) p.set("v", "0");

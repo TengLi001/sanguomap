@@ -1826,3 +1826,6 @@
 .reader-annotated-word {
   white-space: nowrap;
 }
+
+/* Keep original place annotations interactive inside a quoted passage. */
+#reader ::highlight(atlas-citation){background-color:#f4d190;color:#762d19}

@@ -53,7 +53,7 @@ window.StarView=function({events,picture,load,text,go,references}){
     const via=params.get('via');
     const backToPaper=!push&&['library','paper','reader'].includes(via);
     const fromHome=!push&&params.get('via')==='home';
-    const parent=hash=>'#'+hash.slice(1).split('&').filter(k=>!/^(stars|voices|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
+    const parent=AtlasAddress.base;
     const base=push?location.hash:parent(location.hash);
     let voice=!filter&&!volume&&ChronicleVoices.read(route?.get('voices'),model,scene);
     let focus=voice?.id||filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
@@ -303,7 +303,7 @@ window.StarView=function({events,picture,load,text,go,references}){
       const mate=source.id==='homemail'?'lettersback':source.id==='lettersback'?'homemail':'';
       const next=mate?'<button class="starRow" data-tideread="'+mate+'" data-part="0">'+
         (mate==='lettersback'?'下段 · 营中得信':'上段 · 城中托信')+'<span>对读原句 →</span></button>':'';
-      const full=window.Folio?'':'<a class="starRow" href="./#r='+ch+'&p=c'+ch.padStart(3,'0')+'-p'+n.padStart(3,'0')+'&j=stars&js='+source.id+'">从这里读全回<span>原著 · 第 '+ch+' 回 ↗</span></a>';
+      const full=window.Folio?'':'<a class="starRow" data-full-proof href="./#r='+ch+'&p=c'+ch.padStart(3,'0')+'-p'+n.padStart(3,'0')+'&j=stars&js='+source.id+AtlasAddress.append(location.hash)+'">从这里读全回<span>原著 · 第 '+ch+' 回 ↗</span></a>';
       const film=mate&&!window.Folio?'<a class="starRow" href="jingzhou.html?from=stars&scene='+source.id+'#at='+(source.id==='homemail'?'city':'camp')+'">跟使者走一程<span>荆州，谁的家？ ↗</span></a>':'';
       popup('第 '+ch+' 回 · 第 '+n+' 段','<small>'+text(label||g.ids.map(name).join('、')+' · '+kinds[g.kind]+(g.place?' · '+g.place:''))+'</small><article tabindex="0">正在翻卷…</article>'+next+full+film+'<button class="starRow" data-dismiss>← 回到'+text(journey.active?'英雄如星':sky.tide.active?'时代星空':sky.river.current()?.title||sky.reel.active?.title||source.title)+'</button>');
       await fill(detail.querySelector('article'),g);
@@ -330,6 +330,8 @@ window.StarView=function({events,picture,load,text,go,references}){
         if(request!==version)return;
         const line=book.paragraphs.find(p=>p.id==='c'+ch.padStart(3,'0')+'-p'+n.padStart(3,'0'));
         const pos=line.text.indexOf(g.quote);if(pos<0)throw Error('citation');
+        const full=article.parentElement.querySelector('[data-full-proof]');
+        if(full)full.href+=AtlasAddress.cite(line,g.quote);
         const mark=document.createElement('mark');mark.textContent=g.quote;
         article.replaceChildren(line.text.slice(0,pos),mark,line.text.slice(pos+g.quote.length));
         article.scrollTop=mark.getBoundingClientRect().top-article.getBoundingClientRect().top-article.clientHeight*.32;

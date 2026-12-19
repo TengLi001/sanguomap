@@ -2,6 +2,23 @@
 (() => {
   const p = new URLSearchParams((window.AtlasNavigation?.initialHash || location.hash).slice(1));
   const step = Number(p.get('js'));
+  const caller=AtlasAddress.read(p.get('fromMap'));
+  const origin=caller&&(
+    p.get('j')==='stars'&&caller.p.has('stars')||
+    p.get('j')==='world'&&caller.p.get('world')===String(step)&&!caller.p.has('stars')
+  )?caller:null;
+  // Use a single return control in the reader. Its local history may carry
+  // more than the link, for example the scroll position in a search list.
+  if(origin){
+    const cite=AtlasAddress.citation.test(p.get('cite'))?p.get('cite'):null;
+    window.AtlasJourneyReturn={origin,cite,writeHash(params){
+      if(cite)params.set('cite',cite);
+      for(const key of ['j','js','ja','jl','jv','jc','jq','fromMap']){
+        if(p.has(key))params.set(key,p.get(key));
+      }
+    }};
+    return;
+  }
   const hasJourney = p.get('j') === 'chibi' && p.has('js') && Number.isInteger(step) && step >= 0 && step <= 8;
   const picks=hasJourney&&/^[012]{9}$/.test(p.get('jd'))?p.get('jd'):null;
   const before=hasJourney&&p.get('jp')==='before';

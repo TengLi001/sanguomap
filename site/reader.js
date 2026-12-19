@@ -79,6 +79,8 @@
   function backLabel() {
     if (libraryOrigin) return "返回故事目录";
     if (history.state?.readerReturn?.stars) return "回到英雄如星";
+    const caller=window.AtlasJourneyReturn?.origin;
+    if (caller) return caller.p.has("stars") ? caller.label : caller.p.has("actor") ? caller.p.get("actor")+" · 地图原段" : "地图原段";
     if (history.state?.readerReturn?.room) return "返回上一页";
     if (guideOrigin) return "返回这幕故事";
     if (homeOrigin) return "返回首页";
@@ -419,6 +421,42 @@
       storyUnits: storyReader?.units() || [],
     });
   }
+  // Ranges survive inline annotations and do not add characters or break
+  // place links. Recreate after conversion because the text nodes change.
+  function atlasCitation(focus=false){
+    const value=window.AtlasJourneyReturn?.cite;
+    if(!value||!chapter)return;
+    const id=value.split('.')[0],p=el(id)?.querySelector('p[data-original-script]');
+    const line=chapter.paragraphs.find(a=>a.id===id);
+    const pairs=AtlasAddress.spans(value,line);
+    const highlights=window.CSS?.highlights;
+    highlights?.delete('atlas-citation');
+    if(!pairs.length||!p)return;
+    const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    const spans=[];
+    let i=0;
+    for(let node;node=walker.nextNode();){
+      spans.push({node,start:i,end:i+node.length});
+      i+=node.length;
+    }
+    const ranges=[];
+    for(const [start,length] of pairs){
+      const word=AtlasScript.text(line.text.slice(start,start+length),true);
+      const a=AtlasScript.text(line.text.slice(0,start),true).length,b=a+word.length;
+      const first=spans.find(n=>n.end>a),last=spans.find(n=>n.end>=b);
+      if(!first||!last||p.textContent.slice(a,b)!==word)continue;
+      const range=new Range();
+      range.setStart(first.node,a-first.start);
+      range.setEnd(last.node,b-last.start);
+      ranges.push(range);
+    }
+    if(!ranges.length)return;
+    if(highlights&&window.Highlight)highlights.set('atlas-citation',new Highlight(...ranges));
+    if(focus&&id===paragraphId){
+      const paper=el('reader-scroll');
+      paper.scrollTop+=ranges[0].getBoundingClientRect().top-paper.getBoundingClientRect().top-20;
+    }
+  }
   function applyScript() {
     storyReader?.refreshLabels();
     refreshMobileReader();
@@ -434,6 +472,7 @@
     if (line)
       line.textContent = `${!AtlasScript.isReady() ? pendingLabel : AtlasScript.getMode() === "hans" ? "简体转换显示" : "正文保留底本原字"} · Project Gutenberg #23950 · 注释与导读独立列示`;
     AtlasScript.apply(shell);
+    atlasCitation();
   }
   function readingAnchor() {
     const top = el("reader-scroll").getBoundingClientRect().top;
@@ -730,8 +769,9 @@
       .forEach((n) => n.classList.remove("is-current"));
     target.classList.add("is-current");
     storyReader?.ensureTail();
-    el("reader-scroll").scrollTop =
-      target.offsetTop - el("reader-text").offsetTop - 20;
+    const paper = el("reader-scroll");
+    paper.scrollTop += target.getBoundingClientRect().top -
+      paper.getBoundingClientRect().top - 20;
     // A later paragraph inside a scene must remain the scroll target.
     const anchor =
       unit &&
@@ -888,7 +928,7 @@
         (storyReader?.get(savedUnit)?.start.paragraph === paragraphId
           ? savedUnit
           : null);
-      const targetUnit =
+      let targetUnit =
         requestedUnit &&
         storyReader?.target(requestedUnit) &&
         storyReader.get(requestedUnit);
@@ -903,7 +943,11 @@
           (paragraphId < targetUnit.end.paragraph ||
             (paragraphId === targetUnit.end.paragraph &&
               targetUnit.end.offset > 0));
-        if (!inside) paragraphId = targetUnit.start.paragraph;
+        // A saved guide can predate a later scroll. An explicit paragraph
+        // sent by the atlas takes priority over a stale guide on a cold visit.
+        if (!inside && valid && options.paragraph && window.AtlasJourneyReturn?.origin)
+          targetUnit = null;
+        else if (!inside) paragraphId = targetUnit.start.paragraph;
       }
       if (targetUnit) storyReader.select(targetUnit.id);
       else storyReader?.atParagraph(paragraphId);
@@ -914,6 +958,7 @@
           if (!valid && !targetUnit && !options.unit)
             el("reader-scroll").scrollTop = 0;
           if (options.anchor) restoreReadingAnchor(options.anchor);
+          else if (options.paragraph===paragraphId) atlasCitation(true);
           el("reader-status").textContent = "原文已载入";
         }
       });
@@ -945,6 +990,10 @@
     for (const k of ["r", "rp", "p", "rf", "ru", "via"]) p.delete(k);
     if (navigate && history.state?.readerReturn?.source) {
       AtlasNavigation.returnTo(history.state.readerReturn.source);
+      return;
+    }
+    if (navigate && window.AtlasJourneyReturn?.origin) {
+      location.replace(AtlasJourneyReturn.origin.href);
       return;
     }
     if (navigate && homeOrigin && !guideOrigin) {
