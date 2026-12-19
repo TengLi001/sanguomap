@@ -122,7 +122,7 @@
       const peerLinks=people=>people.map(p=>'<button data-book-peer="'+p.name+'"'+(p.witness?' data-peer-scene="'+p.witness+'"':'')+' aria-label="同段换读'+p.name+'">'+p.name+'</button>').join('');
       const reading=land&&!plate&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
-      const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
+      const sceneLink=plate?.item.study?'<button data-collate="'+plate.item.study+'">史传对读 · 孙权受箭 ↗</button>':scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查姓名 '+s.count+' 段　⌄</button>':'';
       const witness=w?'<div'+(joined?' class="linePeople"':'')+'><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+
         (joined?'同场</span>'+peerLinks(beside):w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span>')+'</div>':'';
@@ -135,7 +135,9 @@
         reading+(land?'<div class="bookPlaces">'+location+'</div>':'')+
         (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(plate?.note||part.summary)+'</p>':'')+
         (sceneLink||refs?'<div class="bookActions">'+sceneLink+refs+'</div>':'');
-      proof(intro.querySelector('[data-book-read] span'),s);
+      const quote=intro.querySelector('[data-book-read] span');
+      if(plate)quote.innerHTML='<mark>'+copy(plate.line)+'</mark>';
+      else proof(quote,s);
     }
     function rail(s,move){
       const {name,items}=s,one=items.length===1;

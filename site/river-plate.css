@@ -46,3 +46,29 @@ body.readingPlate[data-mode=world]:not(.comparing) #shade:before,.readingPlate #
  .platePage [data-plate-role=gai]{left:73%;top:25%}
  .platePage .plateCaption{font-size:12px;letter-spacing:.08em;bottom:4%;left:5%}
 }
+
+/* One boat, two readers on board. Keep the fog, the source of the
+   drumbeat and the destination camp in view at all aspect ratios. */
+[data-plate=fog] .platePage img{object-position:50% 27%}
+[data-plate=fog] .plateCaption{bottom:auto;top:7%;color:#edf2e9;text-shadow:0 1px 5px #001521,0 1px 9px #001521}
+[data-plate=fog] [data-plate-role=cao]{left:70%;top:24%}
+[data-plate=fog] [data-plate-role=liang]{left:20%;top:63%}
+[data-plate=fog] [data-plate-role=su]{left:79%;top:63%}
+.platePage .plateBoat{display:block;left:50%;top:62%;width:min(37%,90cqh);height:auto;line-height:1;text-align:center;padding:0;min-height:44px}
+.platePage .plateBoat:before{display:none}
+.platePage .plateBoat canvas{display:block;width:100%;height:auto;pointer-events:none;filter:saturate(.79) brightness(.92);opacity:.92}
+.platePage .plateBoat span{position:absolute;left:50%;top:99%;transform:translateX(-50%);letter-spacing:.12em;color:#ffe3a6;font:16px/1.5 var(--song)}
+.platePage .plateBoat:is(:hover,:focus-visible) span{color:white;text-decoration:underline;text-underline-offset:.21em}
+.platePage .plateDrum{fill:none;stroke:#ffe6a9;opacity:.8;stroke-width:1.6;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 4px #253d42)}
+@media(prefers-reduced-motion:no-preference){
+ .platePage .plateDrum{animation:drumEcho 1.2s ease-out both;animation-delay:calc(.16s * var(--beat))}
+ @keyframes drumEcho{0%{opacity:0;transform:translateY(33px)}25%{opacity:1}100%{opacity:.63;transform:translateY(0)}}
+}
+@container (max-width:540px){
+ [data-plate=fog] [data-plate-role=cao]{left:75%}
+ [data-plate=fog] [data-plate-role=liang]{left:17%}
+ [data-plate=fog] [data-plate-role=su]{left:83%}
+ [data-plate=fog] [data-plate-role]{flex-direction:column;gap:2px;align-items:center}
+ [data-plate=fog] button span{font-size:12px}
+ [data-plate=fog] .plateCaption{letter-spacing:0;left:4%;font-size:12px}
+}

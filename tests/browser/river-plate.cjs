@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict'),path=require('node:path'),{chromium}=require('playwright');
 const site=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
 const file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
-const plates=require('../../site/river-plate').plates;
+const river=require('../../site/river-plate'),{plates}=river;
+const {model,locations,events}=require('../../scripts/index-original.cjs');
+const thread=require('../../site/atlas-thread').create(model,events,locations||window.SANGUO_DATA.locations);
 async function inspect(b,width,height,offline=false){
   const url=offline?file:site;
   const errors=[],reduce=width!==390;
@@ -29,7 +31,18 @@ async function inspect(b,width,height,offline=false){
           bad.push([b.outerHTML.slice(0,107),hit?.outerHTML.slice(0,74),r.x,r.y,r.width,r.height]);
       }
       const regions=take('#chart,#riverPlate').map(e=>e.getBoundingClientRect());
-      return {bad,roles:take('#riverPlate button').map(e=>e.dataset.plateRole),
+      const plate=regions[1],labels=take('#riverPlate button, #riverPlate .plateCaption, .plateBoat span');
+      for(const [i,el] of labels.entries()){
+        const r=el.getBoundingClientRect();
+        if(r.x<plate.x||r.right>plate.right||r.y<plate.y||r.bottom>plate.bottom)bad.push(['clipped',el.textContent,r.x,r.y,r.width,r.height]);
+        for(const other of labels.slice(i+1)){
+          if(el.contains(other))continue;
+          const s=other.getBoundingClientRect();
+          if(Math.min(r.right,s.right)>Math.max(r.left,s.left)&&Math.min(r.bottom,s.bottom)>Math.max(r.top,s.top))
+            bad.push(['overlap',el.textContent,other.textContent]);
+        }
+      }
+      return {bad,roles:take('#riverPlate [data-plate-role]').map(e=>e.dataset.plateRole),
         places:take('#yearMarks [data-book-place]').map(e=>e.dataset.city),
         animation:take('.platePage svg *').some(e=>getComputedStyle(e).animationName!=='none'),
         gap:regions[1].top-regions[0].bottom,overflow:document.documentElement.scrollWidth-innerWidth,
@@ -41,10 +54,10 @@ async function inspect(b,width,height,offline=false){
     assert.equal(state.animation,!reduce);
     assert(Math.abs(state.gap)<1&&state.overflow<=0&&state.picture>700,JSON.stringify(state));
   };
-  const proof=async role=>{
+  const proof=async (role,line=role.line)=>{
     const [ch,n]=role.ref.split('.');
     await click('[data-plate-role="'+role.id+'"]');
-    const marked=p.locator('#chapter mark').filter({hasText:role.line});
+    const marked=p.locator('#chapter mark').filter({hasText:line});
     await marked.waitFor();
     assert(query().get('open').endsWith('read-'+ch+'-'+n));
     await p.reload();
@@ -94,6 +107,35 @@ async function inspect(b,width,height,offline=false){
     await go('hero=黄盖&part='+s.part+'&within=49.33&land=1');
     await p.waitForSelector('#riverPlate',{state:'hidden'});
     assert.notEqual(await p.locator('#layers [data-book-marks="0"]:visible').count()?await p.locator('[data-book-marks="0"]').textContent():'','江面图');
+    const fog=plates.fog;
+    for(const isBook of [false,true]){
+      await go(isBook?'hero=诸葛亮&part='+fog.part+'&land=1':'scene=fog&role=liang');
+      await plate(fog,fog.roles[0]);
+      for(const role of fog.roles){
+        const reading=river.select(null,thread.moment(fog.id,role.id),null,model.pairs);
+        if(role!==fog.roles[0])await click('[data-plate-role="'+role.id+'"]');
+        await plate(fog,role);
+        assert.equal(query().get(isBook?'hero':'role'),isBook?role.name:role.id);
+        if((width===320||width===1366)||role.id==='cao')await proof(role,reading.line);
+      }
+      const end=p.url();
+      await click('.plateBoat');
+      await p.waitForSelector('#interlude[open]');
+      assert.equal(query().get('play'),'oars');
+      await click('[data-play-return]');
+      await plate(fog,fog.roles[2]);
+      assert.equal(p.url(),end);
+      await click('#intro [data-collate=arrows]');
+      await p.waitForSelector('#drawer[open]');
+      assert.equal(query().get('open'),'study-arrows');
+      await click('#drawer [data-literal=arrows]');
+      await p.locator('#chapter mark').filter({hasText:'孔明教把船掉轉'}).waitFor();
+      await p.goBack();
+      await p.waitForSelector('#drawer [data-literal=arrows]');
+      await p.goBack();
+      await plate(fog,fog.roles[2]);
+      assert.equal(p.url(),end);
+    }
     assert.deepEqual(errors,[]);
     console.log('ok',width,height,offline?'offline':'web');
   }catch(e){console.error(width,decodeURI(p.url()),errors);throw e}

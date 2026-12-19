@@ -71,3 +71,5 @@
 73. [后堂与屏后](http://127.0.0.1:8788/atlas.html#world=207&hero=刘备&part=liubiao-misses-chance)　[殿后出言](http://127.0.0.1:8788/atlas.html#world=220&hero=曹丕&part=same-root-beans-immediate-poem-spares-zhi&within=79.14&witness=frombehind)。金线连同场，隔着屏风、江面或内外门各有位置，其余标明同段、同篇。换人以本篇引用与身份同时锁定场景，保留同段内不同原句。239 项单测，825 条选幕引用、812 个换人方向，浏览器桌面及 320 断网各验 939 种排布。赤壁地图能标示战事，却尚不能表现船、寨和江面的相对关系，下一步处理。
 
 74. [隔江望帆](http://127.0.0.1:8788/atlas.html#world=208&scene=sails&role=cao)　[黄盖的火船](http://127.0.0.1:8788/atlas.html#world=208&hero=黄盖&part=caihe-executed-fireboats-depart&within=49.32&witness=sails&land=1)。年图和全书共用上下两幅。上图分清赤壁纪事与三江口导读，下图按原句标示相对位置。点人名换读，复点查原句。241 项单测，Chrome 五种尺寸，含 320 离线、换人保持缩放、查城、重开原文、返回原视角与减少动效。下一步以雾里听鼓的三人判断串起演义、史料与一局游戏。
+
+75. [江雾两端](http://127.0.0.1:8788/atlas.html#world=208&scene=fog&role=liang)　[鲁肃问话](http://127.0.0.1:8788/atlas.html#world=208&hero=鲁肃&part=fog-arrows-on-both-sides&within=46.8&witness=fog&land=1)。鼓声从草船传到曹营。三个判断分别回到原句，点船入局，跟孙权受箭对读。241 项单测，五种屏宽检查同舟换人、标记相让、隔段读令、从全书与年图进游戏。另玩到两舷满载、跨年查史料、回到结局再回原图。重读吕布时发现 113 篇虽可查，却还难挑出几处起读，下一步从全书证据自动选篇。

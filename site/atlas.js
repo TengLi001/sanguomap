@@ -70,6 +70,10 @@ const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,r
 let turn=null,actor=null,moment=null,hero=null;
 let originalIndex,readingCalendar;
 const calendar=()=>readingCalendar??=BookCalendar.create(cast.stars.library());
+function riverReading(s=hero){
+  if(!s&&!moment?.scene)return null;
+  return RiverPlate.select(s,moment,ChronicleVoices,cast.stars.library().pairs);
+}
 function alignReading(s,choice){
   s.period=calendar().resolve(s,choice);
   s.staging=byAuthor().staging(s);
@@ -308,7 +312,7 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,DecisionMap.citation(previous,ref)||endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,DecisionMap.citation(previous,ref)||endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?riverReading()?.line||moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -446,7 +450,7 @@ function render(full=false){
   else {delete track.dataset.hero;delete track.dataset.branch}
   document.body.classList.toggle('readingNames',!!hero);
   document.body.classList.toggle('bookLand',!!hero?.land);
-  const plate=mode==='world'&&!focus&&!compare&&!turn?RiverPlate.select(hero,moment,ChronicleVoices):null;
+  const plate=mode==='world'&&!focus&&!compare&&!turn?riverReading():null;
   RiverPlate.draw($('riverPlate'),plate,picture);
   $('yearMarks').setAttribute('aria-label',hero?'篇中地名与出处':'本年要事涉及的人与地点');
   $('nameSky').hidden=!hero||hero.land;
@@ -518,7 +522,7 @@ function render(full=false){
   film.replaceChildren();
   if(hero){
     $('compare').hidden=true;
-    heroView.layers(hero,$('layers'),plate||hero.geography.page&&RiverPlate.select({...hero,geography:null},null));
+    heroView.layers(hero,$('layers'),plate||hero.geography.page&&riverReading({...hero,geography:null}));
     if(!plate)$('chart').setAttribute('aria-label',hero.land?(hero.geography.page?'原文提到的地名，点段号读原文。':hero.witnesses?'选段在场人物。点姓名读原句，点地名查看当地纪事。':'导读中的山川与地点，点地名查阅。'):'同篇人物背景');
     track.hidden=hero.items.length===1;
     if(priorHero!==track.dataset.hero||track.dataset.branch!==(hero.branch?.label||''))heroView.rail(hero,i=>{stop();moveHero(i)});
@@ -1178,8 +1182,8 @@ function endRoom(keepRoute=false){
 function book(ref,highlight,readOn=false,offset){
   if(!Leaf.check(ref,library.chapters))return;
   const current=itinerary()?itinerary()[station].slice(4):story?story.steps[step].slice(3,5):null;
-  const plate=!drawer.open&&RiverPlate.select(hero,moment)?.active;
-  const quote=highlight||(plate?.ref===ref?plate.line:null)||(!readOn&&current?.[0]===ref?current[1]:null);
+  const plate=!drawer.open&&riverReading();
+  const quote=highlight||(plate?.active.ref===ref?plate.line:null)||(!readOn&&current?.[0]===ref?current[1]:null);
   let back=mode==='quest'?'&j=quest&js='+volume:'&j='+(story?.id||mode)+'&js='+(story?step:itinerary()?station:year);
   if(mode==='river'&&byBook)back+='&jo=book';
   if(mode==='riddle')back='&j=riddle&js=0&jp='+riddle.code();
@@ -1546,11 +1550,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.plateRole){
-    const plate=RiverPlate.select(hero,moment);
+    const plate=riverReading();
     const next=plate?.item.roles.find(r=>r.id===d.plateRole);
     if(!next)return;
     stop();
-    if(next===plate.active)return book(next.ref,next.line);
+    if(next===plate.active)return book(next.ref,plate.line);
     if(hero){
       const s=byAuthor().choose(next.name,hero.part.id,hero.year,true,next.ref,null,null,plate.item.id);
       if(!s)return;
@@ -1791,7 +1795,7 @@ document.addEventListener('click',e=>{
     followScene=!!(followScene&&tracks().locate(null,moment));
     save();render();return;
   }
-  if(moment&&'storyProof'in d)return book(moment.ref,moment.g.quote);
+  if(moment&&'storyProof'in d)return book(moment.ref,riverReading()?.line||moment.g.quote);
   if(moment&&'storyHistory'in d){
     return go('world='+year+(d.storyHistory?'&actor='+encodeURIComponent(d.storyHistory):''));
   }

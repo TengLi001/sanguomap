@@ -11,7 +11,7 @@
       scenes:['strings','doubt'],description:'记住城楼上的琴声',model:Qin},
     {id:'oars',name:'草船借箭',year:208,place:'sanjiangkou',town:'三江口',image:'watercamp',
       chapter:46,terms:['草船','取箭','孔明借箭','借箭','雾中取箭','擂鼓','江雾'],paragraphs:[7,8,9,10],
-      figures:['诸葛亮','鲁肃','曹操'],event:'e157',scenes:[],description:'雾中移船，让两舷都接满箭',model:Oars}
+      figures:['诸葛亮','鲁肃','曹操'],event:'e157',scenes:['fog'],description:'雾中移船，让两舷都接满箭',model:Oars}
   ];
   const get=key=>items.find(g=>g.id===key);
   function select({year,place,scene,actor,book}){
