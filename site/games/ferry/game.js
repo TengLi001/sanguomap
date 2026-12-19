@@ -137,7 +137,7 @@
     message = "今天的托付都写在簿上，先看看最急的是哪一件。";
     bank = null;
     store.save(state);
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
     render(true);
   }
   function depart() {
@@ -205,7 +205,7 @@
         break;
       case "resume":
         state = store.current;
-        history.replaceState(null, "", location.pathname);
+        history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
         render(true);
         break;
       case "undo":

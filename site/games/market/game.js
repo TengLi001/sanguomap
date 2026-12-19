@@ -137,7 +137,7 @@ window.StageUI = (function () {
     U.reset();
     message = "";
     store.save(state);
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
     render(true);
   }
   function play(id) {
@@ -201,7 +201,7 @@ window.StageUI = (function () {
         if (sync()) return;
         state = store.current;
         if(!state.ending)U.follow(state,state.actions.at(-1)?.split(":")[2]);
-        history.replaceState(null, "", location.pathname);
+        history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
         render(true);
         break;
       case "undo":

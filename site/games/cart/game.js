@@ -204,7 +204,7 @@
     rotation = 0;
     store.save(state);
     try {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
     } catch {}
     render(true);
   }

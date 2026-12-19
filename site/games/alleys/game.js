@@ -116,7 +116,7 @@
     shared=null;
     message="回到第 "+index+" 步。邻人、木箱、侧门和封路也已还原。";
     store.save(state);
-    history.replaceState(null,"",location.pathname);
+    history.replaceState(null,"",window.AtlasStoryGame?.path || location.pathname);
     render(true);
   }
   function shareWalk(){
@@ -178,7 +178,7 @@
     message = "先看图，决定要接谁，再迈出第一步。";
     store.save(state);
     try {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
     } catch {}
     render(true);
   }
@@ -236,7 +236,7 @@
         break;
       case "home":
         shared=null;
-        history.replaceState(null,"",location.pathname);
+        history.replaceState(null,"",window.AtlasStoryGame?.path || location.pathname);
         state = null;
         render(true);
         break;

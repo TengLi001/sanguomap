@@ -6,11 +6,11 @@
     let storage;
     try { storage = root.localStorage; } catch {}
     const book = root.Folio ? location.href : null;
-    root.AtlasActivity = api.create(storage, new URL('./', book || document.currentScript.src), undefined, book);
+    root.AtlasActivity = api.create(storage, new URL('./', book || document.currentScript.src), undefined, book, id=>root.AtlasStoryGame?.id===id?root.AtlasStoryGame.fragment:'');
   }
 })(globalThis, function () {
   const KEY = 'sanguo-recent-activity-v1';
-  function create(storage, base = 'https://atlas.invalid/', clock = () => Date.now(), book = null) {
+  function create(storage, base = 'https://atlas.invalid/', clock = () => Date.now(), book = null, gameOrigin = () => '') {
     base = new URL(base);
     // Keep the single file self-contained when it is renamed or hosted next to the full edition.
     const storageKey = book ? KEY + '-portable' : KEY;
@@ -52,7 +52,7 @@
     function game(id, state, count, title) {
       if (!state) return;
       const done = !!state.ending;
-      record({ key:'game:'+id, kind:'game', title:(done?'查看结局 · ':'继续旅程 · ')+title, detail:done ? state.ending.title : (count > 0 ? `已完成 ${count} 次操作 · 进度保存在本浏览器` : '旅程已保存 · 可在本浏览器继续'), href:`games/${id}/?resume=1` });
+      record({ key:'game:'+id, kind:'game', title:(done?'查看结局 · ':'继续旅程 · ')+title, detail:done ? state.ending.title : (count > 0 ? `已完成 ${count} 次操作 · 进度保存在本浏览器` : '旅程已保存 · 可在本浏览器继续'), href:`games/${id}/?resume=1` + (gameOrigin(id)||'') });
     }
     function url(href) {
       const target = safeHref(href);

@@ -115,3 +115,14 @@
     font-size: 22px;
   }
 }
+
+.masthead .map-origin{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.masthead .map-origin+.story-masthead-caption{max-width:32%}
+@media(max-width:520px){
+  .masthead .map-origin{font-size:14px;max-width:65%}
+  .masthead .map-origin+.story-masthead-caption{display:none}
+}
+
+.story-game-return{padding-inline:clamp(16px,4vw,28px);box-sizing:border-box}
+.story-game-return.from-map:not(.is-playing){display:flex;padding-block:5px}
+.story-game-return.from-map a{font-size:13px}

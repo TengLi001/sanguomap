@@ -292,7 +292,7 @@
     persist();
     // A shared challenge is consumed on start, so reload resumes this run.
     try {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", window.AtlasStoryGame?.path || location.pathname);
     } catch {
       /* file previews */
     }

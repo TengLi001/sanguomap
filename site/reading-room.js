@@ -106,11 +106,13 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
       '</select></label><small>本回纪事跨年。所选年份只供查图和手记参考。</small>':'';
     const study=Collation.leaves.find(x=>x.ref.split('.')[0]===String(ch.number));
     const topic=PlaceReadings.inChapter(ch.number),hasReading=study||topic;
-    act('names').textContent=hasReading?'史地':'地名';
-    act('names').setAttribute('aria-label',hasReading?'本回史地与地名':'卷中地名');
-    placeBox.innerHTML='<div class="namesHead">'+(hasReading?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
+    const story=!window.Folio&&AtlasSideData.stories.find(s=>s.chapter===ch.number);
+    act('names').textContent=story?'本回':hasReading?'史地':'地名';
+    act('names').setAttribute('aria-label',story?'本回地名与番外':hasReading?'本回史地与地名':'卷中地名');
+    placeBox.innerHTML='<div class="namesHead">'+(story?'本回选读':hasReading?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
       (study?'<button class="chapterStudy" data-chapter-study="'+study.id+'"><small>史传对读　·　'+study.year+' 年 ↗</small>'+study.title+'</button>':'')+
       (topic?'<button class="chapterStudy" data-chapter-names="'+topic.id+'"><small>地名小考　·　'+topic.year+' 年 ↗</small>'+topic.title+'</button>':'')+
+      (story?'<a class="chapterStudy" data-side-play="'+story.id+'"><small>第 '+Number(story.anchor.slice(-3))+' 段衍生 · 虚构番外</small>'+story.gameTitle+' · '+story.role+' ↗</a>':'')+
       yearMenu+'<small>点地名查段落，点箭头看四邻</small>'+
       names.map(({place:p,hits},i)=>'<div class="leafPlace"><div><button data-name="'+i+'" aria-expanded="false">'+
       '<img alt="" src="'+Mountains.source(vignette(p))+'"><span>'+p.name+
@@ -147,6 +149,8 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
     if(changed||force){
       para.value=p;inkLabel();
       get('#leafPos').textContent=ch.paragraphs[i].id===Bookends.credit?'卷末':p+' / '+Bookends.total(ch)+' 段';
+      const game=get('[data-side-play]');
+      if(game)game.href=GamePath.launch(game.dataset.sidePlay,resume(ref).split('#')[1]);
       const a=get('.booktools a');
       if(a){
         const line=ch.paragraphs[i];

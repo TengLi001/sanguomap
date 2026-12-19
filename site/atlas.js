@@ -248,6 +248,7 @@ function restoreStep(token,last,previous){
   else if(token==='bookPeers'&&hero)actions.bookPeers();
   else if(token==='personList'&&personal)actions.personList();
   else if(token==='outings')actions.outings();
+  else if(token==='games'&&!off)actions.gameShelf();
   else if(token==='novel')actions.contents();
   else if(type==='refs'||type==='passages')return originals.open(token,year);
   else if(token==='basis'&&turn)sourcePanel();
@@ -270,7 +271,7 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,originals.line(previous||'',ref)||match?.quote||placeLine?.quote||actorQuote||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -1276,11 +1277,17 @@ const actions={
     PersonTrack.list(personal,panel,cn);
   },
   castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment,actor,hero)},
+  gameShelf(){
+    if(off)return;
+    trail.enter('games');
+    directory.games(year,routeHash());
+  },
   outings(){
     trail.enter('outings');
-    const id=focus||moment?.city.id||actor?.id||turn?.pins[0]?.id;
-    const choice=mode==='world'&&pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key});
-    directory.outings(year,id,choice);
+    const id=focus||moment?.city.id||actor?.id||together?.point.id||turn?.pins[0]?.id;
+    const choice=mode==='world'&&!hero&&pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key});
+    const local=mode==='world'&&!compare&&!off&&GamePath.near(year,id,hero);
+    directory.outings(year,id,choice,local,routeHash(),hero||actor||moment||together);
   },
   pairs,chronicle,timeline,
   swap(){stop();[compare,year]=[year,compare];save(true);render()},

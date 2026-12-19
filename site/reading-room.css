@@ -124,3 +124,7 @@ body:has(.readingRoom[open]){overflow:hidden}
 .leafMapYear{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--gold);margin-top:10px}
 .leafMapYear select{min-height:40px;padding:5px 10px;background:#10353b;color:#f6e1bc;border:1px solid #aa925e9e;font:16px/1.5 var(--song)}
 #leafPlaces .leafMapYear+small{margin-bottom:8px}
+
+#leafPlaces a.chapterStudy{border-color:#91b9a9;background:#72988921;text-decoration:none;box-sizing:border-box}
+#leafPlaces a.chapterStudy small{color:#a6d8c5}
+#leafPlaces a.chapterStudy:hover{background:#7298893d}

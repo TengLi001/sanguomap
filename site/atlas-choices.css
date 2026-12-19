@@ -128,3 +128,6 @@
 #drawer .printEntry:hover{text-decoration:underline;text-underline-offset:.3em}
 #drawer #printLedger .referenceScope{margin:0 0 10px}
 #drawer #printLedger .referenceRow>div{flex-wrap:wrap;gap:0 1em}
+
+#drawer .gameEntry{padding-block:10px;text-decoration:none;color:inherit}
+#drawer .gameEntry small{display:block;color:#705b46;font:14px/1.7 var(--song);letter-spacing:.02em;margin-top:2px}

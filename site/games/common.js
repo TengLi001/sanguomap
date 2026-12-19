@@ -31,6 +31,7 @@
     d.scrollTop = 0;
   }
   function sourceURL(game, view, paragraph) {
+    if (view === "map" && window.GamePath) return "../../" + GamePath.town(game);
     const q = new URLSearchParams({ from: "series", g: game.id, view });
     let hash;
     if (view === "reader") {
