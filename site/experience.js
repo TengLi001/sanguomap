@@ -26,8 +26,8 @@
     document.body.classList.add("home-active");
     el("map-wrap").inert = true;
     el("sidebar").inert = true;
-    window.refreshResume();
     AtlasNavigation.write(Frontispiece.coverHash(welcome.dataset.year,false));
+    window.refreshResume();
     requestAnimationFrame(() => { map.invalidateSize(); if (focus) el("welcome-title").focus({ preventScroll: true }); });
   }
   function explore() {
@@ -45,54 +45,105 @@
     if (mqMobile.matches) sheetOpen(false);
     el("search-input").focus({ preventScroll: true });
   }
-  function filterLibrary() {
-    const q = AtlasScript.simplified(el("library-search").value).trim().toLowerCase();
-    const era = el("library-era").value;
-    const aliases = Object.entries(AtlasSearch.aliases)
-      .filter(([, values]) => values.some((s) => AtlasScript.simplified(s) === q)).map(([name]) => name);
-    let count = 0;
-    for (const card of el("story-library-items").children) {
-      const group = window.SANGUO_STORY_SCENES?.groups.find(g => g.id === card.dataset.libraryGroup);
-      const terms = [card.textContent, ...(group?.guide?.steps || []).map(s => s.title + " " + s.text)];
-      const text = AtlasScript.simplified(terms.join(" ")).toLowerCase();
-      const matches = (!q || [q, ...aliases].some((term) => text.includes(term))) && (!era || card.dataset.libraryEra === era);
-      card.hidden = !matches;
-      if (matches) count++;
-    }
-    const { stars, stories } = Frontispiece.discover(q);
-    const topics = el("library-topics");
-    topics.replaceChildren();
-    function topic(title, detail, href) {
-      const link = document.createElement("a");
-      link.href = href;
-      const note = document.createElement("small");
-      note.textContent = detail;
-      link.append(title + " ↗", note);
-      topics.append(link);
-    }
-    const hits = q && StarIndex.get(AtlasScript.simplified).find(q);
-    for (const hit of hits || []) {
-      topic("英雄如星 · " + hit.title, hit.detail, "atlas.html#" + hit.route + "&via=library");
-      topics.lastElementChild.dataset.starhit = hit.id;
-    }
-    for (const [key, title, detail] of stars) {
-      topic(title, detail, "atlas.html#" + Frontispiece.starRoutes[key] + "&via=library");
-    }
-    if (stars.length > 2) {
-      const more = document.createElement('details'), heading = document.createElement('summary');
-      heading.textContent = "更多看法 · 找人、对读、看时代";
-      more.append(heading, ...Array.from(topics.children).slice(1 - stars.length));
-      topics.append(more);
-    }
-    for (const [title, detail, to] of stories) {
-      topic(title, detail, to === "stories=city" ? "jingzhou.html" : to.includes("=") ? "atlas.html#" + to : to);
-    }
-    el("story-library").querySelector(".library-short-route").hidden = !!q;
-    el("story-library-resume").hidden = !!q;
-    const n = topics.querySelectorAll("a").length;
-    topics.hidden = !n;
-    el("library-count").textContent = n ? `白话导读 ${count} 段 · 相关入口 ${n} 个（全部时期）` : count ? `${count} 段故事 · 也可从全书原文开始` : "没有找到这段故事，换一个词或阶段试试。";
+  let storyCards, shelf, openedAt, currentPage, initialShelf, references;
+  function indexStories(cards,index) {
+    storyCards=cards;
+    openedAt=home?{year:+welcome.dataset.year,ref:welcome.dataset.passage}:
+      {year:state.year,index,place:state.selectedLoc?.id||state.selectedLoc};
+    shelf=StoryShelf.create({cards,groups:SANGUO_STORY_SCENES.groups,events:DATA.events,aliases:AtlasSearch.aliases,normalize:AtlasScript.simplified});
+    currentPage=initialShelf?.page;
+    filterLibrary();
+    Promise.allSettled([AtlasScript.ready(), AtlasReader.storyLinks()]).then(([,links])=>{
+      if(!library.open||cards!==storyCards)return;
+      // Normalize the book once, not again for every keypress.
+      references??=NovelReferences.create(NovelPostings,AtlasScript.simplified);
+      shelf=StoryShelf.create({cards,groups:SANGUO_STORY_SCENES.groups,events:DATA.events,aliases:AtlasSearch.aliases,normalize:AtlasScript.simplified,...links.value,references});
+      filterLibrary();
+      if(initialShelf&&el('library-search').value===initialShelf.q)restoreShelf(initialShelf);
+      initialShelf=null;
+    });
   }
+  function restoreShelf(saved) {
+    if(saved.focus){
+      const target=[...library.querySelectorAll('a,button')].find(item=>marker(item)===saved.focus);
+      if(target){const details=target.closest('details');if(details)details.open=true;target.focus({preventScroll:true})}
+    }
+    library.scrollTop=Number(saved.top)||0;
+  }
+  function marker(item){
+    return item.getAttribute('href')||('libraryStory'in item.dataset?'s'+item.dataset.libraryStory:
+      'libraryBook'in item.dataset?'book':'libraryResume'in item.dataset?'resume':'');
+  }
+  function filterLibrary() {
+    if(!shelf)return;
+    const era=el('library-era').value;
+    const result=shelf.read({...openedAt,q:el('library-search').value,era,page:currentPage});
+    const {query:q,game,count,pages,current,visible,person,separate}=result;
+    const mapLink=el('library-map');
+    mapLink.href='atlas.html#world='+openedAt.year+(q?'&find='+encodeURIComponent(q):'');
+    mapLink.textContent=q?'去地图查 ↗':openedAt.year+' 年地图 ↗';
+    el('story-library-resume').hidden=!!(q||era);
+    library.querySelector('.library-short-route').hidden=!!(q||era||openedAt.year!==208);
+    const parent=el('story-library-items');
+    parent.innerHTML=visible.map(({row,step,current:active,record})=>{
+      const {card,ch}=row;
+      const lead=step?.title||(record&&record.year!==card.year?record.year+' 年纪事 · '+record.title:card.place);
+      const scene=step?' data-library-unit="'+esc(step.id)+'"':'';
+      const badge=active?'此处':card.year+' 年起';
+      return '<button class="story-library-card" data-library-story="'+card.index+'" data-library-group="'+esc(card.group)+
+        '" data-library-era="'+esc(card.era)+'"'+scene+(active?' aria-current="step"':'')+'>'+
+        '<span class="library-card-meta">第 '+ch+' 回<em>'+badge+'</em></span>'+
+        '<span class="library-card-line"><b>'+esc(card.title)+'</b><small>'+esc(lead)+'</small></span><i aria-hidden="true">›</i></button>';
+    }).join('');
+    const nav=el('library-pages');
+    nav.hidden=pages<2;
+    nav.children[0].disabled=current===0;
+    nav.children[2].disabled=current+1===pages;
+    nav.children[1].textContent=(current+1)+' / '+pages;
+    nav.dataset.page=current;
+    const topics=el('library-topics');
+    topics.replaceChildren();
+    const routes=new Set();
+    function topic(title,detail,href,id){
+      if(routes.has(href))return;
+      routes.add(href);
+      const a=document.createElement('a'),small=document.createElement('small');
+      a.href=href;
+      if(id)a.dataset.starhit=id;
+      small.textContent=detail;
+      a.append(title+' ↗',small);topics.append(a);
+    }
+    if(q){
+      const {stars,stories}=Frontispiece.discover(q);
+      if(game)topic('玩一局 · '+game.name,game.year+' 年 · '+game.town+'　'+game.description,'atlas.html#'+InterludeCatalog.route(game));
+      if(person){
+        const path='atlas.html#world='+openedAt.year+'&hero='+encodeURIComponent(person);
+        topic('英雄如星 · '+person,separate?'按原书回次分读同名人物':'原著提及 '+references.count(person)+' 段　从人物选篇、看地图',path+'&open='+(separate?'bookNames':'bookParts'));
+      }
+      for(const hit of StarIndex.get(AtlasScript.simplified).find(q))topic('英雄如星 · '+hit.title,hit.detail,'atlas.html#'+hit.route+'&via=library',hit.id);
+      for(const [key,title,detail] of stars)topic(title,detail,'atlas.html#'+Frontispiece.starRoutes[key]+'&via=library');
+      for(const [title,detail,to] of stories)topic(title,detail,to==='stories=city'?'jingzhou.html':to.includes('=')?'atlas.html#'+to:to);
+    }
+    topics.hidden=!routes.size;
+    if(routes.size>1){
+      const extra=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent='其他相关入口 · '+(routes.size-1);
+      extra.append(summary,...Array.from(topics.children).slice(1));topics.append(extra);
+    }
+    const first=current*StoryShelf.take+1;
+    const lead=visible.some(s=>s.current)?(home?'卷首所在':'当前所读')+'　·　':'';
+    el('library-count').textContent=count?lead+'导读 '+first+'–'+(first+visible.length-1)+' / '+count+' 篇':
+      era?'这一阶段未找到，试试全部阶段。':routes.size?'另见上方人物与游历。':'未找到这篇导读。可以换个词，或去地图查原文。';
+  }
+  el('library-pages').addEventListener('click',event=>{
+    const b=event.target.closest('[data-library-page]');
+    if(!b)return;
+    currentPage=+el('library-pages').dataset.page+Number(b.dataset.libraryPage);
+    filterLibrary();
+    const first=el('story-library-items').firstElementChild;
+    if(b.disabled)first?.focus({preventScroll:true});
+    if(first&&first.getBoundingClientRect().top<library.getBoundingClientRect().top)first.scrollIntoView({block:'nearest'});
+  });
   function syncGuideMap() {
     const expanded = document.body.classList.contains("guide-map-expanded");
     for (const button of document.querySelectorAll(".guide-map-toggle")) {
@@ -100,7 +151,7 @@
       button.setAttribute("aria-expanded", String(expanded));
     }
   }
-  window.AtlasExperience = { leaveHome, showHome, explore, filterLibrary, syncGuideMap, isHome: () => home };
+  window.AtlasExperience = { leaveHome, showHome, explore, indexStories, filterLibrary, syncGuideMap, isHome: () => home };
   el("btn-welcome").addEventListener("click", (event) => { event.preventDefault(); showHome(); });
   el("btn-atlas").addEventListener("click", explore);
   welcome.addEventListener("click", (event) => {
@@ -110,11 +161,12 @@
     if (event.target.closest("[data-open-book]")) AtlasReader.open({ chapter: 1, full: true, fromHome: true });
   });
   el("library-era").innerHTML = '<option value="">全部阶段</option>' + ERAS.map((era) => `<option value="${era.id}">${era.name}</option>`).join("");
-  el("library-era").addEventListener("change", filterLibrary);
-  el("library-search").addEventListener("input", async () => {
-    filterLibrary();
-    try { await AtlasScript.ready(); filterLibrary(); } catch {}
-  });
+  function lookUpStory() {
+    currentPage=undefined;initialShelf=null;filterLibrary();
+    library.scrollTop=0;
+  }
+  el("library-era").addEventListener("change",lookUpStory);
+  el("library-search").addEventListener("input",lookUpStory);
   // Native result buttons support Tab/Enter; arrows also allow fast search selection.
   const searchInput = el("search-input"), searchResults = el("search-results");
   searchInput.addEventListener("keydown", (event) => {
@@ -150,12 +202,15 @@
     if (!item) return;
     const libraryReturn = {
       q: el("library-search").value, era: el("library-era").value, top: library.scrollTop,
+      page:+el("library-pages").dataset.page,focus:marker(item),
       book: item.hasAttribute("data-library-book"),
       story: item.matches("[data-library-story], [data-library-resume]"),
     };
     history.replaceState({ ...history.state, libraryReturn }, "");
   }, true);
   const startup = new URLSearchParams(initialHash.slice(1));
+  // The paper map may have replaced the hash while the lazy scripts loaded.
+  if(['home','library'].includes(startup.get('view')))welcome.showSeason(initialHash);
   const inbound = new URLSearchParams(location.search).has("from");
   if ((!initialHash && !inbound) || (startup.get("view") === "home" && !startup.has("r"))) showHome({ focus: false });
   const savedLibrary = history.state?.libraryReturn;
@@ -164,14 +219,9 @@
     if (startup.get("view") === "library") showHome({ focus: false });
     el("library-search").value = savedLibrary?.q ?? startup.get("q") ?? "";
     el("library-era").value = savedLibrary?.era || "";
+    initialShelf=savedLibrary;
     openStoryLibrary();
-    if (savedLibrary?.book) library.querySelector("[data-library-book]").focus({ preventScroll: true });
-    if (savedLibrary) library.scrollTop = savedLibrary.top;
-    AtlasScript.ready().then(() => {
-      if (!library.open) return;
-      filterLibrary();
-      if (savedLibrary && el("library-search").value === savedLibrary.q) library.scrollTop = savedLibrary.top;
-    }).catch(() => {});
+    if(savedLibrary)restoreShelf(savedLibrary);
   }
   // Warm the small local conversion component only when search or the directory is used.
   for (const input of [searchInput, el("fig-filter"), el("library-search")]) {

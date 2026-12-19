@@ -1,18 +1,11 @@
 // Each game starts at one year, one literary place, and an identifiable
 // passage. Only the local history entry knows where the reader was before.
 (function(root,factory){
-  if(typeof module==='object')module.exports=factory(require('./qin'),require('./oars'));
-  else root.Interludes=factory(root.Qin,root.Oars);
-})(globalThis,function(Qin,Oars){
+  if(typeof module==='object')module.exports=factory(require('./interlude-catalog'),require('./qin'),require('./oars'));
+  else root.Interludes=factory(root.InterludeCatalog,root.Qin,root.Oars);
+})(globalThis,function(catalog,Qin,Oars){
   'use strict';
-  const items=[
-    {id:'qin',name:'空城听琴',year:228,place:'xicheng',town:'西城',image:'xicheng',
-      chapter:95,terms:['空城计','空城','古琴','听琴','城楼琴声','抚琴','弹琴'],paragraphs:[10,11,12],figures:['诸葛亮','司马懿','司马昭'],event:'e343',
-      scenes:['strings','doubt'],description:'记住城楼上的琴声',model:Qin},
-    {id:'oars',name:'草船借箭',year:208,place:'sanjiangkou',town:'三江口',image:'watercamp',
-      chapter:46,terms:['草船','取箭','孔明借箭','借箭','雾中取箭','擂鼓','江雾'],paragraphs:[7,8,9,10],
-      figures:['诸葛亮','鲁肃','曹操'],event:'e157',scenes:['fog'],description:'雾中移船，让两舷都接满箭',model:Oars}
-  ];
+  const items=catalog.items.map(g=>({...g,model:{qin:Qin,oars:Oars}[g.id]}));
   const get=key=>items.find(g=>g.id===key);
   function select({year,place,scene,actor,book}){
     return items.find(g=>{
@@ -28,10 +21,10 @@
   }
   function search(term){
     if(!term)return '';
-    return items.filter(g=>g.name===term||term.length>1&&g.name.includes(term)||g.terms.includes(term)).map(button).join('');
+    return catalog.find(term).map(button).join('');
   }
   function hash(g,s){
-    return 'world='+g.year+'&at='+g.place+'&play='+g.id+(s?'&take='+g.model.code(s):'');
+    return catalog.route(g)+(s?'&take='+g.model.code(s):'');
   }
   function create({host,go,picture,off}){
     let session;

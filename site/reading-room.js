@@ -50,12 +50,6 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
     act('night').setAttribute('aria-pressed',prefs.night);
     act('smaller').disabled=prefs.size<=16;act('larger').disabled=prefs.size>=28;
   }
-  function ordinal(n){
-    const digit='零一二三四五六七八九';
-    const tens=n%100;
-    return (n>=100?'一百'+(tens&&tens<10?'零':''):'')+
-      (tens>=10?((tens>=20||n>=100)?digit[Math.floor(tens/10)]:'')+'十':'')+(n%10?digit[n%10]:'');
-  }
   function vignette(p){
     if(/水$|江$|河$/.test(p.name))return 3;
     if(/山$|谷$|岭$|坡$|洞$/.test(p.name))return 7;
@@ -64,7 +58,7 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
   }
   function print(){
     const pair=show(ch.title).split('，').join('<br>');
-    get('#couplet').innerHTML='<small>第'+ordinal(ch.number)+'回</small><b>'+pair+'</b><i>演義</i>';
+    get('#couplet').innerHTML='<small>第'+Leaf.ordinal(ch.number)+'回</small><b>'+pair+'</b><i>演義</i>';
     get('#leafOpening').innerHTML='<small>三 国 演 义　 ·　 第 '+ch.number+' 回</small><strong>'+pair+'</strong>';
     chapter.lang=prefs.simple?'zh-Hans':'zh-Hant';
     chapter.innerHTML=ch.paragraphs.map((a,i)=>{

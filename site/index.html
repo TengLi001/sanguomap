@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="reader-story.css?v=42d482664dc7" />
     <link rel="stylesheet" href="story-guide.css?v=8769cc732a6c" />
     <link rel="stylesheet" href="side-stories.css?v=b98ac1041f04" />
-    <link rel="stylesheet" href="experience.css?v=2c2e331e9b4d" />
+    <link rel="stylesheet" href="experience.css?v=faa044766cf2" />
     <link rel="stylesheet" href="frontispiece.css?v=117e61230194">
   <link rel="stylesheet" href="bookends.css?v=de6bf42c577b">
   <link rel="stylesheet" href="notebook.css?v=99ca22de84a8">
@@ -391,21 +391,25 @@
     <dialog id="story-library" aria-labelledby="story-library-title">
       <header class="story-library-heading">
         <div>
-          <span>三国演义 · 故事目录</span>
-          <h2 id="story-library-title">跟着故事看地图</h2>
+          <span>三国演义　·　一百二十回</span>
+          <h2 id="story-library-title">故事目录</h2>
         </div>
+        <a id="library-map" href="atlas.html#world=208">山河地图 ↗</a>
         <button data-library-close aria-label="关闭故事目录">×</button>
       </header>
-      <p class="story-library-intro">从人物和情节出发，边读故事边看地点。</p>
-      <a class="library-short-route" href="journey.html">初次阅读 · 先用九幕看懂赤壁 →</a>
-      <div class="library-filters"><label><span class="sr-only">搜索故事</span><input id="library-search" type="search" placeholder="找人、故事、幕名或原句" autocomplete="off"></label><label><span class="sr-only">历史阶段</span><select id="library-era" aria-label="筛选历史阶段"></select></label></div>
-      <p id="library-count" role="status" aria-live="polite"></p>
-      <div id="library-topics" hidden></div>
+      <div class="library-filters"><label><span class="sr-only">搜索故事</span><input id="library-search" type="search" placeholder="姓名、地名、回次" maxlength="80" autocomplete="off"></label><label><span class="sr-only">历史阶段</span><select id="library-era" aria-label="筛选历史阶段"></select></label></div>
       <div id="story-library-resume"></div>
+      <div id="library-topics" hidden></div>
+      <p id="library-count" role="status" aria-live="polite"></p>
       <div id="story-library-items"></div>
+      <nav id="library-pages" aria-label="故事翻页" hidden>
+        <button data-library-page="-1">‹　上一页</button>
+        <span></span>
+        <button data-library-page="1">下一页　›</button>
+      </nav>
       <div class="story-library-more">
-        <p>已整理的故事会逐步增加。全书 120 回原文都可以阅读。</p>
-        <button data-library-book>打开全书原文与回目 →</button>
+        <button data-library-book>全书原文与回目 ↗</button>
+        <a class="library-short-route" href="journey.html">赤壁九幕 ↗</a>
       </div>
     </dialog>
     <!-- 帮助弹层 -->
@@ -472,7 +476,7 @@
     <script src="atlas-data.js?v=762f59378584"></script>
 <script src="voyage.js?v=b82dfd4e2618"></script>
 <script src="river-scroll.js?v=2e3969e89adb"></script>
-<script src="frontispiece.js?v=2b127deb7b58"></script>
+<script src="frontispiece.js?v=bf639f1d2c30"></script>
     <template id="paperResources">
       <script src="vendor/leaflet/leaflet.js?v=db49d009c841"></script>
       <script src="data.js?v=166b68047aa2"></script>
@@ -496,23 +500,28 @@
       <script src="stars-inheritance.js?v=66e198dab5dd"></script>
       <script src="stars-journey.js?v=b2529721d23b"></script>
       <script src="star-index.js?v=4fc4835c1ea1"></script>
-      <script src="app.js?v=eb61dc118922"></script>
+      <script src="app.js?v=c04a765921dd"></script>
       <script src="reader-script.js?v=a3d4e7af378e"></script>
       <script src="reader-map.js?v=5b37c27adccb"></script>
       <script src="reader-mobile.js?v=f9a8e4d26fc2"></script>
       <script src="side-stories-data.js?v=0d0b6f354c3a"></script>
       <script src="bookends.js?v=0696494de3dc"></script>
-      <script src="leaf.js?v=28d8b290db9f"></script>
+      <script src="leaf.js?v=9646cb424655"></script>
       <script src="margins.js?v=b7cc87bbe93b"></script>
       <script src="notebook.js?v=a8d47bf00850"></script>
       <script src="notebook-view.js?v=6c59bce9f2a1"></script>
-      <script src="reader.js?v=d1b0ea612b15"></script>
+      <script src="reader.js?v=4c9a461ad038"></script>
       <script src="side-stories.js?v=25512426afe2"></script>
       <script src="story-engine.js?v=212f8571a596"></script>
       <script src="story-scenes.js?v=48109424f3f9"></script>
       <script src="reader-story.js?v=bb58de913cf9"></script>
       <script src="story-guide.js?v=e1570e096788"></script>
-      <script src="experience.js?v=fed491668ad9"></script>
+      <script src="atlas-choices.js?v=5035fabb5e90"></script>
+      <script src="interlude-catalog.js?v=59644ff551bc"></script>
+      <script src="novel-postings.js?v=72c112ef821b"></script>
+      <script src="novel-references.js?v=7f731f1e52ee"></script>
+      <script src="story-shelf.js?v=476fa3756ff8"></script>
+      <script src="experience.js?v=80dd1a4ec3b2"></script>
     </template>
     <script src="entrance.js?v=d2bfd1f86c3a"></script>
   </body>

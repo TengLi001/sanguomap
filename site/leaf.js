@@ -39,5 +39,11 @@
     const {night,size,simple}=read();
     return {night:night===true,size:Number.isInteger(size)&&size>=16&&size<=28?size:20,simple:simple===true};
   }
-  return {last,set,settings,check,save,mapDates,temporary:()=>temporary};
+  function ordinal(n){
+    const digit='零一二三四五六七八九';
+    const tens=n%100;
+    return (n>=100?'一百'+(tens&&tens<10?'零':''):'')+
+      (tens>=10?((tens>=20||n>=100)?digit[Math.floor(tens/10)]:'')+'十':'')+(n%10?digit[n%10]:'');
+  }
+  return {ordinal,last,set,settings,check,save,mapDates,temporary:()=>temporary};
 });

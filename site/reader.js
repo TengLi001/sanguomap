@@ -1305,6 +1305,7 @@
     true,
   );
   window.AtlasReader = {
+    storyLinks: async () => { await catalog(); return {links:eventLinks,chapters:metadata.chapters}; },
     prepare: (number) => {
       if (navigator.connection?.saveData) return Promise.resolve();
       return Promise.allSettled([

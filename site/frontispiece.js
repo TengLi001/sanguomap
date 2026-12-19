@@ -86,6 +86,7 @@
       get('.vista').replaceChildren(img);
       host.dataset.scene=id;
       host.dataset.year=year;
+      host.dataset.passage=ch+'.'+n;
       const world=path+'#world='+year;
       get('.atlas-feature').href=world;
       get('.atlas-feature small').textContent=year+' 年 · '+place;
@@ -103,8 +104,8 @@
     });
     hintSearch(get('.coverFind'),q=>path+'#world='+host.dataset.year+'&find='+encodeURIComponent(q));
     get('.dream-entry').onclick=e=>openDream(e.currentTarget);
-    host.showSeason=()=>{
-      const i=seasonIndex(new URLSearchParams(location.hash.slice(1)).get('season'));
+    host.showSeason=(hash=location.hash)=>{
+      const i=seasonIndex(new URLSearchParams(hash.slice(1)).get('season'));
       const chosen=i>=0?i:scenes[history.state?.season]?history.state.season:1;
       if(host.dataset.year!==String(scenes[chosen][1])||!get('.vista img'))show(chosen);
     };

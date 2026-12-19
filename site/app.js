@@ -4520,7 +4520,7 @@ function openStoryLibrary() {
       .filter((group) => group.fullChapter && group.guide?.steps?.length)
       .map((group) => group.chapter),
   );
-  $("#story-library-items").innerHTML = cards
+  const catalogue = cards
     .filter(
       (card) =>
         !card.overview ||
@@ -4530,18 +4530,10 @@ function openStoryLibrary() {
         ),
     )
     .map((card) => {
-      const group = window.SANGUO_STORY_SCENES?.groups.find(
-        (g) => g.id === card.group,
-      );
-      const badge = card.overview
-        ? "故事简介 · 原文可读"
-        : group?.guide?.steps?.length
-          ? `${group.guide.steps.length} 幕 · 地图故事`
-          : "导读暂未载入 · 可读原文";
-      return `<button class="story-library-card" data-library-story="${card.index}" data-library-group="${card.group}" data-library-era="${eraOfYear(STORY_ENTRIES[card.index]?.year || 208).id}"><span class="library-card-meta">${esc(card.context)} <em>${esc(badge)}</em></span><b>${esc(card.title)}</b><span>${esc(card.summary)}</span><small>${esc(card.place)} <i>→</i></small></button>`;
-    })
-    .join("");
-  window.AtlasExperience?.filterLibrary();
+      const entry = STORY_ENTRIES[card.index];
+      return { ...card, year:entry.year, chapter:entry.chapter, loc:entry.loc, tag:entry.tag, era:eraOfYear(entry.year).id };
+    });
+  window.AtlasExperience?.indexStories(catalogue,storyIndex);
   if (!library.open) library.showModal();
   library.querySelector("[data-library-close]").focus();
 }
@@ -4564,6 +4556,7 @@ library.addEventListener("click", (e) => {
     library.close();
     window.AtlasGuide?.reset();
     startStory(Number(card.dataset.libraryStory));
+    if (card.dataset.libraryUnit) window.AtlasGuide?.select(card.dataset.libraryUnit);
     return;
   }
   if (e.target.closest("[data-library-book]")) {

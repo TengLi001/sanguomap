@@ -199,3 +199,57 @@ body.atlas-mode #map,#reader-map-canvas{background:#aac6be}
  #map .geographic-label{font-size:11px;letter-spacing:3px}
 }
 
+
+/* Story directory, one leaf at a time. The text and leading chapter
+   remain large enough to distinguish two readings of one chapter. */
+#story-library{--leaf-space:clamp(13px,4.1vw,28px);--fold-line:#9a825636}
+#story-library [hidden]{display:none!important}
+#story-library :is(.story-library-heading,.library-filters,#library-count,#story-library-items,#library-topics,.story-library-more){padding-inline:var(--leaf-space)}
+#story-library :is(.story-library-heading,.story-library-more){align-items:center}
+#story-library .story-library-heading{padding-block:16px}
+#story-library .story-library-heading span{color:#786448;font-size:11px}
+#story-library h2{font-size:26px;letter-spacing:.13em;margin-top:4px}
+#library-map{display:flex;align-items:center;margin-left:auto;margin-right:12px;min-height:42px;color:#834321;font-size:15px;text-decoration:none}
+#story-library .library-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#story-library .library-filters label{min-width:0}
+#story-library .library-filters :is(input,select){padding:8px 10px;font:16px/1.5 var(--serif)}
+#story-library #library-count{padding-block:13px 7px;font-size:13px;color:#6c614a}
+#story-library #story-library-items{gap:0}
+#story-library .story-library-card{width:100%;grid-template-columns:84px minmax(0,1fr) 14px;gap:14px;align-items:center;min-height:74px;border:0;border-top:1px solid var(--fold-line);padding:10px 9px;background:none}
+#story-library .story-library-card:hover,#story-library .story-library-card:focus-visible{background:#ece6d7}
+#story-library .story-library-card[aria-current]{background:#ebe2cd;box-shadow:inset 3px 0 #a05632}
+#story-library .story-library-card span{display:grid;gap:4px;min-width:0;line-height:1.35;color:inherit}
+#story-library :is(.story-library-card b,.library-card-line small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#story-library .story-library-card b{font-size:19px;font-weight:500;letter-spacing:.03em}
+#story-library .story-library-card small{font:14px/1.55 var(--serif);color:#695f4f}
+#story-library .library-card-meta{font:16px/1.45 var(--serif)}
+#story-library .library-card-meta em{font-size:13px;color:#806c52}
+#story-library .story-library-card[aria-current] :is(em,b){color:#883c1c}
+#story-library .story-library-card i{font-size:20px}
+#library-pages{margin:0 var(--leaf-space);display:flex;justify-content:space-between;align-items:center;border-block:1px solid var(--fold-line);font-size:15px}
+#library-pages button{cursor:pointer;border:0;background:none;min-height:46px;padding:0 6px;color:#714022;font:inherit}
+#library-pages button:disabled{opacity:.44;cursor:default}
+#story-library .story-library-more{display:flex;justify-content:space-between;padding-block:10px}
+#story-library .story-library-more :is(button,a){display:inline-flex;align-items:center;margin:0;padding:0;min-height:44px;border:none;background:none;color:#5a6648;font:15px/1.4 var(--serif);text-decoration:none}
+#story-library #library-topics:not([hidden]){display:grid;grid-template-columns:1fr;gap:3px;padding-block:10px 0}
+#story-library #library-topics a{border-radius:0;padding:8px 10px;line-height:1.6}
+#story-library #library-topics summary{font-size:14px;line-height:36px;cursor:pointer;color:#765637}
+#library-topics details a+a{border-top:1px solid var(--fold-line)}
+@media(max-width:590px){
+ #story-library .story-library-heading{padding-block:11px}
+ #story-library h2{font-size:22px}
+ #library-map{font-size:14px;margin-right:4px}
+ #story-library .library-filters select{width:6.9em}
+ #story-library .story-library-card{grid-template-columns:4.4em minmax(0,1fr) 11px;gap:6px;font-size:14px;min-height:66px;padding:9px 6px}
+ #story-library .story-library-card b{font-size:16px}
+ #story-library .library-card-meta{font-size:14px}
+ #story-library .story-library-card small,#story-library .library-card-meta em{font-size:13px}
+ #story-library .story-library-more :is(button,a){font-size:14px}
+}
+
+@media(max-width:360px){
+ #story-library .story-library-heading span{display:none}
+ #story-library h2{font-size:20px;letter-spacing:.06em;margin:0}
+ #library-map{white-space:nowrap}
+ #story-library .library-filters select{width:6.3em;padding-inline:6px}
+}
