@@ -1627,7 +1627,7 @@ function showChoice(token){
   }
   return true;
 }
-const directory=AtlasDirectory.create({cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
+const directory=AtlasDirectory.create({book:byAuthor,calendar,cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
