@@ -157,6 +157,7 @@ function parse(){
     a.delete('within');a.set('part',hero.part.id);history.replaceState(history.state,'','#'+a);
   }
   followScene=!!(moment&&!moment.page&&a.get('trace')==='1'&&tracks().locate(null,moment));
+  if(followScene&&!['relief','realm','events'].includes(a.get('layer')))setLayer('relief');
   byBook=mode==='river'&&a.get('order')==='book';
   port=mode==='world'&&/^[0-5]b?$/.test(a.get('port'))?a.get('port'):null;
   if(mode==='river')station=clamp(a.get('river'),0,river.length-1);
@@ -233,7 +234,7 @@ function routeHash(){
   if(compare&&lens)hash+='&lens='+lens;
   if(mode==='world'&&fromChibi!==null)hash+='&fromChibi='+fromChibi;
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
-  if(mode==='world'&&!compare&&(focus?layer!=='near':layer!=='realm'))hash+='&layer='+layer;
+  if(mode==='world'&&!compare&&layer!==(focus?'near':moment&&followScene?'relief':'realm'))hash+='&layer='+layer;
   return hash;
 }
 function rememberHero(){
@@ -266,7 +267,7 @@ function transition(next,options={}){
   fromRun=options.fromRun??(mode==='world'&&next==='world'?fromRun:null);
   port=next==='world'?(mode==='river'?String(station)+(byBook?'b':''):mode==='world'?port:null):null;
   byBook=false;
-  mode=next;turn=null;actor=null;moment=null;hero=null;setLayer('realm');
+  mode=next;turn=null;actor=null;moment=null;hero=null;followScene=false;setLayer('realm');
   if(next==='river'){station=options.i??0;year=river[station][0]}
   if(next==='life'){station=options.i??remembered;year=life[station][0]}
   if(next==='world'){year=options.y??year;focus=options.id||null;if(focus)setLayer(options.layer||'near')}
@@ -323,6 +324,7 @@ function render(full=false){
   personal=actor||followScene?available:null;
   track.classList.toggle('personRail',!!(personal||hero));
   document.body.classList.toggle('tracing',!!personal);
+  document.body.classList.toggle('readingRegion',!!(personal&&moment||hero?.land));
   document.body.classList.toggle('readingActor',!!(actor||moment));
   if((actor||moment||hero)&&!yearSky)yearSky=StarSky($('yearSky'));
   const paper=$('paper-switch');
@@ -439,7 +441,12 @@ function render(full=false){
     const {sites}=moment||annualPeople.get(year);
     data.active=moment?.city.id||historyByYear.get(year).id;
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name};
+    if(personal&&moment)Object.assign(data.subjects,ReadingRegion.subjects(personal,sites[0],places));
     intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar,personal,available):actor?annualReader.actorPage(actor,text(history.state?.actorFrom||''),personal):annualReader.overview(year,current.length);
+    if(data.subjects.note){
+      const note=document.createElement('p');note.className='geoRelation';note.textContent=data.subjects.note;
+      intro.querySelector('.actorNext').before(note);
+    }
     if(fromRun!==null)intro.insertAdjacentHTML('beforeend','<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>');
   }
   if(mode==='world'&&fromChibi!==null&&!compare){
@@ -496,6 +503,8 @@ function movePerson(index,scene){
     const variant=scene&&item.scenes?.find(s=>s.id===scene);
     return go(variant?item.hash.replace('&scene='+item.scene.id+'&','&scene='+variant.id+'&'):item.hash);
   }
+  if(item.actor&&followScene&&layer==='relief')setLayer('realm');
+  else if(!item.actor&&!followScene&&layer==='realm')setLayer('relief');
   actor=item.actor||null;followScene=!actor;
   moment=actor?null:thread().moment(item.scene.id,item.who);
   year=item.year;

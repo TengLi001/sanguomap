@@ -53,6 +53,7 @@ function create(geo,territory,places,select){
   const byId=Object.fromEntries(places.map(p=>[p.id,p]));
   let course;
   let yearMap;
+  let rivers,regionalCenter;
   const channel=Voyage.channel(geo,byId);
   let leg,progress=0;
   const toScreen=(p)=>[ox+(p.lng-111)*s*.85,oy+(33-p.lat)*s];
@@ -165,7 +166,7 @@ function create(geo,territory,places,select){
       legend.innerHTML='<b>长江　·　现代水系示意</b>';return;
     }
     if(model.layer==='relief'){
-      legend.innerHTML='<span class="terrain-note">现代地形参考　·　山脊与河谷</span>';return;
+      legend.innerHTML='<span class="terrain-note">'+(model.subjects?.regional?'现代地形与水系示意':'现代地形参考　·　山脊与河谷')+'</span>';return;
     }
     if(model.layer==='events'){
       legend.innerHTML=model.count?'<b>'+model.year+' 年 · '+model.count+' 件纪事</b><span style="--color:#f7be67">数字为纪事件数</span>':'<b>'+model.year+' 年暂无收录 · 可拨动年尺</b>';return;
@@ -313,8 +314,11 @@ function create(geo,territory,places,select){
   function paint(){
     if(!w||!h)return;
     const {snap,other,active,route}=model;
-    const subjects=model.subjects;
+    const subjects=model.layer==='events'&&model.subjects?.regional?
+      {...model.subjects,sites:model.subjects.sites.slice(0,1)}:model.subjects;
+    const regional=subjects?.regional&&model.layer!=='events';
     const hasSubjects=!!subjects?.sites.length;
+    regionalCenter=null;
     if(hasSubjects)yearMap??=YearMap.create(document.getElementById('yearMarks'));
     else yearMap?.hide();
     const mobile=window.matchMedia('(max-width: 830px), (max-height:530px) and (max-width:950px) and (orientation:landscape)').matches;
@@ -330,8 +334,15 @@ function create(geo,territory,places,select){
       ox=frame.x+panX-(frame.lng-111)*.85*s;oy=frame.y+panY-(33-frame.lat)*s;
     }
     if(hasSubjects){
-      const bounds=YearMap.frame(subjects.sites.map(site=>byId[site.id]),{w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465});
-      s=bounds.s*zoom;ox=bounds.ox+panX;oy=bounds.oy+panY;
+      const frame=regional?ReadingRegion.frame:YearMap.frame;
+      const bounds=frame(subjects.sites.map(site=>byId[site.id]),{w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465});
+      s=bounds.s*zoom;
+      ox=bounds.ox+panX;oy=bounds.oy+panY;
+      if(regional){
+        regionalCenter=[(w+margin)*.5,h*.465];
+        ox+=(zoom-1)*(bounds.ox-regionalCenter[0]);
+        oy+=(zoom-1)*(bounds.oy-regionalCenter[1]);
+      }
     }else if(!focus&&!other&&!model.river&&active&&zoom===1&&!panX&&!panY){
       const [x,y]=toScreen(byId[active]);
       oy+=clamp(y,35,h-57)-y;ox+=clamp(x,margin+36,w-48)-x;
@@ -474,8 +485,8 @@ function create(geo,territory,places,select){
       if(x<margin-(mobile?15:0)||x>w+12||y<0||y>h-15)return;
       const number=activity&&clusters.get(p.id)?.count;
       if(!selected&&!model.river&&!route?.includes(p.id)&&!number){
-        if(zoom<1.5&&!priority.includes(p.id)&&p.eventCount<(mobile?9:5))return;
-        if(zoom<2.5&&mobile&&!priority.includes(p.id)&&p.eventCount<6)return;
+        if(!regional&&zoom<1.5&&!priority.includes(p.id)&&p.eventCount<(mobile?9:5))return;
+        if(!regional&&zoom<2.5&&mobile&&!priority.includes(p.id)&&p.eventCount<6)return;
         if(collide(x,y,mobile?13:17,mobile?12:16))return;
       }
       const past=route?.includes(p.id);
@@ -588,10 +599,22 @@ function create(geo,territory,places,select){
       }
     }
     if(activity||model.layer==='events')return;
+    const waterLabels=new Set();
+    if(regional){
+      rivers??=ReadingRegion.channels(geo.rivers);
+      const names=ReadingRegion.labels(rivers,{w,h,left:margin,mobile,project:toScreen,collide,add});
+      for(const {name,x,y,angle,size} of names){
+        waterLabels.add(name);
+        c.save();c.translate(x,y);c.rotate(angle);c.font=size+'px "Songti SC",serif';
+        c.shadowBlur=5;c.shadowColor='#001722';c.fillStyle='#b5f3fc';
+        c.fillText(name,0,0);c.restore();
+      }
+    }
     if(!physical)for(const p of sorted.slice(0,mobile?8:13))if((hasSubjects||other||p.id!==active)&&!route?.includes(p.id))city(p);
     if(other){factionNames(other,0,w*split/100);factionNames(snap,w*split/100,w)}
     else if(!physical)factionNames(snap,0,w);
     for(const [name,lng,lat,angle,water] of rangeNames){
+      if(water&&waterLabels.has(name.replace(/\s+/g,'')))continue;
       if(other||(!physical&&!water&&zoom<1.6)||(!physical&&zoom<1.6&&!name.includes('海')))continue;
       const [x,y]=toScreen({lng,lat}),size=physical?(mobile?15:20):(mobile?10:13);
       const half=name.length*size*.49;
@@ -604,7 +627,10 @@ function create(geo,territory,places,select){
   }
   function scale(factor,x=w/2,y=h/2){
     const ratio=clamp(zoom*factor,.76,11)/zoom;
-    panX+=(x-ox)*(1-ratio);panY+=(y-oy)*(1-ratio);zoom*=ratio;schedule();
+    if(regionalCenter){
+      panX+=(x-regionalCenter[0]-panX)*(1-ratio);panY+=(y-regionalCenter[1]-panY)*(1-ratio);
+    }else{panX+=(x-ox)*(1-ratio);panY+=(y-oy)*(1-ratio)}
+    zoom*=ratio;schedule();
   }
   const hit=(x,y)=>hits.find(([a,b,u,v])=>Math.abs(x-a)<u&&Math.abs(y-b)<v);
   const pointers=new Map();let moved=false;
@@ -626,7 +652,7 @@ function create(geo,territory,places,select){
       const match=hit(e.offsetX,e.offsetY);
       canvas.style.cursor=match?'pointer':'grab';
       if(!match||e.pointerType==='touch'){tip.hidden=true;return}
-      const id=match[4],where=byId[id],ev=model.activity[id]||[];
+      const id=match[4],where=byId[id],ev=model.activity?.[id]||[];
       tip.textContent=match[5]?.length>1?match[5].map(k=>byId[k].name).join('、'):where.name+'　·　'+(ev.length?model.year+' 年 '+ev.length+' 件纪事':where.modern);
       const visible=model.other&&e.offsetX<w*split/100?model.other:model.snap;
       const city=model.layer==='realm'&&visible?.cities?.[id];
@@ -654,7 +680,10 @@ function create(geo,territory,places,select){
       if(p)document.querySelector('#vicinity [data-visit="'+p[4]+'"],#vicinity [data-city="'+p[4]+'"]')?.click();
       return;
     }
-    if(!moved&&p)select(p[4],p[5]);
+    if(!moved&&p){
+      if(p[6]!==undefined)return document.querySelector('#yearMarks [data-person-stop="'+p[6]+'"]')?.click();
+      select(p[4],p[5]);
+    }
   };
   canvas.onwheel=e=>{if(model?.people||model?.layer==="near")return;e.preventDefault();scale(Math.exp(-e.deltaY*.0018),e.offsetX,e.offsetY)};
   size();
@@ -709,10 +738,14 @@ function create(geo,territory,places,select){
       updateLegend();
     },
     switchLayer(layer){
+      if(model.subjects?.regional&&(layer==='events'||model.layer==='events'))reset();
       model.layer=layer;updateLegend();schedule();
     },
     zoom(act){
-      if(act!=='reset')return scale(act==='in'?1.45:1/1.45);
+      if(act!=='reset'){
+        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.sites[0].id]):[];
+        return scale(act==='in'?1.45:1/1.45,x,y);
+      }
       focus=model.local?byId[model.active]:null;reset();if(model.local)zoom=2.15;else if(model.other)moveDivider(39);
     }
   };

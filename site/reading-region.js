@@ -1,0 +1,101 @@
+// Close reading of a few geographic anchors. Distances are between site
+// reference points, and the hydrography is the one in the modern base map.
+(function(root,factory){
+  if(typeof module==='object')module.exports=factory(require('./localities').measure);
+  else root.ReadingRegion=factory(root.Localities.measure);
+})(globalThis,function(measure){
+  'use strict';
+  const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
+  const short=p=>p.name.split('（')[0];
+  function relation(a,b){
+    if(!a||!b||a.id===b.id)return '';
+    const {km,direction}=measure(a,b);
+    const here=short(a),there=short(b);
+    if(km<12)return here+'、'+there+'的图上参考点相近';
+    const gap=Math.round(km/10)*10;
+    return there+'在'+here+direction+'面，图上直线约 '+gap+' 公里';
+  }
+  // Keep the camera still when several readings belong to the same year.
+  // If that group is large we only mark the neighbouring places on the rail.
+  function stops(state,places){
+    const {items,index,point}=state;
+    const base=places[point.id];
+    if(!base)return {near:[],note:''};
+    const earlier=items.slice(0,index).reverse(),later=items.slice(index+1);
+    const same=items.filter(p=>p.year===point.year&&places[p.id]);
+    const cluster=new Set(same.map(p=>p.id));
+    const available=cluster.size>1&&cluster.size<=3?same:null;
+    const valid=p=>p&&p.id!==point.id&&places[p.id];
+    const unique=new Map();
+    const byProximity=(a,b)=>Math.abs(a.index-index)-Math.abs(b.index-index);
+    const candidates=(available||[earlier.find(valid),later.find(valid)]).filter(valid).sort(byProximity);
+    for(const item of candidates){
+      const previous=unique.get(item.id);
+      if(!previous||previous.actor&&!item.actor)unique.set(item.id,item);
+    }
+    const near=[...unique.values()].sort((a,b)=>a.index-b.index);
+    const beside=near.find(item=>item.index>index)||near.at(-1);
+    const note=beside?relation(base,places[beside.id]):'';
+    return {near,note};
+  }
+  function subjects(state,main,places){
+    const {near,note}=stops(state,places);
+    const other=near.map(a=>({id:a.id,where:short(places[a.id]),step:a.index,actors:[{
+      name:(a.actor?'史':'演')+' '+a.year,action:a.title,step:a.index
+    }]}));
+    return {sites:[main,...other],regional:true,note};
+  }
+  function frame(points,{w,h,left,mobile,s}){
+    const xs=points.map(p=>(p.lng-111)*.85),ys=points.map(p=>33-p.lat);
+    const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+    const x0=left+(mobile?45:88),x1=w-(mobile?62:101);
+    const y0=mobile?72:106,y1=h-(mobile?55:91);
+    const width=Math.max(80,x1-x0),height=Math.max(75,y1-y0);
+    const magnify=points.length===1?(mobile?2.15:2.55):(mobile?4.6:5.15);
+    const scale=Math.min(s*magnify,width/Math.max(.01,r-l),height/Math.max(.01,b-t));
+    return {s:scale,ox:(x0+x1-(l+r)*scale)/2,oy:(y0+y1-(t+b)*scale)/2};
+  }
+  const waterNames={Yangtze:'长江','Chang Jiang':'长江',Huang:'黄河',Han:'汉水',Gan:'赣江',Yuan:'沅江',Min:'岷江',Dadu:'大渡河',Jinsha:'金沙江',Xi:'西江',Xun:'浔江'};
+  function channels(features){
+    const rivers=new Map();
+    for(const feature of features){
+      const name=waterNames[feature.properties.name];
+      if(!name)continue;
+      const {type,coordinates}=feature.geometry;
+      const lines=type==='LineString'?[coordinates]:coordinates;
+      if(!rivers.has(name))rivers.set(name,[]);
+      for(const line of lines)rivers.get(name).push(line.map(([lng,lat])=>({lng,lat})));
+    }
+    return rivers;
+  }
+  // Offset water names from a real, visible segment, reserving the same
+  // screen rectangles as city names, the main subject and map controls.
+  function labels(rivers,{w,h,left,mobile,project,collide,add}){
+    const size=mobile?14:18,selected=[];
+    for(const [name,lines] of rivers){
+      const half=(name.length+.5)*size/2;
+      let best;
+      for(const line of lines){
+        let [ax,ay]=project(line[0]);
+        for(const p of line.slice(1)){
+          const [bx,by]=project(p),dx=bx-ax,dy=by-ay;
+          const len=Math.hypot(dx,dy);
+          if(len>5&&Math.max(ax,bx)>left&&Math.min(ax,bx)<w&&Math.max(ay,by)>0&&Math.min(ay,by)<h){
+            const angle=clamp(Math.atan(dy/(dx||.001)),-.72,.72);
+            const u=half+6,v=size*.66+Math.abs(Math.sin(angle))*half;
+            for(const bias of [.5,.25,.75])for(const sign of [1,-1]){
+              const x=ax+bias*dx-sign*dy*(size*.99)/len,y=ay+bias*dy+sign*dx*(size*.99)/len;
+              if(x<left+u+6||x>w-u-7||y<v+9||y>h-35-v||collide(x,y,u,v))continue;
+              const cost=Math.hypot(x-(left+w)*.5,y-h*.475)-Math.min(90,len)*.65+Math.abs(angle)*28;
+              if(!best||cost<best.cost)best={name,x,y,u,v,angle,size,cost};
+            }
+          }
+          ax=bx;ay=by;
+        }
+      }
+      if(best){selected.push(best);add(best.x,best.y,best.u,best.v)}
+    }
+    return selected;
+  }
+  return {relation,stops,subjects,frame,channels,labels};
+});

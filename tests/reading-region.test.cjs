@@ -1,0 +1,85 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test');
+const Region=require('../site/reading-region'),YearMap=require('../site/year-map');
+const {model,annual,events}=require('../scripts/index-original.cjs');
+const {locations}=window.SANGUO_DATA,places=Object.fromEntries(locations.map(p=>[p.id,p]));
+const thread=require('../site/atlas-thread').create(model,events,locations);
+const tracks=require('../site/person-track').create(annual,model,thread);
+const heroes=[...new Set([...annual.people.keys(),...model.byName.keys()])];
+function at(name,index){
+  const items=tracks.items(name);
+  return {name,items,point:items[index],index};
+}
+const all=heroes.flatMap(name=>tracks.items(name).length<2?[]:tracks.items(name).filter(a=>a.scene).map(a=>at(name,a.index)));
+function reading(state){
+  const m=thread.moment(state.point.scene.id,state.point.who);
+  return Region.subjects(state,m.sites[0],places);
+}
+const screens=[[320,245],[320,285],[390,350],[820,440],[940,555],[1400,703]];
+function frame(sites,w,h){
+  const mobile=w<=830,left=mobile?0:Math.min(440,w*(w<=1100?.35:.33));
+  const s=Math.min((w-left)/(mobile?18:21),h/(mobile?13:15.8));
+  const view={w,h,left,mobile,s};
+  const camera=Region.frame(sites.map(a=>places[a.id]),view);
+  const project=p=>[camera.ox+(p.lng-111)*.85*camera.s,camera.oy+(33-p.lat)*camera.s];
+  const reserved=mobile?[[w-46,-1,w+6,131],[4,5,193,51]]:[[w-82,h-180,w-22,h-40],[w-80,8,w-20,108],[Math.min(w*.37,550)-6,17,Math.min(w*.37,550)+237,74]];
+  const inputs=sites.map(a=>{const [x,y]=project(places[a.id]);return {...a,x,y}});
+  const rows=YearMap.layout(inputs,{...view,reserved});
+  return {camera,project,rows,reserved,view};
+}
+test('荆州、樊城、麦城共用地理视野，可由阅读次序回到前后地点',()=>{
+  const states=all.filter(s=>s.name==='关羽'&&s.point.year===219);
+  assert.equal(states.length,3);
+  const views=states.map(s=>reading(s));
+  for(const view of views)assert.equal(view.sites.length,3);
+  assert.match(views[0].note,/樊城在荆州北面.*190/);
+  assert.match(views[1].note,/麦城在樊城南面/);
+  assert.match(views[2].note,/樊城在麦城北面/);
+  for(const [w,h] of screens){
+    const cameras=views.map(({sites})=>frame(sites,w,h).camera);
+    assert.deepEqual(cameras[0],cameras[1]);assert.deepEqual(cameras[1],cameras[2]);
+  }
+  assert.match(Region.relation(places.xudu,places.xuchang),/相近/);
+});
+test('每一个可连续阅读的演义落点都留在视窗内，只从该人有据的年表中选参照',()=>{
+  assert(all.length>=308);
+  const errors=[];
+  for(const state of all){
+    const {sites}=reading(state);
+    assert.equal(sites[0].id,state.point.id);assert(sites.length<=3);
+    assert.equal(new Set(sites.map(p=>p.id)).size,sites.length);
+    for(const site of sites.slice(1))assert.equal(state.items[site.step].id,site.id);
+    for(const [w,h] of screens){
+      const {rows,view}=frame(sites,w,h);
+      if(rows.length!==sites.length)errors.push([state.name,state.index,w,h,sites.map(a=>a.where),rows.map(a=>a.where)]);
+      for(const r of rows)assert(r.ax>=view.left&&r.ax<w&&r.ay>0&&r.ay<h);
+    }
+  }
+  assert.deepEqual(errors.slice(0,8),[],errors.length+' layouts');
+});
+test('水名取自当前可见河段，避开地名与现有控件，不与固定标注重复',()=>{
+  const rivers=Region.channels(require('../site/data/atlas.json').rivers);
+  const {sites}=reading(all.find(s=>s.name==='关羽'&&s.point.id==='maicheng'));
+  const {rows,reserved,view,project}=frame(sites,1440,704);
+  const boxes=reserved.concat(rows.map(r=>r.area));
+  const collide=(x,y,a,b)=>boxes.some(([l,t,r,d])=>x+a>l&&x-a<r&&y+b>t&&y-b<d);
+  const add=(x,y,a,b)=>{assert(!collide(x,y,a,b));boxes.push([x-a,y-b,x+a,y+b])};
+  const names=Region.labels(rivers,{...view,project,collide,add}).map(a=>a.name);
+  assert(names.includes('长江'));assert(names.includes('汉水'));
+  assert.equal(new Set(names).size,names.length);
+});
+test('原著英雄片段的导读地名在小屏仍可逐处选择',()=>{
+  const book=require('../site/novel-segments');
+  const errors=[];
+  for(const [id,,,,points] of book.entries){
+    const sites=points.map(([key,k,label])=>{
+      const role=book.roles[k],name=role==='character'&&label?.length<=5?label:require('../site/book-stars').roles[role];
+      return {id:key,where:places[key].name,actors:[{name}]};
+    });
+    for(const [w,h] of screens.slice(0,3)){
+      const {rows}=frame(sites,w,h);
+      if(rows.length!==sites.length)errors.push([id,w,h,sites.map(p=>p.where)]);
+    }
+  }
+  assert.deepEqual(errors.slice(0,6),[],errors.length+' layouts');
+});

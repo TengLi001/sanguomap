@@ -112,3 +112,23 @@ body[data-mode=world] #track.personRail .names button[aria-current]{color:#ffdaa
  body[data-mode=world] #track.personRail .personList span{font-size:12px}
  body[data-mode=world] #track.personRail .names button{font-size:12px}
 }
+
+/* Other readings are quieter than the current subject. No route connects them. */
+.readingRegion #yearSky{opacity:.12}
+.yearLabel.traceThere:before{inset:-8px -12px}
+.yearLabel.traceThere button{display:flex;flex-direction:column;align-items:center;line-height:1.42;font-size:17px;color:#d3eeeb;letter-spacing:.04em}
+.yearLabel.traceThere small{font:13px/1.5 var(--song);white-space:nowrap;color:#bfdbdc;letter-spacing:.01em}
+.yearLabel.traceHere .yearPlace{color:#f6d995;font-size:17px}
+.yearLabel.traceHere button:first-child{color:#fff9dc;text-decoration:none}
+#intro .geoRelation{color:#bddcda;font-size:15px;line-height:1.75;margin:11px 0 0;padding-top:10px;border-top:1px solid #d2ded343;letter-spacing:.02em}
+#intro .geoRelation+.actorNext{margin-top:4px}
+@media(max-width:830px){
+ .yearLabel.traceThere button{font-size:14px;min-height:42px;justify-content:center}
+ .yearLabel.traceThere small{font-size:12px}
+ .yearLabel.traceHere .yearPlace{font-size:15px}
+ #intro .geoRelation{font-size:14px;padding-top:7px;margin-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .yearLabel.traceHere{animation:traceLit .6s ease-out both}
+ @keyframes traceLit{from{filter:brightness(1.7);opacity:.55}}
+}

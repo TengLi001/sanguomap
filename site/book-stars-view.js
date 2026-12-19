@@ -115,7 +115,7 @@
     }
     function map(s){
       if(!s.land)return;
-      return {year:s.year,book:true,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
+      return {year:s.year,book:true,regional:true,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
     }
     return {draw,rail,progress,parts,peers,dates,map};
   }
