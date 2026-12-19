@@ -190,6 +190,7 @@ function parse(){
     const span=print.parse(a.get('sample'));
     if(span?.part)hero=byAuthor().sample(span,year,a.get('names')!=='1');
   }
+  if(hero)hero.geography=BookStars.geography(hero,a.get('marks'));
   if(hero&&!hero.sample&&!a.has('part')){
     a.delete('within');a.set('part',hero.part.id);history.replaceState(history.state,'','#'+a);
   }
@@ -388,6 +389,7 @@ function render(full=false){
   else {delete track.dataset.hero;delete track.dataset.branch}
   document.body.classList.toggle('readingNames',!!hero);
   document.body.classList.toggle('bookLand',!!hero?.land);
+  $('yearMarks').setAttribute('aria-label',hero?'篇中地名与出处':'本年要事涉及的人与地点');
   $('nameSky').hidden=!hero||hero.land;
   if(!hero&&priorHero)$('nameSky').replaceChildren();
   const available=actor||moment&&!moment.page?tracks().locate(actor,moment):null;
@@ -401,7 +403,7 @@ function render(full=false){
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden){
-    const city=focus||actor?.id||moment?.city.id||together?.point.id||hero?.part.points[0]?.id;
+    const city=focus||actor?.id||moment?.city.id||together?.point.id||(hero?.land&&hero.geography.visible[0]?.id)||hero?.part.points[0]?.id;
     paper.href='./#view=atlas&y='+year+(city?'&l='+city:'')+
       (actor||turn||moment||hero||together||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
   }
@@ -455,8 +457,9 @@ function render(full=false){
   if(reading){drawFilm();return}
   film.replaceChildren();
   if(hero){
-    $('layers').hidden=$('compare').hidden=true;
-    $('chart').setAttribute('aria-label',hero.land?'导读中的山川与地点，点地名查阅。':'同篇人物背景');
+    $('compare').hidden=true;
+    heroView.layers(hero,$('layers'));
+    $('chart').setAttribute('aria-label',hero.land?(hero.geography.page?'原文提到的地名，点段号读原文。':'导读中的山川与地点，点地名查阅。'):'同篇人物背景');
     track.hidden=hero.items.length===1;
     if(priorHero!==track.dataset.hero||track.dataset.branch!==(hero.branch?.label||''))heroView.rail(hero,i=>{stop();moveHero(i)});
     track.dataset.branch=hero.branch?.label||'';
@@ -558,7 +561,9 @@ function render(full=false){
 function moveHero(index){
   const part=hero?.items[index];
   if(!part||hero.part===part)return;
+  const marks=hero.geography.max?Math.min(1,hero.geography.page):null;
   hero=hero.partner?readWith(hero.name,hero.partner,part.id,year):byAuthor().choose(hero.name,part.id,year,hero.land);
+  hero.geography=BookStars.geography(hero,marks);
   save();render();
 }
 function change(t){
@@ -1078,7 +1083,7 @@ function book(ref,highlight,readOn=false,offset){
   const readerRoute=ref=>resume(ref).split('#')[1];
   const paperBack=ref=>back+(mode==='world'?AtlasAddress.append(readerRoute(ref)):'');
   const literal=path.at(-2)==='fullText'?raw=>print.match(raw,args.get('find')):null;
-  const bounds=!literal&&!quote&&hero?.partner?BookStars.ranges(hero.spans,ref):null;
+  const bounds=!literal&&!quote?BookStars.bounds(hero,ref):null;
   const heroClip=bounds?.length?[ref,...bounds[0]].join('.'):
     !literal&&!quote&&hero?.span.ref===ref?[ref,hero.span.index,hero.span.length].join('.'):null;
   room=ReadingRoom({resume,film,literal,bounds,clip:film?args.get('clip'):heroClip,onPosition:trail.trackReader(),drawer,chapters:library.chapters,load,cn,text,locations,entry:ref,depth,quote,offset,back:paperBack,pop:stack.length,readOn,
@@ -1441,6 +1446,13 @@ document.addEventListener('click',e=>{
     if('bookRead'in d){
       stop();return book(hero.spans?.find(p=>p.ref===d.bookRead)?.ref||hero.span.ref);
     }
+    if(d.bookMarks&&hero.land){
+      const {page,max}=hero.geography;
+      const target=d.bookMarks==='next'?page%max+1:+d.bookMarks;
+      if(!max||target===page||page&&d.bookMarks==='1')return;
+      stop();hero.geography=BookStars.geography(hero,target);
+      save();render();return;
+    }
     if('bookLand'in d){
       stop();hero.land=!hero.land;save();render();
       window.scrollTo(0,0);return;
@@ -1450,6 +1462,7 @@ document.addEventListener('click',e=>{
         byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,year,hero.land&&!hero.partner);
       if(!s)return;
       if(!drawer.open&&d.bookPart){stop();return moveHero(s.index)}
+      if(d.bookPart&&hero.geography.max)s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));
       return go(byAuthor().address(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
     }
     if(d.bookScene){

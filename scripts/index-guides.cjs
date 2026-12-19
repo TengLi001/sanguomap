@@ -41,6 +41,7 @@ function build({data,occurrences},library,locations,model){
       }
     }
   }
+  const toponyms=require('./guide-toponyms.cjs').compile(library,chapters,locations);
   const entries=[];
   for(const u of sorted){
     const names=mentions.get(u.id);
@@ -51,7 +52,7 @@ function build({data,occurrences},library,locations,model){
     const {paragraph,offset}=u.start,raw=library.get(u.chapter).paragraphs.find(p=>p.id===paragraph);
     if(!raw.text.startsWith(u.anchor.quote,offset))throw Error('Wrong opening for '+u.id);
     const opening=[u.chapter,+paragraph.split('-p')[1],offset,u.anchor.quote.length].join('.');
-    entries.push([u.id,u.chapter,u.title,u.summary,geo,words,opening]);
+    entries.push([u.id,u.chapter,u.title,u.summary,geo,words,opening,toponyms.get(u.id)||[]]);
   }
   const text=fs.readFileSync(path.resolve(__dirname,'../site/data/reading/source.txt'),'utf8').replace(/\s/g,'');
   const spine=[],byId=new Map(entries.map(([id],i)=>[id,i]));

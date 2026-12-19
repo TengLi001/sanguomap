@@ -68,10 +68,18 @@ async function run(b,width,height,offline=false){
   await p.locator('header [data-act=search]').click();
   await query.fill('刘备');
   await p.locator('#results .moreResults summary').first().click();
-  await p.locator('#results .moreResults [data-world="200"]').click();
+  // The compact person results can already fit this year on a desktop.
+  // Scroll it up explicitly so this always tests a nonzero saved position.
+  const hit=p.locator('#results .moreResults [data-world="200"]');
+  const before=await hit.evaluate(n=>{
+    n.scrollIntoView({block:'center',behavior:'instant'});
+    return document.getElementById('drawer').scrollTop;
+  });
+  assert.ok(before>0);
+  await hit.click();
   await p.goBack();
   await p.locator('#results details[open] [data-world="200"]').waitFor();
-  assert.ok(await p.locator('#drawer').evaluate(d=>d.scrollTop>0));
+  assert.ok(Math.abs(await p.locator('#drawer').evaluate(d=>d.scrollTop)-before)<=1);
   await p.locator('#results .matchName').click();
   await p.locator('[data-cast=return]').click();
   await query.waitFor();

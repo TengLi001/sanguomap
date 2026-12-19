@@ -36,13 +36,13 @@ async function run(b,width,height,offline){
   await hit('#intro .actorBack');await see('.pairNames');
   await p.goto(root+'#world=200&find=郭图和袁绍');await hit('#results [data-twin]');
   await see('[data-book-read] mark');assert.equal(get('with'),'袁绍');
-  await hit('[data-book-read]');await see('#chapter mark');assert.equal(await p.locator('#chapter mark').count(),2);
+  await hit('[data-book-read]');await see('#chapter mark');assert.deepEqual(await p.locator('#chapter mark').allTextContents(),['袁紹','官渡','郭圖']);
   const cold=await page(p.url());await cold.locator('#chapter mark').first().waitFor();
   assert.deepEqual(await cold.locator('#chapter mark').allTextContents(),await p.locator('#chapter mark').allTextContents());
-  if(!offline)assert.match(await cold.locator('.booktools a').getAttribute('href'),/cite=c026-p008\.137\.2\.149\.2/);
+  if(!offline)assert.match(await cold.locator('.booktools a').getAttribute('href'),/cite=c026-p008\.137\.2\.141\.2\.149\.2/);
   await cold.locator('.roomHead [data-act=close]').click();await cold.locator('.pairNames').waitFor();await cold.close();
   await p.goto(root+'#world=221&find=李意%20陈震');await hit('#results [data-twin]');
-  await see('[data-book-read] mark');assert.equal(await p.locator('[data-book-read]').count(),2);
+  await see('[data-book-read] mark');assert.equal(await p.locator('#intro [data-book-read]').count(),2);
   assert(!await p.locator('#track').isVisible());
   await p.goto(root+'#world=219&hero=马忠&with=关羽');await see('.nameBranch');
   assert.match(await el('.nameBranch').textContent(),/潘璋部将/);

@@ -35,7 +35,7 @@
 .bookPlaces button{white-space:nowrap}
 .bookPlaces span{font-size:14px;line-height:1.7;color:#d1d7cc}
 #intro .bookAbout{font-size:16px;line-height:1.75;margin-top:10px}
-.yearLabel [data-book-place]{font-size:17px}
+.yearLabel :is([data-book-place],[data-book-read]){font-size:17px}
 :is(.bookLinks,.bookActions,.bookPlaces) button:hover,#intro [data-book-read]:hover small,.bookLaunch:hover{color:white;text-decoration:underline;text-underline-offset:.2em}
 .bookLaunch{justify-content:space-between;gap:3px;flex-wrap:wrap;width:100%;margin-bottom:12px}
 .bookLaunch span{font-size:15px}
@@ -61,7 +61,7 @@
  .bookLinks{margin-top:4px;padding-top:5px}
  .bookPlaces button{min-height:34px}
  #intro .bookAbout{margin-top:4px;font-size:15px}
- .yearLabel [data-book-place]{font-size:15px}
+ .yearLabel :is([data-book-place],[data-book-read]){font-size:15px}
 }
 @media(max-width:360px){
  .bookOrbit button{font-size:16px}
@@ -71,3 +71,14 @@
 }
 #intro .nameBranch{color:#ffdb98;font:15px/1.6 var(--song);letter-spacing:.035em;min-height:34px}
 #intro .nameBranch:hover{color:white;text-decoration:underline;text-underline-offset:.25em}
+
+body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-layer]{display:none}
+.bookLand #layers button{white-space:nowrap}
+.bookLand #layers [data-book-marks=next]{font-variant-numeric:tabular-nums;letter-spacing:0}
+@media(max-width:830px){
+ .bookLand #layers:not([hidden]){min-width:0}
+ .bookLand #layers button{padding-inline:12px}
+}
+@media(max-width:360px){
+ .bookLand #layers button{letter-spacing:.04em;padding-inline:8px}
+}

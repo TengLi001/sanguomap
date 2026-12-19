@@ -14,7 +14,7 @@
     world:year,along:/^(han|jiang|huang)$/,banks:/^[a-z0-9_]{1,19}(?:[.][a-z0-9_]{1,19}){0,2}$/,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,episode:id,trace:/^1$/,
     pair:/^\p{Script=Han}{1,10}\.\p{Script=Han}{1,10}$/u,when:id,
     sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,
-    hero:name,with:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,
+    hero:name,with:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,marks:/^(?:0|[1-9]\d?)$/,
     port:/^[0-5]b?$/,layer:/^(realm|near|relief|events)$/,leaf:ref,read:ref,
     fromRun:/^[012]$/,fromChibi:/^[0-8]b?(?:x[012]{9})?$/,
     people:name,item:/^e\d{3}$/,peer:name,life:/^(?:[0-9]|1[0-6])$/

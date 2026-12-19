@@ -10,12 +10,17 @@
       if(!years.has(ch))years.set(ch,[]);
       years.get(ch).push(e);
     }
-    for(const [id,ch,title,summary,geo,hits,opening] of segments.entries){
+    for(const [id,ch,title,summary,geo,hits,opening,toponyms=[]] of segments.entries){
       const names=[],spans=new Map(),points=geo.map(([key,role,label])=>({
         id:key,name:places[key].name,role:segments.roles[role],kind:roles[segments.roles[role]],label
       }));
       const proofs=segments.proofs[id]||{};
-      const part={id,ch,title,summary,points,names,spans,proofs,opening};
+      const terms=toponyms.map(([id,n,index,length,start,end,word=places[id].name])=>{
+        const p=places[id];
+        const name=p.readingWord===word&&p.readingChapters?.includes(ch)?p.name+word:p.name;
+        return {id,n,index,length,start,end,ref:ch+'.'+n,name,word,regional:p.type==='region'};
+      });
+      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms};
       byId.set(id,part);
       if(!byChapter.has(ch))byChapter.set(ch,[]);
       byChapter.get(ch).push(part);
@@ -128,10 +133,14 @@
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
         span:spans[0],spans,shared,scene:joint,count:references.lookup(names).length};
     }
-    function address(s){
+    function base(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
       if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id;
       return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.land?'&land=1':'');
+    }
+    function address(s){
+      const state=s.geography;
+      return base(s)+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
     return {byId,byName,byChapter,choose,both,sample,address,nearest,listed};
   }
@@ -146,6 +155,36 @@
     if(start&&/[」』”]/.test(raw[start])&&start<index)start++;
     return {before:(start&&!stop.test(raw[start-1])?'…':'')+raw.slice(start,index),
       word:raw.slice(index,end),after:raw.slice(end,ahead)+(ahead<raw.length&&!/[。！？；」』”]/.test(raw[ahead-1])?'…':'')};
+  }
+  // Prefer the sentence that contains a selected name or quote. A line
+  // can contain two different guides, so start with the exact guide's terms.
+  function geography(s,request){
+    const spans=s.spans||[s.span],candidates=[];
+    for(const term of s.part.terms){
+      for(const span of spans){
+        if(span.ref!==term.ref)continue;
+        const same=term.end>span.index&&term.start<span.index+span.length;
+        const distance=Math.min(Math.abs(term.index-span.index),Math.abs(term.index-span.index-span.length));
+        candidates.push({...term,same,distance});
+      }
+    }
+    candidates.sort((a,b)=>Number(b.same)-Number(a.same)||a.distance-b.distance||a.n-b.n);
+    const unique=new Map();
+    for(const p of candidates)if(!unique.has(p.id))unique.set(p.id,p);
+    const mentions=[...unique.values()];
+    // At most four marks go into a portable reader citation.
+    const size=4-spans.length;
+    const max=Math.ceil(mentions.length/size);
+    const initial=s.partner&&max?1:0;
+    const page=/^(?:0|[1-9]\d?)$/.test(request)&&+request<=max?+request:initial;
+    const visible=page?mentions.slice((page-1)*size,page*size):[];
+    return {page,max,initial,mentions,visible};
+  }
+  function bounds(s,ref){
+    if(!s)return null;
+    const showing=s.land&&s.geography?.page;
+    if(!showing&&!s.partner)return null;
+    return ranges([...(s.spans||[s.span]),...(showing?s.geography.visible:[])],ref);
   }
   function ranges(spans,ref){
     const out=[];
@@ -178,6 +217,6 @@
     if(raw.length>end)words.push(['…']);
     return words;
   }
-  const api={create,excerpt,roles,ranges,lines};
+  const api={create,excerpt,roles,ranges,lines,geography,bounds};
   if(typeof module==='object')module.exports=api;else root.BookStars=api;
 })(globalThis);
