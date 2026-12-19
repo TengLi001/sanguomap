@@ -134,7 +134,8 @@
         const ranking=(part.title.includes(s.name)?10:part.summary.includes(s.name)?3:0)+
           (tagged?8:0)+(period.current.kind==='dated'?5:0)+(terms.length?2:0);
         if(!years.has(year))years.set(year,[]);
-        years.get(year).push({part,span,terms,year,ranking,tagged,basis:period.current});
+        const witness=actual.scene?.roles.get(actual.who)?.ref===span.ref?actual.scene.id:null;
+        years.get(year).push({part,span,terms,year,ranking,tagged,witness,basis:period.current});
       }
       readings.set(items,years);
       return years;
@@ -165,7 +166,28 @@
       }
       return best?{...best,echo:afterword({name:s.name,part:best.part,span:best.span},year)}:null;
     }
-    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,afterword};
+    // The year strip is a view of the same original parts in book order.
+    // It can be left by choosing any part from the complete list.
+    function strip(book,s,year){
+      if(!s||s.sample||s.partner||!valid(year))return [];
+      const full=s.branch?.items||s.corpus;
+      if(full.length<=5)return [];
+      const list=yearsFor(book,s).get(year)||[];
+      return list.length>1&&list.length<full.length?list:[];
+    }
+    function withinYear(book,s,year,partId){
+      if(!s||!partId&&s.brief)return null;
+      const list=strip(book,s,year);
+      const index=list.findIndex(p=>p.part.id===(partId||s.part.id));
+      if(index<0)return null;
+      // Explicit moves open exactly the passage advertised in the list.
+      // On reload or a change of viewpoint keep an existing valid quotation.
+      const slot=list[index];
+      const selected=partId?book.choose(s.name,partId,s.year,s.land,slot.span.ref,null,null,slot.witness):s;
+      if(!selected||resolve(selected).year!==year)return null;
+      return {...selected,items:list.map(r=>r.part),inYear:year,index};
+    }
+    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,afterword,strip,withinYear};
   }
   // A world link with no via is an existing bookmark. The reader can still
   // go back to that map after the chapter has been aligned to its sources.

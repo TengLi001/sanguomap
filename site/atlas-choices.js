@@ -17,9 +17,9 @@
     const current=Math.min(pages-1,Math.max(0,page??Math.floor(list.indexOf(active)/size)));
     return {current,pages,count:list.length,visible:list.slice(current*size,(current+1)*size)};
   }
-  function mount(host,{items,groups=[],key,active,row,placeholder='查找',size=5,empty='没有找到，试试别的字。',extra='',search=true,query='',format=String,onRows}){
+  function mount(host,{items,groups=[],key,active,row,placeholder='查找',size=5,empty='没有找到，试试别的字。',extra='',search=true,query='',format=String,onRows,initialGroup=0}){
     const scopes=groups.filter(g=>g.items.length);
-    let group=0,page;
+    let group=scopes[initialGroup]?initialGroup:0,page;
     host.innerHTML='<div class="choiceList">'+(search?'<input type="search" class="choiceQuery" aria-label="'+placeholder+'" placeholder="'+placeholder+'" autocomplete="off">':'')+
       '<div class="choiceGroups" role="group" aria-label="选择范围">'+scopes.map(({label,items,count},i)=>'<button data-scope="'+i+'">'+label+'<small>'+(count??items.length)+'</small></button>').join('')+'</div>'+
       '<div class="choiceHint"></div><div class="choiceRows"></div><div class="choicePager"></div>'+extra+'</div>';
@@ -33,7 +33,8 @@
       switches.hidden=!!term||scopes.length<2;
       switches.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===group?'true':'false'));
       hint.hidden=!term;hint.textContent=term?'全部结果 · '+count+' 项':'';
-      rows.innerHTML=count?visible.map(row).join(''):'<p class="nothing">'+(typeof empty==='function'?empty(term):empty)+'</p>';
+      const renderRow=(!term&&scopes[group]?.row)||row;
+      rows.innerHTML=count?visible.map(renderRow).join(''):'<p class="nothing">'+(typeof empty==='function'?empty(term):empty)+'</p>';
       if(onRows&&count)onRows(visible,rows);
       bar.hidden=pages<2;
       bar.innerHTML=pages<2?'':'<button data-page="-1" '+(!page?'disabled':'')+'>‹　上一页</button>'+

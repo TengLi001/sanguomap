@@ -8,7 +8,7 @@
     letter:'来信',reader:'收信',named:'被提及',memory:'被追忆',echo:'编者回望'
   })[s.aside?.kind]||'选段';
   const chapter=p=>'第 '+p.ch+' 回';
-  function create({host,intro,track,load,selections,cn,text,panel,references,places,book,row}){
+  function create({host,intro,track,load,selections,calendar,cn,text,panel,references,places,book,row}){
     const copy=value=>text(cn(value));
     function constellation(s,{items,main}){
       const {name,sample}=s,shown=items.slice(0,6),count=shown.length;
@@ -166,7 +166,7 @@
         '<div class="rail" '+(one?'hidden':'')+'><div class="line"></div><div class="ticks">'+list+'</div>'+
         '<input id="time" type="range" aria-label="'+(s.series?copy(s.series.term):name)+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
         '<div class="bookControls">'+(one||s.partner?'':'<button class="bookLens" data-book-land></button>')+
-        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog"><b>'+(s.series?'原字':s.partner?'两人合读':s.brief?'选读':name)+'</b> <span></span> ⌄</button></div>';
+        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog"><b>'+(s.series?'原字':s.partner?'两人合读':s.inYear?s.inYear+' 年':s.brief?'选读':name)+'</b> <span></span> ⌄</button></div>';
       track.querySelector('#time').oninput=e=>move(+e.target.value);
     }
     function progress(s){
@@ -178,6 +178,11 @@
         lens.setAttribute('aria-label',lensLabel(s));
       }
       const max=Math.max(1,items.length-1);
+      if(s.inYear){
+        const indexButton=track.querySelector('.personList');
+        indexButton.querySelector('b').textContent=innerWidth<=360?'本年':s.inYear+' 年';
+        indexButton.setAttribute('aria-label',s.name+' · '+s.inYear+' 年对照 · 第 '+(index+1)+' / '+items.length+' 篇，打开目录');
+      }
       const input=track.querySelector('#time');
       input.value=index;input.setAttribute('aria-valuetext',chapter(part)+(s.series?' 第 '+s.span.n+' 段':'')+' · '+part.title);
       track.querySelector('[data-act=prev]').disabled=index===0;
@@ -230,8 +235,20 @@
       const items=!split&&branch?branch.items:corpus;
       const brief=split?[]:selections().stops(s);
       const sets=split?[branch,...groups.filter(g=>g!==branch)]:[];
+      const readingYear=s.period?.year||s.year;
+      const section=split?[]:calendar().strip(book(),s,readingYear);
       if(brief.length)sets.push({label:'先读',items:brief},{label:'全部',items});
-      const caution=brief.length?'按选幕、篇题和原文自动选读，依回次排列。年份来自演义选幕，地名只标有依据的在场地点。':
+      if(section.length){
+        if(!sets.length)sets.push({label:'全部',items});
+        const byPart=new Map(section.map(t=>[t.part,t]));
+        sets.push({label:readingYear+' 年',items:section.map(t=>t.part),row:p=>{
+          const {span,basis}=byPart.get(p);
+          return '<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" data-in-year="1" '+(p===part?'aria-current="true"':'')+'>'+
+            '<strong>'+chapter(p)+'<small>第 '+span.n+' 段</small></strong><span>'+copy(p.title)+
+            '<small>'+copy(basis.label)+' · 导读提到'+copy(p.points[0].name)+'</small></span><i>'+(p===part?'●':'›')+'</i></button>';
+        }});
+      }
+      const caution=s.inYear?'按原书先后读。所选年份用于对照地图，不表示人物在这一年到过所列各地。':brief.length?'按选幕、篇题和原文自动选读，依回次排列。年份来自演义选幕，地名只标有依据的在场地点。':
         split?'同名分读。选定一篇后，只在这一组内前后翻读。':'';
       const title=name+(partner?'与'+partner:'')+' · '+(split?'同名分读':branch?branch.label:'原著片段');
       panel(title,'<div id="bookParts"></div><p class="referenceScope">'+caution+'全部篇目中的地名取自导读，可能是去向或消息来源。</p>');
@@ -256,7 +273,7 @@
           proof(line,{part:pick.part,span},innerWidth<540?19:27);
         }
       };
-      AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,onRows,search:items.length>5,
+      AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,onRows,initialGroup:s.inYear?sets.length-1:0,search:items.length>5,
         placeholder:'查地点、回次或同篇的人'});
     }
     function peers(s){

@@ -61,6 +61,31 @@ async function run(b,width,height,offline){
     assert.equal(key('part'),'changban-bridge');
     await hit('#intro [data-hero-back]');await see('#query');assert.equal(await at('#query').inputValue(),name);
   }
+  await p.goto(src+'#world=208&find=张飞');await hit('.findPerson');
+  const track='#track .personList',range='#track #time';
+  const check=async(size,year)=>{
+    await p.waitForFunction(([sel,n])=>document.querySelector(sel)?.max===String(n-1),[range,size]);
+    assert.equal(key('world'),String(year));
+    assert.equal(key('inYear'),'1');
+    assert.equal(await at(track+' b').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    assert.match(await at(track).getAttribute('aria-label'),new RegExp(year+' 年'));
+  };
+  await check(21,208);
+  await hit('#track [data-act=next]');await hit('#track [data-act=next]');
+  await check(21,208);assert.equal(key('within'),'42.1');
+  await hit('#track [data-book-land]');await hit('#nameSky [data-book-peer=赵云]');
+  await check(27,208);assert.equal(key('within'),'42.1');
+  await hit('#track [data-book-land]');await p.reload();
+  await check(27,208);assert.equal(key('hero'),'赵云');
+  await hit(track);await see('#bookParts [data-in-year][aria-current]');
+  await hit('#bookParts [data-scope="1"]');await hit('#bookParts [aria-current]');
+  assert.equal(key('inYear'),null);
+  await see(track);assert((+await at(range).getAttribute('max'))>27);
+  await p.goto(src+'#world=184&hero=张飞&part=opening-oath&within=1.14&witness=oath&brief=1&land=1&via=208');
+  await hit(track);await hit('#bookParts [data-scope="2"]');await hit('#bookParts [data-in-year]');
+  await check(8,184);assert.equal(key('via'),'208');assert.equal(key('brief'),null);
+  await at(range).press('End');await check(8,184);assert.equal(await at(range).inputValue(),'7');
+  await p.reload();await check(8,184);assert.equal(await at(range).inputValue(),'7');
   await p.goto(src+'#world=263&find=诸葛亮');await see('.findPerson b');
   assert.match(await at('.findPerson').innerText(),/身后提及/);
   await hit('.findPerson');await see('.bookEcho button');

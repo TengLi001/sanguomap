@@ -120,6 +120,7 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 @media(max-width:390px){
  .bookControls{gap:10px}
  .bookControls .personList b{max-width:3.2em}
+ .bookControls .personList[aria-label] b{max-width:3.8em}
  .bookControls .bookLens{font-size:14px;letter-spacing:.02em}
 }
 @media(max-width:360px){

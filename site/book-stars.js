@@ -373,7 +373,7 @@
     }
     function address(s){
       const state=s.geography;
-      return base(s)+(s.brief?'&brief=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
+      return base(s)+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
     return {byId,byName,byChapter,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,literalPeers,peers,staging,pairStage,sky,witnesses};
   }

@@ -108,3 +108,47 @@ test('两端年尺都指向本年才推荐导读。日后读到同一个名字�
   assert.equal(at('诸葛亮',263).echo.scene.id,'wind');
   assert.equal(at('关羽',280),null);
 });
+test('当年目录、读图年尺、重开地址与选中段号完全一致，同名不串支',t=>{
+  const calendar=require('../site/book-calendar').create(model);
+  const address=require('../site/atlas-address');
+  let groups=0,picks=0;
+  const seen=new Set();
+  for(const name of book.byName.keys()){
+    const root=book.choose(name,null,208);
+    for(const branch of root.groups.length?root.groups:[null]){
+      const source=branch?book.choose(name,branch.items[0].id,208):root;
+      for(const year of calendar.yearsFor(book,source).keys()){
+        const section=calendar.strip(book,source,year);
+        if(!section.length)continue;
+        assert(section.length>=2&&section.length<source.items.length);
+        groups++;seen.add(name);
+        for(const [index,r] of section.entries()){
+          picks++;
+          for(const y of [184,208,280]){
+            const s=calendar.withinYear(book,{...source,year:y},year,r.part.id);
+            assert.equal(s.index,index);
+            assert.equal(s.span.ref,r.span.ref);
+            assert.equal(s.inYear,year);
+            assert.equal(s.items[index],r.part);
+            assert.equal(s.branch?.label,source.branch?.label);
+            const hash=require('../site/book-calendar').address(book.address(s),calendar.resolve(s));
+            const linked=address.read(hash);
+            assert.equal(linked.p.get('inYear'),'1');
+            const p=linked.p;
+            const back=book.choose(name,p.get('part'),+(p.get('via')||p.get('world')),false,p.get('within'),null,null,p.get('witness'));
+            const again=calendar.withinYear(book,back,+p.get('world'));
+            assert.equal(again.span.ref,s.span.ref);assert.equal(again.index,s.index);
+            assert.equal(again.items.length,section.length);
+          }
+        }
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify({names:seen.size,groups,picks}));
+  assert(groups>=1000&&picks>=6500&&seen.size>=260);
+  const s=book.choose('张飞','changban-bridge',208);
+  assert.equal(calendar.withinYear(book,s,208).items.length,21);
+  assert.equal(calendar.withinYear(book,s,184),null);
+  assert.equal(calendar.withinYear(book,s,208,'opening-oath'),null);
+  assert.equal(calendar.withinYear(book,{...s,brief:[s]},208),null);
+});
