@@ -89,13 +89,13 @@
         (local?g.locationName:g.year+' 年')+'</strong><span>'+g.gameTitle+'<small>'+caption+'　'+g.mechanic.split(' · ')[0]+'</small></span><i aria-hidden="true">↗</i></a>';
     }
     function games(year,origin){
-      const all=AtlasSideData.stories;
+      const all=[...Interludes.items,...(off?[]:AtlasSideData.stories)].sort((a,b)=>a.year-b.year);
       const nearest=all.reduce((p,v)=>Math.abs(v.year-year)<Math.abs(p.year-year)?v:p);
-      const key=g=>[g.year,g.locationName,g.gameTitle,g.role,g.mechanic,g.title,g.chapter].join(' ');
-      panel('众生小传 · 番外','<div id="gameShelf"></div><p class="localNote">每一篇都是游戏虚构。途中可回原来的地图，也能读当回原文。</p>');
-      AtlasChoices.mount(host('gameShelf'),{items:all,key,active:nearest,row:g=>play(g,origin,false),size:4,placeholder:'找地方、年份或玩法',format:cn});
+      const key=g=>[g.year,g.town,g.name,g.terms,g.locationName,g.gameTitle,g.role,g.mechanic,g.title,g.chapter].join(' ');
+      panel('从故事入局','<div id="gameShelf"></div><p class="localNote">玩法为虚构。途中能原路返回，结局可看同年人物或原文。</p>');
+      AtlasChoices.mount(host('gameShelf'),{items:all,key,active:nearest,row:g=>g.model?Interludes.button(g):play(g,origin,false),search:all.length>4,size:4,placeholder:'找地方、年份或玩法',format:cn});
     }
-    function outings(year,place,suggested,local,origin,subject){
+    function outings(year,place,suggested,local,origin,subject,game){
       const same=life.findIndex(([y,id])=>y===year&&(!place||id===place));
       const port=river.findIndex(([y,id])=>id===place||!place&&y===year);
       const route=life.findIndex(([y])=>y===year);
@@ -105,17 +105,18 @@
         year===219?row('data-film="city"','荆州','一封家书怎样改变军心？'):
         year===207?row('data-v="open"','隆中','三顾草庐，等先生醒来'):
         year===223?row('data-home="open"','白帝','江上人家 · 在渡口摆一天摊'):'';
-      const optional=primary||local?'<h3>'+(subject&&local&&!primary?local.year+' 年 · '+local.locationName+'的另一面':year+' 年 · 从这里读')+'</h3>'+
-        primary+(local?play(local,origin,true):''):'';
+      const shown=game?Interludes.button(game):local?play(local,origin,true):'';
+      const optional=game?'<h3>'+game.year+' 年 · 演义</h3>'+shown+(suggested?primary:''):primary||local?'<h3>'+(subject&&local&&!primary?local.year+' 年 · '+local.locationName+'的另一面':year+' 年 · 从这里读')+'</h3>'+
+        primary+shown:'';
       const nearby=port>=0?river[port]:null;
       const voyage=suggested?.key.startsWith('river-')?'':row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));
       const path=suggested?.key.startsWith('life-')?'':step>=0?row('data-life="'+step+'"','行迹','刘备一生 · '+life[step][2]):row('data-mode="life"','行迹','刘备一生 · 十七站');
-      const games=off?'':row('data-act="gameShelf"','番外','众生小传 · 七个小游戏');
+      const games=off&&game&&Interludes.items.length===1?'':row('data-act="gameShelf"','入局','小游戏 · 按年代与地点');
       panel('故事与游历',optional+'<h3>沿图走一程</h3>'+voyage+path+row('data-mode="stories"','书信','关羽三篇')+
         row('data-mode="quest"','找城','山河寻踪 · 读线索辨地名')+
-        summary('更多故事与推演',row('data-v="open"','隆中','三顾草庐')+
+        games+summary('更多故事与推演',row('data-v="open"','隆中','三顾草庐')+
           row('data-home="open"','江上','江上人家 · 虚构番外')+
-          (!off?'<a class="indexEntry" href="journey.html"><strong>赤壁</strong><span>赤壁九幕 · 试做决断</span><i>↗</i></a>':'')+games)+
+          (!off?'<a class="indexEntry" href="journey.html"><strong>赤壁</strong><span>赤壁九幕 · 试做决断</span><i>↗</i></a>':''))+
         row('data-act="contents"','全书','读《三国演义》'));
     }
     return {people,entries,outings,games};

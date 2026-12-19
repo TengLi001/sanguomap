@@ -1,0 +1,153 @@
+.playing-qin .playBody{display:grid;grid-template-rows:minmax(clamp(250px,36dvh,600px),1fr) auto;--room:#0b2025;background:linear-gradient(transparent 50%,#182b28),var(--room);--span:min(1080px,86vw)}
+.qinScene{position:relative;isolation:isolate;display:flex;align-items:center;padding:72px 7vw 40px;background:linear-gradient(0deg,var(--room) 0%,transparent 37%),linear-gradient(90deg,#081920d9,#081920a3 23%,transparent 64%),var(--scene-paint) 68% 23%/cover}
+.qinPoem{max-width:min(37vw,442px);text-shadow:0 2px 19px #000a,0 1px 4px #0a181c}
+.qinSmall{font:15px/1.45 var(--song);letter-spacing:.24em;color:var(--accent)}
+.qinPoem h1{font:normal clamp(48px,5.3vw,94px)/1.18 Brush,var(--song);letter-spacing:.08em;margin:12px 0}
+.qinLine{font:normal clamp(17px,1.26vw,22px)/1.85 var(--song);letter-spacing:.085em;text-wrap:pretty;min-height:3.7em}
+.qinDesk{position:relative;z-index:1;align-self:center;width:var(--span);margin:-30px auto 0;text-align:center;padding-bottom:max(env(safe-area-inset-bottom),20px)}
+.qinScore{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin:0 auto 22px;padding:0 1.5%}
+.qinScore .playMain{justify-self:end}
+.qinPiece{text-align:left;color:#ffe1ab;letter-spacing:.12em}
+.qinPiece strong{font:normal 21px/1.25 var(--song)}
+.qinPiece small{display:block;color:#b9c8c3;font-size:13px;margin-top:5px}
+.qinNotes{display:flex;align-items:center;justify-content:center;gap:clamp(15px,2.6vw,45px);position:relative}
+.qinNotes:before{content:'';position:absolute;inset:50% 8% auto;height:1px;background:#b4915669}
+.qinNotes i{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:#132323;color:#ffdc97;box-shadow:inset 0 0 0 1px #ba9e6699,0 0 0 5px #071c20aa;font:18px Georgia,serif;position:relative}
+.qinNotes i:empty:after{content:'';width:6px;height:6px;border-radius:50%;background:#e3ba6e66}
+.qinNotes .sounded,.qinNotes .ringing{background:#fae2ad;color:#402b0b}
+.qinNotes .ringing{box-shadow:0 0 14px #eeb449}
+.qinBoard{position:relative;isolation:isolate;--end:6.6%;--reserve:clamp(27px,3.8dvh,40px);padding:var(--reserve) 0 15px;filter:drop-shadow(0 14px 18px #0008);user-select:none;-webkit-user-select:none}
+.qinLacquer,.qinLacquer:before,.qinLacquer:after{content:'';position:absolute;inset:0;z-index:-3;border-radius:4.3% 2.2% 2.2% 4.3%/14% 11% 11% 14%}
+.qinLacquer{background:linear-gradient(100deg,#431c0f,#653525 15%,#311c19 20%,#261515 70%,#5d3123 92%,#301912);box-shadow:inset 0 0 0 1px #9e7042,inset 0 7px 0 -5px #f7b87e80,inset 0 -9px 7px #130b04}
+.qinLacquer:before{inset:5px 6px 9px;background:repeating-linear-gradient(179deg,#eb945408,#1d090715 1.5px,transparent 3px,transparent 6px),linear-gradient(#12090bdd,#823e2823 11%,#301d19a1 62%,#25141070 88%,#0d0704b3),linear-gradient(82deg,#231915,#32180f 16%,#643927 30%,#40211a 34%,#371f16 45%,#291212 65%,#57322a 88%,#1f1110);box-shadow:inset 0 0 30px #100709b0,0 0 0 1px #e2b87b70}
+.qinLacquer:after{inset:6.5% calc(var(--end) - 5px) 6%;border-left:7px double #ba8844;border-right:7px double #ba8844;border-radius:0;box-shadow:inset 9px 0 14px -8px #070100ef,inset -9px 0 14px -8px #070100ef}
+.qinPearls{position:absolute;left:var(--end);right:var(--end);top:calc(var(--reserve)*.69)}
+.qinPearls i{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(135deg,#d7ae71,#fff9d7 35%,#aacdc2 60%,#bd8847);box-shadow:0 0 0 1px #150702,0 1px 3px #0008}
+.qinPearls .center{width:12px;height:12px;box-shadow:0 0 0 1px #150702,0 0 0 2px #d7af72}
+.qinBoard .qinString{display:block;position:relative;width:100%;height:clamp(40px,5.1dvh,63px);min-height:0}
+.qinString:focus-visible{outline-offset:-3px!important}
+.qinString span{position:absolute;left:0;top:50%;width:var(--end);text-align:center;color:#efc88d;transform:translateY(-50%);font:17px Georgia,serif}
+.qinString svg{position:absolute;overflow:visible;left:var(--end);top:0;height:100%;width:calc(100% - 2 * var(--end));stroke:#ead7ac;stroke-linecap:butt;filter:drop-shadow(0 3px 1px #110705)}
+.qinString i{position:absolute;inset:50% 0 auto auto;width:var(--end);height:1px;background:linear-gradient(90deg,#d6b182,#50281800)}
+.qinString i:after{content:'';position:absolute;left:50%;width:5px;height:5px;transform:rotate(45deg) translateY(-50%);border:1px solid #c08a58}
+.qinString:before{content:'';position:absolute;inset:0 var(--end);opacity:0;background:radial-gradient(ellipse 120px 35px at var(--pluck,66%) center,#fff0b6a6,transparent),linear-gradient(transparent,#f8ae463f,transparent)}
+.qinString.plucked:before,.qinString.nextNote:before{opacity:1}
+.qinString.plucked svg,.qinString.nextNote svg{stroke:#ffefb1;filter:drop-shadow(0 0 4px #ffb247) drop-shadow(0 0 1px #ffb455)}
+.qinString.plucked span,.qinString.nextNote span{color:white;text-shadow:0 0 10px #ffb95d;font-size:24px}
+.qinString.offNote svg{stroke:#ff9171}
+.qinString.nextNote i:after{box-shadow:0 0 9px 5px #edaf4d;background:white}
+@media(hover:hover){.qinString:hover svg{stroke:#fffbde}}
+.qinGuide,.qinPost,.qinEndingLinks{display:flex;align-items:center;justify-content:center;gap:24px;letter-spacing:.08em}
+.qinGuide{margin-top:21px;justify-content:space-between;color:#fff1cf;padding:0 1.5%;text-align:left;font:17px/1.55 var(--song)}
+.qinGuide button{color:#e4bf82;flex-shrink:0}
+.qinGuide button:disabled{visibility:hidden}
+.qinCaption.warn{color:#ffb698}
+.qinLegend{font-size:13px;color:var(--muted);letter-spacing:.09em;margin-top:8px}
+.qinFinal{padding:10px 6vw 7vh;text-align:center}
+.qinEnd{max-width:640px;margin:auto}
+.qinEnd h2{font:normal clamp(21px,2.2vw,36px)/1.6 var(--song);letter-spacing:.06em;margin:14px auto 22px;text-wrap:balance}
+.qinEnd p{font:18px/1.9 var(--song);letter-spacing:.05em;text-align:left;margin:0 auto 25px}
+.qinChoices{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.qinChoices button{padding:20px 18px;flex-direction:column;background:#102724;border:1px solid #e6c38a80}
+.qinChoices b{font:22px/1.5 var(--song);letter-spacing:.18em;color:var(--accent)}
+.qinChoices span{font:15px/1.8 var(--song)}
+.qinPost{margin-top:20px;color:#d0d8cf;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.qinString:before{transition:opacity .13s}.qinEnd{animation:qinReveal .45s both}@keyframes qinReveal{from{opacity:0;translate:0 5px}}}
+@media(max-height:760px) and (min-width:761px){
+ .playing-qin .playBody{grid-template-rows:minmax(224px,1fr) auto}
+ .qinScene{padding:54px 7vw 30px}
+ .qinPoem h1{font-size:44px;margin:4px 0}
+ .qinLine{font-size:16px;line-height:1.65}
+ .qinPoem{max-width:min(48vw,520px)}
+ .qinBoard .qinString{height:clamp(34px,5.3dvh,41px)}
+ .qinDesk{padding-bottom:10px;margin-top:-20px}
+ .qinGuide{margin-top:6px}
+ .qinScore{margin-bottom:8px}
+ .qinLegend{margin-top:2px}
+}
+@media(max-width:760px){
+ .playing-qin .playBody{--span:93vw;grid-template-rows:minmax(214px,1fr) auto}
+ .qinScene{align-items:flex-end;padding:64px 6vw 33px;background:linear-gradient(0deg,var(--room),#081b22e0 22%,transparent 64%),linear-gradient(90deg,#081920a6,transparent 90%),var(--scene-paint) 69% 27%/cover}
+ .qinSmall{font-size:12px}
+ .qinPoem{max-width:min(100%,460px)}
+ .qinPoem h1{font-size:clamp(35px,10.5vw,56px);margin:5px auto 8px}
+ .qinLine{font-size:15px;line-height:1.72;min-height:3.44em;letter-spacing:.04em}
+ .qinDesk{margin-top:-9px;padding-bottom:max(env(safe-area-inset-bottom),16px)}
+ .qinScore{gap:8px;margin-bottom:13px}
+ .qinPiece strong{font-size:16px;letter-spacing:0}
+ .qinPiece small{font-size:12px;letter-spacing:.035em}
+ .qinNotes{gap:6px}
+ .qinNotes i{height:23px;width:23px;font-size:15px}
+ .qinBoard{--end:9%;--reserve:27px;padding-bottom:13px}
+ .qinPearls i{width:6px;height:6px}
+ .qinPearls .center{width:9px;height:9px}
+ .qinString span{font-size:15px}
+ .qinBoard .qinString{height:clamp(40px,5.8dvh,60px)}
+ .qinGuide{margin-top:11px;gap:10px;font-size:14px;letter-spacing:.02em}
+ .qinGuide button{min-height:42px}
+ .qinLegend{font-size:11px;letter-spacing:.01em}
+ .qinFinal{padding-bottom:8dvh}
+ .qinChoices{grid-template-columns:auto;gap:15px}
+ .qinChoices button{padding:14px;gap:4px}
+ .qinChoices b{font-size:18px}
+ .qinEnd p{font-size:16px}
+}
+@media(max-width:375px){
+ .qinScore .playMain{padding-inline:10px!important;font-size:14px!important}
+ .qinPiece strong{font-size:14px}
+ .qinNotes{gap:4px}
+ .qinNotes i{width:19px;height:19px;font-size:14px}
+ .qinLine{font-size:14px}
+ .qinGuide{font-size:13px}
+}
+@media(max-height:530px) and (min-width:560px){
+ .playing-qin .playBody{display:grid;grid-template-columns:37% 61%;grid-template-rows:auto;gap:1%;padding:43px 0 8px}
+ .qinScene{background-position:76% 20%;align-items:flex-end;padding:10px 10px}
+ .qinSmall{font-size:12px}
+ .qinPoem h1{font-size:32px;margin:6px auto}
+ .qinLine{font-size:13px}
+ .qinDesk{width:98%;margin:0 auto;padding:0}
+ .qinBoard{--reserve:20px;padding-bottom:8px}
+ .qinBoard .qinString{height:clamp(30px,8.25dvh,43px)}
+ .qinGuide{font-size:13px;min-height:32px;gap:9px;margin:0}
+ .qinLegend{display:none}
+ .qinScore{margin-bottom:5px}
+ .qinPiece strong{font-size:15px}
+ .qinPiece small{font-size:11px;margin:2px auto}
+ .qinScore .playMain{min-height:36px!important;font-size:15px!important;padding-inline:14px!important}
+ .qinNotes{gap:8px}
+ .qinNotes i{width:22px;height:22px}
+ .qinGuide button{min-height:32px}
+ .qinFinal{padding:4px 13px;align-self:center}
+ .qinChoices{grid-template-columns:auto auto;gap:8px}
+ .qinChoices button{padding:8px}
+ .qinEnd h2{font-size:18px;margin:6px auto}
+ .qinEnd p{font-size:15px}
+ .qinPost{margin-top:8px}
+ .playNav{padding-block:0}
+}
+.qinPiece strong{white-space:nowrap}
+@media(max-width:409px){
+ .qinNotes{gap:4px}
+ .qinNotes i{width:20px;height:20px}
+}
+@media(max-width:356px){
+ .qinScore{gap:5px}
+ .qinNotes i{width:18px;height:18px}
+ .qinPiece strong{font-size:13px}
+}
+@media(max-height:710px) and (max-width:559px){
+ .playing-qin .playBody{grid-template-rows:minmax(165px,1fr) auto}
+ .qinScene{padding:41px 5vw 17px}
+ .qinSmall{font-size:11px}
+ .qinPoem h1{font-size:30px;margin:5px 0}
+ .qinLine{font-size:13px;line-height:1.55;min-height:3.1em;letter-spacing:.02em}
+ .qinScore{margin-bottom:7px}
+ .qinGuide{margin-top:5px;min-height:40px}
+ .qinLegend{margin-top:4px}
+ .qinDesk{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .qinBoard .qinString{height:clamp(34px,6.2dvh,42px)}
+ .qinGuide,.qinGuide button{font-size:13px;line-height:1.45}
+ .qinPiece small{margin-top:3px}
+ .qinFinal{padding:5px 6vw 28px}
+}

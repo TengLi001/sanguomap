@@ -1,0 +1,33 @@
+/* The scene and the controls share one quiet stage. Returning to the map
+   closes a native dialog, so background labels are not focusable. */
+body:has(#interlude[open]){overflow:hidden}
+#interlude{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;color:#fff4d9;background:#091b20;overflow:auto;scrollbar-width:thin;scrollbar-color:#a3845459 transparent;isolation:isolate;--accent:#ffda95;--muted:#becbc6}
+#interlude::backdrop{background:#07171d}
+#interlude button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#interlude button:hover{color:var(--accent)}
+#interlude button:disabled{cursor:default}
+#interlude :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.playNav{display:flex;align-items:center;justify-content:space-between;position:absolute;inset:0 0 auto;z-index:3;padding:max(12px,env(safe-area-inset-top)) clamp(19px,4vw,75px) 26px;gap:14px;pointer-events:none;background:linear-gradient(#03141ce0,transparent);text-shadow:0 1px 4px #001623}
+.playNav>div{display:flex;gap:clamp(14px,2.3vw,38px)}
+.playNav button{pointer-events:auto;white-space:nowrap;font-size:15px;letter-spacing:.065em;text-shadow:inherit;min-height:42px}
+.playNav [data-play-return]{min-width:0}
+.playNav [data-play-return] span{overflow:hidden;text-overflow:ellipsis}
+.playNote{position:absolute;top:70px;right:3vw;z-index:4;background:#122930;border:1px solid #aa9567;display:flex;max-width:93vw;gap:10px;font-size:15px;align-items:center;padding:10px 16px;color:#fff2d8}
+.playNote input{background:transparent;color:inherit;min-width:0;width:min(280px,60vw);border:0}
+.playBody{min-height:100dvh}
+#interlude .playMain{background:linear-gradient(120deg,#f1d6a1,#d8af69);color:#281c0e;outline:1px solid #60451f82;outline-offset:-4px;letter-spacing:.14em;min-height:48px;padding-inline:27px;font:normal 18px var(--song);border-radius:3px;text-shadow:0 1px #ffecca61;box-shadow:0 3px 20px #0003}
+#interlude .playMain:hover{background:#ffe2ad;color:#1f180c}
+#interlude .playMain:focus-visible{box-shadow:0 0 0 3px #101c1f,0 0 0 5px var(--accent)}
+#interlude .playMain:is(:disabled,[aria-disabled=true]){color:#ffdfac;background:none;outline-color:#9e885461;box-shadow:none}
+@media(max-width:640px){
+ .playNav{padding:max(2px,env(safe-area-inset-top)) 16px 18px;gap:10px}
+ .playNav button{font-size:13px;letter-spacing:.025em;gap:5px}
+ #interlude .playMain{min-height:44px;padding-inline:17px;letter-spacing:.07em;font-size:16px}
+}
+@media(max-width:350px){
+ .playNav{padding-inline:11px}
+ .playNav>div{gap:10px}
+ #interlude .playMain{padding-inline:12px;letter-spacing:.03em;font-size:15px}
+}
+
+#interlude #playTitle:focus{outline:none}

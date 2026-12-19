@@ -139,11 +139,13 @@
       const history=joined?'<button data-story-history="'+historic.name+'">史事 · '+historic.name+historic.action+'　→</button>':
         '<button data-story-history>年图 · '+entry.title+'　→</button>';
       const stars=track||from?'<button class="actorBooks" data-story-star="'+who+'">英雄如星 · '+scene.title+' ↗</button> · ':'';
+      const play=root.Interludes?.select({year,scene:scene.id});
+      const interlude=play?'<button data-play-story="'+play.id+'">入局 · '+play.name+' ↗</button>':'';
       const more=track?PersonTrack.next(track):available?'<button class="actorNext" data-begin-trace>沿图看'+name+'　·　'+available.items.length+' 处 →</button>':'';
       return heading+'<h1 tabindex="-1" class="actorHeading">'+name+'<small>演义 · '+year+' 年</small></h1>'+
         '<div class="actorMeta">'+stars+explanation+'</div>'+summary+note+
         '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+
-        (track&&!joined?'':history)+'</div>'+more;
+        interlude+(track&&!joined?'':history)+'</div>'+more;
     }
     return {overview,narrative,withNames,compare,excerpt,actorPage,scenePage};
   }
