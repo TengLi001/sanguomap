@@ -615,7 +615,9 @@ function renderDuet(){
   const art=Mountains.mini[p.id]??({capital:0,city:1,pass:4,battle:7}[p.type]??6);
   $('duetCity').innerHTML='<img src="'+Mountains.source(art)+'" alt=""><strong>'+p.name.split('（')[0]+'</strong>';
   $('duetCity').setAttribute('aria-label','重新定位到'+p.name);
-  $('duetText').innerHTML='<div class="sideKeys"><button data-peek="left" title="铺开左图">看左图 '+compare+caption(left)+'</button><i></i><button data-peek="right" title="铺开右图">看右图 '+year+caption(right)+'</button></div><p>'+lead+'</p>';
+  const turn=duet.detour(lens,compare,year);
+  const insight=turn?'两端同色，'+turn.at.sample+' 年却标作「'+turn.at.name+'」。'+(info.winter?'219 年取冬季。':'')+'点「逐年读」查看中间变化。':lead;
+  $('duetText').innerHTML='<div class="sideKeys"><button data-peek="left" title="铺开左图">看左图 '+compare+caption(left)+'</button><i></i><button data-peek="right" title="铺开右图">看右图 '+year+caption(right)+'</button></div><p>'+insight+'</p>';
   for(const [id,y,label,field] of [['leftYear',compare,'左图','vs'],['rightYear',year,'右图','current']]){
     if(!$(field))$(id).innerHTML=chooser(y,label,field);
     $(field).value=y;
@@ -643,26 +645,43 @@ function pairs(){
   panel('六处对读','<p class="localNote">选一组年份，拖动分界线看同一座城。点「逐年读」，循着图上的色块读回书里。</p><div class="pairShelf">'+Duet.readings.map((r,i)=>
     '<button data-pair="'+i+'" style="background-image:linear-gradient(85deg,#04191ff7, #051920a8 49%, transparent),url('+picture(r.art)+')"><small>'+places[r.id].name+'　'+r.a+' — '+r.b+'</small><strong>'+r.title+'</strong></button>').join('')+'</div>');
 }
+function intervalStrip(id,start,end){
+  if(start===end)return '';
+  const spans=duet.spans(id,start,end);
+  const stripe=spans.map(s=>'<i style="flex:'+ (s.end-s.start+1)+';background:'+s.color+'"></i>').join('');
+  const legends=spans.map(s=>'<button data-evidence="'+id+'" data-date="'+s.start+'"><small>'+s.start+
+    (s.end>s.start?'–'+s.end:'')+'</small>'+caption(s)+'</button>').join('');
+  return '<section class="intervalStrip"><div class="spanDates">'+start+' <span>每年等宽 · 点时段查首年依据</span> '+end+
+    '</div><div class="spanBand" aria-hidden="true">'+stripe+'</div><div class="spanKeys">'+legends+'</div></section>';
+}
 function chronicle(){
   const info=duet.read(lens,compare,year);
   const {p,start,end,story,events:list,path,same,winter,next}=info;
-  const years=[...new Set([start,...path.slice(1).map(x=>x.sample),...list.map(e=>e.year),end])].sort((a,b)=>a-b);
+  const stages=Duet.evidence(lens).stages;
+  const boundaries=stages.flatMap(s=>[s.start,s.end+1]).filter(y=>y>start&&y<end);
+  const years=[...new Set([start,...boundaries,...path.slice(1).map(x=>x.sample),...list.map(e=>e.year),end])].sort((a,b)=>a-b);
   const passage=story?'<section class="duetRead"><small>演义对读　·　第 '+story.ref.split('.')[0]+' 回</small><h3>'+story.title+'</h3><button data-passage="'+Duet.readings.indexOf(story)+'">「'+text(cn(story.quote))+'」 ↗</button><p>'+story.note+'</p></section>':'';
   const rows=years.map(y=>{
     const point=duet.read(lens,y,y).left;
     const tag=path.find(x=>x.sample===y);
     const notes=list.filter(e=>e.year===y);
-    const index=y===start||y===end||tag;
-    return '<li><div><b>'+y+' 年</b>'+(index?'<span>'+(point.city?'城池考订':point.base===y?'版图':'沿用 '+point.base+' 年版图')+'　'+caption(point)+'</span>':'')+
+    const index=y===start||y===end||tag||boundaries.includes(y);
+    const entry=historyByYear.get(y);
+    const {current,shared}=Duet.evidence(lens,y);
+    const related=entry.id===lens||(shared&&entry.id==='jiangling')||entry.summary.includes(p.name);
+    const note=related?'史事 · '+entry.summary:current&&index?'依据 · '+current.source:'';
+    return '<li><div><b>'+y+' 年</b>'+(index?'<button class="pointProof" data-evidence="'+lens+'" data-date="'+y+'">'+
+      (point.city?'考订':point.group?'推测':'底图')+'　'+caption(point)+' ›</button>':'')+
       (y!==start&&y!==end?'<button data-until="'+y+'">对照此年 ↗</button>':'')+'</div>'+
+      (note?'<p class="mapNote">'+note+'</p>':'')+
       notes.map(e=>'<button data-event="'+e.id+'">'+e.title+' <span>›</span></button>').join('')+'</li>';
   }).join('');
   panel(p.name+' · '+(start===end?start:start+' — '+end),
-    (winter?'<div class="sampleWarning">219 年取冬季，孙军已入公安、江陵。关羽北攻樊城发生在此前。</div>':'')+
-    passage+'<h3>依年读图　·　'+list.length+' 件纪事</h3><p class="localNote">'+(compare>year?'右图在先，以下按时间从早到晚排列。':'')+
-    (same?'左右沿用同一幅版图。':'')+'列出两端与中间归属或称谓变化的年份。城池考订优先，其余依底色推测。纪事按本站演义系年。</p>'+
+    intervalStrip(lens,start,end)+(winter?'<div class="sampleWarning">219 年取冬季，孙军已入公安、江陵。关羽北攻樊城发生在此前。</div>':'')+
+    passage+'<h3>依年读图'+(list.length?'　·　演义 '+list.length+' 件':'')+'</h3><p class="localNote">'+(compare>year?'右图在先，以下按时间从早到晚排列。':'')+
+    (same?'左右沿用同一幅版图。':'')+'考订优先，其余依底色推测。分组、称谓或依据变化都列在下方。纪事按演义系年。</p>'+
     '<ol class="yearList">'+rows+'</ol>'+
-    (!list.length?'<p class="localNote">此时段未收录这里的独立纪事。</p>':'')+
+    (!list.length?'<p class="localNote">此时段未单列这里的演义纪事。</p>':'')+
     (next?row('data-until="'+next+'"','下一次变色','对照 '+start+' 与 '+next+' 年'):'')+
     row('data-visit="'+lens+'"','看四邻',p.name+' · '+year+' 年')+row('data-act="pairs"','六处选读','换一组对读'));
 }
@@ -687,10 +706,19 @@ const actions={
   },
   changes(){
     const changes=chart.changes(),a=snap(compare),b=snap(year);
-    panel('左右图对照 · '+changes.length+' 地归属变化',
+    const sharedInterval=Math.min(year,compare)>=208&&Math.max(year,compare)<=279;
+    const returns=locations.flatMap(p=>{
+      if(sharedInterval&&['jingzhou','nanjun'].includes(p.id))return [];
+      const turn=duet.detour(p.id,compare,year);
+      if(!turn)return [];
+      const {first,at,last}=turn;
+      return [row('data-locate="'+p.id+'"',p.name,first.name+' → '+at.sample+' 年 '+at.name+' → '+last.name)];
+    });
+    panel('左右图对照 · '+changes.length+' 处标记不同',
       '<div class="compareHead"><div>左图 '+compare+' 年<small>版图 '+a.base+'</small></div><div>右图 '+year+' 年<small>版图 '+b.base+'</small></div></div>'+
       row('data-act="chronicle"','正在看',places[lens].name+' · 逐年读')+
-      '<p class="localNote">有城池考订的地点按当年归属比较，其余按底色推测。只列两图都有标注、势力分组不同的地点。国号变化另见逐年记录。</p>'+
+      (returns.length?'<details class="yearRoute"><summary>两端同色，中途变过 · '+returns.length+' 处</summary><p class="localNote">左图 → 中间一次不同标注 → 右图。点地名后选「逐年读」查看全程。同一时段共用江陵城考订的三处合列为江陵。</p>'+returns.join('')+'</details>':'')+
+      '<p class="localNote">按图上标记计数，荆州、南郡、江陵共用江陵城考订时仍各计一处。下列两端分组不同，未考订处依底色推测。</p>'+
       (changes.length?'<h3>点地名，回图上对照</h3>'+changes.map(x=>row('data-locate="'+x.id+'"',x.name,x.left+'　／　'+x.right)).join(''):
       '<p>'+(a.base===b.base?'这两年沿用同一幅版图。':'两图均有标注的地点中，没有发现跨分组变化。')+'</p>')+
       row('data-act="pairs"','六处选读','换一组对读'));

@@ -118,3 +118,15 @@ body[data-mode=world].comparing #stage{display:block;min-height:0}
 .rulingStage[aria-current]{background:#e8d8b577;box-shadow:inset 3px 0 #9d4328}
 .rulingStage strong{font-weight:600}
 .rulingStage small{grid-column:1/-1;line-height:1.5;color:#725637;font-size:14px}
+.intervalStrip{padding:16px 16px 10px;margin:10px 0 18px;background:linear-gradient(112deg,#102f33,#071f24);color:#ead5ae}
+.intervalStrip div{display:flex;align-items:center}
+.intervalStrip .spanDates{justify-content:space-between;font:16px Georgia,var(--song);gap:6px}
+.intervalStrip .spanDates span{font:13px var(--song);color:#c6c8b8}
+.intervalStrip .spanBand{margin:13px 0 5px;gap:1px}
+.intervalStrip i{height:8px}
+.intervalStrip .spanKeys{flex-wrap:wrap;gap:0 16px}
+#body .intervalStrip button{display:grid;gap:4px;justify-items:start;color:#ffedcd;min-height:54px;font-size:15px}
+.intervalStrip button small{font:14px Georgia,var(--song)}
+#body .intervalStrip button:hover,#body .pointProof:hover{background:#25494b}
+#body .pointProof{background:#123134;color:#efe6d3;padding:6px 9px;font-size:14px;min-height:36px}
+#body .mapNote{color:#604629;font-size:15px;margin:7px 0;line-height:1.7}

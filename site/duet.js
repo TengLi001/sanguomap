@@ -96,6 +96,25 @@
       if(!labels.has(key))labels.set(key,{sample:t.year,base:t.base??t.year,...owner(t,id)});
       return labels.get(key);
     }
+    // Inclusive intervals, sorted by time even when the divider has been reversed.
+    function spans(id,a,b){
+      const out=[];
+      for(let y=Math.min(a,b);y<=Math.max(a,b);y++){
+        const at=point(id,snap(y)),previous=out.at(-1);
+        if(previous&&previous.group===at.group&&previous.name===at.name&&previous.city===at.city)previous.end=y;
+        else out.push({...at,start:y,end:y});
+      }
+      return out;
+    }
+    function detour(id,a,b){
+      const first=point(id,snap(a)),last=point(id,snap(b));
+      if(!first.group||first.group!==last.group)return null;
+      for(let y=Math.min(a,b)+1;y<Math.max(a,b);y++){
+        const at=point(id,snap(y));
+        if(at.group&&at.group!==first.group)return {first,at,last};
+      }
+      return null;
+    }
     function read(id,a,b){
       const start=Math.min(a,b),end=Math.max(a,b),{p,list}=local.read(id);
       const left=point(id,snap(a)),right=point(id,snap(b));
@@ -122,7 +141,7 @@
       else lead=next?'下一次图上分组变化在 '+next.year+' 年。':'这段时间本站未收录此地纪事。试着点图上的另一座城。';
       return {p,id,a,b,start,end,left,right,events,path,story,same,winter,lead,next:next?.year};
     }
-    return {snap,read};
+    return {snap,read,spans,detour};
   }
   return {create,readings,annualFrames,rulings,evidence,landmarks};
 });

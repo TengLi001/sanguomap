@@ -99,3 +99,24 @@ test('地点卡与底图逐年共用裁定，城池与演义节点合并且不�
   assert.equal(evidence('jiangling',280).current,undefined);
   assert.equal(evidence('xinye',201).current.group,'guest');
 });
+
+test('两端同色也能找到中途变化，连续区间不跨越依据或称谓变化',()=>{
+  const api=create(frames,local,chart().ownership);
+  assert.equal(api.detour('jiangling',219,209).at.sample,210);
+  assert.equal(api.detour('xiapi',198,200).at.sample,199);
+  assert.equal(api.detour('hefei',215,220),null);
+  assert.deepEqual(api.spans('jiangling',209,219).map(x=>[x.name,x.start,x.end]),
+    [['孙氏',209,209],['刘备',210,218],['孙氏',219,219]]);
+  for(const {id} of locations){
+    const parts=api.spans(id,280,184);
+    let y=184;
+    for(const s of parts){
+      assert.equal(s.start,y);
+      for(;y<=s.end;y++){
+        const at=api.read(id,y,y).left;
+        for(const field of ['name','group','city'])assert.equal(s[field],at[field],id+y);
+      }
+    }
+    assert.equal(y,281);
+  }
+});
