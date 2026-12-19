@@ -26,7 +26,15 @@ async function run(b,width,height,file,all){
   if(width===390){
     const trigger=await p.locator('#intro [data-voices]').boundingBox();
     const rail=await p.locator('#track').boundingBox();
-    assert(trigger.y+trigger.height<rail.y);
+    // Tall phones now share the year map's order: map, ruler, text.
+    // Verify the actual first-screen hit target before scrolling.
+    assert(trigger.y>=rail.y+rail.height&&trigger.height>=40&&trigger.y+trigger.height<=height);
+    assert(await p.locator('#intro [data-voices]').evaluate(button=>{
+      const r=button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }));
+    await click('#intro [data-voices]');await p.waitForSelector('.twoVoices');
+    await click('.starHead [data-exit]');assert.equal(hash(),base);
   }
   await click('#intro [data-act=events]');const underlay=hash();
   await click('#drawer [data-voices]');await click('.starDot[data-id=cao]');assert(hash().endsWith('voices=fire-1'));
