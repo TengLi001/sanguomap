@@ -36,7 +36,8 @@ window.StarView=function({events,picture,load,text,go}){
     const params=new URLSearchParams(location.hash.slice(1)),who=model.byName.get(state.who);
     const start=state.origin||model.nearest(who,state.e.id,state.e.year);
     let scene=model.byId.get(params.get('stars'))||start;
-    let filter=params.get('follow');
+    const route=push?state.route:params;
+    let filter=route?.get('follow');
     if(!scene.roles.has(filter))filter='';
     let volume=model.volumes.get(params.get('volume'));
     if(filter||!volume?.items.includes(scene))volume=null;
@@ -44,7 +45,6 @@ window.StarView=function({events,picture,load,text,go}){
     const backToPaper=!push&&['library','paper','reader'].includes(via);
     const fromHome=!push&&params.get('via')==='home';
     const base=push?location.hash:'#'+location.hash.slice(1).split('&').filter(k=>!/^(stars|voices|follow|volume|sky|look|pin|camp|trail|circle|withstar|meeting|reel|cohort|duo|beat|eye|riverbook|thread|verse|tide|flow|journey|guide|returnto|through|frame|viewpoint|poem)=/.test(k)).join('&');
-    const route=push?state.route:params;
     let voice=!filter&&!volume&&ChronicleVoices.read(route?.get('voices'),model,scene);
     let focus=voice?.id||filter||(scene.roles.has(who)?who:scene.roles.keys().next().value);
     let timer=0,version=0;
@@ -478,5 +478,5 @@ window.StarView=function({events,picture,load,text,go}){
     }
     else if(push&&!who)directory.index();
   }
-  return {entry,bind,match,fromAtlas};
+  return {entry,bind,match,fromAtlas,library};
 };

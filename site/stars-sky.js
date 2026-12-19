@@ -24,7 +24,7 @@ window.StarSky=function(layer){
       const value=t*t*185*(.24+.76*Math.min(1,Math.abs(d+n*.27)*7));
       const warm=Math.max(0,Math.min(1,.25+noise(x*1.5+12,y*2)*1.9));
       img.data[k]=value*(.32+warm);img.data[k+1]=value*(.93-warm*.22);
-      img.data[k+2]=value*(1.26-warm*.9);img.data[k+3]=208;
+      img.data[k+2]=value*(1.26-warm*.9);img.data[k+3]=Math.min(208,value*5)*Math.min(1,(2.4-Math.abs(x))*2.5);
     }
     painter.putImageData(img,0,0);ctx.drawImage(map,0,0,w,h);
   }

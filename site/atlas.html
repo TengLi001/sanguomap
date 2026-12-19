@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="access.css?v=afdc7f8fe778">
 <link rel="stylesheet" href="river-scroll.css?v=e7d7bdf1ecff">
 <link rel="stylesheet" href="atlas-choices.css?v=4cfe445d8322">
-<link rel="stylesheet" href="year-map.css?v=5767ba95d8c0">
+<link rel="stylesheet" href="year-map.css?v=69660dfea8c7">
 <link rel="stylesheet" href="chronicle.css?v=2e311f3aa103">
 </head>
 <body>
@@ -40,7 +40,7 @@
 <main id="stage">
 <section id="map" aria-label="势力与行迹图">
 <canvas id="chart" tabindex="-1" aria-keyshortcuts="G" aria-label="拖动平移，滚轮缩放。也可从查找进入各地纪事。"></canvas>
-<div id="shade"></div><div id="yearMarks" hidden role="group" aria-label="本年要事涉及的人与地点"></div><div id="courseKey" aria-hidden="true"></div><div id="courseMap" hidden role="group" aria-label="本页地点，按地名读前后事"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
+<div id="shade"></div><div id="yearSky" aria-hidden="true"><canvas></canvas></div><div id="yearMarks" hidden role="group" aria-label="本年要事涉及的人与地点"></div><div id="courseKey" aria-hidden="true"></div><div id="courseMap" hidden role="group" aria-label="本页地点，按地名读前后事"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
 <div id="castMapTitle" hidden></div><div id="castMarkers" hidden role="group" aria-label="本年关联纪事地点"></div>
 <div id="vicinity" role="group" aria-label="点地名移步，点当前地点读纪事" hidden></div>
 <div id="layers"  role="group" aria-label="地图图层">
@@ -101,7 +101,7 @@
 <script src="stars-connections.js?v=6703305a8c72"></script>
 <script src="stars-data.js?v=c2ecc7244b71"></script>
 <script src="stars-model.js?v=64916891bb3a"></script>
-<script src="stars-sky.js?v=eef3e767bd83"></script>
+<script src="stars-sky.js?v=ff70757ebb0a"></script>
 <script src="stars-age.js?v=957ccdf9f803"></script>
 <script src="stars-reel.js?v=d77b9fc40d2f"></script>
 <script src="stars-duets.js?v=cc9d78afe7bd"></script>
@@ -119,13 +119,13 @@
 <script src="stars-landscape.js?v=5fc83d31caf5"></script>
 <script src="stars-geography.js?v=79fe38a618fa"></script>
 <script src="stars-inheritance.js?v=66e198dab5dd"></script>
-<script src="stars-journey.js?v=b9ecda04e0f2"></script>
+<script src="stars-journey.js?v=414b3bf5965b"></script>
 <script src="stars-journey-view.js?v=bc692bd28bd1"></script>
 <script src="stars-overview.js?v=bea1a2d18d96"></script>
 <script src="stars-circle.js?v=5900718a1416"></script>
 <script src="atlas-choices.js?v=a8fa4260207d"></script>
 <script src="stars-directory.js?v=191dd27669f4"></script>
-<script src="stars-view.js?v=5c75853bbe5e"></script>
+<script src="stars-view.js?v=c95f6cbf1e9f"></script>
 <script src="cast.js?v=164929667cf4"></script>
 <script src="voyage.js?v=b82dfd4e2618"></script>
 <script src="vessel.js?v=274a6a9e9f8d"></script>
@@ -134,8 +134,9 @@
 <script src="chronicle-map.js?v=9e36703935ae"></script>
 <script src="chronicle-voices.js?v=ceffe64704a8"></script>
 <script src="chronicle-view.js?v=56d006c093b1"></script>
+<script src="atlas-thread.js?v=9dec02ee887b"></script>
 <script src="year-people.js?v=3223da9b071a"></script>
-<script src="year-reading.js?v=45b7d799dbc4"></script>
+<script src="year-reading.js?v=4fbd2aad14ae"></script>
 <script src="year-map.js?v=3aa7bf8c99e7"></script>
 <script src="atlas-map.js?v=208b94acc9d9"></script>
 <script src="river-scroll.js?v=2e3969e89adb"></script>
@@ -161,5 +162,5 @@
 <script src="homes-view.js?v=b2d5135ae162"></script>
 <script src="inquiry.js?v=af03eca82108"></script>
 <script src="star-index.js?v=4fc4835c1ea1"></script>
-<script src="atlas.js?v=f7d331edd581"></script>
+<script src="atlas.js?v=c89b8dc5798b"></script>
 </body></html>

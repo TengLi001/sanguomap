@@ -56,7 +56,9 @@ const historyByYear=new Map(annual.map(([y,name,title,summary])=>
   [y,{title,summary,id:locations.find(p=>p.name===name)?.id}]));
 const course=Chronicle.create(locations);
 const annualPeople=YearPeople.create(annual,locations);
-const annualReader=YearReading.create(annualPeople,course,events,historyByYear);
+let worldThread,yearSky;
+const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations);
+const annualReader=YearReading.create(annualPeople,course,thread,historyByYear);
 let turn=null,actor=null;
 let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
@@ -171,7 +173,9 @@ function restoreStep(token,last,previous){
     const ref=id+'.'+n;
     const match=Collation.leaves.find(x=>previous==='study-'+x.id&&x.ref===ref);
     const placeLine=previous?.startsWith('names-')&&PlaceReadings.line(previous.slice(6),ref);
-    book(ref,match?.quote||placeLine?.quote,true);
+    const source=actor&&thread().fromActor(actor);
+    const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
+    book(ref,match?.quote||placeLine?.quote||actorQuote,true);
   }else return false;
   return true;
 }
@@ -254,6 +258,7 @@ function render(full=false){
   if(!turn)$('courseMap').hidden=true;
   if(mode!=='world'||compare||focus||turn){actor=null;$('yearMarks').hidden=true}
   document.body.classList.toggle('readingActor',!!actor);
+  if(actor&&!yearSky)yearSky=StarSky($('yearSky'));
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden)paper.href='./#view=atlas&y='+year+((focus||actor?.id)?'&l='+(focus||actor.id):'');
@@ -797,7 +802,7 @@ function book(ref,highlight,readOn=false,offset){
   if(focus)back+='&ja='+focus+'&jl='+layer+(fromRun!==null?'&jq='+fromRun:'');
   const saved=Leaf.last(library.chapters);
   const depth=readOn&&saved?.ref===ref?saved.depth:0;
-  if(drawer.open)trail.enter('read-'+ref.replace('.','-'));
+  if(drawer.open||actor&&!readOn)trail.enter('read-'+ref.replace('.','-'));
   panel('读原著','');
   // Keep the original map and its public panels, never a search term or notebook text.
   const origin=mode==='world'?routeHash()+'&':'';
@@ -1086,7 +1091,12 @@ document.addEventListener('click',e=>{
     if(target)return go('world='+target.year+'&actor='+encodeURIComponent(actor.name));
   }
   if('actorScenes'in d&&actor){
-    stop();return search(year+' '+actor.name);
+    stop();
+    const result=thread().fromActor(actor);
+    if(!result)return;
+    if(result.kind==='event')return eventInfo(result.event.id);
+    if(result.kind==='passage')return book(result.ref,result.quote);
+    return cast.stars.fromAtlas(b,result.scene.id,year+' · '+actor.name,{route:thread().route(result)});
   }
   if(d.turn)return openTurn(d.turn);
   if(d.voices){

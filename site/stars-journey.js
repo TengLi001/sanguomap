@@ -49,16 +49,22 @@
  ];
  const legacy=typeof module==='object'?require('./stars-inheritance'):root.StarInheritance;
  const physical=g=>['meet','solo','death'].includes(g.kind);
- function create(model,events,locations){
+ function geography(events,locations){
   const byEvent=new Map(events.map(e=>[e.id,e.locationId])),places=new Map(locations.map(p=>[p.id,p]));
   const named=locations.filter(p=>p.name.length>=2).sort((a,b)=>b.name.length-a.name.length);
-  const tracks=new Map(),cities=new Map();
-  function frame(scene,g,order){
+  return (scene,g)=>{
    const site=g.place.split(' · ')[0].replace(/(?:一带|途中)$/,'');
    const exact=physical(g)&&!g.place.includes('据纪事')&&named.find(p=>site===p.name||site===p.name+'外'||site===p.name+'城外'||site===p.name+'城');
-   const city=exact||places.get(byEvent.get(scene.event));
+   return {city:exact||places.get(byEvent.get(scene.event)),approx:!exact};
+  };
+ }
+ function create(model,events,locations){
+  const locate=geography(events,locations);
+  const tracks=new Map(),cities=new Map();
+  function frame(scene,g,order){
+   const {city,approx}=locate(scene,g);
    const seed=order+1,season=['spring','summer','autumn','winter'][seed%4];
-   return {scene,g,city,approx:!exact,seed,season,tiers:city.type==='capital'?4:1+seed%3,meet:g.kind==='meet',
+   return {scene,g,city,approx,seed,season,tiers:city.type==='capital'?4:1+seed%3,meet:g.kind==='meet',
     fall:g.kind==='death'?.58:null,ids:g.ids.slice(0,3),title:scene.title,line:scene.note,bridge:'',seconds:Math.max(8,Math.ceil(scene.note.length/6))};
   }
   const frames=[];
@@ -84,6 +90,6 @@
   legacy.enrich(book,model);
   return book;
  }
- const api={create,physical};
+ const api={create,physical,geography};
  if(typeof module==='object')module.exports=api;else root.StarJourney=api;
 })(globalThis);

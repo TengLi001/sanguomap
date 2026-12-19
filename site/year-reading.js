@@ -1,9 +1,8 @@
 (function(root){
   'use strict';
-  function create(catalog,course,events,historyByYear){
+  function create(catalog,course,thread,historyByYear){
     const date=y=>'<div class="meta"><i></i>公元 <b>'+y+'</b> 年<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>';
     const button=(actor,copy=actor.name)=>'<button class="personInk" data-actor="'+actor.name+'">'+copy+'</button>';
-    const markers=list=>list.map(a=>'<button data-actor="'+a.name+'">'+a.name+'</button>').join('');
     function overview(year,count){
       const entry=historyByYear.get(year),{actors}=catalog.get(year);
       const later=course.nearest(year),hasSame=later.year===year;
@@ -30,11 +29,13 @@
       const place=where?'<button data-city="'+id+'">'+where+' ↗</button>':'<span>交趾 · 底图以南</span>';
       const companions=catalog.get(year).actors.filter(p=>p!==a);
       const inText=companions.filter(p=>a.note.includes(p.name));
-      const outside=companions.filter(p=>!inText.includes(p));
       let note=a.note;
       for(const actor of inText)note=note.replace(actor.name,button(actor));
-      const others=outside.length?'<div class="yearCast"><span class="actorOther">同年</span>'+markers(outside)+'</div>':'';
-      const same=events.filter(e=>e.year===year&&e.figures.includes(name));
+      const result=thread().fromActor(a);
+      const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
+        result.kind==='scene'?'演义 · '+result.title:
+        result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
+        '演义纪事 · '+result.title)+'　↗</button>':'';
       const path=catalog.people.get(name);
       const position=path.indexOf(a),previous=path[position-1],next=path[position+1];
       const tip=next||previous;
@@ -42,9 +43,8 @@
         (next?'后来':'此前')+'　'+tip.year+' · '+tip.action+' '+(next?'→':'↖')+'</button>':'';
       return '<button class="actorBack" data-actor-back>← '+year+' 年　<span>'+entry.title+'</span></button>'+
         '<h1 tabindex="-1" class="actorHeading">'+name+'<small>'+a.action+'</small></h1>'+
-        '<div class="actorMeta">史事所涉地点　'+place+'</div><p>'+note+'</p>'+others+
-        '<div class="actorChoices">'+
-          (same.length?'<button class="starBridge" data-actor-scenes>演义中的'+name+'　↗</button>':'')+
+        '<div class="actorMeta"><span>英雄如星</span> · '+place+'</div><p>'+note+'</p>'+
+        '<div class="actorChoices">'+bridge+
           '<button data-act="events">纪事与出处</button></div>'+direction;
     }
     return {overview,actorPage};
