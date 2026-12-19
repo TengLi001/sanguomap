@@ -65,6 +65,8 @@
       "assets": [
         "index.html",
         "engine.js",
+        "replay.js",
+        "player.js",
         "game.js",
         "game.css"
       ],

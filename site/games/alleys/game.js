@@ -8,9 +8,9 @@
     main = document.getElementById("game-main"),
     panel = document.getElementById("panel"),
     store = A.store("sanguomap-alleys-v1", E, 5);
-  let state = new URLSearchParams(location.search).has("challenge")
-      ? null
-      : store.current,
+  const query = new URLSearchParams(location.search);
+  let shared = AlleyReplay.decode(query.get("walk")), pauseReplay;
+  let state = shared || (query.has("challenge") || query.has("walk") ? null : store.current),
     message = "先看图，决定要接谁，再迈出第一步。";
   const names = {
     together: "巷口的三声回应",
@@ -74,12 +74,12 @@
   function board(s, ended = false) {
     const v = ended ? null : E.view(s),
       future = new Set(v?.nextFire || []);
-    return `<div class="alley-board" role="group" aria-label="五行五列的虚构街巷图，点相邻格移动">${Array.from(
+    return `<div class="alley-board" role="group" aria-label="${ended ? "街巷回看，金线为已走路线" : "五行五列的虚构街巷图，点相邻格移动"}">${Array.from(
       { length: 25 },
       (_, i) => {
         const info = cellInfo(s, i),
           d = E.directionTo(s, i),
-          available = d && !E.option(s, d).disabled;
+          available = !ended && d && !E.option(s, d).disabled;
         return `<button type="button" class="alley-tile ${info.cls} ${future.has(i) ? "incoming" : ""} ${available ? "reachable" : ""}" data-tile="${i}" ${ended ? "disabled" : ""} aria-label="第${Math.floor(i / 5) + 1}行第${(i % 5) + 1}列，${info.label}${future.has(i) ? "，下一回合将封住" : ""}">${info.text}<span class="coordinate" aria-hidden="true">${Math.floor(i / 5) + 1}·${(i % 5) + 1}</span>${future.has(i) ? '<small aria-hidden="true">将封</small>' : ""}</button>`;
       },
     ).join("")}</div>`;
@@ -103,13 +103,44 @@
         .querySelector(`[data-tile="${state.pos}"]`)
         .focus({ preventScroll: true });
   }
+  function branch(index,force=false) {
+    if(sync()||!state?.ending||index<0||index>=state.turn)return;
+    if(!force&&shared&&store.current&&!store.current.ending&&store.current.path.length){
+      A.dialog("从第 "+index+" 步重走？",
+        '<p>这会替换你还没有走完的路线，已见过的结局仍保留。</p><div class="actions"><button class="secondary" data-panel="cancel">保留原路线</button>'+
+        '<button class="primary" data-panel="branch" data-step="'+index+'">从这里重走</button></div>');
+      return;
+    }
+    const piece=AlleyReplay.frames(state)[index];
+    state=piece;
+    shared=null;
+    message="回到第 "+index+" 步。邻人、木箱、侧门和封路也已还原。";
+    store.save(state);
+    history.replaceState(null,"",location.pathname);
+    render(true);
+  }
+  function shareWalk(){
+    const url=new URL(location.pathname,location.href);
+    url.searchParams.set('walk',AlleyReplay.code(state));
+    return A.share('《洛阳最后一夜》　我走过的巷道\n可以一步步看，也可以从岔路接着走。\n'+url.href);
+  }
   function result() {
+    const late=state.turn===E.LIMIT;
+    const tip=state.rescued===3&&state.book?
+      "十四个回合里，两位邻人和旧账不能一起带出城。你愿意把时间留给谁？":
+      late?"走到第十四步，出城的时间已经用完。回拨几步，看看哪一条巷子还通向城门。":
+      "前后都没有可走的格子了。往回看，哪一处封路挡住了退路？";
     const e = state.ending,
       people = E.PEOPLE.filter((p) => state.rescued & p.id).map((p) => p.name);
-    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">群雄逐鹿 · 这一条路线的结局</p><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>已走<b>${state.turn} / 14 回合</b></span><span>同行<b>${people.join("、") || "独自"}</b></span><span>旧账<b>${state.book ? "带出来了" : "留在巷里"}</b></span></div></div><p class="result-tip">${e.tip}</p><div class="actions"><button type="button" class="primary" data-action="retry">重新走这张图 →</button><button type="button" class="secondary" data-action="share">让朋友来排路线</button></div><div class="actions"><button type="button" class="text-button" data-action="home">回开场</button><a class="text-button" href="../">回众生小传</a></div><details class="review"><summary>看看这一条路线 ▾</summary>${board(state, true)}<ol class="review-list">${state.log.map((l) => `<li><b>第${l.turn}回合 · ${Math.floor(l.from / 5) + 1}行${(l.from % 5) + 1}列 → ${Math.floor(l.to / 5) + 1}行${(l.to % 5) + 1}列</b>${l.after}</li>`).join("")}</ol></details>${collection()}${A.sources(meta)}</section>`;
+    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">${shared ? "朋友的路线 · 只看不改本机进度" : "群雄逐鹿 · 这一条路线的结局"}</p><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>已走<b>${state.turn} / 14 回合</b></span><span>同行<b>${people.join("、") || "独自"}</b></span><span>旧账<b>${state.book ? e.success ? "带出来了" : "带在身上" : "留在巷里"}</b></span></div></div><p class="result-tip">${e.success ? e.tip : tip}</p><section class="nightReplay" aria-label="回看这条路线"></section><div class="actions"><button type="button" class="primary" data-action="retry">重新走这张图 →</button><button type="button" class="secondary" data-action="share">让朋友来排路线</button></div><div class="actions"><button type="button" class="text-button" data-action="home">回开场</button><a class="text-button" href="../">回众生小传</a></div><details class="review"><summary>逐步行程记录 ▾</summary><ol class="review-list">${state.log.map((l) => `<li><b>第${l.turn}回合 · ${Math.floor(l.from / 5) + 1}行${(l.from % 5) + 1}列 → ${Math.floor(l.to / 5) + 1}行${(l.to % 5) + 1}列</b>${l.after}</li>`).join("")}</ol></details>${collection()}${A.sources(meta)}</section>`;
+    pauseReplay=AlleyPlayer({host:main.querySelector(".nightReplay"),state,board,branch,share:shareWalk});
   }
+  function stopReplay(){pauseReplay?.()}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReplay()});
+  window.addEventListener('pagehide',stopReplay);
   function render(top = false, focus = false) {
-    if (state) window.AtlasActivity?.game("alleys",state,E.save(state).actions?.length || state.log?.length || 0,meta.title);
+    stopReplay();pauseReplay=null;
+    if (state&&!shared) window.AtlasActivity?.game("alleys",state,E.save(state).actions?.length || state.log?.length || 0,meta.title);
     document.body.classList.toggle(
       "alley-running",
       Boolean(state && !state.ending),
@@ -124,6 +155,7 @@
   }
   function sync() {
     if (store.sync()) {
+      shared=null;
       state = store.current;
       message = "已读取另一页面的最新路线，请重新确认下一步。";
       render(true);
@@ -141,6 +173,7 @@
       );
       return;
     }
+    shared=null;
     state = E.create();
     message = "先看图，决定要接谁，再迈出第一步。";
     store.save(state);
@@ -202,6 +235,8 @@
         render(true);
         break;
       case "home":
+        shared=null;
+        history.replaceState(null,"",location.pathname);
         state = null;
         render(true);
         break;
@@ -233,6 +268,9 @@
   panel.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b?.dataset.panel === "cancel") panel.close();
+    if (b?.dataset.panel === "branch") {
+      panel.close();branch(Number(b.dataset.step),true);
+    }
     if (b?.dataset.panel === "start") {
       panel.close();
       start(true);
@@ -247,5 +285,6 @@
       ),
     );
   render();
+  if(query.has('walk')&&!shared)A.notify('这条路线不完整，已回到开场。');
   window.AlleyGameReady = true;
 })();

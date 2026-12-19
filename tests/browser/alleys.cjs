@@ -1,0 +1,60 @@
+const {chromium}=require('playwright');
+const {strict:assert}=require('node:assert');
+const base=new URL('games/alleys/',process.env.ATLAS_BASE||'http://127.0.0.1:8788/').href;
+const walk=base+'?walk=rrurluulluurrr';
+const key='sanguomap-alleys-v1';
+async function tour(browser,width,height){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.setDefaultTimeout(5000);
+  const click=s=>p.locator(s).first().click();
+  const action=a=>click('[data-night="'+a+'"]');
+  const progress=()=>p.evaluate(k=>localStorage.getItem(k),key);
+  const at=async s=>assert.equal(await p.locator('#laneStep').inputValue(),String(s));
+  await p.goto(walk);
+  assert.match(await p.locator('.result-metrics').innerText(),/带在身上/);
+  assert.equal(await progress(),null);
+  await action('play');
+  await p.waitForFunction(()=>Number(document.querySelector('#laneStep').value)>=1&&Number(document.querySelector('#laneStep').value)<10);
+  await action('play');
+  await action('fork');await at(8);
+  await action('back');await at(7);
+  await action('back');await at(6);
+  assert.match(await p.locator('.nightStory').innerText(),/开锁/);
+  await p.locator('#laneStep').press('ArrowRight');await at(7);
+  await action('fork');
+  const rect=await p.locator('.nightReplay').boundingBox();
+  if(width===340)assert.ok(rect.height<height,rect.height);
+  assert.equal(await progress(),null);
+  await action('branch');
+  assert.equal(JSON.parse(await progress()).current.path.length,8);
+  await p.goto(walk);
+  const saved=await progress();
+  await action('fork');await action('branch');
+  await click('[data-panel=cancel]');
+  assert.equal(await progress(),saved);
+  await action('branch');await click('[data-panel=branch]');
+  for(const tile of [12,7,2,3,4])await click('[data-tile="'+tile+'"]');
+  assert.equal(await p.locator('h1').innerText(),'有人跟上了你');
+  await p.evaluate(()=>{
+    Object.defineProperty(navigator,'share',{value:undefined});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.saved=text}});
+  });
+  await action('share');
+  const url=await p.evaluate(()=>window.saved.split('\n').at(-1));
+  assert.ok(url.startsWith(base+'?walk='));
+  await p.goto(url);
+  assert.equal(await p.locator('h1').innerText(),'有人跟上了你');
+  await p.goto(base+'?walk=udlr');
+  assert.equal(await p.locator('.nightReplay').count(),0);
+  assert.equal(JSON.parse(await progress()).current.path.length,13);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.deepEqual(errors,[]);
+  await p.close();
+  console.log('通过 · 洛阳巷道回放、原路接手与已有存档',width);
+}
+(async()=>{
+  const b=await chromium.launch({channel:'chrome',headless:true});
+  try{await tour(b,340,746);await tour(b,1300,860)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
