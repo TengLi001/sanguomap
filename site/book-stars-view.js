@@ -109,7 +109,7 @@
         const label=spans.map((p,i)=>p.ref===ref?labelFor(names[i],p):'').filter(Boolean).join('、');
         return '<button data-book-read="'+ref+'"><span>读原段</span><small>'+label+'　·　第 '+ref.split('.')[1]+' 段　↗</small></button>';
       }).join('');
-      const refs=count?'<button data-refs="'+references.token(names)+'">姓名同段 '+count+' 处　⌄</button>':'';
+      const refs=count?'<button data-refs="'+references.token(names,part.ch)+'">姓名同段 '+count+' 处　⌄</button>':'';
       const together=s.shared?(spans.some(p=>p.verified||p.speaker)?'同段选读':'同段提及'):
         s.common?'分读两段。<button data-twin="'+names.join('.')+'" data-twin-part="'+part.id+'" data-twin-ref="'+s.common+'">'+(s.inferred?'据导读，':'')+'合读第 '+s.common.split('.')[1]+' 段 ↗</button>':'同篇不同段';
       const to=s.mapPair,p=to?.point;
@@ -140,7 +140,7 @@
       const reading=land&&!plate&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookNames">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=plate?.item.study?'<button data-collate="'+plate.item.study+'">史传对读 · 孙权受箭 ↗</button>':scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.aside?asideLabel(s):s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
-      const refs=s.count?'<button data-refs="'+references.token([name])+'">查姓名 '+s.count+' 段　⌄</button>':'';
+      const refs=s.count?'<button data-refs="'+references.token([name],part.ch)+'">查姓名 '+s.count+' 段　⌄</button>':'';
       const witness=w?'<div'+(joined?' class="linePeople"':'')+'><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+
         (joined?'同场</span>'+peerLinks(beside):w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span>')+'</div>':'';
       const note=p=>p.label?.startsWith(p.name+' · ')?p.label.slice(p.name.length+3):p.label;

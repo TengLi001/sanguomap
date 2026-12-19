@@ -82,7 +82,7 @@
           '<strong>'+p.year+' · '+kind(p)+'</strong><span>'+text(p.title)+'</span><i>'+(p===point?'●':'›')+'</i></button>'});
     }
     function partners(set,part){
-      const {name,items,groups}=set;
+      const {name,items,groups,anchor}=set;
       const key=v=>[v.name,...references.terms.get(v.name)||[],...v.selection?.items.map(p=>[p.year,p.title,p.where].join(' '))||[]].join(' ');
       const row=item=>{
         const {names,selection:dated,same,refs,parts}=item;
@@ -96,16 +96,17 @@
           label=p.year+' · '+(p.scene?p.title:'同年史事')+more;
           attrs=link(dated);
         }else if(parts.length){
-          const id=here?' data-twin-part="'+part.id+'"':'';
+          const origin=here?part:anchor?parts[0]:null;
+          const id=origin?' data-twin-part="'+origin.id+'"':'';
           attrs='data-twin="'+names.join('.')+'"'+id;
           label=(here?'留在这篇 · ':'')+'同篇 '+parts.length+' 处';
         }else{
-          attrs='data-refs="'+references.token(names)+'"';
+          attrs='data-refs="'+references.token(names,anchor?.ch)+'"';
           label='仅同段提及 '+refs.length+' 处';
         }
         return '<button class="indexEntry" '+attrs+'><strong>'+item.name+'</strong><span>'+text(label)+'</span><i>›</i></button>';
       };
-      panel(name+'与谁合读','<div id="partners"></div><p class="referenceScope">有年份的条目回到年图。同篇和同段按原文排列，可能写的是信中人或旧事。</p>');
+      panel(name+'与谁合读'+(anchor?' · '+anchor.label:''),'<div id="partners"></div><p class="referenceScope">有年份的条目回到年图。同篇和同段按原文排列，可能写的是信中人或旧事。</p>');
       AtlasChoices.mount(document.getElementById('partners'),{
         items,groups,key,row,format:cn,placeholder:'找另一人的姓名、字或别称',size:5,search:items.length>5
       });

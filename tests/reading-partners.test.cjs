@@ -80,3 +80,46 @@ test('按上下文选篇，同名分组，地点来自段落导读，不能据�
     assert.equal(book.both(n,k,id,200),null);
   }
 });
+test('按所读身份限定合读、引用和冷启动，未带身份的旧链接继续查全书',()=>{
+  let total=0,groups=0;
+  for(const name of references.names){
+    const contexts=references.contexts(name);
+    if(!contexts.length)continue;
+    const all=partners.gather(name);
+    const raw=references.lookup([name]);
+    const key=references.token([name]);
+    assert.equal(references.read(key).anchor,null);
+    const union=new Set();
+    for(const [label,chapters] of contexts){
+      groups++;
+      const part=book.byName.get(name).find(p=>chapters.includes(p.ch)),ch=part.ch;
+      const selected=book.choose(name,part.id,208);
+      const menu=partners.list(name,{year:208,part});
+      assert.equal(menu.anchor.label,label);
+      assert.equal(selected.count,raw.filter(r=>chapters.includes(r.ch)).length);
+      assert(menu.items.length);
+      assert.deepEqual(partners.gather(name),all);
+      for(const item of menu.items){
+        total++;
+        const expected=all.find(r=>r.name===item.name);
+        assert(!item.dated&&item.parts.length+item.refs.length>0);
+        assert.deepEqual(item.parts,expected.parts.filter(p=>chapters.includes(p.ch)));
+        assert.deepEqual(item.refs,expected.refs.filter(r=>chapters.includes(+r.split('.')[0])));
+        const token=references.token(item.names,ch),record=references.read(token);
+        assert.deepEqual(record.names,item.names);
+        assert(record.anchor.label.includes(label));
+        const path='world=208&open='+token;
+        assert.equal(Address.capture(path),path);
+      }
+      const code=references.token([name],ch);
+      for(const r of raw){
+        const match=references.line(code,r.ref);
+        if(chapters.includes(r.ch)){assert(match);union.add(r.ref)}
+        else assert.equal(match,undefined);
+      }
+    }
+    assert.equal(union.size,raw.length);
+    assert.equal(references.read(key+'_999'),null);
+  }
+  assert(groups>=24&&total>200,[groups,total].join(' / '));
+});

@@ -62,8 +62,8 @@
       draw(document.getElementById('endReading'),s);
       return true;
     }
-    function link(name){
-      const s=get().entry(name);
+    function link(name,id){
+      const s=get().entry(name,'last',id);
       return s?'<button class="readEnds" data-edge="'+s.token+'">在场与提名 · 首尾对读　›</button>':'';
     }
     function cite(previous,ref){

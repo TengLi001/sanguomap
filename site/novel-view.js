@@ -11,9 +11,10 @@
     }
     function open(value,year){
       const event=eventIndex.get(value);
-      const names=event?event.figures:index.decode(value);
+      const decoded=!event&&index.read(value),anchor=decoded?.anchor;
+      const names=event?event.figures:decoded?.names;
       if(!names)return false;
-      const list=event?passages(event):index.lookup(names);
+      const list=event?passages(event):index.lookup(names,anchor?.ch);
       if(!list.length)return false;
       trail.enter(value);
       const chapters=new Set(events.filter(e=>e.year===year).flatMap(e=>links[e.id].chapters));
@@ -23,7 +24,7 @@
       const instructions=event?'按这件事里的人名查找相关回目，也可能读到前因后果。':
         names.length>1?'同段可能写到书信、谈话或追忆。':'按原文姓名与别称查找，同名须结合上下文分辨。';
       const different=names.filter(n=>index.contexts(n).length);
-      const scope=different.length?different.join('、')+'有同名用例，按各段所述情节分辨。':'';
+      const scope=anchor?'这里只列'+anchor.label+'所涉段落。':different.length?different.join('、')+'有同名用例，按各段所述情节分辨。':'';
       const note='<p class="referenceScope">'+scope+instructions+dates+'</p>';
       const lines=new Map(),atlas=model();
       for(const s of atlas?.scenes||[]){
@@ -33,13 +34,14 @@
           if(event?names.some(n=>g.ids.includes(atlas.byName.get(n))):names.every(n=>g.ids.includes(atlas.byName.get(n))))lines.set(g.ref,s.id);
         }
       }
-      const heading=event?event.title+' · 原著':names.join('与')+' · '+(names.length>1?'同段 ':'原著 ')+list.length+' 段';
+      const heading=event?event.title+' · 原著':names.join('与')+(anchor?' · '+anchor.label:'')+' · '+(names.length>1?'同段 ':'原著 ')+list.length+' 段';
+      const initial=anchor&&book().byName.get(names[0])?.find(p=>p.ch===anchor.ch);
       const launch=names.length===1&&!event&&new URLSearchParams(location.hash.slice(1)).get('hero')!==names[0]?
-        '<button class="bookLaunch" data-hero="'+names[0]+'">✦ 英雄如星　<span>沿原著读'+names[0]+'　→</span></button>':'';
+        '<button class="bookLaunch" data-hero="'+names[0]+'"'+(initial?' data-hero-part="'+initial.id+'"':'')+'>✦ 英雄如星　<span>沿原著读'+names[0]+'　→</span></button>':'';
       const paired=!event&&names.length===2&&!new URLSearchParams(location.hash.slice(1)).has('with')&&
-        book().byName.get(names[0])?.filter(p=>p.spans.has(names[1]));
-      const together=paired?.length?'<button class="bookLaunch" data-twin="'+names.join('.')+'">✦ 两人合读　<span>按回次看 '+paired.length+' 篇所涉地点　→</span></button>':'';
-      const bookends=!event&&names.length===1?ends.link(names[0]):'';
+        book().byName.get(names[0])?.filter(p=>p.spans.has(names[1])&&(!anchor||anchor.accepts(p.ch)));
+      const together=paired?.length?'<button class="bookLaunch" data-twin="'+names.join('.')+'"'+(anchor?' data-twin-part="'+(paired.find(p=>p.ch===anchor.ch)||paired[0]).id+'"':'')+'>✦ 两人合读　<span>按回次看 '+paired.length+' 篇所涉地点　→</span></button>':'';
+      const bookends=!event&&names.length===1?ends.link(names[0],anchor?.entries[0].id):'';
       panel(heading,launch+together+bookends+'<div id="concordance"></div>'+note);
       const host=document.getElementById('concordance');
       const key=r=>[r.ch,'第'+r.ch+'回',r.ref,title(r.ch),...index.around(r.key).flatMap(n=>index.terms.get(n))].join(' ');

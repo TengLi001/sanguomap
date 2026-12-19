@@ -217,7 +217,7 @@
       const within=aside?.ref||range?.ref;
       const reported=scene&&thread?.()?.anchor(scene,scene.roles.get(who)).reported;
       const index=items.indexOf(part);
-      return {name,part,items,corpus,groups,branch,index,span,within,aside:aside?scene.roles.get(who):null,witness:pinned?.id,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
+      return {name,part,items,corpus,groups,branch,index,span,within,aside:aside?scene.roles.get(who):null,witness:pinned?.id,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name,part.ch),
         yearActor:related&&annual.find(related.year,name)};
     }
     // An excerpt keeps its chapter and reading location. The search term
@@ -298,7 +298,7 @@
       const scenes=left.matches.filter(s=>right.matches.includes(s));
       const joint=scenes.find(scene=>names.every((n,i)=>scene.roles.get(stars().byName.get(n))?.ref===spans[i].ref))||scenes[0]||null;
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
-        span:spans[0],spans,shared,within,inferred,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
+        span:spans[0],spans,shared,within,inferred,common:common?.[0].ref,scene:joint,count:references.lookup(names,part.ch).length};
     }
     // A shared quotation is stronger than a shared paragraph. It may
     // describe a room or a boat without giving a precise geographic point.

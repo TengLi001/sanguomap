@@ -29,11 +29,32 @@
       terms.set(name,[...labels]);
     }
     const normalize=value=>byForm.get(cn(String(value).trim()));
-    function decode(value){
-      if(!/^refs-[a-z0-9]{3,12}(?:-[a-z0-9]{3,12})?$/.test(value))return null;
-      const list=value.split('-').slice(1).map(k=>byCode.get(k));
-      return list.every(Boolean)&&new Set(list).size===list.length?list:null;
+    // The chapter identifies an editorial context, not a date. Old tokens
+    // without a chapter still read all spellings across the novel.
+    function scope(names,ch){
+      if(!Number.isInteger(ch))return null;
+      const entries=[];
+      for(const n of names){
+        const variants=contexts(n),id=variants.findIndex(([,chapters])=>chapters.includes(ch));
+        if(id<0)continue;
+        const [label,chapters]=variants[id];
+        entries.push({name:n,label,chapters,id});
+      }
+      return entries.length?{ch,entries,label:entries.map(a=>a.label).join(' · '),
+        accepts:chapter=>entries.every(a=>a.chapters.includes(chapter))}:null;
     }
+    function address(names,ch){
+      return token(names)+(scope(names,ch)?'_'+ch:'');
+    }
+    function read(value){
+      const match=/^refs-([a-z0-9]{3,12}(?:-[a-z0-9]{3,12})?)(?:_([1-9]\d{0,2}))?$/.exec(value);
+      if(!match)return null;
+      const names=match[1].split('-').map(k=>byCode.get(k));
+      if(!names.every(Boolean)||new Set(names).size!==names.length)return null;
+      const anchor=scope(names,Number(match[2]));
+      return match[2]&&!anchor?null:{names,anchor};
+    }
+    const decode=value=>read(value)?.names||null;
     function rows(name){
       if(!terms.has(name))return new Map();
       if(!cache.has(name)){
@@ -43,12 +64,13 @@
       }
       return cache.get(name);
     }
-    function lookup(names){
+    function lookup(names,chapter){
       if(!names?.length||names.length>2||unique(names).length!==names.length)return [];
-      const [first,second]=names.map(rows),result=[];
+      const [first,second]=names.map(rows),result=[],anchor=scope(names,chapter);
       for(const [key,word] of first){
         if(second&&!second.has(key))continue;
         const ch=Math.floor(key/1000),n=key%1000;
+        if(anchor&&!anchor.accepts(ch))continue;
         result.push({key,ch,n,ref:ch+'.'+n,words:second?[word,second.get(key)]:[word]});
       }
       return result;
@@ -70,11 +92,15 @@
       }
       return [...result.values()].sort((a,b)=>a.key-b.key);
     }
-    function count(name){return terms.has(name)?hits[name].length/2:0}
+    function count(name,ch){
+      if(!terms.has(name))return 0;
+      return ch&&contexts(name).length?lookup([name],ch).length:hits[name].length/2;
+    }
     function line(value,ref){
-      const names=decode(value);
+      const {names,anchor}=read(value)||{};
       if(!names)return;
       const [ch,n]=ref.split('.').map(Number);
+      if(anchor&&!anchor.accepts(ch))return;
       const out=names.map(name=>rows(name).get(ch*1000+n));
       if(out.every(Boolean))return out;
     }
@@ -95,7 +121,7 @@
       if(!n)return '';
       return row('data-refs="'+token(names)+'"','原著全文',names.join('、')+(names.length>1?' · 同段提及 ':' · 见于 ')+n+' 段');
     }
-    return {names,terms,around,contexts,context,parse,normalize,token,decode,lookup,passages,count,line,entry};
+    return {names,terms,around,contexts,context,parse,normalize,token:address,scope,read,decode,lookup,passages,count,line,entry};
   }
 
   function extract(raw,words,limit=48){

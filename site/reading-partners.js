@@ -33,7 +33,14 @@
     }
     // Don't silently jump to another era if both people are in this scene.
     function list(name,{year,scene,part}){
-      const items=gather(name).map(entry=>{
+      const anchor=references.scope([name],part?.ch);
+      // Never mutate the cached all-book entries. An older field partner
+      // may share a name with someone in a later chapter.
+      const source=anchor?gather(name).map(entry=>({...entry,dated:false,
+        parts:entry.parts.filter(p=>anchor.accepts(p.ch)),
+        refs:entry.refs.filter(ref=>anchor.accepts(+ref.split('.')[0]))
+      })).filter(item=>item.parts.length||item.refs.length):gather(name);
+      const items=source.map(entry=>{
         const names=[name,entry.name];
         const pair=entry.dated?pairs.collect(names):null;
         const exact=pair&&pair.items.find(p=>scene?p.scene===scene:
@@ -53,7 +60,7 @@
         met.length?{label:'同场',items:met}:{label:'年图',items:dates},{label:'全部',items}];
       const groups=scopes.filter(({items:v},i)=>v.length&&(i===2||v.length<items.length&&
         !scopes.slice(0,i).some(g=>g.items.length===v.length&&v.every((p,k)=>g.items[k]===p))));
-      return {name,items,met,dates,groups};
+      return {name,items,met,dates,groups,anchor};
     }
     return {roster,decode,gather,list};
   }
