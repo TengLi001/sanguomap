@@ -86,7 +86,7 @@
       current = s;
       const id = key.match(/^sanguomap-(\w+)-v1$/)?.[1];
       const meta = window.AtlasGameCatalog?.games.find(g => g.id === id);
-      if (meta && s) window.AtlasActivity?.game(id,s,E.save(s).actions?.length || s.log?.length || 0,meta.title);
+      if (meta && s) window.AtlasActivity?.game(id,s,E.save(s).actions?.length ?? s.log?.length ?? s.manifest?.length ?? s.path?.length ?? 0,meta.title);
       if (s?.ending && !trophies.some((t) => t.ending.id === s.ending.id))
         trophies.push(s);
       if (!persistent) {

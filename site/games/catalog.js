@@ -111,6 +111,8 @@
       "assets": [
         "index.html",
         "engine.js",
+        "river.js",
+        "planner.js",
         "game.js",
         "game.css"
       ],

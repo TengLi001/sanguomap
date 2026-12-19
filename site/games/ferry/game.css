@@ -1,37 +1,10 @@
-.river {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #365e52;
-  border-block: 1px solid #c5d5c8;
-  margin: 16px 0;
-  background: #e6ece0;
-  padding: 10px;
-}
-.river > span {
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-}
-.river svg {
-  width: 100%;
-  height: 76px;
-}
-.boat {
-  transform: translateX(calc(var(--bank) * 360px));
-}
-.crossing .boat {
-  animation: arrive 0.55s ease-out;
-}
-@keyframes arrive {
-  from {
-    opacity: 0.2;
-    translate: 0 6px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
+.river{position:relative;margin:12px 0 15px;isolation:isolate;background:#234949;overflow:hidden}
+.river canvas{display:block;width:100%;height:clamp(126px,15vw,178px)}
+.river>span{position:absolute;z-index:1;top:12px;writing-mode:vertical-rl;letter-spacing:.2em;font:15px var(--serif);padding:10px 6px;color:#ffe8be;background:#0f2626ca;border:1px solid #f2d19570}
+.river>span:first-child{left:12px}
+.river>span:last-child{right:12px}
+.river[data-bank-now=W]>span:first-child,.river[data-bank-now=E]>span:last-child{background:#954229f0}
+#game-main[aria-busy=true] .ferry-layout{pointer-events:none}
 .ferry-timeline {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -157,13 +130,11 @@
   .ferry-console .fineprint {
     display: none;
   }
-  .river {
-    margin: 8px 0;
-    padding: 0 8px;
-  }
-  .river svg {
-    height: 54px;
-  }
+  .river {margin:8px 0}
+  .river canvas{height:clamp(104px,32vw,146px)}
+  .river>span{top:5px;font-size:12px;padding:5px 3px}
+  .river>span:first-child{left:5px}
+  .river>span:last-child{right:5px}
   .ferry-message {
     margin: 8px 0;
     font-size: 14px;
@@ -181,9 +152,39 @@
     font-size: 26px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .crossing .boat {
-    animation: none;
-  }
-}
 @media(max-width:620px){.ferry-console .eyebrow{display:none}.ferry-console h2{font-size:20px}.ferry-console p{font-size:14px;margin:4px 0}.ferry-console .text-button{font-size:13px;min-height:36px;padding:4px 0}.ferry-console{padding:12px}.ferry-console .primary{min-height:44px;padding:10px}}
+.loadStatus{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.loadStatus span{font-size:13px;color:#625747}
+.ferry-timeline span{font-size:14px;font-variant-numeric:tabular-nums}
+.ferry-timeline .current b{color:#8c3926}
+.job.urgent{border-left:3px solid #ab4f31}
+.job.urgent em,.ferry-console .lastChance{color:#8b3b24}
+.earlierTrips{padding-top:4px}
+.earlierTrips summary,.shiftBook summary{min-height:40px;cursor:pointer;color:#78543a;padding:8px 0}
+.earlierTrips .job{width:100%;margin-top:8px}
+.shiftBook{padding:24px 0 10px}
+.shiftBook h2{font-weight:500;font-size:23px;margin:0}
+.shiftBook p{font-size:15px;line-height:1.75;margin:7px 0 16px}
+.shiftBook>div{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shiftBook>div button{padding:12px 14px;background:#fff9ee;border:1px solid #baa68b;color:#253e37;text-align:left;font-size:16px}
+.shiftBook>div button:nth-child(even){background:#e7ecdf;border-color:#acb497}
+.shiftBook>div button:hover{border-color:#703622}
+.shiftBook small{display:block;font-size:13px;color:#795133;margin-bottom:6px}
+.shiftBook details{margin:17px 0;padding:4px 16px;background:#f1e8d4}
+.shiftBook details[open]{padding-bottom:15px}
+.shiftBook h3{font-size:18px;margin:14px 0 4px}
+@media(max-width:620px){
+  .ferry-timeline{gap:3px}
+  .ferry-timeline span{font-size:12px}
+  .ferry-timeline li{padding-inline:0}
+  .ferry-console{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center}
+  .ferry-console .primary{grid-row:1/3;grid-column:2;padding:10px 13px;white-space:nowrap;min-width:0}
+  .ferry-console p,.ferry-console .loadStatus h2{margin:0;line-height:1.5}
+  .ferry-console p{font-size:13px}
+  .ferry-console .loadStatus{gap:2px 8px}
+  .ferry-console .lastChance{grid-column:1/-1}
+  .ferry-console .text-button{grid-column:1/-1;text-align:left;justify-content:flex-start;min-height:30px}
+  .shiftBook>div{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shiftBook>div button{font-size:15px;padding:10px}
+  .shiftBook small{font-size:12px}
+}
