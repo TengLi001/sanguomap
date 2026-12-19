@@ -411,6 +411,20 @@ function create(geo,territory,places,select){
       }
       for(const [name,lng,lat,angle] of rangeNames){
         if(model.course.topic&&/江|河|水/.test(name))continue;
+        if(model.course.topic?.ridge&&name==='秦　岭'){
+          // The ridgeline is broad. Keep the lettering on the same band
+          // of high ground, clear of valley captions and arrows.
+          const width=mobile?39:63;
+          for(const offset of [0,.43,.82,1.2,1.5,-.55,-.95,-1.3]){
+            const [x,y]=toScreen({lng:lng+offset,lat:lat+offset*.04});
+            if(x<view.left+width*.6||x>w-width*.7||y<38||y>h-44)continue;
+            if(boxes.some(p=>Math.abs(p.x-x)<p.w/2+width/2+2&&Math.abs(p.y-y)<p.h/2+(mobile?9:13)))continue;
+            c.save();c.translate(x,y);c.rotate(angle);c.font=(mobile?13:21)+'px "Songti SC",serif';
+            c.fillStyle='#f3dfab';c.shadowColor='#04151a';c.shadowBlur=5;c.fillText(name,0,0);c.restore();
+            boxes.push({x,y,w:width,h:26});break;
+          }
+          continue;
+        }
         const [x,y]=toScreen({lng,lat});
         if(x<view.left+50||x>w-66||y<47||y>h-73)continue;
         if(boxes.some(p=>Math.abs(p.x-x)<p.w/2+46&&Math.abs(p.y-y)<p.h/2+32))continue;

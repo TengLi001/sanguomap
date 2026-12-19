@@ -52,12 +52,14 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
     }
   }
   const marked=[...annual.people.values()].flat().filter(a=>a.id);
-  assert.equal(historic.size,192);
+  assert.equal(historic.size,193);
   assert.equal(cities.read('chaisang').dates.get(208).actors[0].name,'孙权');
   assert.equal(historic.size,marked.length);
   assert.deepEqual(cities.read('ruxukou').dates.get(213).actors.map(a=>a.name),['孙权','曹操']);
   assert.equal(novel.size,424);
-  assert.equal(guides.size,1535);assert.equal(keyed.size,432);
+  assert.equal(guides.size,1535);assert.equal(keyed.size,431);
+  assert.deepEqual(cities.read('wuzhangyuan').dates.get(234).actors.map(a=>a.name),['诸葛亮','司马懿']);
+  assert(!cities.read('weishui').dates.get(234));
   assert.deepEqual(empty,['huayin','liucheng','hanmiddle','qingcheng','ziwu']);
 });
 test('从江陵找年与从下邳看人。江陵、荆州与南郡只在部分地点标注上共用考订',()=>{

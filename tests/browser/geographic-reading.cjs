@@ -157,6 +157,52 @@ async function run(b,width,height,offline){
   await hit('#intro [data-turn=jing-rear]');await see(step('jing-rear'));
   await hit('#intro [data-act=questionBack]');await see('.actorHeading');
   assert.equal(key('world'),'217');assert.equal(key('actor'),'吕蒙');
+  await p.goto(src+'#world=228&sample=92.1.123.3&repeat=1&via=211');
+  await see('#track [data-repeat-step]');
+  await hit('#intro .bookMapNote');
+  const ridge=['plan','screen','throat','winter','grain'];
+  let original,close=[];
+  for(const [i,id] of ridge.entries()){
+    const turn='ridge-'+id;
+    await see(step(turn));await p.waitForTimeout(offline?70:580);
+    const [hash,title,bad]=await p.evaluate(inspect);
+    assert.deepEqual(bad,[],width+' '+title+' '+hash+' '+bad);
+    assert.equal(key('world'),i===4?'234':'228');
+    assert.equal(await p.locator('#courseMap.proposed').count(),i?0:1);
+    if(i===0){
+      assert.equal(await p.locator('#courseMap .courseSpan[marker-end]').count(),0);
+      assert.match(await at('#courseKey').innerText(),/未行/);
+      await hit('#intro [data-hero=魏延]');
+      await see('#nameSky strong');
+      assert.equal(key('within'),'92.1');
+      await hit('#track [data-book-land]');
+      await hit('#intro .bookMapNote');await see(step(turn));
+    }
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+    const site=await mark('hanzhong');
+    if(i===0)original=site;
+    assert(Math.hypot(site[0]-original[0],site[1]-original[1])<1,width+' 汉中锚点 '+i+' '+JSON.stringify([original,site]));
+    if(i===0)close=['changan','ziwu'];
+    if(i===1)close=['jigu','hanzhong'];
+    if(i===4)close=['wuzhangyuan','xiegu'];
+    if([0,1,4].includes(i)){
+      const [a,b]=await Promise.all(close.map(id=>at('#courseMap [data-city="'+id+'"]').boundingBox()));
+      assert(a.y<b.y,width+' '+id+' · 南北顺序');
+    }
+    await hit('#track [data-act=sources]');await see('#drawer[open]');
+    assert.equal(key('open'),'basis');
+    if(i===0)assert.match(await at('#body').innerText(),/魏略/);
+    await hit('#drawer [data-act=close]');await see(step(turn));
+    if(i<4)await hit('#track [data-act=next]');
+  }
+  await hit('#intro [data-act=questionBack]');await see('#track [data-repeat-step]');
+  assert.equal(key('sample'),'92.1.123.3');assert.equal(key('via'),'211');
+  await p.goto(src+'#world=228');
+  await hit('#intro [data-actor=赵云]');await see('#intro .actorHeading');
+  await hit('#intro [data-turn=ridge-screen]');await see(step('ridge-screen'));
+  await hit('#track [data-act=next]');await see(step('ridge-throat'));
+  await hit('#intro [data-act=questionBack]');await see('#intro .actorHeading');
+  assert.equal(key('actor'),'赵云');
   assert.deepEqual(errors,[]);
   console.log(width,offline?'单文件':'网页','五期江汉、四方赤壁、城卡、读图依据、回到原处');
   await p.close();

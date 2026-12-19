@@ -185,3 +185,4 @@
  #drawer .oneChoice p{margin:12px 0;line-height:1.8}
  #drawer .oneChoice .row{padding-block:12px}
 }
+.readingQuestion #courseMap.proposed .courseSpan.pair{stroke:#f4d598;stroke-dasharray:.034 .026;stroke-linecap:round;stroke-width:2;filter:drop-shadow(0 0 3px #051b20)}

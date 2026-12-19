@@ -98,8 +98,31 @@ test('从一条史事读图只提供一处就地入口，年份和读者身份�
     assert.equal(page.year,year);assert(page.names.includes(actor.name));
     assert(html.includes(page.heading));found.push([year,actor.name,page.key]);
   }
-  assert.equal(found.length,13);
+  assert.equal(found.length,19);
   assert.deepEqual(found.filter(([y])=>y===217),[[217,'吕蒙','jing-upper']]);
   assert.equal(found.filter(([,,k])=>k.startsWith('banks-')).length,5);
   assert.equal(geo.forActor({year:224,name:'曹操'},'长江'),'长江');
+});
+test('秦岭五图保留同一副底图，提议、疑军、主力、撤兵、陈仓和屯田有各自依据',()=>{
+  const ridge=questions.search('为什么北伐不走子午谷？');
+  assert.equal(ridge.id,'ridge');
+  for(const q of ['北伐路线','魏延的子午谷奇谋','诸葛亮为什么不用魏延的子午谷之计','孔明为何不走子午谷','北伐为什么不走子午谷？'])
+    assert.equal(questions.search(q),ridge,q);
+  assert.equal(questions.search('子午谷'),undefined);
+  const [plan,screen,throat,winter,grain]=ridge.steps;
+  assert.equal(questions.here('ziwu',211),plan);
+  assert.equal(questions.here('jigu',228),screen);
+  assert.equal(questions.here('jieting',228),throat);
+  assert.equal(questions.here('chencang',228),winter);
+  assert.equal(questions.here('wuzhangyuan',234),grain);
+  assert(plan.proposal&&!plan.arrows.some(a=>a.directed));
+  assert.match(plan.keyNote,/未行/);
+  assert(plan.references.some(([,n])=>n.includes('魏略')));
+  assert.equal(plan.reading[0],'魏延');
+  assert.deepEqual(ridge.steps.map(t=>t.year),[228,228,228,228,234]);
+  assert.equal(annual.find(228,'赵云').id,'jigu');
+  assert.equal(annual.find(228,'赵云').source,'三國志/卷36');
+  assert.equal(annual.find(234,'司马懿').placeLabel,'五丈原 · 战区');
+  assert.match(annual.find(234,'司马懿').note,/渡过渭水/);
+  assert(grain.references.some(([,n])=>n.includes('司馬宣王屯渭南')));
 });

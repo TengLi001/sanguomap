@@ -233,3 +233,4 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 .adjacentProof small{display:block;font-size:13px;color:#714f32}
 .bookPeriods span em{font-style:normal;display:inline-block;margin-inline-start:.55em;font-size:.94em}
 @media(max-width:440px){.bookPeriods span em{display:block;margin:0}}
+.bookPlaces .bookMapNote{white-space:normal;min-width:0;font-size:15px;line-height:1.6;color:#f4d298;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.28em}

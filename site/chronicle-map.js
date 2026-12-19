@@ -21,7 +21,14 @@
   }
   // Keep names off the two rivers and off the tips of arrows. A river
   // receives a soft penalty, an actual town or map control a hard one.
-  function inkGuard(points,arrows,lines,where,w,h){
+  function curve(points,{from,to,directed},proposed){
+    const [x,y]=points[from],[a,b]=points[to],dx=a-x,dy=b-y,r=Math.max(1,Math.hypot(dx,dy));
+    if(proposed)return [x,y,a,y,a,b];
+    const end=Math.min(directed?14:9,r*.23);
+    const bend=r>85?.092:0;
+    return [x,y,(x+a)*.5+dy*bend,(y+b)*.5-dx*bend,a-end*dx/r,b-end*dy/r];
+  }
+  function inkGuard(points,arrows,lines,where,w,h,scene){
     const ink=[];
     function sample(a,b,weight){
       if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>w||Math.max(a[1],b[1])<0||Math.min(a[1],b[1])>h)return;
@@ -34,7 +41,18 @@
         const next=where(line[i]);sample(prev,next,6);prev=next;
       }
     }
-    for(const {from,to,directed} of arrows)sample(points[from],points[to],directed?48:5);
+    for(const [i,leg] of arrows.entries()){
+      if(!scene?.topic?.ridge){sample(points[leg.from],points[leg.to],leg.directed?48:5);continue}
+      // Sample the same projected curve that the reader sees, including
+      // the turn east before the proposed northward approach.
+      const [x,y,a,b,u,v]=curve(points,leg,scene.proposal&&i===0);
+      let prev=[x,y];
+      for(let k=1;k<=12;k++){
+        const t=k/12,s=1-t;
+        const next=[s*s*x+2*s*t*a+t*t*u,s*s*y+2*s*t*b+t*t*v];
+        sample(prev,next,48);prev=next;
+      }
+    }
     return ink;
   }
   function layout(points,sizes,bounds,reserved,ink=[],sides=[]){
@@ -108,6 +126,7 @@
       if(!scene){container.hidden=true;container.replaceChildren();key=null;return}
       if(key===scene.key)return;
       key=scene.key;container.hidden=false;
+      container.classList.toggle('proposed',!!scene.proposal);
       legs=scene.arrows.map(a=>a.water?channel.leg(scene.pins[a.from].id,scene.pins[a.to].id):null);
       sections=legs.map(leg=>leg?.section());
       const mark=a=>a.water&&a.directed&&scene.topic;
@@ -140,7 +159,7 @@
         sign.setAttribute('transform',`translate(${x} ${y}) rotate(${angle}) scale(${mobile?.82:1.12})`);
         controls.push(box(x,y,22,22));
       }
-      const ink=lines?inkGuard(points,scene.arrows,lines,where,w,h):undefined;
+      const ink=lines?inkGuard(points,scene.arrows,lines,where,w,h,scene):undefined;
       const preferred=scene.topic&&scene.pins.map(p=>scene.topic.sides?.[p.id]);
       const positions=layout(points,sizes,{l:left+6,r:w-7,t:8,b:h-(mobile?41:50)},controls,ink,preferred);
       const visible=points.map(([x,y])=>x>left-5&&x<w+4&&y>0&&y<h-22);
@@ -150,10 +169,8 @@
           routes[i].setAttribute('d',projected.map(([x,y],index)=>(index?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(''));
           return;
         }
-        const [x,y]=points[from],[a,b]=points[to],dx=a-x,dy=b-y,r=Math.max(1,Math.hypot(dx,dy));
-        const end=Math.min(directed?14:9,r*.23);
-        const bend=r>85?.092:0;
-        routes[i].setAttribute('d',`M${x} ${y} Q${(x+a)*.5+dy*bend} ${(y+b)*.5-dx*bend} ${a-end*dx/r} ${b-end*dy/r}`);
+        const [x,y,a,b,u,v]=curve(points,{from,to,directed},scene.proposal&&i===0);
+        routes[i].setAttribute('d',`M${x} ${y} Q${a} ${b} ${u} ${v}`);
       });
       labels.forEach((label,i)=>{
         const [x,y]=points[i],p=positions[i];
@@ -167,7 +184,10 @@
         anchors[i].style.left=x+'px';anchors[i].style.top=y+'px';
         leaders[i].setAttribute('d',`M${x} ${y}L${p.x} ${p.y}`);
       });
-      return scene.topic?positions.concat(controls,points.map(([x,y])=>box(x,y,20,20))):positions;
+      if(!scene.topic)return positions;
+      const blocked=positions.concat(controls,points.map(([x,y])=>box(x,y,20,20)));
+      if(scene.topic.ridge)for(const [x,y,weight] of ink||[])if(weight>=40)blocked.push(box(x,y,8,8));
+      return blocked;
     }
     return {update,draw,pointsFor};
   }

@@ -133,7 +133,7 @@ test('人物默认居中，同城同一取景，按比例缩小后同年各地�
       }
     }
   }
-  assert.equal(count,192);
+  assert.equal(count,193);
   const key=id=>Region.viewKey({regional:true,portrait:true,focusSite:id,sites:annual.get(217).sites});
   assert.notEqual(key('lukou'),key('hanzhong'));
 });

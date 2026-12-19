@@ -144,7 +144,7 @@
       const witness=w?'<div'+(joined?' class="linePeople"':'')+'><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+
         (joined?'同场</span>'+peerLinks(beside):w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span>')+'</div>':'';
       const note=p=>p.label?.startsWith(p.name+' · ')?p.label.slice(p.name.length+3):p.label;
-      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):witness+part.points.filter(p=>p.id!==w?.city.id).map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(note(p)):'')+'</span></div>').join('');
+      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):witness+part.points.filter(p=>p.id!==w?.city.id).map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button>'+(root.GeographicReading?.forGuide(s,p)||'<span>'+p.kind+(p.label?' · '+copy(note(p)):'')+'</span>')+'</div>').join('');
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+

@@ -73,6 +73,44 @@
         detail:'《周瑜传》还提到北方后患、马草与士兵水土不服。两支箭头对读进军方向，省去中途会师等环节，不推算两军的速度和抵达时刻。',
         refs:[['三國志/卷54','周瑜传','不習水土'],['三國志/卷35','诸葛亮传','并力拒曹公']],course:'fire'}
     ]
+  },{
+    id:'ridge',ridge:true,title:'汉中以北',question:'北伐为什么不走子午谷？',
+    search:/^(?:(?:为什么|为何)北伐不走子午谷|北伐(?:为什么|为何)不走子午谷|(?:诸葛亮|孔明)(?:为什么|为何)不(?:用|取|走|采纳)(?:魏延的?)?子午谷(?:奇谋|之计|之谋)?|(?:魏延的?)?子午谷(?:奇谋|之计)|北伐路线|出秦岭|汉中以北|诸葛亮北伐路线|魏延献计|秦岭古道)$/,
+    places:['ziwu','baoxiedao','jigu','xiegu','jieting','qishan','chencang','wuzhangyuan','hanzhong'],
+    starts:{ziwu:'plan',baoxiedao:'grain',jigu:'screen',jieting:'throat',xiegu:'grain',chencang:'winter',qishan:'screen',wuzhangyuan:'grain'},
+    frame:['qishan','jieting','hanzhong','changan'],rivers:['汉水'],
+    sides:{hanzhong:[0,1],changan:[0,-1],ziwu:[-1,0],jigu:[-1,0],qishan:[-1,0],xiegu:[1,0],wuzhangyuan:[-1,-1]},
+    answer:'先看长安南面的谷口，再看西面的祁山。魏延要抢到援军前面，诸葛亮更愿意先取陇右。两军能否按时会合，粮食能接上多久，都是横在山路上的难题。',
+    scope:'虚线标提议或两地对照，箭头只标行动方向。箕谷、街亭按今图取区域参照，子午谷只标北侧谷口一带。五幅图选取 228 和 234 年的几次转折。',
+    pages:[
+      {id:'plan',tick:'献计',year:228,heading:'十日能到长安吗',names:['诸葛亮'],
+        pins:[['hanzhong','南郑议兵'],['ziwu','拟转向北'],['changan','拟取长安']],links:['0-1','1-2'],
+        keyNote:'虚线 · 献策未行',proposal:true,reading:['魏延','mianxian-machaos-tomb-ziwu-plan-refused','92.1'],
+        body:'魏延想从汉中沿秦岭向东，折向北取长安。他算的是十天，还得等诸葛亮从另一条谷道赶来。若守将不逃、粮食无着，两军隔着山，谁来接应？',
+        detail:'《魏延传》正文记魏延想分兵、异道会于潼关。子午、十日和长安的细节见裴注引《魏略》，其中说诸葛亮以为太险，宁取陇右。这里借 228 年春的年图对照，议兵日未详。点魏延读《演义》第 92 回的写法。',
+        refs:[['三國志/卷40','魏延传','與亮異道會於潼關'],['三國志/卷40','裴注引魏略','當子午而北']],course:'fork'},
+      {id:'screen',tick:'分兵',year:228,heading:'哪一路是主力',names:['赵云','诸葛亮'],
+        pins:[['hanzhong','出兵'],['qishan','主力向西'],['jigu','赵云邓芝'],['xiegu','声称出此']],links:['0>1','0>2','2-3'],
+        keyNote:'箭头 · 进兵方向　虚线 · 扬言',
+        body:'春天，蜀军扬言要走斜谷，魏将曹真率军来挡。赵云与邓芝在箕谷牵制。往西看，诸葛亮亲自率领的主力，已在攻祁山。',
+        detail:'箕谷的兵力较弱，失利后还能收拢部伍固守。虚线提示对外宣称的方向，不能据此推定赵云走完斜谷或抵达关中。',
+        refs:[['三國志/卷35','诸葛亮传','使趙雲、鄧芝為疑軍'],['三國志/卷36','赵云传','失利於箕谷']],course:'fork'},
+      {id:'throat',tick:'街亭',year:228,heading:'山上缺了什么',names:['马谡','诸葛亮'],
+        pins:[['qishan','主力所在'],['jieting','汲水受阻'],['hanzhong','退回汉中']],links:['0-1','0>2'],
+        body:'马谡守街亭，依南山布阵。张郃截断取水的路，蜀军溃散。祁山和街亭相隔一段路，街亭一失，诸葛亮难以继续进兵，只得退回汉中。',
+        detail:'《张郃传》写断水，《马良传》附马谡事写蜀军失去进兵所凭。图上只对照主力和前军的位置，不画山头、营垒或水源的具体位置。',
+        refs:[['三國志/卷17','张郃传','郃絶其汲道'],['三國志/卷39','马良传附马谡事','亮進無所據']],course:'fork'},
+      {id:'winter',tick:'陈仓',year:228,heading:'入冬，换一个方向',names:['诸葛亮','蜀军'],
+        pins:[['hanzhong','后方'],['qishan','春日战场'],['chencang','冬季围城']],links:['0-1','0>2'],
+        body:'春天的祁山留在西面。入冬，诸葛亮改出散关，围攻陈仓。曹真抵挡，蜀军没等到城破，先用尽了粮食。',
+        detail:'虚线留作春天的方向参照。箭头把汉中与陈仓相连，中间省略散关和山间转折。请勿顺着直线寻找古道。',
+        refs:[['三國志/卷35','诸葛亮传','圍陳倉，曹真拒之，亮糧盡而還']],course:'fork'},
+      {id:'grain',tick:'斜谷',year:234,heading:'这一次，主力出斜谷',names:['诸葛亮','司马懿'],
+        pins:[['hanzhong','运粮后方'],['xiegu','大军出谷'],['wuzhangyuan','屯田久驻']],links:['0>1','1>2'],
+        body:'六年前，蜀军曾扬言要从斜谷出兵。这年春天，诸葛亮真的率大军走了这一路。他以流马运粮，又分兵屯田，打算在渭南与司马懿长期相持。',
+        detail:'《诸葛亮传》把屯田和以往缺粮的经验连在一起。《郭淮传》记司马懿也屯渭南。这里的渭南指渭水以南。五丈原标的是战区，魏军营址不作推定。',
+        refs:[['三國志/卷35','诸葛亮传','亮悉大眾由斜谷出'],['三國志/卷35','诸葛亮传','分兵屯田'],['三國志/卷26','郭淮传','司馬宣王屯渭南']],course:'last'}
+    ]
   }];
 
   function create(places){
@@ -95,7 +133,8 @@
     function here(id,year){
       const topic=topics.find(t=>t.places.includes(id));
       if(!topic)return;
-      return topic.steps.find(t=>t.year===year&&t.pins.some(p=>p.id===id))||topic.steps[0];
+      const entry=topic.starts?.[id];
+      return topic.steps.find(t=>t.id===entry)||topic.steps.find(t=>t.year===year&&t.pins.some(p=>p.id===id))||topic.steps[0];
     }
     function related(year,id){
       if(id)return here(id,year)?.topic;
@@ -106,12 +145,14 @@
 
   const words={
     208:['赤壁','banks-cao','赤壁战前各方局势'],209:['公安','jing-banks','江陵与公安'],
-    210:['荆州','jing-north','南郡的交接'],217:['陆口','jing-upper','长江上下游'],219:['江陵','jing-rear','前线和后方']
+    210:['荆州','jing-north','南郡的交接'],217:['陆口','jing-upper','长江上下游'],219:['江陵','jing-rear','前线和后方'],
+    227:['秦岭','ridge-plan','秦岭以北的进兵方向'],228:['祁山','ridge-plan','北伐对照'],234:['斜谷','ridge-grain','从疑军到主力']
   };
   const context={
     flight:['江陵','jing-chase','曹军急追的原因'],allies:['江东','banks-quan','孙权的处境'],
     fire:['船舰','banks-cao','赤壁战前各方局势'],jiangling:['江陵','jing-banks','江陵与公安'],
-    public:['江陵','jing-north','南郡的交接'],home:['江陵','jing-rear','前线和后方']
+    public:['江陵','jing-north','南郡的交接'],home:['江陵','jing-rear','前线和后方'],
+    memorial:['秦岭','ridge-plan','魏延的提议'],fork:['祁山','ridge-screen','主力与疑军'],last:['斜谷','ridge-grain','大军出谷']
   };
   // Refer to the same year and the named reader's own perspective.
   // One phrase in the notice is enough. Do not turn every place into a link.
@@ -121,9 +162,18 @@
     209:{周瑜:['江陵','jing-banks'],刘备:['长江两岸','jing-banks'],曹仁:['江陵','jing-banks']},
     210:{刘备:['荆州','jing-north'],鲁肃:['江陵','jing-north']},
     217:{吕蒙:['西屯陆口','jing-upper']},
-    219:{关羽:['沿汉水向南看','jing-rear'],吕蒙:['江陵','jing-rear']}
+    219:{关羽:['沿汉水向南看','jing-rear'],吕蒙:['江陵','jing-rear']},
+    228:{诸葛亮:['祁山','ridge-screen'],赵云:['箕谷','ridge-screen'],马谡:['街亭','ridge-throat'],蜀军:['陈仓','ridge-winter']},
+    234:{诸葛亮:['斜谷','ridge-grain'],司马懿:['渭水','ridge-grain']}
   };
   const pagesByKey=new Map(sheets.flatMap(t=>t.pages.map(p=>[t.id+'-'+p.id,p])));
+  function forGuide(s,point){
+    for(const [key,p] of pagesByKey){
+      if(!p.reading||s.part.id!==p.reading[1]||s.period.year!==p.year||point.id!=='ziwu')continue;
+      return '<button class="bookMapNote" data-turn="'+key+'">魏延献计未行 · 对照北伐五图 ↗</button>';
+    }
+    return '';
+  }
   function forActor(a,line){
     const clue=clues[a.year]?.[a.name];
     if(!clue)return line;
@@ -168,7 +218,7 @@
     track.querySelectorAll('[data-turn]').forEach((b,i)=>b.setAttribute('aria-current',i===t.page?'step':'false'));
     const key=t.water?(t.arrows.some(a=>a.directed)?'箭头示方向 · 今长江':'亮线示今长江'):
       t.arrows.some(a=>a.directed)?(t.arrows.some(a=>!a.directed)?'箭头示方向 · 虚线对照':'箭头示方向'):'虚线对照两地';
-    document.getElementById('courseKey').textContent=key;
+    document.getElementById('courseKey').textContent=t.keyNote||key;
     const history=from?'<button data-act="questionBack">← '+from+'</button>':'<span>'+t.topic.title+'</span>';
     let body=t.body;
     for(const name of t.names){
@@ -176,7 +226,11 @@
       const data='data-actor="'+name+'"';
       body=body.replace(name,'<button class="personInk" '+data+'>'+name+'</button>');
     }
-    const label=next&&(next.tick||next.year+' 年');
+    if(t.reading){
+      const [name,part,ref]=t.reading;
+      body=body.replace(name,'<button class="personInk" data-hero="'+name+'" data-hero-part="'+part+'" data-hero-ref="'+ref+'" title="演义 · 原段与人物">'+name+'</button>');
+    }
+    const label=next&&(next.year!==t.year?next.year+' 年':next.tick||next.year+' 年');
     const go=next?'<button data-act="next" class="primary">'+label+' · '+next.heading+'　→</button>':
       t.topic.after?'<button class="primary" data-turn="'+t.topic.after+'">去看赤壁交战　→</button>':
       '<button class="primary" data-act="freeMap">回到 '+t.year+' 年图　→</button>';
@@ -186,5 +240,5 @@
       '<div class="actions">'+go+(next?'<button data-act="freeMap">年图</button>':'<button data-turn="'+list[0].key+'">重看</button>')+'</div>'+
       '<div class="geoTheme">'+t.question+'</div>';
   }
-  return {create,offer,answer,rail,draw,phrase,forActor};
+  return {create,offer,answer,rail,draw,phrase,forActor,forGuide};
 });

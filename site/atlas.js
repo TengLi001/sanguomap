@@ -409,7 +409,7 @@ function save(push=false){
     let state=null;
     if(turn?.topic&&old?.questionFrom)state={questionFrom:old.questionFrom,fromSubject:old.fromSubject};
     else if(co&&old)state={coFrom:old.coFrom,coYears:old.coYears};
-    else if(hero&&old?.heroFrom)state={heroFrom:old.heroFrom};
+    else if(hero&&old?.heroFrom)state={heroFrom:old.heroFrom,heroTopic:old.heroTopic};
     else if((actor||moment||together)&&old&&personOrigin())state={personFrom:personOrigin(),fromQuestion:old.fromQuestion};
     else if(actor&&push)state={actorBase:year};
     else if((actor||moment)&&old?.actorBase)state={actorBase:old.actorBase};
@@ -1298,7 +1298,8 @@ function openTurn(key){
   if(!target)return;
   if(turn&&!drawer.open&&turn.topic===target.topic){stop();change(target.page);return}
   if(!drawer.open&&actor&&target.topic&&history.state?.fromQuestion===target.key)return history.back();
-  const from=drawer.open?$('drawerTitle').textContent:actor?screenTitle():turn?.title||places[focus]?.name||year+' 年图';
+  if(!drawer.open&&hero&&target.topic&&history.state?.heroTopic===target.key)return history.back();
+  const from=drawer.open?$('drawerTitle').textContent:actor?screenTitle():hero?'第 '+hero.part.ch+' 回 · '+(hero.sample?'原著摘读':hero.name):turn?.title||places[focus]?.name||year+' 年图';
   const fromSubject=actor&&!drawer.open?actor.year+'/'+actor.name:null;
   go('world='+target.year+'&turn='+target.key,false,target.topic?{questionFrom:from,fromSubject}:null);
 }
@@ -1447,7 +1448,7 @@ const actions={
     const s=personReading();
     if(!s)return;
     stop();trail.enter('bookParts');heroView.parts(s);
-    if(!s.partner&&!s.sample)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(s.name));
+    if(!s.partner&&!s.sample)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(s.name,references.scope([s.name],s.part.ch)?.entries[0].id));
   },
   bookNames(){if(hero?.branch){stop();trail.enter('bookNames');heroView.parts(hero,true)}},
   bookPeers(){if(hero){stop();trail.enter('bookPeers');heroView.peers(hero)}},
@@ -1762,7 +1763,7 @@ document.addEventListener('click',e=>{
     const s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,false,ref,event?.locationId||focus||moment?.city.id,event?.id);
     if(!s)return;
     const from=drawer.open?$('drawerTitle').textContent:actor?year+' 年 · '+actor.name:screenTitle();
-    return go(readingAddress(s),false,{heroFrom:from});
+    return go(readingAddress(s),false,{heroFrom:from,heroTopic:!drawer.open&&turn?.topic?turn.key:null});
   }
   if(hero){
     if('heroBack'in d)return history.state?.heroFrom?history.back():go('world='+hero.year);
