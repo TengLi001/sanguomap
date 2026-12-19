@@ -884,9 +884,10 @@ const atlasSource=AtlasAddress.paper(new URLSearchParams(AtlasNavigation.initial
 function updateAtlasJump(){
   const source=atlasSource?.(state.year,state.selectedLoc);
   const link=$("#atlas-jump");
-  link.href=source?.href||'atlas.html#world='+state.year+(state.selectedLoc?'&at='+state.selectedLoc:'');
-  link.textContent=source?'← '+source.label:'山河地图 ↗';
-  link.title=source?'回到山河地图 · '+source.label:'山河地图 · 看当年天下大势';
+  const reading=window.AtlasGuide?.active()&&window.AtlasGuide.link();
+  link.href=reading?.href||source?.href||'atlas.html#world='+state.year+(state.selectedLoc?'&at='+state.selectedLoc:'');
+  link.textContent=!reading&&source?'← '+source.label:'山河地图 ↗';
+  link.title=reading?.title||(source?'回到山河地图 · '+source.label:'山河地图 · 看当年天下大势');
 }
 function closePlace() {
   state.selectedLoc = null;

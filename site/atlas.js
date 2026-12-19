@@ -216,6 +216,12 @@ function parse(){
     if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
   }
   if(hero){
+    const nav=window.navigation;
+    if(!off&&!history.state?.heroFrom&&nav?.currentEntry){
+      const prev=nav.entries().find(e=>e.index===nav.currentEntry.index-1);
+      const origin=AtlasAddress.guideLabel(prev?.url,location.href,hero.part);
+      if(origin)history.replaceState({...history.state,heroFrom:origin},'');
+    }
     if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id,true)||hero;
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));

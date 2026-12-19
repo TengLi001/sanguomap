@@ -62,6 +62,18 @@
       p.has('vs')?'两图对读':p.get('world')+' 年地图';
     return {value,p,label,href:'atlas.html#'+value};
   }
+  // A pasted atlas URL has no paper caller. The immediately preceding page
+  // must be the same site's guide for this exact unit.
+  function guideLabel(previous,current,part){
+    if(!previous||!part)return '';
+    let url;
+    try{url=new URL(previous)}catch{return ''}
+    const base=new URL('./',current);
+    if(url.origin!==base.origin||![base.pathname,base.pathname+'index.html'].includes(url.pathname))return '';
+    const p=new URLSearchParams(url.hash.slice(1));
+    if(!/^\d{1,3}$/.test(p.get('s'))||p.get('su')!==part.id||p.has('r'))return '';
+    return '第 '+part.ch+' 回 · 故事导读';
+  }
   function append(hash){
     const value=capture(hash);
     return value?'&fromMap='+encodeURIComponent(value):'';
@@ -104,5 +116,5 @@
     const value=[line.id,...bounds.flat()].join('.');
     return spans(value,line).length?'&cite='+value:'';
   }
-  return {capture,read,append,base,paper,cite,spans,citation,citeAt};
+  return {capture,read,guideLabel,append,base,paper,cite,spans,citation,citeAt};
 });

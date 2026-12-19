@@ -577,3 +577,11 @@ body.story-guide-active #atlas-retry {
 .guide-progress button {
   min-width: 26px;
 }
+
+.guide-people-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;line-height:1.45}
+.guide-people-heading span{color:#77694e}
+.guide-people-heading [data-guide-atlas]{display:inline-flex;align-items:center;min-height:44px;color:#824628;font:16px/1.55 var(--serif);text-decoration:none}
+.guide-people-heading [data-guide-atlas]:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+@media(max-width:365px){.guide-people-heading [data-guide-atlas]{font-size:15px}}
+.guide-people-heading [data-guide-atlas]{flex-direction:column;align-items:flex-end;justify-content:center;margin-block:5px}
+.guide-people-heading [data-guide-atlas] small{font:12px/1.6 var(--serif);color:#665a43}

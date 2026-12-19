@@ -21,7 +21,7 @@
   );
   let selected = initial.get("su"),
     frame = null,
-    focusedPlace = null,
+    focusedPlace = initial.get("gl"),
     warmed = new Set();
   const pins = new Map();
   let shown = 0;
@@ -229,9 +229,28 @@
       window.AtlasScript?.apply(marker.getElement());
     layoutPins();
   }
+  function link() {
+    const m = model();
+    return m && GuideLink.get(m.g,m.step,m.unit,focusedPlace);
+  }
+  function showReading() {
+    const a = document.querySelector("#story-view [data-guide-atlas]");
+    const reading = link();
+    if (!a || !reading) return;
+    a.href = reading.href;
+    a.title = reading.title;
+    a.setAttribute("aria-label",reading.title);
+    a.textContent = reading.label + " ↗";
+    const date = document.createElement("small");
+    date.textContent = reading.date;
+    a.append(date);
+    updateAtlasJump();
+  }
   function highlight(id) {
     if (!pins.has(id)) return;
     focusedPlace = id;
+    showReading();
+    syncHash();
     for (const [key, { marker }] of pins)
       marker
         .getElement()
@@ -246,6 +265,7 @@
   function render(root) {
     const m = model();
     if (!m) return false;
+    if (selected!==m.step.unit || !m.unit.places.some(p=>p.id===focusedPlace))focusedPlace=null;
     selected = m.step.unit;
     if (!window.AtlasReader?.isOpen()) {
       const resume = new URLSearchParams({s:String(storyIndex),su:selected});
@@ -273,7 +293,8 @@
         ? `<button class="guide-next" data-story-step="${g.guide.next}">${esc(g.guide.nextLabel || `下一节：${STORY_ENTRIES[g.guide.next].title}`)} →</button>`
         : '<button class="guide-next" data-story-directory>查看故事目录 →</button>';
     const sideStory = window.AtlasSideData?.stories.find((s) => s.chapter === g.chapter && s.paragraphs.includes(step.quote.paragraph));
-    root.innerHTML = `<header class="guide-heading"><div class="guide-topline"><button data-story-exit>← ${AtlasNavigation.storyBackLabel()}</button><span>${esc(g.guide.yearLabel || `${g.year}年`)} · ${esc(g.guide.period || "赤壁前夕")}</span></div><h2>${esc(g.guide.title)}</h2><p>${esc(g.guide.question)}</p><div class="guide-tools"><label>跳到这一幕<select data-guide-select aria-label="选择故事场景">${steps.map((s,i)=>`<option value="${esc(s.unit)}" ${i===n?"selected":""}>${i+1}. ${esc(s.title)}</option>`).join("")}</select></label><button type="button" class="guide-map-toggle" aria-expanded="false">展开地图</button></div><nav class="guide-progress" aria-label="这节故事的各幕">${steps.map((s, i) => `<button data-guide-step="${esc(s.unit)}" aria-label="第${i + 1}幕：${esc(s.title)}" aria-current="${i === n ? "step" : "false"}"><span>${i + 1}</span></button>`).join("")}</nav></header><article class="guide-body" aria-live="polite"><div class="guide-scene-meta">第 ${n + 1} / ${steps.length} 幕 · ${esc(step.placeLabel || (unit.focus ? locById.get(unit.focus).name : "具体地点未明"))}</div><h3>${esc(step.title)}</h3><p class="guide-story-text">${esc(step.text)}</p>${illustrations[step.unit] ? `<figure class="guide-illustration"><img src="images/story/${illustrations[step.unit]}-v1.webp" alt="${esc(step.title)}的场景插画" loading="lazy" decoding="async" width="960" height="400"><figcaption>AI 场景插画 · 艺术想象</figcaption></figure>` : ""}<div class="guide-people-heading">图上的人 · 点名字可高亮位置</div><div class="guide-people" aria-label="图上的人物与地点">${unit.places.map((p) => `<button data-guide-place="${esc(p.id)}" aria-pressed="false"><b>${esc(step.people[p.id] || step.people[locById.get(p.id).readingId] || p.label || locById.get(p.id).name)}</b><span>${esc(locById.get(p.id).name)}</span></button>`).join("")}</div><details class="guide-map-explanation"><summary>地图与改编说明</summary><p>${esc(step.why)}</p></details><div class="guide-source"><div>原文 · 第${g.chapter}回第${Number(step.quote.paragraph.split("p")[1])}段</div><blockquote data-original-script>${esc(step.quote.text)}</blockquote><button data-guide-read="${esc(step.unit)}">${g.passage ? "打开这一段原文与注释 ↗" : "打开这一段原文 ↗"}</button></div>${sideStory ? `<aside class="guide-side-story"><span>换一个人的眼睛看这一幕</span><p>${esc(sideStory.role)} · ${esc(sideStory.gameTitle)}</p><button data-side-open="${esc(sideStory.id)}">读番外，走进这一程 ↗</button><small>本站虚构延伸 · 随时返回这一幕</small></aside>` : ""}${n === steps.length - 1 && g.guide.finish ? `<p class="guide-finish">${esc(g.guide.finish)}</p>` : ""}</article><footer class="guide-navigation">${n === 0 ? previous : `<button data-guide-step="${esc(steps[n - 1].unit)}">← 上一幕</button>`}${n < steps.length - 1 ? `<button class="guide-next" data-guide-step="${esc(steps[n + 1].unit)}">下一幕 <span>→</span></button>` : next}</footer>`;
+    root.innerHTML = `<header class="guide-heading"><div class="guide-topline"><button data-story-exit>← ${AtlasNavigation.storyBackLabel()}</button><span>${esc(g.guide.yearLabel || `${g.year}年`)} · ${esc(g.guide.period || "赤壁前夕")}</span></div><h2>${esc(g.guide.title)}</h2><p>${esc(g.guide.question)}</p><div class="guide-tools"><label>跳到这一幕<select data-guide-select aria-label="选择故事场景">${steps.map((s,i)=>`<option value="${esc(s.unit)}" ${i===n?"selected":""}>${i+1}. ${esc(s.title)}</option>`).join("")}</select></label><button type="button" class="guide-map-toggle" aria-expanded="false">展开地图</button></div><nav class="guide-progress" aria-label="这节故事的各幕">${steps.map((s, i) => `<button data-guide-step="${esc(s.unit)}" aria-label="第${i + 1}幕：${esc(s.title)}" aria-current="${i === n ? "step" : "false"}"><span>${i + 1}</span></button>`).join("")}</nav></header><article class="guide-body" aria-live="polite"><div class="guide-scene-meta">第 ${n + 1} / ${steps.length} 幕 · ${esc(step.placeLabel || (unit.focus ? locById.get(unit.focus).name : "具体地点未明"))}</div><h3>${esc(step.title)}</h3><p class="guide-story-text">${esc(step.text)}</p>${illustrations[step.unit] ? `<figure class="guide-illustration"><img src="images/story/${illustrations[step.unit]}-v1.webp" alt="${esc(step.title)}的场景插画" loading="lazy" decoding="async" width="960" height="400"><figcaption>AI 场景插画 · 艺术想象</figcaption></figure>` : ""}<div class="guide-people-heading"><span>点图签定位</span><a data-guide-atlas></a></div><div class="guide-people" aria-label="图上的人物与地点">${unit.places.map((p) => `<button data-guide-place="${esc(p.id)}" aria-pressed="${focusedPlace===p.id}"><b>${esc(step.people[p.id] || step.people[locById.get(p.id).readingId] || p.label || locById.get(p.id).name)}</b><span>${esc(locById.get(p.id).name)}</span></button>`).join("")}</div><details class="guide-map-explanation"><summary>地图与改编说明</summary><p>${esc(step.why)}</p></details><div class="guide-source"><div>原文 · 第${g.chapter}回第${Number(step.quote.paragraph.split("p")[1])}段</div><blockquote data-original-script>${esc(step.quote.text)}</blockquote><button data-guide-read="${esc(step.unit)}">${g.passage ? "打开这一段原文与注释 ↗" : "打开这一段原文 ↗"}</button></div>${sideStory ? `<aside class="guide-side-story"><span>换一个人的眼睛看这一幕</span><p>${esc(sideStory.role)} · ${esc(sideStory.gameTitle)}</p><button data-side-open="${esc(sideStory.id)}">读番外，走进这一程 ↗</button><small>本站虚构延伸 · 随时返回这一幕</small></aside>` : ""}${n === steps.length - 1 && g.guide.finish ? `<p class="guide-finish">${esc(g.guide.finish)}</p>` : ""}</article><footer class="guide-navigation">${n === 0 ? previous : `<button data-guide-step="${esc(steps[n - 1].unit)}">← 上一幕</button>`}${n < steps.length - 1 ? `<button class="guide-next" data-guide-step="${esc(steps[n + 1].unit)}">下一幕 <span>→</span></button>` : next}</footer>`;
+    showReading();
     // Keep the active scene visible when long chapters overflow the progress row.
     const progress = root.querySelector(".guide-progress");
     const current = progress.querySelector('[aria-current="step"]');
@@ -396,6 +417,7 @@
   map.on("moveend zoomend", () => requestAnimationFrame(layoutPins));
   window.AtlasGuide = {
     active,
+    link,
     render,
     draw,
     focus,
@@ -405,10 +427,13 @@
     select,
     openFromUnit,
     reset: () => {
-      selected = null;
+      selected = null;focusedPlace = null;
     },
     writeHash: (p) => {
-      if (active()) p.set("su", model().step.unit);
+      if (active()) {
+        p.set("su", model().step.unit);
+        if(focusedPlace)p.set("gl",focusedPlace);
+      }
     },
     getState: () => {
       const m = active() ? model() : null;

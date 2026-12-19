@@ -137,7 +137,7 @@ if(require.main===module){
   if(process.argv.includes('--check')){
     if(output!==fs.readFileSync(file,'utf8'))throw Error('Run node scripts/index-original.cjs to rebuild the paragraph index');
   }else fs.writeFileSync(file,output);
-  require('./index-guides.cjs').write(result,library,locations,model,process.argv.includes('--check'));
+  require('./index-guides.cjs').write(result,library,locations,model,process.argv.includes('--check'),{events,annual,links});
   const rows=Object.entries(result.data.hits);
   const missing=rows.filter(([,v])=>!v.length).map(([name])=>name);
   console.log('全书',library.size,'回',result.data.total,'段 · 检得',result.paragraphs.size,'段',rows.length-missing.length,'种姓名 ·',Buffer.byteLength(output),'bytes');
