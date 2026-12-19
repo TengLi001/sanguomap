@@ -399,7 +399,7 @@ function render(full=false){
   personal=together||(actor||followScene?available:null);
   track.classList.toggle('personRail',!!(personal||hero));
   document.body.classList.toggle('tracing',!!personal);
-  document.body.classList.toggle('readingRegion',!!(together||personal&&moment||hero?.land));
+  document.body.classList.toggle('readingRegion',!!(together||moment||actor?.id||hero?.land));
   document.body.classList.toggle('readingActor',!!(actor||moment||together));
   document.body.classList.toggle('pairReading',!!together);
   if((actor||moment||hero||together)&&!yearSky)yearSky=StarSky($('yearSky'));
@@ -524,8 +524,9 @@ function render(full=false){
     intro.innerHTML=pairView.draw(together,personOrigin());
   }else{
     const {sites}=moment||annualPeople.get(year);
-    data.active=moment?.city.id||historyByYear.get(year).id;
-    data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name};
+    data.active=moment?.city.id||actor?.id||historyByYear.get(year).id;
+    data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name,
+      regional:!!(moment||actor?.id),focusSite:moment?.city.id||actor?.id};
     if(personal&&moment)Object.assign(data.subjects,ReadingRegion.subjects(personal,sites[0],places));
     const from=text(personOrigin());
     intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar,personal,available,from):

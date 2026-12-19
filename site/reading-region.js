@@ -51,9 +51,15 @@
     const x0=left+(mobile?45:88),x1=w-(mobile?62:101);
     const y0=mobile?72:106,y1=h-(mobile?55:91);
     const width=Math.max(80,x1-x0),height=Math.max(75,y1-y0);
-    const magnify=points.length===1?(mobile?2.15:2.55):(mobile?4.6:5.15);
+    const magnify=points.length===1?(mobile&&w<=510?3.22:mobile?2.15:2.55):(mobile?4.6:5.15);
     const scale=Math.min(s*magnify,width/Math.max(.01,r-l),height/Math.max(.01,b-t));
     return {s:scale,ox:(x0+x1-(l+r)*scale)/2,oy:(y0+y1-(t+b)*scale)/2};
+  }
+  // Preserve a reader's zoom while they change eyes within one frame.
+  // A different region cannot inherit the old screen-space displacement.
+  function viewKey(subjects){
+    if(!subjects?.regional)return '';
+    return subjects.sites.map(p=>p.id).sort().join(',');
   }
   const waterNames={Yangtze:'长江','Chang Jiang':'长江',Huang:'黄河',Han:'汉水',Gan:'赣江',Yuan:'沅江',Min:'岷江',Dadu:'大渡河',Jinsha:'金沙江',Xi:'西江',Xun:'浔江'};
   function channels(features){
@@ -70,10 +76,11 @@
   }
   // Offset water names from a real, visible segment, reserving the same
   // screen rectangles as city names, the main subject and map controls.
-  function labels(rivers,{w,h,left,mobile,project,collide,add}){
+  function labels(rivers,{w,h,left,mobile,project,collide,add,modern=false}){
     const size=mobile?14:18,selected=[];
     for(const [name,lines] of rivers){
-      const half=(name.length+.5)*size/2;
+      const title=(modern?'今':'')+name;
+      const half=(title.length+.5)*size/2;
       let best;
       for(const line of lines){
         let [ax,ay]=project(line[0]);
@@ -87,7 +94,7 @@
               const x=ax+bias*dx-sign*dy*(size*.99)/len,y=ay+bias*dy+sign*dx*(size*.99)/len;
               if(x<left+u+6||x>w-u-7||y<v+9||y>h-35-v||collide(x,y,u,v))continue;
               const cost=Math.hypot(x-(left+w)*.5,y-h*.475)-Math.min(90,len)*.65+Math.abs(angle)*28;
-              if(!best||cost<best.cost)best={name,x,y,u,v,angle,size,cost};
+              if(!best||cost<best.cost)best={name,title,x,y,u,v,angle,size,cost};
             }
           }
           ax=bx;ay=by;
@@ -97,5 +104,5 @@
     }
     return selected;
   }
-  return {relation,stops,subjects,frame,channels,labels};
+  return {relation,stops,subjects,frame,viewKey,channels,labels};
 });

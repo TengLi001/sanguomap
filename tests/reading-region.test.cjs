@@ -83,3 +83,23 @@ test('原著英雄片段的导读地名在小屏仍可逐处选择',()=>{
   }
   assert.deepEqual(errors.slice(0,6),[],errors.length+' layouts');
 });
+
+test('进入当事人或单幕时用局部取景，换同地视角保留视野，旧图缩放不带入新区域',()=>{
+  assert.equal(Region.viewKey({sites:annual.get(198).sites}),'');
+  const close=y=>({regional:true,sites:annual.get(y).sites});
+  assert.equal(Region.viewKey(close(198)),'xiapi');
+  assert.notEqual(Region.viewKey(close(198)),Region.viewKey(close(224)));
+  assert.equal(Region.viewKey(close(224)),Region.viewKey({regional:true,sites:close(224).sites.slice().reverse()}));
+  const scenes=model.scenes.flatMap(s=>[...s.roles.keys()].map(w=>thread.moment(s.id,w)).filter(Boolean));
+  const groups=[...Array.from({length:97},(_,i)=>annual.get(i+184).sites),...scenes.map(s=>s.sites)].filter(a=>a.length);
+  const errors=[];
+  for(const sites of groups)for(const [w,h] of screens){
+    const {rows,project,view}=frame(sites,w,h);
+    if(rows.length!==sites.length)errors.push([w,h,sites.map(s=>s.where).join('/')]);
+    if(sites.length===1){
+      const [x,y]=project(places[sites[0].id]);
+      assert(Math.abs(x-(view.left+w)/2)<16);assert(Math.abs(y-h/2)<12);
+    }
+  }
+  assert.deepEqual(errors.slice(0,5),[],errors.length+' 处取景');
+});

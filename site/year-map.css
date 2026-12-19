@@ -119,7 +119,8 @@ body[data-mode=world] #track.personRail .names button[aria-current]{color:#ffdaa
 .yearLabel.traceThere button{display:flex;flex-direction:column;align-items:center;line-height:1.42;font-size:17px;color:#d3eeeb;letter-spacing:.04em}
 .yearLabel.traceThere small{font:13px/1.5 var(--song);white-space:nowrap;color:#bfdbdc;letter-spacing:.01em}
 .yearLabel.traceHere .yearPlace{color:#f6d995;font-size:17px}
-.yearLabel.traceHere button:first-child{color:#fff9dc;text-decoration:none}
+.yearLabel.traceHere button:first-child:not([data-actor]){color:#fff9dc;text-decoration:none}
+.yearLabel.traceHere [data-actor][aria-pressed=true]{color:#ffda87;text-decoration-thickness:1.5px}
 #intro .geoRelation{color:#bddcda;font-size:15px;line-height:1.75;margin:11px 0 0;padding-top:10px;border-top:1px solid #d2ded343;letter-spacing:.02em}
 #intro .geoRelation+.actorNext{margin-top:4px}
 @media(max-width:830px){

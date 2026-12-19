@@ -329,7 +329,7 @@ function create(geo,territory,places,select){
   function paint(){
     if(!w||!h)return;
     const {snap,other,active,route}=model;
-    const subjects=model.layer==='events'&&model.subjects?.regional&&!model.subjects.pair?
+    const subjects=model.layer==='events'&&model.subjects?.sites.some(s=>s.step!==undefined)?
       {...model.subjects,sites:model.subjects.sites.slice(0,1)}:model.subjects;
     const regional=subjects?.regional&&model.layer!=='events';
     const hasSubjects=!!subjects?.sites.length;
@@ -553,7 +553,7 @@ function create(geo,territory,places,select){
         if(selected){c.fillStyle='#882f21';c.fillRect(tx-tw-3,ty-16,tw*2+6,32);c.shadowBlur=0;c.strokeStyle='#f4cd85';c.strokeRect(tx-tw-1,ty-14,tw*2+2,28)}
         else{c.lineWidth=3;c.strokeStyle='#0b2226a1';c.strokeText(caption,tx,ty)}
         c.fillStyle=lit?'#fff0c0':'#fff5db';c.fillText(caption,tx,ty);c.restore();
-        hits.push([tx,ty,tw,13,p.id]);add(tx,ty,tw+3,14);break;
+        hits.push([tx,ty,tw,13,p.id]);add(tx,ty,tw+3,14);return true;
       }
     }
     if(other){
@@ -565,6 +565,10 @@ function create(geo,territory,places,select){
     }
     else if(mobile)add(w-20,65,26,66);
     else {add(w-52,h-110,30,70);add(w-50,58,30,50)}
+    if(regional){
+      const legend=document.getElementById('legend');
+      if(legend.offsetWidth)add(legend.offsetLeft+legend.offsetWidth/2,legend.offsetTop+legend.offsetHeight/2,legend.offsetWidth/2+3,legend.offsetHeight/2+3);
+    }
     if(hasSubjects&&!activity)drawSubjects();
     if(active&&!other&&!model.river&&model.layer!=='events'&&!hasSubjects)city(byId[active],true);
     if(activity){
@@ -617,19 +621,34 @@ function create(geo,territory,places,select){
     const waterLabels=new Set();
     if(regional){
       rivers??=ReadingRegion.channels(geo.rivers);
-      const names=ReadingRegion.labels(rivers,{w,h,left:margin,mobile,project:toScreen,collide,add});
-      for(const {name,x,y,angle,size} of names){
+      const names=ReadingRegion.labels(rivers,{w,h,left:margin,mobile,project:toScreen,collide,add,modern:!physical});
+      for(const {name,title,x,y,angle,size} of names){
         waterLabels.add(name);
         c.save();c.translate(x,y);c.rotate(angle);c.font=size+'px "Songti SC",serif';
         c.shadowBlur=5;c.shadowColor='#001722';c.fillStyle='#b5f3fc';
-        c.fillText(name,0,0);c.restore();
+        c.fillText(title,0,0);c.restore();
       }
+    }
+    // Adjacent towns are useful references in a close reading. Give their
+    // names room before laying the broad political labels over the terrain.
+    if(regional&&subjects.focusSite){
+      const centers=subjects.sites.map(site=>byId[site.id]);
+      const nearby=[];
+      for(const p of places){
+        if(markedSites?.has(p.id)||p.id==='xudu')continue;
+        let distance=Infinity;
+        for(const base of centers)distance=Math.min(distance,Math.hypot((p.lng-base.lng)*.85,p.lat-base.lat));
+        if(distance<2.5)nearby.push({p,distance});
+      }
+      nearby.sort((a,b)=>a.distance-b.distance);
+      let room=mobile?2:4;
+      for(const {p} of nearby)if(city(p)&&!--room)break;
     }
     if(!physical)for(const p of sorted.slice(0,mobile?8:13))if((hasSubjects||other||p.id!==active)&&!route?.includes(p.id))city(p);
     if(other){factionNames(other,0,w*split/100);factionNames(snap,w*split/100,w)}
     else if(!physical)factionNames(snap,0,w);
     for(const [name,lng,lat,angle,water] of rangeNames){
-      if(water&&waterLabels.has(name.replace(/\s+/g,'')))continue;
+      if(water&&(waterLabels.has(name.replace(/\s+/g,''))||regional&&!physical&&!name.includes('海')))continue;
       if(other||(!physical&&!water&&zoom<1.6)||(!physical&&zoom<1.6&&!name.includes('海')))continue;
       const [x,y]=toScreen({lng,lat}),size=physical?(mobile?15:20):(mobile?10:13);
       const half=name.length*size*.49;
@@ -747,6 +766,8 @@ function create(geo,territory,places,select){
         leg=channel.leg(data.toPort?data.active:data.river[0],data.toPort||data.active);
         center=null;
       }
+      if(center===undefined&&(model?.subjects?.regional||data.subjects?.regional)&&
+        ReadingRegion.viewKey(model?.subjects)!==ReadingRegion.viewKey(data.subjects))center=null;
       model=data;
       if(center!==undefined){focus=byId[center];reset();if(focus)zoom=2.15}
       schedule();
@@ -758,7 +779,7 @@ function create(geo,territory,places,select){
     },
     zoom(act){
       if(act!=='reset'){
-        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.sites[0].id]):[];
+        const [x,y]=regionalCenter&&model.subjects?.regional?toScreen(byId[model.subjects.focusSite||model.subjects.sites[0].id]):[];
         return scale(act==='in'?1.45:1/1.45,x,y);
       }
       focus=model.local?byId[model.active]:null;reset();if(model.local)zoom=2.15;else if(model.other)moveDivider(39);

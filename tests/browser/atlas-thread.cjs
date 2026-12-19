@@ -23,6 +23,7 @@ async function verify(browser,width,height,offline){
   await p.goto(url+'#world=208');
   for(const [who,end] of [['曹操','stars=sails&voices=fire-1'],['周瑜','stars=wake&follow=']]){
     await click(label(who));const hash=params();
+    await ready(label(who)+'[aria-pressed=true]');
     const pos=await p.locator(label(who)).boundingBox();
     await click(bridge);await ready('.starBook[open]');
     assert(params().includes(end));
@@ -31,7 +32,7 @@ async function verify(browser,width,height,offline){
     await p.reload();await ready('.starBook[open]');
     assert(params().includes(end));
     await click('.starHead [data-exit]');await p.waitForURL(url+hash);
-    await ready(label(who));
+    await ready(label(who)+'[aria-pressed=true]');
     const now=await p.locator(label(who)).boundingBox();assert(Math.abs(pos.x-now.x)<2);
   }
   await p.goto(url+'#world=263&actor=钟会');
