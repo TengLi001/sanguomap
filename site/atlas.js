@@ -142,7 +142,7 @@ function openPartners(name){
   stop();trail.enter(ReadingPartners.token(name));pairView.partners(list,part);return true;
 }
 const pairView=PairView.create({cn,text,references,historyByYear,panel,row:(...args)=>row(...args)});
-let traces,personal=null,followScene=false;
+let traces,personal=null,followScene=false,trackScope='';
 const tracks=()=>traces??=PersonTrack.create(annualPeople,cast.stars.library(),thread());
 let groupModel,co=null;
 const groups=()=>groupModel??=YearGroup.create(tracks(),name=>annualPeople.people.has(name)||
@@ -295,6 +295,7 @@ function parse(){
     groups().choose(a.get('co').split('.'),year,a.get('pick')):null;
   if(co&&!['relief','realm','events'].includes(a.get('layer')))setLayer('relief');
   followScene=!!(moment&&!moment.page&&a.get('trace')==='1'&&tracks().locate(null,moment));
+  trackScope=(actor||followScene)&&a.has('track')?tracks().locate(actor,moment,a.get('track'))?.scope||'':'';
   if((followScene||RiverPlate.plates[moment?.scene?.id])&&!['relief','realm','events'].includes(a.get('layer')))setLayer('relief');
   byBook=mode==='river'&&a.get('order')==='book';
   port=mode==='world'&&/^[0-5]b?$/.test(a.get('port'))?a.get('port'):null;
@@ -391,6 +392,7 @@ function routeHash(){
   if(moment&&mode==='world'&&!compare&&!focus&&!turn)hash+=moment.page?'&episode='+moment.key:'&scene='+moment.scene.id+'&role='+moment.who;
   if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name)+(actor.station?'&site='+actor.station:'');
   if(moment&&followScene&&mode==='world'&&!compare&&!focus&&!turn)hash+='&trace=1';
+  if(trackScope&&(actor||followScene&&moment)&&mode==='world'&&!compare&&!focus&&!turn)hash+='&track='+trackScope;
   if(mode==='river'&&byBook)hash+='&order=book';
   if(mode==='world'&&port!==null)hash+='&port='+port;
   if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf+(readerOrigin?AtlasAddress.append(readerOrigin.value):'');
@@ -504,7 +506,7 @@ function render(full=false){
   document.body.classList.toggle('readingQuestion',!!turn?.topic);
   if(!turn)$('courseMap').hidden=true;
   if(mode!=='world'||compare||focus||turn){actor=null;moment=null;together=null;co=null;$('yearMarks').hidden=true}
-  const prior=personal?.name,priorHero=track.dataset.hero,priorCo=track.dataset.co;
+  const prior=personal?.name,priorScope=personal?.scope,priorHero=track.dataset.hero,priorCo=track.dataset.co;
   if(co)track.dataset.co=co.names.join('.');
   else delete track.dataset.co;
   if(hero)track.dataset.hero=hero.series?'series-'+hero.series.rows[0].key:hero.partner?hero.names.join('.'):hero.name;
@@ -516,8 +518,9 @@ function render(full=false){
   $('yearMarks').setAttribute('aria-label',hero?'篇中地名与出处':'本年要事涉及的人与地点');
   $('nameSky').hidden=!hero||hero.land;
   if(!hero&&priorHero)$('nameSky').replaceChildren();
-  const available=actor||moment&&!moment.page?tracks().locate(actor,moment):null;
+  const available=actor||moment&&!moment.page?tracks().locate(actor,moment,trackScope):null;
   personal=together||(actor||followScene?available:null);
+  trackScope=personal?.scope||'';
   track.classList.toggle('personRail',!!(personal||hero));
   document.body.classList.toggle('tracing',!!personal);
   document.body.classList.toggle('readingRegion',!!(together||moment||actor?.id||hero?.land||co?.sites.length));
@@ -602,7 +605,7 @@ function render(full=false){
     chart.display({year,snap:snap(year),layer:'relief',subjects:RiverPlate.map(plate,places)||heroView.map(hero)},plate?undefined:null);
     return;
   }
-  if(full||priorHero||prior!==personal?.name||priorCo!==track.dataset.co)rail();
+  if(full||priorHero||prior!==personal?.name||priorScope!==personal?.scope||priorCo!==track.dataset.co)rail();
   if(turn){
     $('layers').hidden=$('compare').hidden=true;
     $('chart').setAttribute('aria-label','局势示意图，可平移、缩放。点地名读前后事。');
@@ -618,7 +621,7 @@ function render(full=false){
     }
     return;
   }
-  if(personal){track.hidden=personal.items.length===1;PersonTrack.draw(track,personal)}
+  if(personal){track.hidden=personal.items.length===1&&!trackScope;PersonTrack.draw(track,personal)}
   else{
     const ordinal=railIndex();
     $('time').value=biog?ordinal:year;
@@ -758,8 +761,8 @@ function change(t){
   }
   save();render();
 }
-function movePerson(index,scene){
-  const item=personal?.items[index];
+function movePerson(index,scene,scope){
+  const item=scope===undefined?personal?.items[index]:personal?.corpus?.[index];
   if(!item)return;
   if(together){
     if(drawer.open)return go(item.hash,false,{personFrom:together.name+' · 合读目录'});
@@ -771,7 +774,7 @@ function movePerson(index,scene){
   if(drawer.open){
     const variant=scene&&item.scenes?.find(s=>s.id===scene);
     const hash=variant?item.hash.replace('&scene='+item.scene.id+'&','&scene='+variant.id+'&'):item.hash;
-    return go(hash,false,{personFrom:personal.name+' · 年表'});
+    return go(hash+(scope?'&track='+scope:''),false,{personFrom:personal.name+' · 年表'});
   }
   if(item.actor&&followScene&&layer==='relief')setLayer('realm');
   else if(!item.actor&&!followScene&&layer==='realm')setLayer('relief');
@@ -1898,7 +1901,7 @@ document.addEventListener('click',e=>{
   if('endTrace'in d&&personal)return history.state?.actorBase===year?history.back():go('world='+year);
   if('personStop'in d&&personal){
     stop();
-    movePerson(+d.personStop,d.stopScene);
+    movePerson(+d.personStop,d.stopScene,d.stopScope);
     if(b.classList.contains('actorNext'))intro.querySelector('h1')?.focus({preventScroll:true});
     return;
   }
@@ -1963,14 +1966,14 @@ document.addEventListener('click',e=>{
       if(fromQuestion&&history.state?.fromSubject===subject.year+'/'+subject.name)return history.back();
       return go(subject.hash,false,{personFrom:from,fromQuestion});
     }
-    const enter=!actor;actor=subject;save(enter);render();
+    const enter=!actor;if(enter)trackScope='';actor=subject;save(enter);render();
     if($('map').getBoundingClientRect().bottom<100)window.scrollTo(0,0);
     intro.querySelector('h1')?.focus({preventScroll:true});
     return;
   }
   if('actorBack'in d){
     if(history.state?.actorBase===year||personOrigin())return history.back();
-    actor=null;stop();save();render();
+    actor=null;trackScope='';stop();save();render();
     return;
   }
   if('actorScenes'in d&&actor){

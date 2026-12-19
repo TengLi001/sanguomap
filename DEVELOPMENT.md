@@ -93,3 +93,5 @@
 99. [长坂断后](http://127.0.0.1:8788/atlas.html#world=208&actor=张飞)　[张辽从下邳到合肥](http://127.0.0.1:8788/atlas.html#world=215&actor=张辽&open=year)　[史演三人同图](http://127.0.0.1:8788/atlas.html#world=208&co=张飞.刘表.甘夫人)。[14 项地方史事](research/year-people.md)与年表、多人对照、星图、城邑共用，总图不加图签。史料先讲本人，小说换地点明确写出。补同地史演混排窄屏折行，26,136 组布局通过，273 项单测和实机浏览器四档宽度含断网通过。
 
 100. [刘备在汉津遇关羽](http://127.0.0.1:8788/atlas.html#world=208&actor=刘备&site=hanjin)　[孙权退到逍遥津](http://127.0.0.1:8788/atlas.html#world=215&actor=孙权&site=xiaoyaojin)　[关羽退保麦城](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽&site=maicheng)。三组同年先后、五处新增史事，共用一个人物年表。地图按行动提示前后，区分相关地点和本人所到之处。地点、人名目录、多人同图、纸本带回具体站点。原链接保留。275 项单测与四屏年表、地方史事通过，原文索引一致。
+
+101. [沿关羽史事到临沮](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽&site=maicheng&track=history)　[得马、白马、回到许昌](http://127.0.0.1:8788/atlas.html#world=200&scene=redsteed&role=guan&trace=1&track=novel)　[貂蝉在长安](http://127.0.0.1:8788/atlas.html#world=192&scene=cup&role=chan&trace=1)。年表按所选体裁续读。全部按同年同地合并，演义逐幕按原书次序排列，28 位只有一地多幕的人也可连读。刻度重名时用幕题，单处保留换读。276 项单测和四屏站点、离线逐幕回测通过。

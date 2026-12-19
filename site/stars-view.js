@@ -103,7 +103,7 @@ window.StarView=function({starReadings,readingAddress,events,picture,load,text,g
         params.set('scene',source.id);
         params.set('role',source.roles.has(who)?who:source.roles.keys().next().value);
       }
-      if(('#'+params===base||'#'+params+'&trace=1'===base)&&!history.state?.starStep)return exit();
+      if(('#'+params===base||'#'+params+'&trace=1'===base||'#'+params+'&trace=1&track=novel'===base)&&!history.state?.starStep)return exit();
       const label=source?.title||year+' 年';
       teardown();
       go(params.toString(),false,{returnStar:label});

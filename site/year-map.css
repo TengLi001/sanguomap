@@ -204,3 +204,6 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 }
 #intro .annualStops button{gap:3px}
 #intro .annualStops button small{font:13px var(--song);color:#a9d0d7}
+body[data-mode=world] #track.personRail:has(>.personList:only-child){grid-template-columns:1fr;min-height:0;padding-block:8px max(8px,env(safe-area-inset-bottom))}
+body[data-mode=world] #track.personRail>.personList:only-child{grid-column:1;grid-row:1;justify-self:center}
+.personRail .names .sceneTick{display:block;max-width:5.15em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

@@ -11,7 +11,7 @@
   const year=/^(?:18[4-9]|19\d|2[0-7]\d|280)$/;
   const ref=/^[1-9]\d{0,2}\.[1-9]\d{0,2}$/;
   const allowed={
-    world:year,via:year,along:/^(han|jiang|huang)$/,banks:/^[a-z0-9_]{1,19}(?:[.][a-z0-9_]{1,19}){0,2}$/,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,site:id,episode:id,trace:/^1$/,
+    world:year,via:year,along:/^(han|jiang|huang)$/,banks:/^[a-z0-9_]{1,19}(?:[.][a-z0-9_]{1,19}){0,2}$/,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,site:id,episode:id,trace:/^1$/,track:/^(history|novel)$/,
     co:/^\p{Script=Han}{1,10}(?:\.\p{Script=Han}{1,10}){1,3}$/u,
     pick:/^(?:[a-z]{1,24}|_)(?:\.(?:[a-z]{1,24}|_)){1,3}$/,
     pair:/^\p{Script=Han}{1,10}\.\p{Script=Han}{1,10}$/u,when:id,
@@ -39,6 +39,8 @@
     if(p.has('people')&&(!p.has('item')||!p.has('stars')))return '';
     if(!p.has('world')&&!p.has('stars'))return '';
     if(!p.has('actor'))p.delete('site');
+    if(p.get('track')==='history'&&!p.has('actor')||
+       p.get('track')==='novel'&&(!p.has('scene')||!p.has('role')||!p.has('trace')))p.delete('track');
     if(!p.has('hero')&&!p.has('sample'))p.delete('via');
     if(!p.has('hero'))p.delete('within');
     if(!p.has('hero')||p.has('with')||p.has('brief'))p.delete('inYear');

@@ -175,7 +175,7 @@
       const stars=track||from?'<button class="actorBooks" data-story-star="'+who+'">英雄如星 · '+scene.title+' ↗</button> · ':'';
       const play=!plate?.item.game&&root.Interludes?.select({year,scene:scene.id});
       const interlude=play?'<button data-play-story="'+play.id+'">入局 · '+play.name+' ↗</button>':'';
-      const more=track?PersonTrack.next(track):available?'<button class="actorNext" data-begin-trace>沿图看'+name+'　·　'+available.items.length+' 处 →</button>':'';
+      const more=track?PersonTrack.next(track):available?'<button class="actorNext" data-begin-trace>沿图看'+name+'　·　'+available.items.length+(available.sceneSteps?' 幕':' 处')+' →</button>':'';
       return heading+'<h1 tabindex="-1" class="actorHeading">'+name+'<small>演义 · '+year+' 年</small></h1>'+
         '<div class="actorMeta">'+stars+explanation+'</div>'+summary+note+
         '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+

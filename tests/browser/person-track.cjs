@@ -113,6 +113,48 @@ async function run(b,width,height,offline=false){
   await p.goBack();await see('.castAtPlace');
   await click('.actorBack');await see('.waterBand');
   assert.equal(new URL(p.url()).hash,river);
+  await p.goto(base+'#world=219&actor=关羽&site=maicheng');
+  await click('.personList');
+  await click('#personStops [data-scope="1"]');
+  await click('#personStops .stopRow[aria-current]');
+  await see('.annualStops');assert.equal(at('track'),'history');
+  assert.equal(await p.locator('#time').inputValue(),'4');
+  await click('#track [data-act=next]');assert.equal(at('site'),'linju');
+  assert(await p.locator('#track [data-act=next]').isDisabled());
+  await p.reload();await see('.personList');
+  assert.match(await p.locator('.personList').innerText(),/关羽史事/);
+  await click('.personList');await see('#personStops [data-scope="1"][aria-pressed=true]');
+  await click('#personStops [data-scope="2"]');
+  await click('#personStops [data-page="1"]');
+  await click('#personStops [data-stop-scene=oldcoat]');
+  await see('.sceneWord');
+  assert.equal(at('track'),'novel');
+  assert.equal(await p.locator('#time').getAttribute('max'),'25');
+  await click('#track [data-act=next]');assert.equal(at('scene'),'redsteed');
+  const other=await fresh(p.url());
+  await other.locator('.sceneWord').waitFor();
+  assert.match(await other.locator('.personList').innerText(),/关羽演义/);
+  await other.close();
+  await click('#intro [data-story-star]');await see('.starBook');
+  await click('.starDate[data-moment]');await see('.personRail');
+  assert.equal(at('track'),'novel');
+  // The White Horse encounter comes between Guan Yu's two stays in Xu.
+  await click('#track [data-act=next]');assert.equal(at('scene'),'whitehill');
+  await click('#track [data-act=next]');assert.equal(at('scene'),'hangseal');
+  await click('.personList');await see('#personStops [data-scope="2"][aria-pressed=true]');
+  await click('#personStops [data-scope="0"]');
+  await click('#personStops .stopRow[aria-current]');
+  await see('.sceneWord');assert.equal(at('scene'),'hangseal');assert.equal(at('track'),null);
+  await p.goto(base+'#world=208&actor=张飞&track=history');
+  await see('.personList:only-child');await click('.personList');
+  await click('#personStops [data-scope="2"]');
+  await click('#personStops .stopRow');
+  await see('#track #time');assert.equal(at('track'),'novel');
+  await p.goto(base+'#world=192&scene=cup&role=chan&trace=1');
+  await see('.sceneTick');
+  assert.deepEqual(await p.locator('.sceneTick').allTextContents(),['阁中一拜','杯前问年','凤仪亭畔']);
+  await click('#track [data-act=next]');
+  assert.equal(at('scene'),'garden');
   await p.close();console.log(width,offline?'离线':'站点','沿关羽逐地读、反查段落、换主题和返回年图、星图后返回原沿江图');
 }
 (async()=>{

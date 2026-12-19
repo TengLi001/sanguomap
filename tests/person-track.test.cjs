@@ -26,7 +26,12 @@ test('史事独立保留，演义须有同年、同人、地点与在场证据�
           const moment=thread.moment(scene.id,p.who);
           assert.equal(moment.name,name);assert.equal(moment.certainty,'scene');
           assert.equal(moment.year,p.year);assert.equal(moment.city.id,p.id);
-          if(items.length>1)assert.equal(all.locate(null,moment).index,i);
+          if(items.length>1||p.scenes.length>1){
+            const s=all.locate(null,moment);
+            assert.equal(s.current.index,i);
+            if(s.sceneSteps)assert.equal(s.point.scene,scene);
+            else assert.equal(s.index,i);
+          }
           literary++;
         }
       }
@@ -70,4 +75,42 @@ test('孙权、刘备、关羽各自同年的几处史事可单独分享，旧�
   }
   assert.equal(annual.find(215,'孙权','maicheng'),null);
   assert.equal(address.capture('world=215&site=hefei'),'world=215');
+});
+
+test('年表按所选体裁前进，地图用局部下标，原始读法和全部幕次不变',()=>{
+  let branched=0,solo=0;
+  for(const name of new Set([...annual.people.keys(),...model.byName.keys()])){
+    const items=all.items(name),history=items.filter(p=>p.actor);
+    const fiction=items.filter(p=>p.scene).flatMap(p=>p.scenes.map(scene=>thread.moment(scene.id,p.who)));
+    if(items.length===1&&fiction.length>1)solo++;
+    if(items.length<2&&fiction.length<2)continue;
+    const mixed=!!(history.length&&fiction.length);
+    if(mixed)branched++;
+    for(const [i,p] of history.entries()){
+      const s=all.locate(p.actor,null,'history');
+      assert.equal(s.scope,mixed?'history':'');
+      assert.deepEqual(s.items.map(t=>t.actor),history.map(t=>t.actor));
+      assert.equal(s.index,i);assert.equal(s.items[i].index,i);
+      for(const mark of (person.sequence(s)||[]).slice(1))assert.equal(s.items[mark.step].id,mark.id);
+      assert.equal(all.locate(p.actor,null,'novel').scope,'');
+      if(s.items.length===1)assert.equal(person.next(s),'');
+    }
+    const order=fiction.sort((a,b)=>a.year-b.year||a.scene.order-b.scene.order).map(m=>m.scene.id);
+    for(const [i,m] of fiction.entries()){
+      const s=all.locate(null,m,'novel');
+      assert.equal(s.scope,mixed?'novel':'');
+      assert(s.sceneSteps);
+      assert.equal(s.index,i);assert.equal(s.point.scene,m.scene);
+      assert.equal(s.items[i].index,i);
+      assert.deepEqual(s.items.map(p=>p.scene.id),order);
+      assert.equal(address.read(s.point.hash+'&track=novel').p.get('scene'),m.scene.id);
+      assert.equal(all.locate(null,m,'history').scope,'');
+    }
+    assert(items.every((p,i)=>p.index===i));
+  }
+  assert(branched>25);assert.equal(solo,28);
+  assert.equal(address.capture('world=219&track=history'),'world=219');
+  assert.equal(address.read(address.capture('world=219&actor=关羽&site=maicheng&track=history')).p.get('track'),'history');
+  assert.equal(address.read(address.capture('world=219&actor=关羽&track=novel')).p.has('track'),false);
+  assert.equal(address.read(address.capture('world=219&actor=关羽&track=video')).p.has('track'),false);
 });
