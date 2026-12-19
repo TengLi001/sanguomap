@@ -20,6 +20,8 @@
       "assets": [
         "index.html",
         "engine.js",
+        "road.css",
+        "road.js",
         "game.js"
       ],
       "sources": [

@@ -1,0 +1,24 @@
+.wagonInvite{display:flex;align-items:center;gap:clamp(18px,4vw,46px);padding:clamp(18px,4vw,36px);background:#e8ebdc;border-block:1px solid #c5cdb7;margin:26px auto 36px}
+.wagonInvite small{display:block;margin-top:12px;color:#54634e}
+.wagonInvite h2,.otherRoad h2,.splitRoad h2{font-weight:500;font-size:clamp(21px,2.2vw,26px);margin:0 0 8px;line-height:1.55}
+.smallCart{background:#b9a785;border:6px solid #866f4b;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:clamp(140px,22vw,218px);flex-shrink:0}
+.smallCart span{display:grid;place-items:center;aspect-ratio:1;color:#fff8e9;background:#e5dac4;font-size:17px}
+.otherRoad,.splitRoad{border-block-start:1px solid #b6a48870;padding:24px 0}
+.otherRoad p{font-size:15px;margin:0 0 14px;color:#65715e}
+.otherRoad>div,.splitRoad>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+.otherRoad button{position:relative;display:block;text-align:left;padding:14px 30px 14px 14px;border:1px solid #c6baa3;border-radius:3px;color:#2e483e;background:#f8f5ea;font-size:17px;line-height:1.6}
+.otherRoad button:hover{background:#e3e9d8}
+.otherRoad button b{position:absolute;right:12px;top:16px;font-size:15px;color:#90442e}
+.otherRoad small,.splitRoad small,.splitRoad span{display:block;font:13px/1.65 system-ui;color:#695d48;margin-top:6px}
+.splitRoad>div{margin-top:12px}
+.splitRoad>div>div{padding:12px 18px;background:#e9e2d3}
+.splitRoad>div>div+div{background:#e2e8d6}
+.splitRoad p{margin:8px 0;line-height:1.6}
+.previousChoice{font-size:15px;color:#8d4229;margin:20px 0 0}
+@media(max-width:600px){
+  .wagonInvite{flex-direction:column;align-items:flex-start}
+  .wagonInvite .smallCart{width:150px}
+  .otherRoad>div,.splitRoad>div{grid-template-columns:1fr}
+  .otherRoad button{padding-block:10px}
+  .otherRoad button small{margin-top:2px}
+}

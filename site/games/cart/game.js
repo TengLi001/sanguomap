@@ -9,10 +9,60 @@
     panel = document.getElementById("panel");
   const store = A.store("sanguomap-cart-v1", E, 5),
     query = new URLSearchParams(location.search);
+  const road = window.CartRoad;
+  const previousKey = "sanguomap-cart-comparison-v1";
+  let previous = null;
+  try {
+    const raw = sessionStorage.getItem(previousKey);
+    if (raw && raw.length < 1800) previous = E.restore(JSON.parse(raw));
+  } catch {}
+  function compareWith(last) {
+    previous = last;
+    try {
+      if (last) sessionStorage.setItem(previousKey, JSON.stringify(E.save(last)));
+      else sessionStorage.removeItem(previousKey);
+    } catch {}
+  }
+  function smallCart(s) {
+    const cells = E.board(s).flat().map(id => {
+      const item = E.ITEMS[id];
+      return item ? '<span style="background:'+item.color+'">'+item.short+'</span>' : '<span></span>';
+    });
+    return '<div class="smallCart" aria-hidden="true">'+cells.join('')+'</div>';
+  }
+  function invitation() {
+    if (!invite) return query.has("wagon") && location.search ?
+      '<p class="resume" role="status">车厢图样不完整。仍可自己装车或继续原来的进度。</p>' : '';
+    const names = invite.placements.map(p=>E.ITEMS[p.id].name).join("、") || "一辆空车";
+    return '<section class="wagonInvite">'+smallCart(invite)+'<div><p class="eyebrow">朋友留给你的一车家当　·　'+E.WEATHER[invite.weather].name+
+      '</p><h2>同一辆车，你会怎样走？</h2><p>'+names+'</p>'+
+      '<button type="button" data-action="accept" class="primary">接过这辆车 →</button>'+
+      '<small>可以重新摆放。路上的选择由你来做。</small></div></section>';
+  }
+  function otherRoad() {
+    const comparison = road.compare(previous,state);
+    const links = state.log.map((entry,i)=>
+      '<button type="button" data-rewind="'+i+'"><span>'+(i+1)+' · '+road.names[i]+'</span>'+
+      '<small>上次　'+entry.choice+'</small><b aria-hidden="true">↺</b></button>').join('');
+    const side = (name,choice,title,energy)=>'<div><small>'+name+' · '+title+
+      '</small><p>'+choice+'</p><span>到最后，余力 '+energy+' 点</span></div>';
+    return (comparison ? '<section class="splitRoad"><h2>两次在'+comparison.name+'，走法不同了</h2><div>'+
+      side('上次',comparison.before,comparison.oldTitle,comparison.oldEnergy)+
+      side('这次',comparison.now,comparison.title,comparison.energy)+'</div></section>' : '')+
+      '<section class="otherRoad"><h2>家当不动，回到哪一步？</h2><p>保留到这里之前的选择。已见过的结局仍在。</p>'+
+      '<div>'+links+'</div></section>';
+  }
+  function previousChoice() {
+    if(!previous?.ending||previous.weather!==state.weather||road.pack(previous)!==road.pack(state))return '';
+    const i=state.choices.length, old=previous.log[i];
+    if(!old)return '';
+    return '<p class="previousChoice">同一车再走　·　上次在这里，你选了「'+old.choice+'」。</p>';
+  }
+  let invite = road.unpack(query.get("weather"),query.get("wagon"));
   let weather = Object.hasOwn(E.WEATHER, query.get("weather"))
       ? query.get("weather")
       : "rain",
-    state = query.has("weather") ? null : store.current,
+    state = query.has("weather") || query.has("wagon") ? null : store.current,
     selected = null,
     rotation = 0,
     busy = false,
@@ -47,7 +97,7 @@
   }
   function home() {
     const saved = store.current;
-    main.innerHTML = `<section class="hero"><p class="eyebrow">众生小传 · 黄巾之乱 · 184年</p><h1 tabindex="-1">一车家当</h1><p class="lead">能带走的，到底有多少？</p><p class="copy">涿郡的榜文刚刚传来。你推来家里的小车，娘抱着薄被，阿禾还在找那块旧木牌。<br/>先把家当摆进车厢，再陪他们走一程。</p><p class="hero-bottom">亲手装车 / 三段旅程 / 五种结局</p><div class="hero-art">${art}</div></section><section class="intro-grid"><div><p class="eyebrow">收纳与取舍 · 约四分钟</p><h2>这次，先用双手做选择</h2><p>选一件物品，旋转后点车格放下。格子只有十六个，摆好后才出发；没有倒计时。</p></div><div><div class="weather-picker" role="group" aria-label="选择路况">${Object.entries(
+    main.innerHTML = `<section class="hero"><p class="eyebrow">众生小传 · 黄巾之乱 · 184年</p><h1 tabindex="-1">一车家当</h1><p class="lead">能带走的，到底有多少？</p><p class="copy">涿郡的榜文刚刚传来。你推来家里的小车，娘抱着薄被，阿禾还在找那块旧木牌。<br/>先把家当摆进车厢，再陪他们走一程。</p><p class="hero-bottom">亲手装车 / 三段旅程 / 五种结局</p><div class="hero-art">${art}</div></section>${invitation()}<section class="intro-grid"><div><p class="eyebrow">收纳与取舍 · 约四分钟</p><h2>这次，先用双手做选择</h2><p>选一件物品，旋转后点车格放下。格子只有十六个，摆好后才出发；没有倒计时。</p></div><div><div class="weather-picker" role="group" aria-label="选择路况">${Object.entries(
       E.WEATHER,
     )
       .map(
@@ -101,11 +151,11 @@
       last = state.log.at(-1);
     main.innerHTML =
       head() +
-      `<div class="stats"><div class="${state.energy < 3 ? "low" : ""}">一家人的精力<b>${state.energy} / 10</b></div><div class="${state.food === 0 ? "low" : ""}">余下口粮<b>${state.food} 份</b></div><div class="${state.water === 0 ? "low" : ""}">余下清水<b>${state.water} 份</b></div></div><section class="journey"><div class="route-dots" aria-label="第${state.choices.length + 1}程，共三程">${["村外泥坡", "断沟边", "借宿村舍"].map((s, i) => `<span class="${i === state.choices.length ? "active" : ""}">${i + 1} · ${s}</span>`).join("")}</div>${last ? `<p class="receipt">${last.after}${last.missing ? "粮水不足额外消耗了精力。" : ""}</p>` : ""}<p class="eyebrow" style="margin-top:22px">${v.place}</p><h1 tabindex="-1">${v.title}</h1><p class="story-text">${v.text}</p><div class="choice-list">${v.choices.map((c) => `<button type="button" class="choice" data-choice="${c.id}" ${c.disabled ? "disabled" : ""}><strong>${c.label}</strong><small>${c.disabled ? "暂不可用：" + c.disabled : c.detail}</small><small class="cost">${cost(c)}</small>${!c.disabled && c.preview.missingFood + c.preview.missingWater ? `<small class="warning">粮水不足，已计入额外精力消耗</small>` : ""}${!c.disabled && c.preview.energy <= 0 ? '<small class="warning">将耗尽精力，需要在半途停下来借宿</small>' : ""}</button>`).join("")}</div><p class="sack-line">${state.placements.map((p) => E.ITEMS[p.id].name).join(" · ") || "小车上没有物品"}</p></section>`;
+      `<div class="stats"><div class="${state.energy < 3 ? "low" : ""}">一家人的精力<b>${state.energy} / 10</b></div><div class="${state.food === 0 ? "low" : ""}">余下口粮<b>${state.food} 份</b></div><div class="${state.water === 0 ? "low" : ""}">余下清水<b>${state.water} 份</b></div></div><section class="journey"><div class="route-dots" aria-label="第${state.choices.length + 1}程，共三程">${["村外泥坡", "断沟边", "借宿村舍"].map((s, i) => `<span class="${i === state.choices.length ? "active" : ""}">${i + 1} · ${s}</span>`).join("")}</div>${last ? `<p class="receipt">${last.after}${last.missing ? "粮水不足额外消耗了精力。" : ""}</p>` : ""}<p class="eyebrow" style="margin-top:22px">${v.place}</p><h1 tabindex="-1">${v.title}</h1><p class="story-text">${v.text}</p><div class="choice-list">${v.choices.map((c) => `<button type="button" class="choice" data-choice="${c.id}" ${c.disabled ? "disabled" : ""}><strong>${c.label}</strong><small>${c.disabled ? "暂不可用：" + c.disabled : c.detail}</small><small class="cost">${cost(c)}</small>${!c.disabled && c.preview.missingFood + c.preview.missingWater ? `<small class="warning">粮水不足，已计入额外精力消耗</small>` : ""}${!c.disabled && c.preview.energy <= 0 ? '<small class="warning">将耗尽精力，需要在半途停下来借宿</small>' : ""}</button>`).join("")}</div>${previousChoice()}<p class="sack-line">${state.placements.map((p) => E.ITEMS[p.id].name).join(" · ") || "小车上没有物品"}</p></section>`;
   }
   function result() {
-    const e = state.ending;
-    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">${E.WEATHER[state.weather].name} · 这一程的结局</p><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>车上家当<b>${state.placements.length} 件 / ${E.summary(state).cells} 格</b></span><span>走过<b>${state.choices.length} / 3 程</b></span><span>余下精力<b>${Math.max(0, state.energy)} 点</b></span></div></div><p class="result-tip">${e.tip}</p><div class="actions"><button class="primary" type="button" data-action="retry">重新装一车 →</button><button class="secondary" type="button" data-action="share">让朋友试试</button></div><div class="actions"><button class="text-button" type="button" data-action="home">换一种路况</button><a class="text-button" href="../">回众生小传</a></div><details class="review"><summary>看看带了什么、怎样走到这里 ▾</summary>${kit()}<ol class="review-list">${state.log.map((l) => `<li><b>${l.title}</b><p>你选择：${l.choice}</p><p>${l.after}</p><small>精力 ${l.energy >= 0 ? "+" : ""}${l.energy}${l.missing ? " · 缺粮水 " + l.missing + " 份" : ""}</small></li>`).join("")}</ol></details>${collection()}${A.sources(meta)}</section>`;
+    const e = { ...state.ending, ...road.words(state) };
+    main.innerHTML = `<section class="result"><div class="result-card"><p class="eyebrow">${E.WEATHER[state.weather].name} · 这一程的结局</p><h1 tabindex="-1">${e.title}</h1><p class="result-story">${e.text}</p><div class="result-metrics"><span>车上家当<b>${state.placements.length} 件 / ${E.summary(state).cells} 格</b></span><span>走过<b>${state.choices.length} / 3 程</b></span><span>余下精力<b>${Math.max(0, state.energy)} 点</b></span></div></div><p class="result-tip">${e.tip}</p>${otherRoad()}<div class="actions"><button class="primary" type="button" data-action="retry">重新装一车 →</button><button class="secondary" type="button" data-action="share">把这车家当分享给朋友</button></div><div class="actions"><button class="text-button" type="button" data-action="home">换一种路况</button><a class="text-button" href="../">回众生小传</a></div><details class="review"><summary>看看带了什么、怎样走到这里 ▾</summary>${kit()}<ol class="review-list">${state.log.map((l) => `<li><b>${l.title}</b><p>你选择：${l.choice}</p><p>${l.after}</p><small>精力 ${l.energy >= 0 ? "+" : ""}${l.energy}${l.missing ? " · 缺粮水 " + l.missing + " 份" : ""}</small></li>`).join("")}</ol></details>${collection()}${A.sources(meta)}</section>`;
   }
   function render(focus = false) {
     if (state) window.AtlasActivity?.game("cart",state,E.save(state).actions?.length || state.log?.length || 0,meta.title);
@@ -128,7 +178,7 @@
     }
     return false;
   }
-  function start(w, force = false) {
+  function start(w, force = false, accept = false) {
     if (sync()) return;
     const old = store.current;
     if (
@@ -139,14 +189,16 @@
     ) {
       A.dialog(
         "重新装车？",
-        `<p>这会替换当前未走完的一程，已抵达的结局仍保留。</p><div class="actions"><button type="button" class="secondary" data-panel="cancel">保留进度</button><button type="button" class="primary" data-panel="start" data-weather="${w}">重新开始</button></div>`,
+        `<p>这会替换当前未走完的一程，已抵达的结局仍保留。</p><div class="actions"><button type="button" class="secondary" data-panel="cancel">保留进度</button><button type="button" class="primary" data-panel="start" data-accept="${accept}" data-weather="${w}">重新开始</button></div>`,
       );
       return;
     }
     clearTimeout(unlock);
     busy = false;
     weather = w;
-    state = E.create(w);
+    state = accept && invite ? invite : E.create(w);
+    compareWith(null);
+    invite = null;
     packMessage = "";
     selected = null;
     rotation = 0;
@@ -169,6 +221,18 @@
   main.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
+    if (b.hasAttribute("data-rewind")) {
+      if (sync() || !state?.ending) return;
+      const completed = state;
+      const again = road.rewind(completed, Number(b.dataset.rewind));
+      compareWith(completed);
+      busy = false;
+      clearTimeout(unlock);
+      state = again;
+      store.save(state);
+      render(true);
+      return;
+    }
     if (b.dataset.weather) {
       weather = b.dataset.weather;
       render();
@@ -232,6 +296,9 @@
       return;
     }
     switch (b.dataset.action) {
+      case "accept":
+        if (invite) start(invite.weather, false, true);
+        break;
       case "start":
         start(weather);
         break;
@@ -268,8 +335,9 @@
       case "share": {
         const url = new URL(location.pathname, location.href);
         url.searchParams.set("weather", state.weather);
+        url.searchParams.set("wagon", road.pack(state));
         await A.share(
-          `《一车家当》· ${E.WEATHER[state.weather].name}\n我带了${state.placements.length}件家当，走到「${state.ending.title}」。\n同样十六格小车，你会怎么装？\n${url.href}`,
+          `《一车家当》· ${E.WEATHER[state.weather].name}\n我带了${state.placements.length}件家当，走到「${state.ending.title}」。\n把这车家当留给你。走到断沟边，你会怎么选？\n${url.href}`,
         );
         break;
       }
@@ -281,7 +349,7 @@
     if (b?.dataset.panel === "start") {
       const w = b.dataset.weather;
       panel.close();
-      start(w, true);
+      start(w, true, b.dataset.accept === "true");
     }
   });
   document
