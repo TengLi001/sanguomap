@@ -1,14 +1,17 @@
 // Each game starts at one year, one literary place, and an identifiable
 // passage. Only the local history entry knows where the reader was before.
 (function(root,factory){
-  if(typeof module==='object')module.exports=factory(require('./qin'));
-  else root.Interludes=factory(root.Qin);
-})(globalThis,function(Qin){
+  if(typeof module==='object')module.exports=factory(require('./qin'),require('./oars'));
+  else root.Interludes=factory(root.Qin,root.Oars);
+})(globalThis,function(Qin,Oars){
   'use strict';
   const items=[
     {id:'qin',name:'空城听琴',year:228,place:'xicheng',town:'西城',image:'xicheng',
       chapter:95,terms:['空城计','空城','古琴','听琴','城楼琴声','抚琴','弹琴'],paragraphs:[10,11,12],figures:['诸葛亮','司马懿','司马昭'],event:'e343',
-      scenes:['strings','doubt'],description:'记住城楼上的琴声',model:Qin}
+      scenes:['strings','doubt'],description:'记住城楼上的琴声',model:Qin},
+    {id:'oars',name:'草船借箭',year:208,place:'sanjiangkou',town:'三江口',image:'watercamp',
+      chapter:46,terms:['草船','取箭','孔明借箭','借箭','雾中取箭','擂鼓','江雾'],paragraphs:[7,8,9,10],
+      figures:['诸葛亮','鲁肃','曹操'],event:'e157',scenes:[],description:'雾中移船，让两舷都接满箭',model:Oars}
   ];
   const get=key=>items.find(g=>g.id===key);
   function select({year,place,scene,actor,book}){
@@ -67,7 +70,7 @@
       }
       function visit(address){
         if(!address)return;
-        const state=address.includes('&open=')?{atlasSteps:1}:{personFrom:g.name};
+        const state=address.includes('&open=')?{atlasSteps:1}:address.includes('&hero=')?{heroFrom:g.name}:{personFrom:g.name};
         go(address,false,state);
       }
       const note=host.querySelector('.playNote');
@@ -87,7 +90,7 @@
           note.replaceChildren(field,done);field.focus();field.select();
         }
       };
-      const view={qin:QinView}[g.id];
+      const view={qin:QinView,oars:OarsView}[g.id];
       const game=view.mount({host,frame:host.querySelector('.playBody'),g,s,save,visit});
       session={challenge:game.challenge,dispose(){clearTimeout(timer);game.dispose()}};
       return true;

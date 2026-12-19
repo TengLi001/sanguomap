@@ -1,0 +1,115 @@
+.playing-oars .playBody{display:grid;grid-template-rows:minmax(min(328px,40dvh),1fr) auto;background:#091d27}
+.oarsWater{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;
+ background:linear-gradient(180deg,#04182799 0%,transparent 32%,transparent 65%,#091d2750 83%,#091d27 100%),var(--scene-paint) center 28%/cover}
+.oarsWater canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.oarsHelm{position:absolute;inset:32% 1% 0;cursor:grab;touch-action:pan-y pinch-zoom}
+.oarsHelm:active{cursor:grabbing}
+#interlude .oarsHelm:focus-visible{outline:1px dashed #ffe0a680;outline-offset:-4px}
+.oarsNames,.oarsTime{position:absolute;top:max(68px,10%);text-shadow:0 2px 10px #02121c,0 1px 3px #10232b}
+.oarsNames{left:6.5vw}
+.oarsNames h1{font:400 clamp(43px,min(5.3vw,7.5dvh),76px)/1.07 Brush,var(--song);letter-spacing:.11em;margin:0 0 8px}
+.oarsNames small,.oarsTime small,.oarsFinish small{font:15px/1.5 var(--song);letter-spacing:.12em;color:var(--accent)}
+.oarsTime{right:6.5vw;text-align:right;top:max(80px,12%)}
+.oarsTime div{display:flex;gap:13px;justify-content:flex-end;margin-top:15px}
+.oarsTime i{display:block;width:10px;height:10px;box-shadow:0 0 10px #ffce62ad;transform:rotate(45deg);background:#ffe2a0;border:1px solid #fada96}
+.oarsTime .spent{background:#103248aa;border-color:#fada9688;box-shadow:none}
+.oarsDock,.oarsEnd{width:min(1060px,89vw);margin:0 auto;padding:0 0 max(25px,env(safe-area-inset-bottom));text-align:center}
+.oarsRow,.oarsHelp,.oarsKeys,.oarsWays,.oarsMinor{display:flex;justify-content:space-between;align-items:center;gap:clamp(20px,3vw,50px)}
+.oarsTally{display:grid;gap:6px}
+.oarsTally span{display:flex;align-items:center;gap:9px;color:#aec2c8;white-space:nowrap}
+.oarsTally b{font-weight:normal;font-size:15px;margin-right:5px}
+.oarsTally i{width:12px;height:12px;border-radius:50%;border:1px solid currentColor}
+.oarsTally .north{color:#ffe4aa}
+.oarsTally .full{background:#f4cd81;box-shadow:inset 0 0 0 2px #523514}
+.oarsInfo{flex:1;line-height:1.8;min-height:80px;text-align:left}
+.oarsInfo strong{font-size:clamp(17px,1.65vw,24px);letter-spacing:.06em;font-weight:400;text-wrap:balance}
+.oarsInfo p{font-size:clamp(15px,1.3vw,18px);letter-spacing:.02em;color:#cedddc;text-wrap:balance;margin-top:4px}
+.oarsKeys{gap:13px}
+#interlude .oarsKeys button{width:clamp(98px,10vw,130px);min-height:54px;border-radius:3px;letter-spacing:.18em;font-size:19px;white-space:nowrap}
+.oarsKeys button:not(.playMain){border:1px solid #eac5827d;color:var(--accent);background:#102a36}
+.oarsHelp{gap:12px;margin-top:clamp(12px,2dvh,27px);padding-top:14px;border-top:1px solid #c7a5713b;color:#98b1b7;font-size:14px}
+.oarsHelp small{margin-left:auto;font-size:inherit}
+.oarsHelp span+span{margin-left:15px}
+.oarsFinish{display:grid;justify-items:center;gap:10px}
+.oarsFinish h2{font:400 clamp(29px,3.2vw,44px)/1.3 Brush,var(--song);letter-spacing:.07em;margin:0}
+#interlude .oarsFinish h2:focus{outline:0}
+.oarsFinish p{font-size:17px;line-height:1.8;max-width:43em;text-wrap:balance;color:#d9e2db}
+.oarsWays{margin-top:10px;color:var(--accent);justify-content:center}
+.oarsMinor{color:#abbec1;font-size:15px}
+@media(pointer:coarse){.oarsHelp span+span{display:none}}
+@media(max-width:930px) and (min-height:531px){
+ .oarsDock,.oarsEnd{width:min(644px,91vw)}
+ .oarsRow{flex-direction:column;gap:17px}
+ .oarsTally{display:flex;gap:34px}
+ .oarsInfo{text-align:center;min-height:60px}
+ .oarsInfo strong{font-size:19px}
+ .oarsInfo p{margin-top:2px;font-size:16px}
+ .oarsKeys{width:min(420px,100%)}
+ #interlude .oarsKeys button{width:48%}
+ .oarsHelp{font-size:13px}
+ .oarsHelp span+span{display:none}
+}
+@media(max-width:620px){
+ .oarsNames,.oarsTime{top:max(53px,9%)}
+ .oarsNames{left:5.4vw}
+ .oarsTime{right:5.4vw}
+ .oarsNames h1{font-size:clamp(30px,8.8vw,45px);margin-bottom:5px}
+ .oarsNames small,.oarsTime small,.oarsFinish small{font-size:13px;letter-spacing:.03em}
+ .oarsTime div{gap:9px;margin-top:10px}
+ .oarsTime i{width:8px;height:8px}
+ .oarsRow{gap:14px}
+ .oarsTally{gap:25px}
+ .oarsInfo strong{font-size:16px;letter-spacing:.015em}
+ .oarsInfo p{font-size:15px;letter-spacing:.005em;line-height:1.6}
+ .oarsDock,.oarsEnd{width:92vw;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ #interlude .oarsKeys button{min-height:48px;font-size:17px}
+ .oarsHelp{font-size:12px;margin-top:15px;padding-top:12px;gap:4px}
+ .oarsFinish{gap:6px}
+ .oarsFinish p{font-size:15px;max-width:24em}
+ .oarsWays{font-size:15px;gap:14px}
+ .oarsWays button{white-space:nowrap}
+ .oarsMinor{font-size:14px}
+}
+@media(max-width:370px){
+ .oarsTally{gap:17px}
+ .oarsTally span{gap:7px}
+ .oarsTally b{font-size:14px}
+ .oarsInfo strong{font-size:15px;letter-spacing:0}
+ .oarsInfo p{font-size:14px;letter-spacing:0}
+ .oarsNames small,.oarsTime small{font-size:12px}
+ .oarsRow{gap:11px}
+ .oarsHelp{justify-content:center}
+ .oarsHelp span{display:none}
+ .oarsHelp small{margin:auto}
+ .oarsFinish p{font-size:14px}
+ .oarsWays{gap:10px;font-size:14px}
+}
+@media(max-height:710px) and (min-width:931px){
+ .oarsNames h1{font-size:42px}
+ .oarsDock,.oarsEnd{padding-bottom:14px}
+ .oarsFinish{gap:4px}
+ .oarsFinish h2{font-size:32px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .playing-oars .playBody{grid-template-rows:minmax(205px,1fr) auto}
+ .playing-oars .playNav{padding:0 14px}
+ .playing-oars .playNav button{min-height:34px;font-size:13px}
+ .oarsNames,.oarsTime{top:38px}
+ .oarsNames h1{font-size:30px}
+ .oarsNames small,.oarsHelp,.oarsTime div,.oarsFinish small{display:none}
+ .oarsTime small{font-size:13px}
+ .oarsRow,.oarsKeys{gap:10px;flex-direction:row}
+ .oarsDock,.oarsEnd{width:94vw;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .oarsInfo{line-height:1.5;min-height:50px}
+ .oarsInfo strong,.oarsInfo p,.oarsTally b{font-size:13px;letter-spacing:0}
+ .oarsTally{display:grid;gap:6px}
+ .oarsTally span{gap:5px}
+ .oarsTally i{width:9px;height:9px}
+ #interlude .oarsKeys button{width:72px;min-height:42px;padding:0;font-size:15px}
+ .oarsFinish{grid-template-columns:1fr auto;align-items:center;gap:3px 16px}
+ .oarsFinish h2{font-size:24px}
+ .oarsFinish p{font-size:13px;line-height:1.45}
+ .oarsWays{grid-area:1/2;gap:9px;margin:0;font-size:13px}
+ #interlude .oarsWays .playMain{min-height:40px;font-size:14px;padding-inline:14px;letter-spacing:0}
+ .oarsMinor{font-size:13px}
+}

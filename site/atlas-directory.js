@@ -105,8 +105,9 @@
         year===219?row('data-film="city"','荆州','一封家书怎样改变军心？'):
         year===207?row('data-v="open"','隆中','三顾草庐，等先生醒来'):
         year===223?row('data-home="open"','白帝','江上人家 · 在渡口摆一天摊'):'';
+      if(game&&local&&place&&local.location===place&&game.place!==place)game=null;
       const shown=game?Interludes.button(game):local?play(local,origin,true):'';
-      const optional=game?'<h3>'+game.year+' 年 · 演义</h3>'+shown+(suggested?primary:''):primary||local?'<h3>'+(subject&&local&&!primary?local.year+' 年 · '+local.locationName+'的另一面':year+' 年 · 从这里读')+'</h3>'+
+      const optional=game?'<h3>'+game.year+' 年 · 演义</h3>'+shown+primary:primary||local?'<h3>'+(subject&&local&&!primary?local.year+' 年 · '+local.locationName+'的另一面':year+' 年 · 从这里读')+'</h3>'+
         primary+shown:'';
       const nearby=port>=0?river[port]:null;
       const voyage=suggested?.key.startsWith('river-')?'':row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));

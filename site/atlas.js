@@ -1294,7 +1294,7 @@ const actions={
   outings(){
     trail.enter('outings');
     const id=focus||moment?.city.id||actor?.id||together?.point.id||turn?.pins[0]?.id;
-    const choice=mode==='world'&&!hero&&pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key});
+    const choice=mode==='world'&&!hero?pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key}):null;
     const local=mode==='world'&&!compare&&!off&&GamePath.near(year,id,hero);
     const game=mode==='world'&&!compare&&Interludes.select({year,place:id,book:hero,actor:actor?.name,scene:moment?.scene?.id||together?.point.scene?.id});
     directory.outings(year,id,choice,local,routeHash(),hero||actor||moment||together,game);

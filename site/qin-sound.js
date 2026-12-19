@@ -1,9 +1,9 @@
 // Synthesised, not sampled. A short noisy attack gives way to a plucked
 // string. Each partial decays differently and bends down a little on release.
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module==='object'?require('./interlude-sound'):root.InterludeSound);
   if(typeof module==='object')module.exports=api;else root.QinSound=api;
-})(globalThis,function(){
+})(globalThis,function(player){
   'use strict';
   const pitches=[98,110,130.815,146.83,164.81,196,220];
   const tau=2*Math.PI;
@@ -48,49 +48,9 @@
     return out;
   }
   function create(){
-    let context,output,muted=false;
-    const buffers=new Map(),links=new Set();
-    function enable(){
-      if(muted)return;
-      try{
-        if(!context){
-          context=new (window.AudioContext||window.webkitAudioContext)();
-          const dry=context.createGain();dry.gain.value=.65;
-          const peak=context.createDynamicsCompressor();
-          peak.threshold.value=-11;peak.knee.value=10;peak.ratio.value=5;peak.attack.value=.004;
-          dry.connect(peak);peak.connect(context.destination);
-          // A quiet pair of reflections locates the instrument inside the gate.
-          for(const seconds of [.096,.172]){
-            const delay=context.createDelay(),tail=context.createGain();
-            delay.delayTime.value=seconds;tail.gain.value=.068;
-            dry.connect(delay);delay.connect(tail);tail.connect(peak);
-          }
-          output=dry;
-        }
-        if(context.state==='suspended')context.resume().catch(()=>{muted=true});
-      }catch{muted=true}
-    }
-    function pluck(n){
-      if(muted||!context||!output||context.state==='closed')return;
-      if(!buffers.has(n)){
-        const raw=waveform(n,context.sampleRate);
-        const buf=context.createBuffer(1,raw.length,context.sampleRate);
-        buf.getChannelData(0).set(raw);buffers.set(n,buf);
-      }
-      if(links.size>9){const old=links.values().next().value;old.stop();links.delete(old)}
-      const src=context.createBufferSource();
-      src.buffer=buffers.get(n);
-      src.connect(output);links.add(src);
-      src.onended=()=>{src.disconnect();links.delete(src)};
-      src.start();
-    }
-    function silence(){
-      for(const link of links)link.stop();
-      links.clear();
-    }
-    function toggle(){muted=!muted;if(muted)silence();else enable();return muted}
-    function dispose(){silence();buffers.clear();context?.close().catch(()=>{});output=null}
-    return {enable,pluck,toggle,silence,dispose,get muted(){return muted}};
+    const sound=player.create(waveform);
+    sound.pluck=sound.play;
+    return sound;
   }
   return {pitches,waveform,create};
 });
