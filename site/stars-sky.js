@@ -38,7 +38,9 @@ window.StarSky=function(layer){
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
     const cloud=()=>rand()+rand()+rand()+rand()-2;
     const portrait=w<730&&h>w;
-    const cx=w*(portrait?.5:.702),cy=h*(portrait?.29:.445);
+    const atlas=layer.id==='yearSky';
+    const compact=w<=830||w<=950&&innerHeight<=530;
+    const cx=w*(atlas?(compact?.5:.67):portrait?.5:.702),cy=h*(atlas?.39:portrait?.29:.445);
     const r=Math.min(w*(portrait?.415:.224),h*(portrait?.22:.39));
     const glow=(x,y,size,color)=>{
       const grad=ctx.createRadialGradient(x,y,0,x,y,size);
@@ -64,6 +66,9 @@ window.StarSky=function(layer){
       if(radius>1.35)glow(x,y,radius*6,'#7ae9ff88');
     }
     ctx.globalAlpha=1;
+    // The atlas draws its own orbit around the selected name. A second,
+    // off-centre dial would look like a relationship between two stars.
+    if(atlas)return;
     ctx.translate(cx,cy);ctx.strokeStyle='#edca8f60';ctx.lineWidth=.8;
     for(const k of [.68,.695,.97,1,1.013,1.23]){
       ctx.beginPath();ctx.arc(0,0,r*k,0,Math.PI*2);ctx.stroke();

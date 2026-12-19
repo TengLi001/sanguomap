@@ -7,22 +7,41 @@
   const chapter=p=>'第 '+p.ch+' 回';
   function create({host,intro,track,load,cn,text,panel,references,places,book,row}){
     const copy=value=>text(cn(value));
-    function constellation(s,others){
-      const {name,sample}=s,shown=others.slice(0,6);
-      const count=shown.length;
-      const points=shown.map(({name:n,same,span},i)=>{
-        // With a pair, keep both labels well apart. With three or more, the
-        // positions refer only to the order in which names occur in the text.
+    function constellation(s,{items,main}){
+      const {name,sample}=s,shown=items.slice(0,6),count=shown.length;
+      const parallel=shown.some(p=>p.relation==='parallel');
+      const place=g=>{
+        if(!g||!g.g.place||g.g.place.includes('据纪事'))return '';
+        const [a,b]=g.g.place.split(' · ');
+        const otherRoom=parallel&&s.staging.groups.some(p=>p!==g&&p.g.place?.split(' · ')[0]===a&&p.g.place!==g.g.place);
+        const word=(otherRoom||!parallel)&&b?b:a;
+        return word.length<=5?word:'';
+      };
+      const points=shown.map((p,i)=>{
+        const {group:g,relation:r}=p;
+        const distinct=r==='parallel'&&place(g)!==place(main);
+        const label=r==='meet'?'同场':r==='parallel'?(distinct&&place(g)||'同幕'):p.same?'同段':'同篇';
         const angle=(count===1?-.24:count===2?-.1:count%2?-.5:0)*Math.PI+2*Math.PI*i/count;
-        return {n,same,span,x:50+34*Math.cos(angle),y:49+34*Math.sin(angle)};
+        return {...p,label,x:50+34*Math.cos(angle),y:42+33*Math.sin(angle)};
       });
-      const threads=points.map(({x,y,same})=>'<line class="'+(same?'sameLine':'elsewhere')+'" x1="50" y1="49" x2="'+x+'" y2="'+y+'"/>').join('');
-      const relation=shown.every(p=>p.same)?'同段未必同场':shown.some(p=>p.same)?'实线同段，虚线同篇':'同篇未必同场';
+      const threads=points.map(({x,y,same,relation})=>'<line class="'+(same?'sameLine':'elsewhere')+' '+relation+'" x1="50" y1="42" x2="'+x+'" y2="'+y+'"/>').join('');
+      const separate=main&&main.ref!==s.span.ref;
+      const relation=main?(separate?'选幕':'')+'第 '+main.n+' 段'+(!parallel&&place(main)?' · '+place(main):''):
+        shown.some(p=>p.same)?'同段未必同场':'同篇未必同场';
+      const node=p=>{
+        const {name:n,group:g,span,same,relation:r,label}=p;
+        const at=g?' data-peer-scene="'+s.scene.id+'" data-peer-ref="'+g.ref+'"':'';
+        const source=(g?'选幕 · ':'')+'第 '+(g||span).n+' 段';
+        return '<button data-book-peer="'+n+'" data-same="'+same+'" data-relation="'+r+'"'+at+
+          ' style="left:'+p.x+'%;top:'+p.y+'%" aria-label="改读'+n+'，'+label+'，'+source+'">'+
+          '<i aria-hidden="true"></i><span>'+n+'</span><small>'+label+'</small></button>';
+      };
+      const here=parallel&&place(main)?' data-place="'+text(place(main))+'"':'';
       host.innerHTML='<div class="bookOrbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-        '<ellipse cx="50" cy="49" rx="34" ry="34"/><ellipse cx="50" cy="49" rx="41" ry="41"/>'+threads+'</svg>'+
-        '<strong class="bookCenter"><i aria-hidden="true"></i>'+name+'</strong>'+
-        points.map(({n,x,y,span,same})=>'<button data-book-peer="'+n+'" data-same="'+same+'" style="left:'+x+'%;top:'+y+'%" aria-label="改读'+n+'，'+(same?'留在第 ':'同篇第 ')+span.n+' 段"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
-        '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>'+relation:'此处只检出一个名字')+
+        '<ellipse cx="50" cy="42" rx="34" ry="33"/><ellipse cx="50" cy="42" rx="41" ry="39"/>'+threads+'</svg>'+
+        '<strong class="bookCenter"'+here+'><i aria-hidden="true"></i>'+name+'</strong>'+
+        points.map(node).join('')+'</div>'+
+        '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+items.length+' 人 ⌄</button>'+text(relation):'此处只检出一个名字')+
         (sample?'':'<button data-partners="'+name+'">两人合读 ⌄</button>')+'</div>';
     }
     async function proof(target,{span,part}){
@@ -92,15 +111,15 @@
       if(s.partner)return both(s,origin);
       const {name,part,span,land,scene,who}=s;
       host.hidden=land;
-      const others=book().peers(s),same=others.filter(p=>p.same);
-      if(!land)constellation(s,others);
+      const others=land?book().peers(s):[],same=others.filter(p=>p.same);
+      if(!land)constellation(s,book().sky(s,s.staging));
       else host.replaceChildren();
       const peers=land&&others.length?'<button class="nameBranch" data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>':'';
       const original=land&&s.geography.page;
       const w=land&&!original?s.witnesses:null;
       const beside=w?.ref===span.ref?w.people.filter(a=>a.name!==name):[];
       const joined=beside.length&&beside.length<=2&&beside.every(a=>same.some(p=>p.name===a.name));
-      const peerLinks=people=>people.map(p=>'<button data-book-peer="'+p.name+'" aria-label="同段换读'+p.name+'">'+p.name+'</button>').join('');
+      const peerLinks=people=>people.map(p=>'<button data-book-peer="'+p.name+'"'+(p.witness?' data-peer-scene="'+p.witness+'"':'')+' aria-label="同段换读'+p.name+'">'+p.name+'</button>').join('');
       const reading=land&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';

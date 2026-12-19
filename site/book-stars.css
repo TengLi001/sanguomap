@@ -9,8 +9,8 @@
 .bookOrbit :is(ellipse,line){fill:none;stroke:#f5dca756;stroke-width:1;vector-effect:non-scaling-stroke}
 .bookOrbit ellipse{stroke-dasharray:3 7}
 .bookOrbit ellipse+ellipse{stroke:#fde7a822;stroke-dasharray:1 3}
-.bookOrbit button,.bookOrbit strong{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:translate(-50%,-50%);gap:9px;letter-spacing:.07em;font:normal clamp(20px,1.8vw,30px)/1.24 var(--song);white-space:nowrap;padding:6px 14px;color:#fff3d4;text-shadow:0 0 5px #051121,0 0 10px #051121,0 0 18px #051121}
-.bookOrbit strong{left:50%;top:49%;font:normal clamp(29px,3.55vw,56px)/1.18 Brush,var(--song);color:#ffdf9b}
+.bookOrbit button,.bookOrbit strong{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:translate(-50%,-.5em);gap:9px;letter-spacing:.07em;font:normal clamp(20px,1.8vw,30px)/1.24 var(--song);white-space:nowrap;padding:0 12px;color:#fff3d4;text-shadow:0 0 5px #051121,0 0 10px #051121,0 0 18px #051121}
+.bookOrbit strong{left:50%;top:42%;font:normal clamp(29px,3.55vw,56px)/1.18 Brush,var(--song);color:#ffdf9b}
 .bookOrbit i{display:grid;place-items:center;position:relative;width:1em;height:1em;filter:drop-shadow(0 0 .3em #ebc47d)}
 .bookOrbit i:before,.bookOrbit i:after{content:'';display:block;position:absolute}
 .bookOrbit i:before{width:1em;height:1em;background:#ffefca;clip-path:polygon(50% 0,60% 38%,100% 49%,60% 58%,50% 100%,40% 58%,0 49%,40% 38%)}
@@ -45,7 +45,7 @@
 @media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
  #nameSky{inset:0}
  .bookOrbit{inset:0 0 11%;max-width:620px}
- .bookOrbit button,.bookOrbit strong{padding:3px 6px;font-size:18px;gap:4px;min-height:43px}
+ .bookOrbit button,.bookOrbit strong{padding:0 6px;font-size:18px;gap:4px;min-height:43px}
  .bookOrbit strong{font-size:26px}
  .bookLegend{bottom:0;min-height:34px;font-size:13px;letter-spacing:.05em}
  .readingNames #intro .actorBack{margin:0 12px 2px 0;display:inline-flex}
@@ -133,7 +133,7 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 
 .bookOrbit line.elsewhere{stroke:#e1d6c076;stroke-dasharray:2 5}
 .bookOrbit line.sameLine{stroke:#ecce8fa8}
-.bookOrbit button[data-same=false] i{font-size:.73em;filter:drop-shadow(0 0 .35em #d3eaff)}
+.bookOrbit button[data-same=false] i{scale:.73;filter:drop-shadow(0 0 .35em #d3eaff)}
 .bookOrbit button[data-same=false] i:before{background:#d3e6f5}
 .linePeople{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 17px;margin-top:6px}
 .linePeople span{font-size:14px;color:#cbd3cb}
@@ -182,4 +182,35 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
    }
    @keyframes moreToRead{0%,90%{opacity:1}100%{opacity:0}}
  }
+}
+
+/* Gold joins a quoted encounter. Paragraph links and other scenes in the
+   guide recede without losing their name, label or keyboard target. */
+.readingNames:not(.bookLand) #yearSky canvas{opacity:.7}
+.bookOrbit button{gap:4px}
+.bookOrbit :is(button,strong){text-shadow:0 1px 4px #031221,0 0 6px #031221,0 0 15px #031221}
+.bookOrbit :is(button,strong)::before{content:"";position:absolute;inset:10% -12% -20%;z-index:-1;background:radial-gradient(ellipse,#031524ad,transparent 72%);pointer-events:none}
+.bookOrbit button small,.bookCenter[data-place]::after{
+ font:14px/1.25 var(--song);letter-spacing:.1em;color:#c0cfd3;text-shadow:0 1px 5px #00111e,0 1px 12px #021520
+}
+.bookCenter[data-place]::after{content:attr(data-place);font-size:17px;color:#f6deb0}
+.bookOrbit line.meet{stroke:#ffda88;stroke-dasharray:none;stroke-width:1.45}
+.bookOrbit line.line,.bookOrbit line.parallel{stroke:#b5d5e88f;stroke-dasharray:5 4}
+.bookOrbit line.part{stroke:#9fc4df60;stroke-dasharray:1.5 6}
+.bookOrbit button[data-relation=part]{color:#cddbe3}
+.bookOrbit button[data-relation=part] small{color:#afc5cf}
+.bookOrbit button:is([data-relation=meet],[data-relation=parallel]) small{color:#ffda8e}
+.bookOrbit button[data-relation=meet] i{scale:1.06;filter:drop-shadow(0 0 .36em #f4b842)}
+.bookOrbit button[data-relation=meet] i:before{background:#fff0c2}
+.bookOrbit button[data-relation=meet] i:after{border:1px solid #ffd87e67}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ .bookOrbit button{gap:2px}
+ .bookOrbit button small{font-size:12px}
+ .bookCenter[data-place]::after{font-size:14px}
+ .bookLegend{font-size:12px;gap:10px;letter-spacing:0}
+}
+@media(max-width:830px) and (max-height:720px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ .readingNames:not(.bookLand) .bookOrbit strong[data-place]{font-size:22px;gap:1px}
+ .bookCenter[data-place]::after{font-size:12px}
+ .readingNames:not(.bookLand) #map{min-height:274px}
 }

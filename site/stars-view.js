@@ -364,7 +364,10 @@ window.StarView=function({events,picture,load,text,go,references}){
         const label=sky.state?year+' 年星图':scene.title;
         const focus=scene?.groups.find(g=>g.ids.includes(model.byName.get(d.hero)));
         const base=new URLSearchParams({world:year,hero:d.hero});
-        if(focus)base.set('within',focus.ref);
+        if(focus){
+          base.set('within',focus.ref);
+          base.set('witness',scene.id);
+        }
         teardown();return go(base.toString(),false,{heroFrom:label});
       }
       if(d.refs&&references.decode(d.refs)){

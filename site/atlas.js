@@ -72,7 +72,8 @@ let originalIndex,readingCalendar;
 const calendar=()=>readingCalendar??=BookCalendar.create(cast.stars.library());
 function alignReading(s,choice){
   s.period=calendar().resolve(s,choice);
-  s.witnesses=byAuthor().witnesses(s);
+  s.staging=byAuthor().staging(s);
+  s.witnesses=byAuthor().witnesses(s,s.staging);
   year=s.period.year;
   if(s.partner){
     const pair=pairIndex().choose(s.names,year,s.scene?.id);
@@ -204,7 +205,7 @@ function parse(){
   hero=free&&!moment&&!actor&&a.has('hero')?
     a.has('with')?byAuthor().both(a.get('hero'),a.get('with'),a.get('part'),sourceYear.origin,
       a.has('part')?a.get('within'):a.get('within')||undefined):
-      byAuthor().choose(a.get('hero'),a.get('part'),sourceYear.origin,a.get('land')==='1',a.get('within')):null;
+      byAuthor().choose(a.get('hero'),a.get('part'),sourceYear.origin,a.get('land')==='1',a.get('within'),null,null,a.get('witness')):null;
   if(free&&!moment&&!actor&&!hero&&a.has('sample')){
     const span=print.parse(a.get('sample'));
     if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
@@ -215,6 +216,7 @@ function parse(){
     const before=a.toString();
     if(!hero.sample&&!a.has('part'))a.set('part',hero.part.id);
     if(hero.within)a.set('within',hero.within);else a.delete('within');
+    if(hero.witness)a.set('witness',hero.witness);else a.delete('witness');
     BookCalendar.sync(a,hero.period);
     if(a.toString()!==before)history.replaceState(history.state,'','#'+a);
   }
@@ -1698,9 +1700,9 @@ document.addEventListener('click',e=>{
       window.scrollTo(0,0);return;
     }
     if(d.bookPeer||d.bookPart){
-      const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:hero.span.ref);
+      const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:d.peerRef||hero.span.ref);
       const s=hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
-        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref);
+        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref,null,null,d.peerScene);
       if(!s)return;
       if(!drawer.open&&d.bookPart){stop();return moveHero(s.index)}
       if((d.bookPart||s.within)&&hero.geography.max){

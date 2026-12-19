@@ -87,3 +87,63 @@ test('选幕地图保留在场同伴的顺序，每个人只标一处，追叙�
   }
   assert(count>=891&&meet>=405);
 });
+
+test('整幕与全书星图互换时锁定同一条引文，段内两幕不可互相代替',()=>{
+  const address=require('../site/atlas-address');
+  let total=0;
+  for(const part of book.byId.values())for(const [who,entries] of Object.entries(part.proofs)){
+    const name=model.people.get(who).name;
+    for(const [id,[n,index,length]] of Object.entries(entries)){
+      const ref=part.ch+'.'+n,scene=model.byId.get(id);
+      const point=book.choose(name,null,scene.year,false,ref,null,null,id);
+      assert.equal(point.scene,scene);assert.equal(point.part,part);
+      assert.equal(point.witness,id);assert.equal(point.within,ref);
+      assert.equal(point.span.ref,ref);
+      assert(point.span.index>=index&&point.span.index+point.span.length<=index+length);
+      const p=address.read(address.capture(book.address(point))).p;
+      const again=book.choose(name,p.get('part'),+p.get('world'),false,p.get('within'),null,null,p.get('witness'));
+      assert.deepEqual(again.span,point.span);assert.equal(again.scene,scene);
+      total++;
+    }
+  }
+  assert(total>=825);
+  const take=(ref,id)=>book.choose('吕布','baimenlou-decisions',198,false,ref,null,null,id);
+  assert.notEqual(take('19.44','plead').span.index,take('19.44','tower').span.index);
+  assert.equal(take('19.44','__proto__').witness,undefined);
+  assert.equal(take('19.44','ill').witness,undefined);
+  assert.equal(take('19.43','tower').witness,undefined);
+  assert(!address.capture('world=198&hero=吕布&witness=tower').includes('witness'));
+  assert(!address.capture('world=198&hero=吕布&with=刘备&within=19.44&witness=tower').includes('witness'));
+});
+test('每个原著入口都按同场、同幕不同组、同段和同篇分读，组内换人不跨幕',()=>{
+  let count=0,reads=0,located=0;
+  const parallel=new Set();
+  for(const part of book.byId.values())for(const name of part.names){
+    const s=book.choose(name,part.id,198);s.period=cal.resolve(s);
+    const {main,items}=book.sky(s);count++;
+    const original=book.peers(s);
+    assert.equal(items.length,original.length);
+    for(const p of items){
+      assert.equal(p.same,original.find(q=>p.name===q.name).same);
+      if(!p.group){
+        assert.equal(p.relation,p.same?'line':'part');
+        continue;
+      }
+      const g=p.group.g;
+      assert.equal(s.scene.roles.get(model.byName.get(p.name)),g);
+      if(p.relation==='meet'){
+        assert.equal(g,main.g);assert.equal(g.kind,'meet');
+      }else{
+        assert.equal(p.relation,'parallel');assert.notEqual(g,main.g);
+        parallel.add(s.scene.id);
+      }
+      const other=book.choose(p.name,part.id,198,false,g.ref,null,null,s.scene.id);
+      other.period=cal.resolve(other);
+      assert.equal(s.scene,other.scene);
+      assert.equal(book.staging(other).main.g,g);
+      if(book.witnesses(other))located++;
+      reads++;
+    }
+  }
+  assert(count>=9511&&reads>=812&&located>300&&parallel.size>=11);
+});

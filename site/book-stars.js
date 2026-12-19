@@ -97,10 +97,15 @@
       }
       return score<18?list[0]:best;
     }
-    function choose(name,partId,year,land=false,ref=null,city=null,event=null){
+    function choose(name,partId,year,land=false,ref=null,city=null,event=null,witness=null){
       const corpus=byName.get(name);
       if(!corpus)return null;
-      const part=partId?byId.get(partId):nearest(name,year,ref,city,event);
+      // Two different quoted scenes can occupy the very same paragraph.
+      // Accept a scene hint only if the role, paragraph and guide all agree.
+      const model=stars?.(),who=model?.byName.get(name);
+      const source=witness&&ref&&model?.byId.get(witness);
+      const exact=source&&source.roles.get(who)?.ref===ref&&corpus.find(p=>p.proofs[who]?.[witness]);
+      const part=partId?byId.get(partId):exact||nearest(name,year,ref,city,event);
       if(!part?.spans.has(name))return null;
       const groups=(references.contexts?.(name)||[]).map(([label,chapters])=>({
         label,items:corpus.filter(p=>chapters.includes(p.ch))
@@ -112,14 +117,14 @@
       const related=candidates.find(e=>e.year===year&&part.points.some(p=>p.id===e.locationId))||
         candidates.find(e=>e.year===year)||candidates.find(e=>part.points.some(p=>p.id===e.locationId))||
         (new Set(candidates.map(e=>e.year)).size===1?candidates[0]:null);
-      const model=stars?.(),who=model?.byName.get(name);
       // A shared paragraph alone cannot select one of several sub-scenes.
       // The compiler verifies that the original quotation is inside this range.
       const proof=who&&part.proofs[who];
       const matches=Object.keys(proof||{}).map(id=>model.byId.get(id));
       const a=annual.find(year,name);
       const preferred=a&&thread?.().fromActor(a)?.scene;
-      const scene=matches.find(s=>ref===part.ch+'.'+proof[s.id][0])||
+      const pinned=exact===part?source:null;
+      const scene=pinned||matches.find(s=>ref===part.ch+'.'+proof[s.id][0])||
         (matches.includes(preferred)?preferred:null)||matches.find(s=>s.event===related?.id)||
         matches.find(s=>s.year===year)||matches[0]||null;
       if(scene&&(span.verified||scene===preferred)){
@@ -134,13 +139,15 @@
         const line=proof?.[scene?.id];
         if(line?.length===5&&line[0]===span.n)
           span={ref,n:line[0],index:line[3],length:line[4],clip:[line[1],line[2]],verified:false};
+        else if(pinned)
+          span={ref,n:line[0],index:line[1],length:line[2],verified:true};
       }
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
       const within=range?.ref;
       const reported=scene&&thread?.()?.anchor(scene,scene.roles.get(who)).reported;
       const index=items.indexOf(part);
-      return {name,part,items,corpus,groups,branch,index,span,within,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
+      return {name,part,items,corpus,groups,branch,index,span,within,witness:pinned?.id,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
         yearActor:related&&annual.find(related.year,name)};
     }
     // An excerpt keeps its chapter and reading location. The search term
@@ -223,39 +230,58 @@
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
         span:spans[0],spans,shared,within,inferred,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
     }
-    // A guide can describe several places and several speakers. A map
-    // label needs a located group, its own proof and the selected year.
-    // For a pair require one actual group, even if both names occur in
-    // two different groups of the same paragraph.
-    function witnesses(s){
+    // A shared quotation is stronger than a shared paragraph. It may
+    // describe a room or a boat without giving a precise geographic point.
+    // Keep such groups in the sky even when they cannot be placed on a map.
+    function staging(s){
       const {scene,period,part}=s;
       if(!scene||scene.recalled||!period||scene.year!==period.year)return null;
-      const model=stars?.(),selected=s.names||[s.name];
-      const who=model?.byName.get(s.name),g=scene.roles.get(who);
-      if(!g||g.place?.includes('追叙')||s.within&&s.within!==g.ref)return null;
-      const at=thread?.().anchor(scene,g);
-      if(!at?.physical||at.approx||at.reported||!at.city)return null;
-      const people=[];
-      for(const id of g.ids){
-        const q=part.proofs[id]?.[scene.id];
-        if(!q||scene.roles.get(id)!==g||g.ref!==part.ch+'.'+q[0]||q[2]!==g.quote.length)continue;
-        const name=model.people.get(id).name;
-        if(!part.spans.has(name))continue;
-        people.push({name,role:id,action:scene.title,witness:scene.id});
+      const model=stars?.(),who=model?.byName.get(s.name),primary=scene.roles.get(who);
+      if(!primary||s.within&&s.within!==primary.ref)return null;
+      const groups=[];
+      for(const g of scene.groups){
+        const at=thread?.().anchor(scene,g);
+        if(!at?.physical||at.reported||g.place?.includes('追叙'))continue;
+        const people=[];
+        for(const id of g.ids){
+          const q=part.proofs[id]?.[scene.id];
+          if(!q||scene.roles.get(id)!==g||g.ref!==part.ch+'.'+q[0]||q[2]!==g.quote.length)continue;
+          const name=model.people.get(id).name;
+          if(part.spans.has(name))people.push({name,role:id,action:scene.title,witness:scene.id});
+        }
+        if(people.length)groups.push({at,g,people,ref:g.ref,n:+g.ref.split('.')[1]});
       }
-      if(!selected.every(n=>people.some(p=>p.name===n)))return null;
-      return {city:at.city,ref:g.ref,n:+g.ref.split('.')[1],people,scene};
+      const main=groups.find(b=>b.g===primary);
+      if(!main?.people.some(p=>p.role===who))return null;
+      return {scene,groups,main};
+    }
+    function witnesses(s,stage=staging(s)){
+      if(!stage)return null;
+      const {scene,main:{at,people,n,ref}}=stage;
+      if(at.approx||!at.city||!(s.names||[s.name]).every(n=>people.some(p=>p.name===n)))return null;
+      return {city:at.city,ref,n,people,scene};
+    }
+    function sky(s,stage=staging(s)){
+      const main=stage?.main;
+      const items=peers(s).map(p=>{
+        const group=stage?.groups.find(g=>g.people.some(q=>p.name===q.name));
+        const relation=group?group===main?'meet':'parallel':p.same?'line':'part';
+        return {...p,group,relation};
+      });
+      const rank={meet:0,parallel:1,line:2,part:3};
+      items.sort((a,b)=>rank[a.relation]-rank[b.relation]);
+      return {main,items};
     }
     function base(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
       if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id+(s.within?'&within='+s.within:'');
-      return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.within?'&within='+s.within:'')+(s.land?'&land=1':'');
+      return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.within?'&within='+s.within:'')+(s.witness?'&witness='+s.witness:'')+(s.land?'&land=1':'');
     }
     function address(s){
       const state=s.geography;
       return base(s)+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers,witnesses};
+    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers,staging,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
