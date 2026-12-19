@@ -79,6 +79,13 @@
       list[list.length-1]=next;p.set('open',list.join('.'));
       history.replaceState(history.state,'','#'+p);
     }
+    function replaceStep(before,next){
+      const p=read(),list=tokens(p);
+      if(!eligible(p)||list.length!==context().depth||list.at(-1)!==before)return;
+      list[list.length-1]=next;
+      p.set('open',list.join('.'));
+      history.replaceState({...history.state,atlasPoint:null},'','#'+p);
+    }
     function trackReader(){
       let origin=location.hash;
       return ref=>{
@@ -88,7 +95,7 @@
         origin=location.hash;
       };
     }
-    return {enter,restore,leave,trackReader,savePosition};
+    return {enter,restore,leave,trackReader,savePosition,replaceStep};
   }
   return {create,tokens};
 });

@@ -125,6 +125,7 @@ function restoreStep(token,last,previous){
   else if(token==='years'&&compare)chronicle();
   else if(token==='timeline')timeline();
   else if(type==='study'&&leaf)collate(leaf);
+  else if(type==='case'&&Proofs.state(id,n))openCase(Proofs.state(id,n));
   else if(type==='city'&&Object.hasOwn(places,id))place(id);
   else if(type==='proof'&&Object.hasOwn(places,id)&&historyByYear.has(+n))evidencePanel(id,+n);
   else if(type==='event'&&events.some(e=>e.id===id))eventInfo(id);
@@ -389,6 +390,33 @@ const filmRow=id=>row('data-film="'+id+'"','入画',stories.find(s=>s.id===id)?.
 function lifeRows(filter){
   return life.map(([y,id,t],i)=>filter(y,id)?row('data-life="'+i+'"',y+' · '+places[id].name,t):'').join('');
 }
+function caseEntry(id){
+  const item=Proofs.cases.find(x=>x.id===id);
+  return item?row('data-case="'+id+'"','两句相证',item.title+' · 选原句推理'):'';
+}
+function openCase(s){
+  trail.enter('case-'+s.item.id);
+  panel('两句相证',Proofs.render(s,picture,cn));
+}
+function playCase(d){
+  const sheet=drawer.querySelector('.proofGame');
+  if(!sheet)return;
+  const s=Proofs.state(sheet.dataset.sheet,sheet.dataset.code);
+  const next=d.sheetNext?Proofs.state(d.sheetNext):Proofs.move(s,d.fragment);
+  const current=AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1))).at(-1);
+  if(current?.split('-')[1]===s.item.id&&current.startsWith('case-')){
+    trail.replaceStep(current,'case-'+next.item.id+'-'+Proofs.code(next));
+  }
+  $('body').innerHTML=Proofs.render(next,picture,cn);
+  if(next.checked){
+    const finding=drawer.querySelector('.finding');
+    finding.focus({preventScroll:true});
+    finding.scrollIntoView({block:'nearest'});
+  }else if(d.sheetNext||d.fragment==='again'){
+    drawer.scrollTop=0;
+    drawer.querySelector('.fragment').focus({preventScroll:true});
+  }else drawer.querySelector('[data-fragment="'+d.fragment+'"]').focus({preventScroll:true});
+}
 function pairedReading(leaf){
   return leaf?row('data-collate="'+leaf.id+'"','史传对读',leaf.title):'';
 }
@@ -408,7 +436,7 @@ function collate(leaf){
     (off?'':'<button class="copyStudy" data-copy-study="'+leaf.id+'">复制这页对读的链接</button><span role="status" class="copyResult"></span>')+
     (leaf.id==='bridge'?row('data-ref="53.22"','前次交锋','第 53 回 · 程普救孙权'):'')+
     row('data-world="'+leaf.year+'" data-place="'+leaf.place+'" data-realm="1"','看山河',leaf.year+' 年 · '+places[leaf.place].name)+
-    row('data-event="'+e.id+'"','演义纪事',e.title)+
+    row('data-event="'+e.id+'"','演义纪事',e.title)+caseEntry(leaf.id)+
     Collation.bibliography(annual[leaf.year-184])+
     '<p class="localNote">引文保留底本字形。史传卷名联网打开维基文库，可在卷内查找原句。</p>');
 }
@@ -566,7 +594,8 @@ function results(q){
     '<em>'+text(h.detail)+'</em></strong><span>›</span></button>').join(''):'';
   const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(term)||n.includes(term)):[];
   const paired=term?Collation.leaves.filter(leaf=>leaf.title.includes(term)||leaf.year+''===term||places[leaf.place].name===term||term==='史传对读'||term==='史料').map(pairedReading).join(''):'';
-  const featured=paired+(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
+  const puzzles=term?Proofs.cases.filter(x=>['推理','两句相证','解谜'].includes(term)||x.title.includes(term)).map(x=>caseEntry(x.id)).join(''):'';
+  const featured=puzzles+paired+(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'')+cast.match(word,year)+
     (word==='刘备'||word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
     (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
@@ -637,7 +666,7 @@ function nearby(){
   const entry=historyByYear.get(year),base=snap(year).base;
   const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>'+
     '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'彩色菱形表示单独考订的地点，周边底色仅示大势。</p>'+
-    pairedReading(Collation.find(year))+Collation.bibliography(annual[year-184])+
+    pairedReading(Collation.find(year))+caseEntry(Collation.find(year)?.id)+Collation.bibliography(annual[year-184])+
     (year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'')+
     row('data-act="timeline"','184–280','打开编年表');
 
@@ -878,6 +907,13 @@ document.addEventListener('click',e=>{
     const s=Traces.flatMap(v=>v.stops).find(x=>x[5]===d.localQuote);
     return book(s[3],s[4]);
   }
+  if(d.case){
+    const s=Proofs.state(d.case);
+    if(!s)return;
+    if(mode==='quest')return go('world='+s.item.year+'&fromRun='+volume+'&open=case-'+s.item.id);
+    return openCase(s);
+  }
+  if(d.fragment||d.sheetNext)return playCase(d);
   if(d.chapterStudy){
     const leaf=Collation.leaves.find(x=>x.id===d.chapterStudy);
     if(!leaf)return;

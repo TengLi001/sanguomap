@@ -34,6 +34,7 @@ window.TraceGame=function({riddle,places,cn,picture,go,book,chart,snap}){
       '<div class="meta">'+mark(v.seal,volume)+'收印　·　'+sealCount()+' / 3</div><h1>'+v.title+'</h1><p>'+v.after+'</p>'+
       '<div class="traceRows">'+v.stops.map(([y,title,,,q,id],i)=>'<button data-reread="'+i+'"><small>'+y+' 年</small><b>'+places[id].name+'</b><span>'+title+'</span><small>原文 ↗</small></button>').join('')+'</div>'+
       '<div class="traceNote">本次独立找到 '+(4-r.help.length)+' 处　·　最佳 '+r.best+' 处　'+warn()+'</div>'+
+      (volume===1||volume===2?'<button class="related traceProof" data-case="'+(volume===1?'fire':'mail')+'">两句相证 · '+(volume===1?'程昱凭何起疑？':'营中谁喜谁怒？')+'　↗</button>':'')+
       '<div class="actions"><button class="primary" data-run="'+(runs.findIndex(x=>x.solved<4))+'">'+(runs.every(x=>x.solved===4)?'三卷集齐 · 看印谱':'下一卷')+'　→</button><button data-replay>重走本卷</button><button data-mode="quest">选卷</button></div>'+riddle.entry()+'</div></div>';
   }
   let active=null;
