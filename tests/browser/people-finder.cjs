@@ -22,8 +22,9 @@ async function run(b,width,height,offline){
   };
   await p.goto(src+'#world=198&find=陈宫');
   await see('[data-find-person=陈宫]');await hit('[data-find-person=陈宫]');
-  await see('[data-story-return]');assert.equal(key('scene'),'question');
-  await hit('[data-story-return]');await see('[data-find-person=陈宫]');
+  await see('[data-actor-back]');assert.equal(key('actor'),'陈宫');
+  await hit('[data-actor-scenes]');await see('.starBook');assert.equal(key('stars'),'question');
+  await hit('.starHead [data-exit]');await hit('[data-actor-back]');await see('[data-find-person=陈宫]');
   await find('280 关羽');
   assert.match(await at('#results').innerText(),/280 年图暂未标出关羽[\s\S]*219 年/);
   await hit('[data-find-person=关羽]');await see('#intro [data-actor-back]');assert.equal(+key('world'),219);
@@ -54,14 +55,15 @@ async function run(b,width,height,offline){
   assert.equal(await at('.profileMore .choiceQuery').inputValue(),'白门楼');
   for(const name of ['张飞','208年张飞在哪里']){
     await p.goto(src+'#world=208&find='+name);await see('[data-year-reading]');
-    await see('.findPerson b');
-    assert.match(await at('.findPerson').innerText(),/208 年读图[\s\S]*长板桥/);
-    await hit('.findPerson');await see('#intro [data-hero-back]');
+    assert.match(await at('.findPerson').innerText(),/208 年[\s\S]*长坂[\s\S]*断桥/);
+    await hit('.findPerson');await see('#intro [data-actor-back]');
+    assert.equal(key('actor'),'张飞');await hit('[data-actor-back]');
+    await hit('[data-year-reading]');await see('#intro [data-hero-back]');
     assert.equal(key('world'),'208');assert.equal(key('land'),'1');
     assert.equal(key('part'),'changban-bridge');
     await hit('#intro [data-hero-back]');await see('#query');assert.equal(await at('#query').inputValue(),name);
   }
-  await p.goto(src+'#world=208&find=张飞');await hit('.findPerson');
+  await p.goto(src+'#world=208&find=张飞');await hit('[data-year-reading]');
   const track='#track .personList',range='#track #time';
   const check=async(size,year)=>{
     await p.waitForFunction(([sel,n])=>document.querySelector(sel)?.max===String(n-1),[range,size]);

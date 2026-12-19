@@ -40,12 +40,12 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
       }
     }
   }
-  assert(locales>=488&&total.actor>=193&&total.scene>=300&&total.part>=700&&total.event>=500);
+  assert(locales>=488&&total.actor>=207&&total.scene>=300&&total.part>=700&&total.event>=500);
 });
 test('长坂坡的曹操不会直去赤壁，下邳无本年记录先留在本年再按需回看',()=>{
   const po=index.read(208,'changbanpo');
   assert.equal(po.get('刘备').actor.action,'转向夏口');
-  assert(po.get('甘夫人').scene&&po.get('赵云').scene);
+  assert(po.get('甘夫人').scene&&po.get('赵云').actor);
   assert.equal(po.get('曹操').part.id,'broken-bridge-reveals-weakness');
   assert(Array.from(po.keys()).slice(0,5).includes('张飞'));
   assert.equal(index.read(253,'xiapi').size,0);
@@ -72,4 +72,27 @@ test('按地列出的例子是同一条选幕、导读或纪事内的姓名',()=
   assert.deepEqual([...index.places(208).keys()].slice(0,4),annual.get(208).sites.map(p=>p.id));
   const at=index.card(208,'chibi');
   assert(at.names.includes('黄盖')&&at.title.includes('火烧赤壁'));
+});
+test('走近后再显示的史事有独立出处，图签、年表、小说导读各自可核',()=>{
+  let regional=0;
+  for(const [year,day] of annual.years){
+    assert.equal(day.subjects.filter(a=>!a.regional).length,day.actors.length);
+    for(const a of day.subjects.filter(a=>a.regional)){
+      regional++;
+      assert.equal(annual.find(year,a.name),a);
+      assert.equal(index.read(year,a.id).get(a.name).actor,a);
+      assert(!day.actors.includes(a)&&!day.sites.some(p=>p.actors.includes(a)));
+      assert(/^三國志\/卷\d+|^資治通鑑\/卷\d+/.test(a.source));
+      const [site]=annual.focus(a);
+      assert.equal(site.id,a.id);assert.equal(site.actors[0],a);assert(site.actors.length<=2);
+      const reading=calendar.regional(book,a);
+      assert.equal(reading.year,year);
+      if(a.name!=='鲁肃')assert.equal(reading.at.id,a.id,a.name);
+      else assert.equal(reading.at.id,'chaisang');
+      const stage=thread.fromActor(a);
+      if(stage?.scene)assert.equal(stage.city.id,a.id);
+    }
+  }
+  assert.equal(regional,14);
+  assert.equal(calendar.regional(book,annual.find(208,'张飞')).part.id,'changban-bridge');
 });

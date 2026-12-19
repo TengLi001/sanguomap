@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create(catalog,course,thread,historyByYear,references,cn,text){
+  function create(catalog,course,thread,historyByYear,references,cn,text,regional){
     const date=y=>'<div class="meta"><i></i>公元 <b>'+y+'</b> 年<button class="annualLink" data-act="timeline">编年表 ⌄</button></div>';
     const button=(actor,copy=actor.name)=>'<button class="personInk" data-actor="'+actor.name+'">'+copy+'</button>';
     function withNames(year,summary){
@@ -72,8 +72,11 @@
       const view=result?.kind==='scene';
       // A scene is the immediate jump. Longer reading first opens the
       // same person's index over the map, so the scope is visible.
-      const refs=!count?'':view?'<button class="actorHero" data-act="bookParts">'+name+'选读 ⌄</button>':
-        '<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>';
+      const local=!view&&regional?.(a);
+      const bookEntry=local?'<button class="actorHero" data-year-reading data-hero-sky data-hero="'+name+'" data-hero-year="'+year+
+        '" data-hero-part="'+local.part.id+'">✦ 英雄如星 · 第 '+local.part.ch+' 回 · '+local.at.name+' ↗</button>':'';
+      const refs=!count?'':bookEntry|| (view?'<button class="actorHero" data-act="bookParts">'+name+'选读 ⌄</button>':
+        '<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>');
       const study=root.Collation?.find(year,id);
       const parallel=study?.novelPlace?'<button class="starBridge" data-collate="'+study.id+'">史传与演义 · 掉头受箭 ↗</button>':'';
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
@@ -91,7 +94,10 @@
         summary+direction;
     }
     function withNamesExcept(a,note){
-      for(const actor of catalog.get(a.year).actors)if(actor!==a)note=note.replace(actor.name,button(actor));
+      const day=catalog.get(a.year);
+      for(const actor of day.subjects||day.actors){
+        if(actor!==a&&(!a.regional&&!actor.regional||a.id===actor.id))note=note.replace(actor.name,button(actor));
+      }
       return note;
     }
     function episodePage(m){

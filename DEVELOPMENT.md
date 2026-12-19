@@ -89,3 +89,5 @@
 97. [隔江望帆 · 查王粲](http://127.0.0.1:8788/atlas.html#world=208&stars=sails&voices=fire-1)　[霍峻 · 葭萌关](http://127.0.0.1:8788/atlas.html#world=213&hero=霍峻&part=lengbao-plans-flood-jiameng-guarded&via=224)。从查找直入原著星图，补全年份目录，预览原句，区分同回与身后提及。退回还原查找、词、页与焦点。改善原著抽屉金字对比。271 项单测，四屏含断网站点切换、同名两支和原段返回通过。
 
 98. [按地点找人](http://127.0.0.1:8788/atlas.html#world=208&open=people)　[在长坂坡的一页](http://127.0.0.1:8788/atlas.html#world=208&open=people.localPeople-changbanpo)。按年图头几处地点起排，424 组有同一条材料里的姓名和题目作为引子。可直接查地名，查王粲、郭图也和星空读同一篇。构建时整理导读年月，避免手机逐人计算。272 项单测，四屏实走第二页、查找、跨图、刷新与退回，原文索引与目录也复测。
+
+99. [长坂断后](http://127.0.0.1:8788/atlas.html#world=208&actor=张飞)　[张辽从下邳到合肥](http://127.0.0.1:8788/atlas.html#world=215&actor=张辽&open=year)　[史演三人同图](http://127.0.0.1:8788/atlas.html#world=208&co=张飞.刘表.甘夫人)。[14 项地方史事](research/year-people.md)与年表、多人对照、星图、城邑共用，总图不加图签。史料先讲本人，小说换地点明确写出。补同地史演混排窄屏折行，26,136 组布局通过，273 项单测和实机浏览器四档宽度含断网通过。

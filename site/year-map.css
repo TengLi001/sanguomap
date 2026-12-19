@@ -190,3 +190,6 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 .yearLabel.manyNames.twoRows>div{display:grid;grid-template-columns:auto 7px auto;gap:0 2px;justify-items:center}
 .yearLabel.twoRows>div i:nth-child(4){display:none}
 .yearLabel.twoRows>div button:nth-child(5):last-child{grid-column:1/-1}
+
+.yearLabel.twoRows:not(.manyNames)>div{display:grid;justify-items:center;gap:0}
+.yearLabel.twoRows:not(.manyNames)>div i{display:none}

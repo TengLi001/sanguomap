@@ -84,6 +84,10 @@
       // In a short map, a single four-person line can span every anchor.
       // Let the names use two rows, retaining their order and touch sizes.
       let stacked=false;
+      if(!candidates.length&&mobile&&p.actors.length===2&&captions){
+        width=Math.max(placeWidth,...p.actors.map(a=>a.name.length*17+26));
+        height=80;stacked=true;scan();
+      }
       if(!candidates.length&&dense&&p.actors.length<=4&&!captions){
         const cols=[0,0];
         for(const [i,a] of p.actors.entries())cols[i%2]=Math.max(cols[i%2],a.name.length,2);

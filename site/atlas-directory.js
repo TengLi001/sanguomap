@@ -50,7 +50,7 @@
       }
       const previous=local&&!local.size?localIndex.closest(year,place):null;
       const localNames=local?[...(previous?.records||local).keys()]:unique([...here.map(a=>a.name),...near.flatMap(e=>e.figures)]);
-      const localFirst=!!local?.size&&!actor;
+      const localFirst=!!local?.size&&(!actor||actor.regional);
       const named=unique(readings.flatMap(e=>e.figures));
       const start=story?.peers.map(p=>p.name)||now.map(a=>a.name);
       const model=stars.library(),all=unique([...index.order,...annual.people.keys(),...model.byName.keys(),...references.names]);
@@ -82,7 +82,7 @@
         if(seen?.point)return two('data-co-read="'+seen.index+'"',name,seen.point.where+' · '+seen.point.title);
         if(hero&&hero.part.spans.has(name))return two('data-book-peer="'+name+'"',name,'第 '+hero.part.spans.get(name).n+' 段 · '+(name===hero.name?'正在读':'留在同篇'));
         if(hero&&references.count(name))return two('data-hero="'+name+'"',name,'沿原著读 · '+references.count(name)+' 段');
-        const a=now.find(a=>a.name===name);
+        const a=annual.find(year,name);
         if(story?.page&&story.peers.some(p=>p.name===name)){
           if(story.page.other&&name!==story.name)return two('data-episode-eye="'+story.page.other+'"',name,'换个视角 · '+story.title);
           if(story.name===name)return two('data-story-proof',name,'读原段 · '+story.title);

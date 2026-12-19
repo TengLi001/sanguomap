@@ -101,7 +101,10 @@
         (standalone?'下方按原著回次查阅。':'')+'</p>':'';
       const head=same?sameYear(name,same):branch?contexts(name,reading,year):mapped?origin(position,year):
         standalone?original(reading,year):info('data-who="'+name+'" data-item="'+tagged.e.id+'"',tagged.e.year+' 年 · 演义纪事',name,tagged.e.title);
-      const profile=same&&position?nearby(name,position):mapped&&reading&&!branch?row('data-hero="'+name+'" data-hero-part="'+reading.part.id+'" data-hero-year="'+year+'"',
+      const local=mapped&&position.actor?.regional&&calendar().regional(book(),position.actor);
+      const profile=local?row('data-year-reading data-hero="'+name+'" data-hero-part="'+local.part.id+'" data-hero-year="'+position.year+'"',
+        '英雄如星','第 '+local.part.ch+' 回 · '+local.at.name+' · '+cn(local.part.title)):
+        same&&position?nearby(name,position):mapped&&reading&&!branch?row('data-hero="'+name+'" data-hero-part="'+reading.part.id+'" data-hero-year="'+year+'"',
         '英雄如星',(references.count(name)?'沿原著读':'限定选段')+' · '+reading.corpus.length+' 篇'):'';
       const pair=reading&&references.count(name)&&!branch?row('data-partners="'+name+'"','两人合读','与谁同场，又和谁同篇'):'';
       const entries=tagged&&(mapped||reading)&&!branch?row('data-who="'+name+'" data-item="'+tagged.e.id+'"',

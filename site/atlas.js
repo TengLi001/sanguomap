@@ -66,7 +66,7 @@ let worldThread,yearSky,storyPages;
 const pages=()=>storyPages??=StoryMap.create(Annals,places,cast.stars.library(),thread(),Voyage.leads);
 const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook?'b':'');
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations,annualPeople);
-const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text);
+const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text,a=>a.regional&&calendar().regional(byAuthor(),a));
 let turn=null,actor=null,moment=null,hero=null;
 let originalIndex,readingCalendar,starter;
 const selections=()=>starter??=BookSelection.create({book:byAuthor(),model:cast.stars.library(),references,thread:thread(),annual:annualPeople});
@@ -668,7 +668,7 @@ function render(full=false){
     $('chart').setAttribute('aria-label',together.name+' · '+PairReading.labels[point.kind]+'。点地名读当地纪事。');
     intro.innerHTML=pairView.draw(together,personOrigin());
   }else{
-    const {sites}=moment||annualPeople.get(year);
+    const sites=moment?.sites||(actor?annualPeople.focus(actor):annualPeople.get(year).sites);
     data.active=moment?.city.id||actor?.id||historyByYear.get(year).id;
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name,
       regional:!!(moment||actor?.id),focusSite:moment?.city.id||actor?.id};
@@ -1349,18 +1349,28 @@ function timeline(){
 function nearby(){
   trail.enter('year');
   const entry=historyByYear.get(year),base=snap(year).base;
-  const subjectLinks=annualPeople.get(year).actors.filter(p=>p.source&&p.source!==annual[year-184][5]);
-  const notes=subjectLinks.length?'<details class="yearRoute"><summary>图中人物的史传依据</summary>'+
+  const own=actor?.source&&actor.note!==actor.entry[3];
+  const subjectLinks=annualPeople.get(year).subjects.filter(p=>p.source&&(!own||p!==actor)&&
+    (p.regional?actor?.id===p.id||focus===p.id:p.source!==annual[year-184][5]));
+  const notes=subjectLinks.length?'<details class="yearRoute"><summary>'+(own?'其他':'图中')+'人物的史传依据</summary>'+
     subjectLinks.map(p=>Collation.source(p.source,p.name+' · '+p.action)).join('')+'</details>':'';
+  let personalNote='';
+  if(own){
+    const [work,volume]=actor.source.split('/卷');
+    personalNote='<section class="yearEvidence"><h3>'+actor.name+' · '+actor.placeLabel+'</h3><p>'+text(actor.note)+'</p>'+
+      Collation.source(actor.source,'查《'+cn(work)+'》卷 '+Number(volume))+'</section>';
+  }
   const support=notes+Collation.bibliography(annual[year-184])+
     '<p class="localNote">'+(base===year?'本年有独立底图。':'沿用 '+base+' 年底图。')+'菱形表示考订地点，周边底色仅示大势。</p>';
-  const historyNote='<h3>史事 · '+entry.title+'</h3><p>'+annualReader.narrative(year)+'</p>'+
+  const general=own?'<details class="yearRoute"><summary>同年 · '+entry.title+'</summary><p>'+annualReader.narrative(year)+'</p></details>':
+    '<h3>史事 · '+entry.title+'</h3><p>'+annualReader.narrative(year)+'</p>';
+  const historyNote=personalNote+general+
     pairedReading(Collation.find(year))+(year===221?nameLink(PlaceReadings.get('chang')):'')+support;
   const studyMore=caseEntry(Collation.find(year)?.id)+(year===219?row('data-pair="0"','荆州','对读 208 与 219 年'):'');
   const list=records(year);
   const selected=actor||annualPeople.get(year).actors.find(a=>a.id===entry.id)||annualPeople.get(year).actors[0];
-  const stars=thread().fromActor(selected)?.scene||cast.stars.library()?.years.get(year)?.find(s=>!s.recalled);
-  const pair=ChronicleVoices.yearly(course,year,turn);
+  const stars=thread().fromActor(selected)?.scene||(!own&&cast.stars.library()?.years.get(year)?.find(s=>!s.recalled));
+  const pair=!own&&ChronicleVoices.yearly(course,year,turn);
   const sky=pair?row('data-voices="'+pair.key+'"','演义对读',pair.names+' · '+pair.title):
     stars?row('data-starscene="'+stars.id+'"','英雄如星',stars.title+' · '+year+' 年'):'';
   const timeline=row('data-act="timeline"','184–280','打开编年表');
@@ -1802,7 +1812,7 @@ document.addEventListener('click',e=>{
   if(d.hero){
     const ref=d.heroRef||moment?.ref;
     const event=d.heroEvent&&events.find(e=>e.id===d.heroEvent);
-    let s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,'yearReading' in d,ref,event?.locationId||focus||moment?.city.id,event?.id);
+    let s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,'yearReading' in d&& !('heroSky' in d),ref,event?.locationId||focus||moment?.city.id,event?.id);
     if(!s)return;
     if('yearReading'in d)s=calendar().withinYear(byAuthor(),s,+d.heroYear)||s;
     const from=drawer.open?$('drawerTitle').textContent:actor?year+' 年 · '+actor.name:screenTitle();

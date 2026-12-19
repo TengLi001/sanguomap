@@ -22,7 +22,7 @@
           records.set(name,{name,rank,...item});
         }
       }
-      for(const a of annual.get(year).actors)add(a.id,a.name,100,{actor:a});
+      for(const a of annual.get(year).subjects)add(a.id,a.name,100,{actor:a});
       for(const event of events){
         if(event.year!==year)continue;
         for(const name of event.figures)add(event.locationId,name,10,{event});
@@ -83,6 +83,9 @@
       if(part){
         const names=part.names.filter(n=>records.has(n)&&part.title.includes(n));
         return {part,names:names.slice(0,3),title:'导读 · '+part.title};
+      }
+      if(all.some(r=>r.actor.regional)){
+        return {actor:all[0].actor,names:all.slice(0,3).map(r=>r.name),title:'史事 · '+all[0].actor.action};
       }
       return null;
     }

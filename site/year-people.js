@@ -113,6 +113,32 @@
     [279,['巴郡','王濬','率水军东下'],['巴郡','唐彬','顺江伐吴']],
     [280,['建业','王濬','水军抵石头城'],['建业','孙皓','出降']]
   ];
+  // Additional subjects are visible from a place, a name or a shared
+  // year. Do not add their pins to the overview of the whole country.
+  const local={
+    198:[
+      ['下邳','陈宫','被缚','围城已久，吕布营中将领各怀疑惧。侯成、宋宪、魏续绑了陈宫，带着部众出降。','三國志/卷07'],
+      ['下邳','张辽','率部归曹','曹操在下邳击败吕布。张辽率部归降，受任中郎将。','三國志/卷17']
+    ],
+    208:[
+      ['长坂坡','张飞','据水断桥','曹军在当阳长坂追及刘备。张飞率二十骑断后，凭水断桥，横矛拒敌。这里能确定到长坂一带，桥址未单独落点。','三國志/卷36'],
+      ['长坂坡','赵云','护幼子脱险','刘备被追上，向南撤走。赵云抱着年幼的刘禅，保护甘夫人脱险。史传没有细写他怎样穿过乱军。','三國志/卷36'],
+      ['长坂坡','鲁肃','劝两家合力','鲁肃在当阳长坂迎上刘备，转达孙权的意思，劝两家合力。此时先解决的是退往何处、与谁联手。','三國志/卷54'],
+      ['汉津','关羽','舟师接应','关羽此前奉命带船往江陵会合。长坂遇袭后，刘备斜趋汉津，恰与关羽的船队相遇，得以渡过沔水。图上借汉津一带读这次相会。','三國志/卷32'],
+      ['赤壁','黄盖','献火攻计','初战后，曹军退到江北。黄盖见对方船舰首尾相接，向周瑜提议火攻。图上借赤壁标出两军交战的江段。','三國志/卷54']
+    ],
+    215:[
+      ['合肥','张辽','出城迎击','曹操远征在外。张辽判断救兵赶不及，趁吴军尚未合围先出城迎击，意在稳住军心再守。李典赞同出战。','三國志/卷17'],
+      ['合肥','李典','同意出战','吴军到合肥，守将拆开曹操留下的军令。张辽说出先击后守的理由，李典赞同他的判断。','三國志/卷17'],
+      ['合肥','乐进','奉命留守','合肥守军只有七千余人。曹操留下的军令把人分作两路，张辽、李典出战，乐进守城。','三國志/卷17'],
+      ['逍遥津','凌统','护孙权突围','吴军从合肥撤退，张辽率兵突然赶至。凌统扶护孙权出围，又折回去作战，自己也负了伤。','資治通鑑/卷067'],
+      ['逍遥津','甘宁','抵挡追兵','吴军撤退时，孙权还在逍遥津北。张辽突然来袭，甘宁、吕蒙等迎战，凌统保护孙权突围。','資治通鑑/卷067']
+    ],
+    219:[
+      ['樊城','曹仁','围中守城','汉水泛滥，关羽乘船临城。曹仁所部困在城里，粮食将尽，内外音信断绝，仍然坚持到徐晃来援。','三國志/卷09'],
+      ['樊城','徐晃','从外解围','徐晃来援时，水也渐退。他从外面攻击关羽，曹仁才得以从围中出来。这里标樊城战区。','三國志/卷09']
+    ]
+  };
   // These qualifications belong to the action in the annual notice.
   // Never change the town name itself or apply the wording in other years.
   const context={
@@ -132,21 +158,34 @@
     const years=new Map(),people=new Map();
     for(const [year,...records] of readings){
       const entry=annual[year-184],sites=new Map(),actors=[];
-      for(const [where,name,action,note,source] of records){
+      const subjects=[];
+      for(const record of [...records,...(local[year]||[])]){
+        const [where,name,action,note,source]=record;
+        const regional=!records.includes(record);
         const id=where&&ids.get(where);
         if(where&&!id)throw Error('年图地名不存在 '+where);
         const siteRole=context[year]?.[where]||'';
         const placeLabel=where?where+(siteRole?' · '+siteRole:''):'交趾';
-        const actor={name,year,id,where,action,note:note||entry[3],source,entry,siteRole,placeLabel};
+        const actor={name,year,id,where,action,regional,note:note||entry[3],source,entry,siteRole,placeLabel};
         if(!people.has(name))people.set(name,[]);
+        if(subjects.some(a=>a.name===name))throw Error('年图人物重名 '+year+name);
+        subjects.push(actor);people.get(name).push(actor);
+        if(regional)continue;
         if(!sites.has(id))sites.set(id,{id,where,actors:[]});
-        people.get(name).push(actor);sites.get(id).actors.push(actor);actors.push(actor);
+        sites.get(id).actors.push(actor);actors.push(actor);
       }
-      years.set(year,{actors,sites:[...sites.values()].filter(p=>p.id)});
+      years.set(year,{actors,subjects,sites:[...sites.values()].filter(p=>p.id)});
     }
     const get=year=>years.get(year);
-    const find=(year,name)=>get(year)?.actors.find(a=>a.name===name)||null;
-    return {get,find,people,years};
+    const find=(year,name)=>get(year)?.subjects.find(a=>a.name===name)||null;
+    function focus(actor){
+      const {id,where,year}=actor;
+      const day=get(year);
+      if(!actor.regional)return day.sites;
+      const peer=day.subjects.find(a=>a!==actor&&a.id===id);
+      return [{id,where,actors:peer?[actor,peer]:[actor]}];
+    }
+    return {get,find,focus,people,years};
   }
   return {create,context};
 });

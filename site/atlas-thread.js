@@ -51,13 +51,14 @@
         const group=s.roles.get(who);
         if(!group||s.recalled||!journey.physical(group)||group.place.includes('追叙'))continue;
         const moment=anchor(s,group);
+        if(actor.regional&&(moment.approx||moment.city.id!==actor.id))continue;
         const voice=readings.get(s.id+'/'+name);
         const score=pick[code]===s.id?8:!moment.approx&&moment.city.id===actor.id?4:voice?2:0;
         if(score)candidates.push({...moment,voice,score,who,kind:'scene',title:s.title,ref:group.ref});
       }
       const best=candidates.sort((a,b)=>b.score-a.score||Number(!!b.voice)-Number(!!a.voice))[0];
       if(best)return best;
-      const options=events.filter(e=>e.year===year&&e.figures.includes(name));
+      const options=events.filter(e=>e.year===year&&e.figures.includes(name)&&(!actor.regional||e.locationId===actor.id));
       const event=options.find(e=>e.id===related[code])||options.find(e=>e.locationId===actor.id)||
         (actor.where&&options.find(e=>e.title.includes(actor.where)||e.summary.includes(actor.where)));
       if(event)return {kind:'event',title:event.title,event};

@@ -10,7 +10,7 @@ async function run(b,width,height,offline){
   const at=s=>p.locator(s).filter({visible:true}).first(),see=s=>at(s).waitFor(),hit=s=>at(s).click();
   const key=k=>new URLSearchParams(new URL(p.url()).hash.slice(1)).get(k);
   await p.goto(src+'#world=208&at=changbanpo');
-  await hit('nav [data-act=castShelf]');await see('#nameIndex [data-hero=张飞]');
+  await hit('nav [data-act=castShelf]');await see('#nameIndex [data-actor=张飞]');
   const local='#nameIndex .choiceRows ';
   assert.match(await at('#nameIndex [aria-pressed=true]').innerText(),/此地/);
   assert.equal(await p.locator(local+'.indexEntry').count(),5);
@@ -18,9 +18,9 @@ async function run(b,width,height,offline){
   assert.equal(key('actor'),'刘备');await hit('[data-actor-back]');
   await hit(local+'[data-person-scene]:has-text("甘夫人")');await see('[data-story-return]');
   assert.equal(key('world'),'208');await hit('[data-story-return]');
-  await hit(local+'[data-hero=张飞]');await see('[data-hero-back]');
+  await hit(local+'[data-actor=张飞]');await hit('#intro [data-hero=张飞]');await see('[data-hero-back]');
   assert.equal(key('part'),'changban-bridge');assert.equal(key('inYear'),'1');
-  await hit('[data-hero-back]');await hit('#nameIndex [data-page="1"]');
+  await hit('[data-hero-back]');await hit('[data-actor-back]');await hit('#nameIndex [data-page="1"]');
   await hit(local+'[data-hero=曹操]');await see('[data-hero-back]');
   assert.equal(key('part'),'broken-bridge-reveals-weakness');assert.equal(key('land'),'1');
   await hit('[data-hero-back]');await hit(local+'[data-who=刘禅]');
@@ -40,10 +40,10 @@ async function run(b,width,height,offline){
   await p.goto(src+'#world=208&open=people');await see('#nameIndex .yearPlaceGroup');
   await hit('#nameIndex [data-scope="1"]');await see('[data-local-people=chibi]');
   assert.match(await at('[data-local-people=chibi]').innerText(),/黄盖[\s\S]+火烧赤壁/);
-  await hit('[data-local-people=changbanpo]');await see('#localPeople [data-hero=张飞]');
+  await hit('[data-local-people=changbanpo]');await see('#localPeople [data-actor=张飞]');
   assert.equal(key('open'),'people.localPeople-changbanpo');
-  await hit('#localPeople [data-hero=张飞]');await hit('[data-hero-back]');
-  await see('#localPeople [data-hero=张飞]');await hit('#drawer [data-act=pop]');
+  await hit('#localPeople [data-actor=张飞]');await hit('[data-actor-back]');
+  await see('#localPeople [data-actor=张飞]');await hit('#drawer [data-act=pop]');
   await see('[data-local-people=chibi]');await hit('#nameIndex [data-page="1"]');
   const item='#nameIndex [data-local-people]';
   const where=await at(item).getAttribute('data-local-people');

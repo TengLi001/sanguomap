@@ -44,12 +44,14 @@
       const record=model.read(id),{today,closest}=record.between(year);
       const {lead,p}=record.region;
       const actors=today?.actors||[],now=today?.events||[];
-      const names=actors.map(a=>a.name).join('、');
-      const people=actors.map(a=>'<button data-actor="'+a.name+'"><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
+      const shown=actors.slice(0,2);
+      const names=shown.map(a=>a.name).join('、')+(actors.length>2?'等':'');
+      const people=shown.map(a=>'<button data-actor="'+a.name+'"><b>'+a.name+'</b>　'+text(a.action)+' <i>↗</i></button>').join('');
       const leadLine=actors[0]?.note||today?.annual?.summary||lead;
       const novel=water?.scene?'<button class="readingWater" data-person-scene="'+water.scene.id+'" data-role="'+water.who+'"><em>演义</em>'+water.name+' · '+text(water.scene.title)+'　↗</button>':now.length?'<button data-event="'+now[0].id+'"><em>演义</em>'+text(now[0].title)+' <span>↗</span></button>':'';
       const other=!today&&closest?'<button class="pastHere" data-year-here="'+closest+'">'+(closest<year?'此前':'后来')+' · '+closest+' 年　'+text(label(record.dates.get(closest)))+'　→</button>':'';
-      const entry=people?'<div class="localPeople"><em>史事</em>'+people+'</div>':'';
+      const more=actors.length>2?'<button data-act="castShelf">等 '+actors.length+' 人 ↗</button>':'';
+      const entry=people?'<div class="localPeople"><em>史事</em>'+people+more+'</div>':'';
       return {names,today,summary:entry+'<p>'+text(leadLine)+'</p>'+novel+other,
         action:record.keys.length?'看'+short(p)+'历年':'读'+short(p)+'原著'};
     }

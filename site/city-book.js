@@ -31,7 +31,7 @@
       };
       for(const [y,entry] of history){
         if(ids.includes(entry.id))at(y).annual=entry;
-        for(const a of annual.get(y).actors)if(ids.includes(a.id))at(y).actors.push(a);
+        for(const a of annual.get(y).subjects)if(ids.includes(a.id))at(y).actors.push(a);
       }
       for(const t of course.steps)if(t.pins.some(p=>ids.includes(p.id)))at(t.year).chapters.push(t);
       for(const e of region.list)at(e.year).events.push(e);

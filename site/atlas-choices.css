@@ -190,3 +190,7 @@
 #nameIndex .indexEntry[data-local-people] small{display:block;color:#735d42;font:14px/1.6 var(--song);margin-top:1px}
 #nameIndex .indexEntry[data-local-people] span{min-width:0}
 #drawer .localMapLink{color:#784423;margin:10px 0 0;min-height:44px;font:16px var(--song);border-bottom:1px dotted #9e754b}
+
+#drawer .yearEvidence{border-left:2px solid #ad753c;padding-left:16px;margin:4px 0 14px}
+#drawer .yearEvidence h3{margin-top:0}
+#drawer .yearEvidence a{display:inline-flex;min-height:40px;align-items:center;font:15px var(--song);color:#774020;text-underline-offset:4px}

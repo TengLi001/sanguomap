@@ -71,7 +71,7 @@ test('全量年表派生可选记录保留在场角色、回段、精确锚点�
   assert.equal(index.index('刘备').get(209).find(a=>a.actor).id,'gongan');
   assert.equal(index.index('吕蒙').get(217).find(a=>a.actor).id,'lukou');
   assert.equal(index.index('孙权').get(208).find(a=>a.actor).id,'chaisang');
-  assert.equal(records,699);
+  assert.equal(records,713);
 });
 
 test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之外给每地留一个名字区',()=>{
@@ -103,8 +103,8 @@ test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之�
 test('多人选择只收确有图上锚点的人，旧人换组保留手选的樊城，同年与历年排序稳定',()=>{
   const names=[...model.byName.keys(),...annual.people.keys()];
   const choices=index.roster(208,names,['刘备','曹操','孙权']);
-  assert.equal(choices.all.length,182);
-  assert.equal(choices.now.length,19);
+  assert.equal(choices.all.length,184);
+  assert.equal(choices.now.length,20);
   assert.deepEqual(choices.now.slice(0,3).map(r=>r.name),['刘备','曹操','孙权']);
   assert.ok(choices.all.every(r=>r.point.id&&r.name===r.point.name));
   assert(!choices.all.some(r=>r.name==='陶璜'));

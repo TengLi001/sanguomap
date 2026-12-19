@@ -166,6 +166,28 @@
       }
       return best?{...best,echo:afterword({name:s.name,part:best.part,span:best.span},year)}:null;
     }
+    // Keep a regional subject near the same setting when possible. If the
+    // novel puts the scene elsewhere, its setting must be named in the link.
+    function regional(book,a){
+      if(!a?.regional)return null;
+      const s=book.choose(a.name,null,a.year);
+      if(!s||s.groups.length>1)return null;
+      const rows=yearsFor(book,s).get(a.year)||[];
+      let selected=null,best=-1;
+      for(const r of rows){
+        const points=r.part.points.filter(p=>['frame','current','character'].includes(p.role));
+        const at=points.find(p=>p.id===a.id)||points[0];
+        if(!at)continue;
+        const companions=r.part.names.filter(n=>n!==a.name&&a.note.includes(n));
+        const score=(at.id===a.id?100:0)+(r.part.title.includes(a.name)?15:0)+
+          Math.min(8,companions.length)*3+Number(companions.some(n=>r.part.title.includes(n)))*12;
+        if(score>best){
+          best=score;
+          selected={...r,at};
+        }
+      }
+      return selected;
+    }
     // The year strip is a view of the same original parts in book order.
     // It can be left by choosing any part from the complete list.
     function strip(book,s,year){
@@ -187,7 +209,7 @@
       if(!selected||resolve(selected).year!==year)return null;
       return {...selected,items:list.map(r=>r.part),inYear:year,index};
     }
-    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,afterword,strip,withinYear};
+    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,regional,afterword,strip,withinYear};
   }
   // A world link with no via is an existing bookmark. The reader can still
   // go back to that map after the chapter has been aligned to its sources.
