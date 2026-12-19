@@ -262,6 +262,7 @@ function restoreStep(token,last,previous){
   const [type,id,n]=token.split('-');
   const leaf=Collation.leaves.find(x=>x.id===id);
   if(token==='chapters')chaptersPanel();
+  else if(type==='first'||type==='last')return endReader.open(ends().decode(token));
   else if(token==='fullText')return printView.open(new URLSearchParams(location.hash.slice(1)).get('find'),last);
   else if(token==='coNames')actions.coNames();
   else if(token==='coYears'&&co)return groupView.dates(co);
@@ -297,7 +298,7 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -1042,8 +1043,11 @@ function profiles(){
 const findName=word=>cast.index.normalize(word)||references.normalize(word)||
   (annualPeople.people.has(word)||cast.stars.library().byName.has(word)?word:null);
 function results(q){
-  const query=Inquiry.parse(q,cast.index,cn,year);
   const out=$('results');
+  const requested=PersonEnds.query(cn(q),findName);
+  const answer=requested&&ends().entry(requested.name,requested.side);
+  if(answer)return endReader.draw(out,answer);
+  const query=Inquiry.parse(q,cast.index,cn,year);
   const words=query||Inquiry.parse(q,{normalize:findName},cn,year);
   const duo=words?.who||references.parse(q);
   const combined=duo?.length===2&&pairIndex().choose(duo,words?.year||year);
@@ -1336,7 +1340,11 @@ function chronicle(){
 
 const actions={
   bookDates(){if(hero){stop();trail.enter('bookDates');heroView.dates(hero)}},
-  bookParts(){if(hero){stop();trail.enter('bookParts');heroView.parts(hero)}},
+  bookParts(){
+    if(!hero)return;
+    stop();trail.enter('bookParts');heroView.parts(hero);
+    if(!hero.partner)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(hero.name));
+  },
   bookPeers(){if(hero){stop();trail.enter('bookPeers');heroView.peers(hero)}},
   coYears(){if(co){stop();groupView.dates(co)}},
   personList(){
@@ -1454,7 +1462,10 @@ const actions={
   forward:()=>forward(1),back:()=>forward(-1)
 };
 const cast=CastView({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
-const originals=NovelView.create({index:references,book:byAuthor,library,events,links,cn,text,load,panel,trail,model:cast.stars.library});
+let edgeIndex;
+const ends=()=>edgeIndex??=PersonEnds.create({model:cast.stars.library(),thread:thread(),references,book:byAuthor()});
+const endReader=PersonEndsView.create({get:ends,cn,text,load,print,panel,trail,row});
+const originals=NovelView.create({index:references,book:byAuthor,ends:endReader,library,events,links,cn,text,load,panel,trail,model:cast.stars.library});
 const printView=NovelPrintView.create({print,book:byAuthor,cn,text,off,panel,trail,drawer});
 const sketches=GeoSketchView.create({cn,row,panel,trail,source:Collation.source,linkedPair:item=>{
   const s=pairIndex().choose(item.pair,item.year,item.when);
@@ -1464,6 +1475,33 @@ const directory=AtlasDirectory.create({cn,text,picture,references,printView,inde
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.edge){
+    const next=ends().decode(d.edge);
+    if(!next)return;
+    const previous=b.closest('[data-end-token]')?.dataset.endToken;
+    if(previous&&b.closest('#results')&&next.contexts.length===1){
+      const question=next.name+(next.side==='first'?'第一次出场':'最后一次出场');
+      $('query').value=question;$('query').dispatchEvent(new Event('change'));
+      results(question);return;
+    }
+    if(previous&&b.closest('#endReading')){
+      trail.replaceStep(previous,next.token);
+      endReader.draw($('endReading'),next);
+      drawer.scrollTop=0;return;
+    }
+    return endReader.open(next);
+  }
+  if(d.edgeMap){
+    const found=ends().decode(d.edgeMap),a=found?.scene;
+    if(!a)return;
+    return go('world='+a.scene.year+'&scene='+a.scene.id+'&role='+a.who+
+      (!a.approx&&tracks().items(found.name).length>1?'&trace=1':''),false,{personFrom:'首尾对读'});
+  }
+  if(d.edgeRead){
+    const proof=ends().quote(ends().decode(d.edgeRead),d.edgeRef);
+    if(proof)return book(d.edgeRef,proof);
+    return;
+  }
   if(d.findPerson){
     const point=groups().index(d.findPerson).get(+d.atYear)?.find(a=>a.key===d.readingKey);
     if(point)return go(point.hash,false,{personFrom:'查找结果'});

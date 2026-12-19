@@ -150,3 +150,34 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
 .castStory .castLinks{border-top:1px solid var(--faint);margin-top:6px}
 .castStory .castLinks button{font-size:15px}
 @media(max-width:440px){.castStory .castLinks button{font-size:14px}}
+
+/* Two different kinds of evidence for the first or last reading of a name. */
+.endTitle{display:flex;align-items:center;justify-content:space-between;gap:5px 14px;margin-top:16px;color:#34241d}
+.endTitle strong{font:500 22px/1.5 var(--song)}
+.endTitle>div{display:flex;gap:16px;flex:none}
+.endTitle [data-edge]{font-size:16px;color:#6b4c36;min-height:38px;border-bottom:2px solid transparent}
+.endTitle [aria-pressed=true]{color:#8b321b;border-color:currentColor;cursor:default}
+#drawer .personEnds section p{font:14px/1.6 var(--song);letter-spacing:.08em;margin:1em 0 5px;color:#8e4926}
+.endScene [data-edge-map]{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;padding:13px 16px;gap:7px;color:#ffedc4;background:linear-gradient(100deg,#183b3d,#10202c)}
+.endScene [data-edge-map]:hover{background:#1d4748}
+.endScene [data-edge-map] small{grid-column:1/-1;line-height:1.6;color:#fae0b2;font-size:14px}
+.endScene [data-edge-map] strong{font-weight:500;font-size:20px;line-height:1.55}
+.endScene [data-edge-map] span{font-size:14px;color:#cae7dc;max-width:11em}
+.endRead{width:100%;text-align:left;display:flex;gap:9px;align-items:center;justify-content:space-between;padding:12px 0 13px;font-size:17px;line-height:1.75;border-bottom:1px solid #9e794550}
+.endRead:hover{color:#8f3320}
+.endRead i{font:20px Georgia;color:#a57a3e}
+.endRead small{font-size:15px;color:#795836;display:block;margin-bottom:6px}
+.endRead mark{color:#843916;background:#e3bf6a70}
+.endMention .endRead{padding-top:3px}
+.endGround button,.readEnds{color:#844620;min-height:40px;font:16px/1.5 var(--song);text-align:left}
+.readEnds{margin:1px 0 8px}
+@media(max-width:400px){
+ .endScene [data-edge-map]{display:flex;flex-wrap:wrap;justify-content:space-between;padding:11px 13px}
+ .endScene [data-edge-map] small{width:100%;font-size:13px}
+ .endScene [data-edge-map] strong{font-size:18px}
+ .endScene [data-edge-map] span{font-size:14px;max-width:none}
+ .endRead{font-size:16px;padding-block:8px}
+ .endTitle{margin-top:10px}
+ .endTitle strong{font-size:19px}
+ .endTitle>div{gap:10px}
+}

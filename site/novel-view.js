@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create({index,library,events,links,cn,text,load,panel,trail,model,book}){
+  function create({index,library,events,links,cn,text,load,panel,trail,model,book,ends}){
     const title=n=>cn(library.chapters[n-1].title);
     const eventIndex=new Map(events.map(e=>['passages-'+e.id,e]));
     const passages=e=>index.passages(e,links[e.id].chapters);
@@ -39,7 +39,8 @@
       const paired=!event&&names.length===2&&!new URLSearchParams(location.hash.slice(1)).has('with')&&
         book().byName.get(names[0])?.filter(p=>p.spans.has(names[1]));
       const together=paired?.length?'<button class="bookLaunch" data-twin="'+names.join('.')+'">✦ 两人合读　<span>按回次看 '+paired.length+' 篇所涉地点　→</span></button>':'';
-      panel(heading,launch+together+'<div id="concordance"></div>'+note);
+      const bookends=!event&&names.length===1?ends.link(names[0]):'';
+      panel(heading,launch+together+bookends+'<div id="concordance"></div>'+note);
       const host=document.getElementById('concordance');
       const key=r=>[r.ch,'第'+r.ch+'回',r.ref,title(r.ch),...index.around(r.key).flatMap(n=>index.terms.get(n))].join(' ');
       const row=r=>{

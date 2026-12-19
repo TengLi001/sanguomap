@@ -48,7 +48,10 @@
   ['chair','spring','天下只剩一席','司马炎说，这个位子留给你很久了。孙皓答，我在南方也给你留了一个。','还记得大帐里坐在末席的那个人吗？']
  ];
  const legacy=typeof module==='object'?require('./stars-inheritance'):root.StarInheritance;
- const physical=g=>['meet','solo','death'].includes(g.kind);
+ // The text reports the death after the fact in these passages. Keep the
+ // scene in the reading sequence, without adding a stop to the person's map.
+ const reported=g=>g.kind==='death'&&(g.place?.includes('追叙')||g.ref==='33.28'||g.ref==='117.15');
+ const physical=g=>['meet','solo','death'].includes(g.kind)&&!reported(g);
  function geography(events,locations){
   const byEvent=new Map(events.map(e=>[e.id,e.locationId])),places=new Map(locations.map(p=>[p.id,p]));
   const named=locations.filter(p=>p.name.length>=2).sort((a,b)=>b.name.length-a.name.length);
@@ -90,6 +93,6 @@
   legacy.enrich(book,model);
   return book;
  }
- const api={create,physical,geography};
+ const api={create,physical,reported,geography};
  if(typeof module==='object')module.exports=api;else root.StarJourney=api;
 })(globalThis);

@@ -64,7 +64,11 @@ test('全量年表派生可选记录保留在场角色、回段、精确锚点�
       }
     }
   }
-  assert.equal(records,696);
+  // 117.15 reports the death after the fact. Only the conversation in
+  // 117.14 puts Lady Li on the map, even though both take place at Jiangyou.
+  assert.deepEqual(index.index('李氏').get(263).map(a=>a.ref),['117.14']);
+  assert.equal(thread.moment('fireout').certainty,'event');
+  assert.equal(records,695);
 });
 
 test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之外给每地留一个名字区',()=>{

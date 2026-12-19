@@ -36,7 +36,7 @@
     function anchor(s,g){
       const {city,approx}=locate(s,g);
       const context=byEvent.get(s.event);
-      return {scene:s,g,city,approx,context,physical:journey.physical(g)&&!s.recalled};
+      return {scene:s,g,city,approx,context,physical:journey.physical(g)&&!s.recalled,reported:journey.reported(g)};
     }
     function fromActor(actor){
       const {year,name}=actor,code=year+name;
