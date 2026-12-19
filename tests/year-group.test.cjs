@@ -1,0 +1,94 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {library,events,annual,model,sources}=require('../scripts/index-original.cjs');
+const {locations}=window.SANGUO_DATA;
+const thread=require('../site/atlas-thread').create(model,events,locations);
+const tracks=require('../site/person-track').create(annual,model,thread);
+const group=require('../site/year-group'),address=require('../site/atlas-address');
+const index=group.create(tracks,n=>sources.includes(n));
+const three=['刘备','曹操','孙权'];
+const positions=s=>s.rows.map(r=>r.point?.where);
+test('同图分读先取有共段的在场证据，异地不画成相遇，无同段的第三人保留自己的回次',()=>{
+  const s=index.choose(three,208);
+  assert.deepEqual(positions(s),['新野','宛城','柴桑']);
+  assert.deepEqual(s.rows.map(r=>r.point.ref),['40.19','40.19','43.4']);
+  assert.deepEqual(s.shared.map(p=>p.name),['刘备','曹操']);
+  assert.equal(group.quotes(s,'40.19').length,2);
+  assert.equal(group.quotes(s,'40.20'),undefined);
+  const four=index.choose(['关羽','刘琮','曹操','刘备'],208);
+  assert.equal(four.count,4);assert.equal(four.sites.length,3);
+  assert.deepEqual(four.sites[0].actors.map(a=>a.name),['关羽','刘备']);
+  assert.equal(group.quotes(four,'40.19').length,3);
+  const mixed=index.choose(['徐盛','曹丕'],224);
+  assert.deepEqual(positions(mixed),['建业','寿春']);
+  assert(mixed.rows.every(r=>r.point.actor));
+  assert(!mixed.shared);
+  const empty=index.choose(three,280);
+  assert(!empty.count&&!empty.after&&empty.before);
+  assert.equal(index.choose(['陶璜','孙皓'],271).rows[0].point.id,null);
+});
+test('个人可独立换段，异年、不同人、非法链接不借用手头地点',()=>{
+  const base=index.choose(three,208);
+  const alt=index.choose(three,208,'crowd._._');
+  assert.deepEqual(positions(alt),['樊城','宛城','柴桑']);
+  assert.equal(alt.rows[0].point.ref,'41.5');
+  const hash=group.address(base,'relief',base.rows[0],alt.rows[0].point);
+  assert.equal(hash,group.address(alt));
+  assert.equal(address.capture(hash),hash);
+  assert.equal(address.read(hash).label,'208 年 · 刘备、曹操、孙权');
+  for(const bad of ['crowd.plead._','crowd._','crowd._._._','<a>','plead._._','crowd.sleeve._','crowd.__._'])
+    assert.equal(group.address(index.choose(three,208,bad)),group.address(base));
+  for(const names of [[],three.slice(0,1),['假人','刘备'],[...three,'刘备'],[...three,'关羽','张飞'],['刘备','<script>']])
+    assert(!index.choose(names,208));
+  assert(!index.choose(three,183));assert(!index.choose(three,281));
+  assert(!address.capture(hash+'&co=刘备.曹操'));
+  assert.equal(address.capture('world=208&co=甲.<乙>&pick=1'),'world=208');
+});
+test('全量年表派生可选记录保留在场角色、回段、精确锚点，无依据的交趾不借坐标',()=>{
+  let records=0;
+  for(const name of new Set([...annual.people.keys(),...model.byName.keys()])){
+    for(const [year,items] of index.index(name)){
+      assert.equal(new Set(items.map(a=>a.key)).size,items.length);
+      for(const a of items){
+        records++;
+        const caller=new URLSearchParams(a.hash);
+        assert.equal(+caller.get('world'),year);
+        if(a.actor){assert.equal(caller.get('actor'),name);continue}
+        const [ch,n]=a.ref.split('.').map(Number);
+        const actual=thread.moment(a.scene.id,a.who);
+        assert.equal(actual.city.id,a.id);
+        assert.equal(actual.certainty,'scene');
+        assert.equal(actual.name,name);
+        assert.equal(caller.get('scene'),a.scene.id);
+        assert(library.get(ch).paragraphs[n-1].text.includes(a.quote),a.key);
+      }
+    }
+  }
+  assert.equal(records,696);
+});
+
+test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之外给每地留一个名字区',()=>{
+  const ym=require('../site/year-map'),reg=require('../site/reading-region');
+  const byId=Object.fromEntries(locations.map(p=>[p.id,p]));
+  const roster=[...new Set([...annual.people.keys(),...model.byName.keys()])];
+  function *combinations(all,n,start=0,names=[]){
+    if(!n){yield names;return}
+    for(let i=start;i<=all.length-n;i++)yield*combinations(all,n-1,i+1,[...names,all[i]]);
+  }
+  let count=0;
+  for(let y=184;y<=280;y++){
+    const available=roster.filter(n=>index.index(n).get(y)?.some(a=>a.id));
+    for(const n of [2,3,4])for(const names of combinations(available,n)){
+      const {sites}=index.choose(names,y);
+      const w=320,h=n===4?320:245;
+      const bounds={w,h,left:0,mobile:true,s:Math.min(w/18,h/13)};
+      const {s,ox,oy}=reg.frame(sites.map(p=>byId[p.id]),bounds);
+      const points=sites.map(p=>({...p,x:ox+(byId[p.id].lng-111)*.85*s,y:oy+(33-byId[p.id].lat)*s}));
+      const reserved=[[5,8,251,57],[w-46,-1,w+6,131],[7,h-26,w-7,h-4]];
+      const rows=ym.layout(points,{...bounds,reserved});
+      assert.equal(rows.length,sites.length,y+' '+names.join('、'));
+      count++;
+    }
+  }
+  assert(count>23000);
+});

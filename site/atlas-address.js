@@ -12,6 +12,8 @@
   const ref=/^[1-9]\d{0,2}\.[1-9]\d{0,2}$/;
   const allowed={
     world:year,along:/^(han|jiang|huang)$/,banks:/^[a-z0-9_]{1,19}(?:[.][a-z0-9_]{1,19}){0,2}$/,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,episode:id,trace:/^1$/,
+    co:/^\p{Script=Han}{1,10}(?:\.\p{Script=Han}{1,10}){1,3}$/u,
+    pick:/^(?:[a-z]{1,24}|_)(?:\.(?:[a-z]{1,24}|_)){1,3}$/,
     pair:/^\p{Script=Han}{1,10}\.\p{Script=Han}{1,10}$/u,when:id,
     sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,
     hero:name,with:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,marks:/^(?:0|[1-9]\d?)$/,
@@ -45,6 +47,7 @@
     if(!value||typeof value!=='string'||capture(value)!==value)return null;
     const p=new URLSearchParams(value);
     const label=p.has('stars')?'回到英雄如星':
+      p.has('co')?p.get('world')+' 年 · '+p.get('co').replaceAll('.','、'):
       p.has('pair')?p.get('pair').replace('.','与')+' · '+p.get('world')+' 年':
       p.has('along')?p.get('world')+' 年 · 沿'+({han:'汉水',jiang:'长江',huang:'黄河'})[p.get('along')]+'看':
       p.has('sample')?'原著摘读 · 第 '+p.get('sample').split('.')[0]+' 回':

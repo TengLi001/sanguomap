@@ -1,0 +1,40 @@
+/* Keep the annual map visible. Each person has one short line and one source. */
+#results .groupPrompt{display:grid;width:100%;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;justify-items:start;text-align:left;padding:17px 18px 19px;margin:10px 0 14px;background:linear-gradient(120deg,#163842,#0b2029);color:#fff2cf}
+.groupPrompt small{font:14px/1.55 var(--song);letter-spacing:.09em;color:#efcc90}
+.groupPrompt strong{font:600 21px/1.5 var(--song);letter-spacing:.045em}
+.groupPrompt span{font:15px/1.55 var(--song);color:#d1e5df}
+.groupPrompt i{grid-column:2;grid-row:1/4;color:#f5d695;font:26px Georgia}
+#results .groupPrompt:hover{background:#214752}
+.coLines{margin:17px 0 15px;border-top:1px solid #ebce973d}
+.coEntry{display:flex;align-items:stretch;border-bottom:1px solid #ebce973d;padding:3px 0;font:16px/1.5 var(--song);gap:9px}
+.coEntry .coMain{display:grid;text-align:left;grid-template-columns:minmax(3.65em,auto) 1fr auto;flex:1;align-items:center;gap:8px 12px;color:#f6e6c3;padding:5px 0;min-height:48px}
+.coMain strong{font-weight:500;font-size:1.29em}
+.coMain span{color:#f0efde}
+.coMain small{font:14px/1.55 var(--song);color:#c0d5d5;display:block}
+.coSource{align-self:center;font-size:.93em;min-width:6em;text-align:center;color:var(--gold);white-space:nowrap}
+button.coSource{text-decoration:underline;text-decoration-color:#ddc28d73;text-underline-offset:5px}
+.coEntry.missing span{font-size:.94em;color:#c3cdcb}
+.coLines button:hover,.coLines button:hover :is(strong,small,span){color:#fff}
+#intro p.coScope{color:#d5d9cb;font:15px/1.75 var(--song);margin:5px 0 7px}
+#intro .coTogether{color:var(--gold);text-align:left;font:16px/1.6 var(--song);min-height:42px}
+#intro .coTogether:hover{color:#fff}
+#track .ticks .coOne{opacity:.55}
+#track .ticks .coMany{width:2px;top:-6px;height:13px}
+@media(max-width:1060px){
+ .coEntry{font-size:15px;gap:6px}
+ .coEntry .coMain{grid-template-columns:minmax(3.35em,auto) 1fr auto;gap:4px 9px}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ .coLines{margin:10px 0}
+ .coEntry{padding-block:1px}
+ .coEntry .coMain{padding:4px 0}
+ .coEntry .coMain small{font-size:13px}
+ .coSource{min-width:5.6em}
+ #intro p.coScope{font-size:14px}
+ #intro .coTogether{font-size:15px}
+ #results .groupPrompt{padding:13px 12px;gap:5px 9px}
+ .groupPrompt strong{font-size:18px}
+}
+@media(max-width:480px) and (orientation:portrait){
+ body.groupOfFour #map{min-height:320px}
+}

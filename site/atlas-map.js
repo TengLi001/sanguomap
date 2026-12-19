@@ -169,7 +169,8 @@ function create(geo,territory,places,select){
       legend.innerHTML='<b>长江　·　现代水系示意</b>';return;
     }
     if(model.layer==='relief'){
-      legend.innerHTML='<span class="terrain-note">'+(model.subjects?.regional?'现代地形与水系示意':'现代地形参考　·　山脊与河谷')+'</span>';return;
+      const group=model.subjects?.sourceLabel;
+      legend.innerHTML=(group?'<b>'+model.year+' 年 · '+group+'</b>':'')+'<span class="terrain-note">'+(model.subjects?.regional?'现代地形与水系示意':'现代地形参考　·　山脊与河谷')+'</span>';return;
     }
     if(model.layer==='events'){
       legend.innerHTML=model.count?'<b>'+model.year+' 年 · '+model.count+' 件纪事</b><span style="--color:#f7be67">数字为纪事件数</span>':'<b>'+model.year+' 年暂无收录 · 可拨动年尺</b>';return;

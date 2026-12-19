@@ -64,6 +64,15 @@
         }
         if(candidates.some(a=>a.cost<50))break;
       }
+      // A short viewport can fit an extra name in the gap between the
+      // standard radial offsets. Search the free space before giving up
+      // on the caption. Never shift the geographic anchor itself.
+      if(!candidates.length){
+        const r=w-width/2-4,b=h-height/2-33;
+        for(let x=left+width/2+4;x<r+7;x+=7){
+          for(let y=height/2+6;y<b+6;y+=6)test(x-p.x,y-p.y);
+        }
+      }
       const choice=candidates.sort((a,b)=>a.cost-b.cost)[0];
       if(choice){areas.push(choice.area);labels.push({...p,...choice,ax:p.x,ay:p.y,compact,separation})}
     }
@@ -75,7 +84,7 @@
     function draw(data,viewport,project,ctx,spots,add){
       const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.event,a.excerpt,a.related,a.role,a.episode,a.action].join(':')).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>r.step!==undefined?
@@ -83,7 +92,7 @@
           '<small>'+(r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)+'</small><span>'+r.where+'</span></button></div>':
           '<div class="yearLabel">'+
           '<div>'+r.actors.map(a=>{
-            const link=a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
+            const link=a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
               a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
             return '<button '+link+' aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>';
           }).join('<i aria-hidden="true">·</i>')+'</div>'+

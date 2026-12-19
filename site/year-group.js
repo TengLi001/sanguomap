@@ -1,0 +1,107 @@
+// Read one attested entry per person inside a calendar year. An annual
+// association and a physical scene have different, visible provenance.
+// Do not fill gaps with a nearby year, a character tag or a mere name match.
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object')module.exports=api;
+  else root.YearGroup=api;
+})(globalThis,function(){
+  'use strict';
+  function create(tracks,known){
+    const cache=new Map();
+    function index(name){
+      if(cache.has(name))return cache.get(name);
+      const years=new Map();
+      for(const stop of tracks.items(name)){
+        const {year,id,title,where,who,actor,hash}=stop;
+        if(!years.has(year))years.set(year,[]);
+        const list=years.get(year);
+        if(actor)list.push({name,year,id,where,title,hash,actor,key:'annal'});
+        else for(const scene of stop.scenes){
+          const g=scene.roles.get(who);
+          list.push({name,year,id,where,title:scene.title,who,scene,order:scene.order,ref:g.ref,quote:g.quote,
+            key:scene.id,hash:hash.replace('&scene='+stop.scene.id+'&','&scene='+scene.id+'&')});
+        }
+      }
+      for(const entries of years.values())entries.sort((a,b)=>(a.order??-1)-(b.order??-1));
+      cache.set(name,years);
+      return years;
+    }
+    // Prefer a single paragraph if it contains more than one reader's
+    // subject. Break ties by closeness in book order, never by distance on
+    // the ground. Keep the exact paragraph for every chosen person.
+    function defaults(rows){
+      const novel=rows.map(r=>r.items.filter(a=>a.scene));
+      const annual=rows.map(r=>r.items.find(a=>a.actor));
+      let best,score=0;
+      for(const pivot of novel.flat()){
+        let share=0,spread=0;
+        const items=novel.map((entries,i)=>{
+          if(!entries.length)return annual[i];
+          const same=entries.filter(a=>a.ref===pivot.ref);
+          if(same.length)share++;
+          const near=(same.length?same:entries).reduce((a,b)=>Math.abs(b.order-pivot.order)<Math.abs(a.order-pivot.order)?b:a);
+          spread+=Math.abs(near.order-pivot.order);
+          return near;
+        });
+        const value=share*10000-spread;
+        if(value>score){score=value;best=items}
+      }
+      // If no passage is shared, use whichever source covers more people.
+      // A tie favours the annual map from which the reader entered.
+      if(!best||score<=10000&&annual.filter(Boolean).length>=novel.filter(v=>v.length).length)
+        return rows.map((r,i)=>annual[i]||novel[i][0]);
+      return best;
+    }
+    function valid(names){
+      return Array.isArray(names)&&names.length>=2&&names.length<=4&&new Set(names).size===names.length&&
+        names.every(n=>typeof n==='string'&&/^\p{Script=Han}{1,10}$/u.test(n)&&known(n));
+    }
+    function choose(names,year,pick){
+      if(!valid(names)||!Number.isInteger(year)||year<184||year>280)return null;
+      const rows=names.map(name=>({name,items:index(name).get(year)||[]}));
+      const fallback=defaults(rows);
+      const raw=typeof pick==='string'&&pick.length<=110?pick.split('.'):[];
+      const manual=raw.length===rows.length&&raw.every((key,i)=>key==='_'||rows[i].items.some(a=>a.key===key));
+      const sites=new Map(),proofs=new Map();
+      for(const [i,r] of rows.entries()){
+        r.index=i;
+        r.initial=fallback[i];
+        const a=r.point=manual&&r.items.find(a=>a.key===raw[i])||r.initial;
+        if(!a)continue;
+        if(a.id){
+          if(!sites.has(a.id))sites.set(a.id,{id:a.id,where:a.where,actors:[]});
+          sites.get(a.id).actors.push({name:r.name,action:a.title,group:i});
+        }
+        if(a.ref){
+          if(!proofs.has(a.ref))proofs.set(a.ref,[]);
+          proofs.get(a.ref).push(a);
+        }
+      }
+      const shared=[...proofs.values()].filter(v=>v.length>=2).sort((a,b)=>b.length-a.length)[0];
+      const years=new Map();
+      for(const n of names)for(const y of index(n).keys())years.set(y,(years.get(y)||0)+1);
+      const all=[...years.keys()].sort((a,b)=>a-b);
+      const several=all.filter(y=>years.get(y)>=2);
+      const stops=several.length>=2?several:all;
+      return {names,year,rows,sites:[...sites.values()],shared,years,stops,
+        count:rows.filter(r=>r.point?.id).length,
+        before:stops.filter(y=>y<year).at(-1),after:stops.find(y=>y>year)};
+    }
+    return {choose,valid,index};
+  }
+  function address(state,layer='relief',row,point){
+    const keys=state.rows.map(r=>{
+      const a=r===row?point:r.point;
+      return a&&a!==r.initial?a.key:'_';
+    });
+    return 'world='+state.year+'&co='+encodeURIComponent(state.names.join('.'))+
+      (keys.every(k=>k==='_')?'':'&pick='+keys.join('.'))+(layer==='relief'?'':'&layer='+layer);
+  }
+  function quotes(state,ref){
+    const entries=state?.rows.map(r=>r.point).filter(a=>a?.ref===ref&&a.quote);
+    if(!entries?.length)return;
+    return [...new Set(entries.map(a=>a.quote))];
+  }
+  return {create,address,quotes};
+});
