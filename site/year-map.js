@@ -37,7 +37,8 @@
       const chars=p.actors.reduce((n,a)=>n+a.name.length,0);
       const sharedSource=p.actors.length>1&&p.actors.every(a=>a.origin===p.actors[0].origin)?p.actors[0].origin:'';
       const captions=p.actors[0]?.origin?(sharedSource?1:p.actors.length)*(mobile?18:20):0;
-      const width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*13+14+captions,placeWidth);
+      const dense=mobile&&p.actors.length>=3;
+      const width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*(dense?9:13)+(dense?4:14)+captions,placeWidth);
       const height=p.step!==undefined?(mobile?42:48):mobile?51:60;
       const candidates=[];
       const other=anchors.filter(t=>t!==p).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -80,7 +81,7 @@
         }
       }
       const choice=candidates.sort((a,b)=>a.cost-b.cost)[0];
-      if(choice){areas.push(choice.area);labels.push({...p,...choice,siteRole,sharedSource,ax:p.x,ay:p.y,compact,separation})}
+      if(choice){areas.push(choice.area);labels.push({...p,...choice,siteRole,dense,sharedSource,ax:p.x,ay:p.y,compact,separation})}
     }
     // When the closest caption takes the only space for a longer
     // one, offer the missed town first. Keep the original tab order.
@@ -99,9 +100,14 @@
     let key='',buttons=[];
     function hide(){element.hidden=true}
     function draw(data,viewport,project,ctx,spots,add){
-      const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
+      const inputs=data.sites.map(p=>{
+        const [x,y]=project(p.id);
+        // Changing the reader must not move the other names under the pointer.
+        const actors=p.actors[0]?.slot!==undefined?p.actors.slice().sort((a,b)=>a.slot-b.slot):p.actors;
+        return {...p,actors,x,y};
+      });
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action,a.siteRole,a.origin].join(':')).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.witness,a.action,a.siteRole,a.origin].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>r.step!==undefined?
@@ -109,7 +115,7 @@
           '<small>'+(r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)+'</small><span>'+r.where+'</span></button></div>':
           '<div class="yearLabel">'+
           '<div>'+r.actors.map((a,idx)=>{
-            const link=a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
+            const link=a.witness?'data-witness="'+a.witness+'" data-role="'+a.role+'"':a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
               a.speaker?'data-story-person="'+a.speaker+'"':a.actorName?'data-story-history="'+a.actorName+'"':
               a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
             const source=a.origin&&(!idx||!r.sharedSource)?' data-origin="'+a.origin+'"':'';
@@ -125,10 +131,15 @@
       for(const [i,r] of rows.entries()){
         const el=buttons[i],current=r.step===undefined&&r.actors.some(p=>p.name===data.actor);
         el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';
+        el.classList.toggle('manyNames',!!r.dense);
         el.classList.toggle('traceHere',!!(data.regional&&current));
         const dim=!!data.actor&&!current;
         el.classList.toggle('distant',dim);
         for(const btn of el.querySelectorAll('[data-actor]'))btn.setAttribute('aria-pressed',btn.dataset.actor===data.actor?'true':'false');
+        for(const btn of el.querySelectorAll('[data-witness],[data-story-person],[data-story-star]')){
+          if(btn.textContent===data.actor)btn.setAttribute('aria-current','true');
+          else btn.removeAttribute('aria-current');
+        }
         const x=r.ax,y=r.ay;
         add(x,y,12,12);add(r.x,r.y,r.width/2+4,r.height/2+3);
         spots.push([x,y,12,12,r.id,undefined,r.step]);marked.add(r.id);

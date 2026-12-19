@@ -223,6 +223,29 @@
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
         span:spans[0],spans,shared,within,inferred,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
     }
+    // A guide can describe several places and several speakers. A map
+    // label needs a located group, its own proof and the selected year.
+    // For a pair require one actual group, even if both names occur in
+    // two different groups of the same paragraph.
+    function witnesses(s){
+      const {scene,period,part}=s;
+      if(!scene||scene.recalled||!period||scene.year!==period.year)return null;
+      const model=stars?.(),selected=s.names||[s.name];
+      const who=model?.byName.get(s.name),g=scene.roles.get(who);
+      if(!g||g.place?.includes('追叙')||s.within&&s.within!==g.ref)return null;
+      const at=thread?.().anchor(scene,g);
+      if(!at?.physical||at.approx||at.reported||!at.city)return null;
+      const people=[];
+      for(const id of g.ids){
+        const q=part.proofs[id]?.[scene.id];
+        if(!q||scene.roles.get(id)!==g||g.ref!==part.ch+'.'+q[0]||q[2]!==g.quote.length)continue;
+        const name=model.people.get(id).name;
+        if(!part.spans.has(name))continue;
+        people.push({name,role:id,action:scene.title,witness:scene.id});
+      }
+      if(!selected.every(n=>people.some(p=>p.name===n)))return null;
+      return {city:at.city,ref:g.ref,n:+g.ref.split('.')[1],people,scene};
+    }
     function base(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
       if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id+(s.within?'&within='+s.within:'');
@@ -232,7 +255,7 @@
       const state=s.geography;
       return base(s)+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers};
+    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

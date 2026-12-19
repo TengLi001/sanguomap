@@ -604,8 +604,11 @@ function create(geo,territory,places,select){
       }
       add(w*split/100,h/2,24,26);add(w*split/100,h/2,2,h/2);
     }
-    else if(mobile)add(w-20,65,26,66);
-    else {add(w-52,h-110,30,70);add(w-50,58,30,50)}
+    else{
+      const controls=document.getElementById('zoom');
+      if(controls.offsetWidth)add(controls.offsetLeft+controls.offsetWidth/2,controls.offsetTop+controls.offsetHeight/2,controls.offsetWidth/2+2,controls.offsetHeight/2+2);
+      if(!mobile)add(w-50,58,30,50);
+    }
     if(regional){
       const legend=document.getElementById('legend');
       if(legend.offsetWidth)add(legend.offsetLeft+legend.offsetWidth/2,legend.offsetTop+legend.offsetHeight/2,legend.offsetWidth/2+3,legend.offsetHeight/2+3);

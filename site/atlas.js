@@ -72,6 +72,7 @@ let originalIndex,readingCalendar;
 const calendar=()=>readingCalendar??=BookCalendar.create(cast.stars.library());
 function alignReading(s,choice){
   s.period=calendar().resolve(s,choice);
+  s.witnesses=byAuthor().witnesses(s);
   year=s.period.year;
   if(s.partner){
     const pair=pairIndex().choose(s.names,year,s.scene?.id);
@@ -453,7 +454,7 @@ function render(full=false){
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden){
-    const city=focus||actor?.id||moment?.city.id||together?.point.id||co?.sites[0]?.id||(hero?.land&&hero.geography.visible[0]?.id)||hero?.part.points[0]?.id;
+    const city=focus||actor?.id||moment?.city.id||together?.point.id||co?.sites[0]?.id||(hero?.land&&(hero.geography.visible[0]?.id||hero.witnesses?.city.id))||hero?.part.points[0]?.id;
     paper.href='./#view=atlas&y='+year+(city?'&l='+city:'')+
       (actor||turn||moment||hero||together||co||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
   }
@@ -509,7 +510,7 @@ function render(full=false){
   if(hero){
     $('compare').hidden=true;
     heroView.layers(hero,$('layers'));
-    $('chart').setAttribute('aria-label',hero.land?(hero.geography.page?'原文提到的地名，点段号读原文。':'导读中的山川与地点，点地名查阅。'):'同篇人物背景');
+    $('chart').setAttribute('aria-label',hero.land?(hero.geography.page?'原文提到的地名，点段号读原文。':hero.witnesses?'选段在场人物。点姓名读原句，点地名查看当地纪事。':'导读中的山川与地点，点地名查阅。'):'同篇人物背景');
     track.hidden=hero.items.length===1;
     if(priorHero!==track.dataset.hero||track.dataset.branch!==(hero.branch?.label||''))heroView.rail(hero,i=>{stop();moveHero(i)});
     track.dataset.branch=hero.branch?.label||'';
@@ -1691,6 +1692,13 @@ document.addEventListener('click',e=>{
       }
       const choice=hero.period.custom&&hero.part.ch===s.part.ch?year:undefined;
       return go(readingAddress(s,choice),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
+    }
+    if(d.witness&&hero.land&&!hero.geography.page){
+      const w=hero.witnesses;
+      if(w?.scene.id!==d.witness||!w.people.some(p=>p.role===d.role))return;
+      stop();
+      return go('world='+year+'&scene='+d.witness+'&role='+d.role,false,
+        {personFrom:'第 '+hero.part.ch+' 回 · '+(hero.names||[hero.name]).join('与')});
     }
     if(d.bookScene){
       stop();return cast.stars.fromAtlas(b,d.bookScene,'原著 · '+hero.name,

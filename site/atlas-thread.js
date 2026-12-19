@@ -72,7 +72,7 @@
     }
     // Other independently located scenes of this event can be read from
     // the same map. Prefer the very same paragraph, never infer a route.
-    function beside(year,ref,event,here){
+    function beside(year,ref,event,here,shown=[]){
       const result=[],used=new Set([here.id]);
       for(const s of model.years.get(year)||[]){
         if(s.recalled||s.event!==event)continue;
@@ -83,13 +83,15 @@
             result.push({s,g,a,same:g.ref===ref});
         }
       }
-      const sites=[];
+      const sites=[],names=new Set(shown);
       for(const {s,g,a,same} of result.sort((l,r)=>Number(r.same)-Number(l.same))){
         const p=a.city;
         if(used.has(p.id)||sites.length>=2||Math.abs(p.lng-here.lng)+Math.abs(p.lat-here.lat)<.045)continue;
         const id=g.ids.find(id=>s.id==='news'&&id==='liu')||g.ids[0];
         if(!id||s.roles.get(id)!==g)continue;
         const name=model.people.get(id).name;
+        if(names.has(name))continue;
+        names.add(name);
         sites.push({id:p.id,where:p.name,same,actors:[{name,related:s.id,role:id,action:s.title}]});
         used.add(p.id);
       }
@@ -130,8 +132,17 @@
         witness?{name:witness.name,speaker:witness.id,action:s.title}:
         annualPoint?{name:'年图',actorName:name,action:annualPoint.action}:
         {name:later?at.context.year+' 年纪事':'纪事',event:s.event,action:at.context.title};
-      const sites=[{id:city.id,where:city.name,actors:[marker]}];
-      sites.push(...beside(s.year,group.ref,s.event,city));
+      const actors=[marker];
+      if(certainty==='scene'&&group.kind==='meet'){
+        marker.slot=group.ids.indexOf(who);
+        for(const id of group.ids){
+          if(id===who||s.roles.get(id)!==group)continue;
+          actors.push({name:model.people.get(id).name,speaker:id,slot:group.ids.indexOf(id),action:s.title});
+        }
+      }
+      const sites=[{id:city.id,where:city.name,actors}];
+      const others=beside(s.year,group.ref,s.event,city,actors.map(p=>p.name));
+      sites.push(...others.filter(p=>actors.length===1||p.same));
       return {...at,city,witness,annualPoint,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
     }
     return {fromActor,route,anchor,moment,beside};

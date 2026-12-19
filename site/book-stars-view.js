@@ -43,7 +43,7 @@
         target.innerHTML=parts.map(([str,hit])=>hit?'<mark>'+copy(str)+'</mark>':copy(str)).join('');
       }catch{if(target.isConnected)target.textContent='原著暂未载入，点此重试'}
     }
-    const lensLabel=s=>s.land?'看星图，留在同一篇切换人物':'看地图 · '+cities(s.part);
+    const lensLabel=s=>s.land?'看星图，留在同一篇切换人物':'看地图 · '+(s.witnesses?s.witnesses.city.name+' · 第 '+s.witnesses.n+' 段在场人物':cities(s.part));
     const lensText=s=>s.land?'看星图':'看地图';
     function lens(s){
       if(!s.part.names.length||s.partner)return '';
@@ -78,11 +78,13 @@
       const to=s.mapPair;
       const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+to.point.key+'">'+
         to.point.year+' 年 · '+PairReading.labels[to.point.kind]+' ↗</button>';
+      const w=s.witnesses;
+      const guidance=s.geography.page?'点段号查原句。'+(s.geography.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':'')+'提及未必同场。':
+        w?'第 '+w.n+' 段在'+w.city.name+'同场。点图中人名读原句。':'图上标出导读涉及的地点。提及未必同场。';
       intro.innerHTML=lead(s,origin)+
         '<h1 class="actorHeading pairNames" tabindex="-1">'+title+'</h1>'+branch+
         '<h2 class="bookHeading">'+copy(part.title)+'</h2>'+marks+
-        '<p class="anchorNote">'+together+'。'+
-          (s.geography.page?'点段号查原句。'+(s.geography.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':''):'图上标出导读涉及的地点。')+'提及未必同场。</p>'+
+        '<p class="anchorNote">'+together+'。'+guidance+'</p>'+
         '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
     }
@@ -100,7 +102,9 @@
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查姓名 '+s.count+' 段　⌄</button>':'';
       const original=land&&s.geography.page;
-      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
+      const w=land&&!original?s.witnesses:null;
+      const witness=w?'<div><button data-city="'+w.city.id+'">'+w.city.name+' ↗</button><span>第 '+w.n+' 段 · '+w.people.map(p=>p.name).join('、')+(w.people.length>1?'同场':'在场')+'</span></div>':'';
+      const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):witness+part.points.filter(p=>p.id!==w?.city.id).map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
@@ -192,10 +196,12 @@
         (e.id===scene?.event?' · 本幕':e.figures.includes(name)?' · '+name:byCity(e)?' · 同地':''),e.title);
       AtlasChoices.mount(document.getElementById('bookDates'),{items,active:primary,key,format:cn,row:item,size:4,search:items.length>4,placeholder:'查姓名、地名或纪事'});
     }
-    function layers({land,geography:g},host){
+    function layers({land,geography:g,witnesses:w},host){
       host.hidden=!land||!g.max;
       if(host.hidden)return;
-      host.querySelector('[data-book-marks="0"]').setAttribute('aria-pressed',!g.page);
+      const area=host.querySelector('[data-book-marks="0"]');
+      area.setAttribute('aria-pressed',!g.page);
+      area.textContent=w?'在场人物':'导读地点';
       const original=host.querySelector('[data-book-marks="1"]');
       original.setAttribute('aria-pressed',!!g.page);
       original.textContent='原段地名 '+g.mentions.length;
@@ -210,7 +216,17 @@
       if(s.geography.page)return {...frame,sites:s.geography.visible.map(p=>({
         id:p.id,where:p.name,actors:[{name:'第'+p.n+'段',action:'读原文',bookRef:p.ref}]
       }))};
-      return {...frame,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
+      const w=s.witnesses;
+      const sites=s.part.points.filter(p=>!w||p.id!==w.city.id&&p.role!=='frame').map(p=>({
+        id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]
+      }));
+      if(w){
+        if(!s.partner)frame.actor=s.name;
+        frame.sourceLabel='选幕 · 第 '+w.n+' 段';
+        frame.focusSite=w.city.id;
+        sites.unshift({id:w.city.id,where:w.city.name,actors:w.people});
+      }
+      return {...frame,sites};
     }
     return {draw,rail,progress,parts,peers,dates,map,layers};
   }
