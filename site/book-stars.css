@@ -26,20 +26,17 @@
 #intro [data-book-read]{position:relative;display:block;text-align:left;width:100%;margin-top:18px;border-left:1px solid #e7c88980;padding:0 0 0 16px;font:normal clamp(16px,1.22vw,22px)/1.86 var(--song);color:#e4e6db;letter-spacing:.04em}
 #intro [data-book-read] small{display:block;margin-top:5px;font:14px var(--song);color:#c6cfc8}
 #intro [data-book-read] mark{color:#ffda8d;background:none;border-bottom:1px dotted #ffda8d}
-.bookActions,.bookLinks{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;margin-top:18px}
-.bookActions button,.bookLinks button,.bookPlaces button,.bookLaunch{color:#dfded0;font:15px/1.7 var(--song);min-height:40px;letter-spacing:.04em;text-align:left}
+.bookActions{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;margin-top:18px}
+.bookActions button,.bookPlaces button,.bookLaunch{color:#dfded0;font:15px/1.7 var(--song);min-height:40px;letter-spacing:.04em;text-align:left}
 .bookActions .bookLens,.bookPlaces button,.bookLaunch{color:var(--gold);font-size:17px}
-.bookLinks{margin-top:9px;padding-top:8px;border-top:1px solid #daba7a38;gap:1px 18px}
-.bookLinks button{color:#cbd4d8;min-height:35px}
 .bookPlaces>div{display:flex;align-items:center;gap:12px}
 .bookPlaces button{white-space:nowrap}
 .bookPlaces span{font-size:14px;line-height:1.7;color:#d1d7cc}
 #intro .bookAbout{font-size:16px;line-height:1.75;margin-top:10px}
 .yearLabel :is([data-book-place],[data-book-read]){font-size:17px}
-:is(.bookLinks,.bookActions,.bookPlaces) button:hover,#intro [data-book-read]:hover small,.bookLaunch:hover{color:white;text-decoration:underline;text-underline-offset:.2em}
+:is(.bookActions,.bookPlaces) button:hover,#intro [data-book-read]:hover small,.bookLaunch:hover{color:white;text-decoration:underline;text-underline-offset:.2em}
 .bookLaunch{justify-content:space-between;gap:3px;flex-wrap:wrap;width:100%;margin-bottom:12px}
 .bookLaunch span{font-size:15px}
-.readingNames #track .personList:only-child{margin-inline:auto}
 @media(prefers-reduced-motion:no-preference){
  .bookOrbit{animation:bookLight .5s ease-out both}
  .bookOrbit i{transition:transform .25s}
@@ -58,7 +55,6 @@
  #intro [data-book-read] small{font-size:13px;margin-top:3px}
  .bookActions{margin-top:8px}
  .bookActions .bookLens,.bookPlaces button{font-size:16px}
- .bookLinks{margin-top:4px;padding-top:5px}
  .bookPlaces button{min-height:34px}
  #intro .bookAbout{margin-top:4px;font-size:15px}
  .yearLabel :is([data-book-place],[data-book-read]){font-size:15px}
@@ -104,3 +100,33 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
  .bookOverline.timed button{font-size:13px}
  .bookPeriods button{gap:7px}
 }
+
+/* Same instrument, same passage. The map and sky swap in place. */
+.bookControls{display:flex;align-items:center;justify-self:end;justify-content:flex-end;gap:clamp(13px,1.6vw,28px);min-width:0}
+.bookControls .bookLens{color:var(--gold);min-height:42px;white-space:nowrap;letter-spacing:.08em}
+.bookControls .bookLens:hover,.bookControls .bookLens:focus-visible{color:white;text-decoration:underline;text-underline-offset:6px}
+.bookControls .personList b{font-weight:normal;max-width:6em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#intro [data-act=bookPeers]{margin-left:13px;letter-spacing:.05em}
+#intro .bookPlaces{margin-top:12px}
+#intro .bookActions button[data-book-scene]{color:var(--gold)}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ body[data-mode=world].readingNames #track.personRail{grid-template-columns:auto minmax(0,1fr)}
+ .bookControls{gap:15px}
+ .bookControls .bookLens{font-size:15px}
+ .bookControls .personList b{max-width:4.1em}
+ .readingNames #intro [data-book-read]{margin-top:8px}
+ #intro .bookPlaces{margin-top:7px}
+}
+@media(max-width:390px){
+ .bookControls{gap:10px}
+ .bookControls .personList b{max-width:3.2em}
+ .bookControls .bookLens{font-size:14px;letter-spacing:.02em}
+}
+@media(max-width:360px){
+ .bookControls .personList b{max-width:2.2em}
+ .bookControls .bookLens{letter-spacing:0}
+ .bookControls{gap:6px}
+}
+
+.bookReturn{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.bookReturn .bookLens{font-size:15px;color:var(--gold);white-space:nowrap;min-height:42px}

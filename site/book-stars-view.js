@@ -42,12 +42,20 @@
         target.innerHTML=parts.map(([str,hit])=>hit?'<mark>'+copy(str)+'</mark>':copy(str)).join('');
       }catch{if(target.isConnected)target.textContent='原著暂未载入，点此重试'}
     }
+    const lensLabel=s=>s.land?'看星图，留在同一篇切换人物':'看地图 · '+cities(s.part);
+    const lensText=s=>s.land?'看星图':'看地图';
+    function lens(s){
+      if(!s.part.names.length||s.partner)return '';
+      return '<button class="bookLens" data-book-land aria-label="'+lensLabel(s)+'">'+lensText(s)+'</button>';
+    }
     function lead(s,origin){
       const {period:p,part}=s;
       const from=origin?text(origin):'回到 '+p.origin+' 年图';
       const label=s.sample?'原著摘读':s.partner?'两人合读':'英雄如星';
       const year=p.current.label+' · '+p.year+' 年';
-      return '<button class="actorBack" data-hero-back>← '+from+'</button>'+
+      const back='<button class="actorBack" data-hero-back>← '+from+'</button>';
+      const switcher=s.items.length===1&&lens(s);
+      return (switcher?'<div class="bookReturn">'+back+switcher+'</div>':back)+
         '<div class="bookOverline timed"><span>'+label+' · 演义 '+chapter(part)+'</span>'+
         '<button data-act="bookDates" aria-haspopup="dialog" title="读图年份与依据">'+year+' ⌄</button></div>';
     }
@@ -77,7 +85,7 @@
       const {name,part,span,land,scene,who}=s;
       host.hidden=land;
       if(!land)constellation(s);
-      const toggle=!part.names.length?'':'<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
+      const peers=land&&part.names.some(n=>n!==name)?'<button class="nameBranch" data-act="bookPeers">同篇 '+part.names.filter(n=>n!==name).length+' 人 ⌄</button>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
@@ -85,14 +93,12 @@
       const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
-          '<h1 class="actorHeading" tabindex="-1">'+name+group+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
+          '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
+        '<button data-book-read><span>读原段</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
         (land?'<div class="bookPlaces">'+location+'</div>':'')+
-        (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':
-          '<button data-book-read><span>'+copy(part.summary)+'</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>')+
-        '<div class="bookActions">'+toggle+
-          refs+'</div>'+
-          (sceneLink?'<div class="bookLinks">'+sceneLink+'</div>':'');
-      if(!land||original||s.sample)proof(intro.querySelector('[data-book-read] span'),s);
+        (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':'')+
+        (sceneLink||refs?'<div class="bookActions">'+sceneLink+refs+'</div>':'');
+      proof(intro.querySelector('[data-book-read] span'),s);
     }
     function rail(s,move){
       const {name,items}=s,one=items.length===1;
@@ -102,11 +108,18 @@
       track.innerHTML='<div class="playback" '+(one?'hidden':'')+'><button data-act="prev" aria-label="上一段">‹</button><button id="play" data-act="play" aria-label="自动播放">▶</button><button data-act="next" aria-label="下一段">›</button></div>'+
         '<div class="rail" '+(one?'hidden':'')+'><div class="line"></div><div class="ticks">'+list+'</div>'+
         '<input id="time" type="range" aria-label="'+name+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
-        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog">'+(s.partner?'两人合读':name+' · 片段')+' <span></span> ⌄</button>';
+        '<div class="bookControls">'+(one||s.partner?'':'<button class="bookLens" data-book-land></button>')+
+        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog"><b>'+(s.partner?'两人合读':name)+'</b> <span></span> ⌄</button></div>';
       track.querySelector('#time').oninput=e=>move(+e.target.value);
     }
     function progress(s){
       const {index,items,part}=s;
+      const lens=track.querySelector('[data-book-land]');
+      if(lens){
+        lens.hidden=!s.part.names.length;
+        lens.textContent=lensText(s);
+        lens.setAttribute('aria-label',lensLabel(s));
+      }
       const max=Math.max(1,items.length-1);
       const input=track.querySelector('#time');
       input.value=index;input.setAttribute('aria-valuetext',chapter(part)+' · '+part.title);

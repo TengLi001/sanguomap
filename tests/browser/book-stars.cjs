@@ -32,7 +32,15 @@ async function test(browser,width,height,offline){
   const original=hash().get('part');assert.equal(original,'reed-men-false-walls-and-storm');
   await hit('[data-book-peer=曹丕]');await sky('曹丕');
   assert.equal(hash().get('part'),original);
-  await hit('[data-book-land]');await wait('#yearMarks [data-city=jingkou]');
+  const line=await el('#intro [data-book-read]').innerText();
+  assert(await el('#track [data-book-land]').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
+  await hit('#track [data-book-land]');await wait('#yearMarks [data-city=jingkou]');
+  await wait('#intro [data-book-read] mark');
+  assert.equal(await el('#intro [data-book-read]').innerText(),line);
+  await hit('#intro [data-act=bookPeers]');await wait('#bookPeers [data-book-peer=徐盛]');
+  await p.goBack();await wait('#intro .bookPlaces');
+  assert(await el('#track').evaluate(t=>t.scrollWidth<=t.clientWidth+1));
+
   assert.equal(hash().get('land'),'1');
   assert.match(await el('.bookPlaces').innerText(),/叙述背景/);
   await p.reload();await hit('[data-book-place=jingkou]');await wait('#drawer .localHero');
@@ -82,6 +90,8 @@ async function test(browser,width,height,offline){
   await p.goto(url+'#world=280&hero=孙皓');await sky('孙皓');await hit('[data-act=bookDates]');
   await wait('#bookDates');assert.equal(await p.locator('[data-book-year]').count(),2);
   await p.goto(url+'#world=198&hero=王垕');await sky('王垕');assert(await el('#track').isHidden());
+  await hit('#intro [data-book-land]');await wait('#intro .bookPlaces');await wait('#intro [data-book-read] mark');
+  await hit('#intro [data-book-land]');await sky('王垕');
   await p.goto(url+'#world=198&hero=曹操&part=not-real');await wait('#intro .overviewActions');
   await hit('nav [data-act=castShelf]');await wait('#nameIndex');
   assert.equal(await el('#drawer [data-starscene]').getAttribute('data-starscene'),'plead');
