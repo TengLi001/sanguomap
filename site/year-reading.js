@@ -28,7 +28,7 @@
         '<div class="actions overviewActions"><button class="primary" data-turn="'+later.key+'" title="'+later.year+' 年 · '+later.heading+'">'+
         (hasSame?'读大势':'大势 · '+later.year+' 年')+'　→</button><button data-act="events">'+(count?'纪事 · '+count:'史事与出处')+'</button></div>';
     }
-    function actorPage(a,from){
+    function actorPage(a,from,track){
       const {name,year,where,id}=a;
       const entry=historyByYear.get(year);
       const place=where?'<button data-city="'+id+'">'+where+' ↗</button>':'<span>交趾 · 底图以南</span>';
@@ -43,13 +43,9 @@
         result.kind==='scene'?'演义 · '+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
         '演义纪事 · '+result.title)+'　↗</button>':'';
-      const path=catalog.people.get(name);
-      const position=path.indexOf(a),previous=path[position-1],next=path[position+1];
-      const tip=next||previous;
-      const direction=tip?'<button class="actorNext" data-another-year="'+tip.year+'">'+
-        (next?'后来':'此前')+'　'+tip.year+' · '+tip.action+' '+(next?'→':'↖')+'</button>':'';
+      const direction=track?PersonTrack.next(track):'';
       return '<button class="actorBack" data-actor-back>← '+(from||year+' 年　<span>'+entry.title+'</span>')+'</button>'+
-        '<h1 tabindex="-1" class="actorHeading">'+name+'<small>'+a.action+'</small></h1>'+
+        '<h1 tabindex="-1" class="actorHeading">'+name+'<small>史事 · '+a.action+'</small></h1>'+
         '<div class="actorMeta">'+refs+' · '+place+'</div><p>'+note+'</p>'+
         '<div class="actorChoices">'+bridge+
           '<button data-act="events">纪事与出处</button></div>'+direction;
@@ -76,14 +72,15 @@
         '<p>'+copy+(other?'　'+other:'')+'</p>'+note+
         '<div class="actorChoices">'+(otherYear||star)+history+'</div>';
     }
-    function scenePage(m,fromStar){
+    function scenePage(m,fromStar,track,available){
       if(m.page)return episodePage(m);
       const {year,name,city,g,scene,context,certainty,peers,who}=m;
       const entry=historyByYear.get(year),historic=catalog.find(year,name);
       const joined=historic&&thread().fromActor(historic)?.scene===scene;
       const [chapter,n]=g.ref.split('.');
       const where='<button data-city="'+city.id+'">'+city.name+' ↗</button>';
-      const heading=fromStar?'<button class="actorBack returnStar" data-story-return>← 英雄如星　<span>'+scene.title+'</span></button>':
+      const heading=track?'<button class="actorBack" data-end-trace>← '+year+' 年　<span>'+entry.title+'</span></button>':
+        fromStar?'<button class="actorBack returnStar" data-story-return>← 英雄如星　<span>'+scene.title+'</span></button>':
         '<button class="actorBack" data-story-star="'+who+'">← 英雄如星　<span>'+scene.title+'</span></button>';
       const role=k=>({named:'书中提及',letter:'来信',reader:'收信',memory:'被追念',echo:'回望'})[k]||'';
       const status=role(g.kind);
@@ -96,10 +93,12 @@
       for(const p of beside)summary=summary.replace(p.name,'<button class="personInk" data-story-person="'+p.id+'">'+p.name+'</button>');
       const history=joined?'<button data-story-history="'+historic.name+'">史事 · '+historic.name+historic.action+'　→</button>':
         '<button data-story-history>年图 · '+entry.title+'　→</button>';
+      const stars=track?'<button class="actorBooks" data-story-star="'+who+'">英雄如星 · '+scene.title+' ↗</button> · ':'';
+      const more=track?PersonTrack.next(track):available?'<button class="actorNext" data-begin-trace>沿图看'+name+'　·　'+available.items.length+' 处 →</button>':'';
       return heading+'<h1 tabindex="-1" class="actorHeading">'+name+'<small>演义 · '+year+' 年</small></h1>'+
-        '<div class="actorMeta">'+explanation+'</div><p>'+summary+'</p>'+note+
+        '<div class="actorMeta">'+stars+explanation+'</div><p>'+summary+'</p>'+note+
         '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+
-        history+'</div>';
+        (track&&!joined?'':history)+'</div>'+more;
     }
     return {overview,narrative,withNames,actorPage,scenePage};
   }

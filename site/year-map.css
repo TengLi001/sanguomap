@@ -68,3 +68,48 @@
  .starBook .starDate.toAtlas{font-size:14px}
  #intro .anchorNote{margin-top:8px}
 }
+
+/* The active subject owns the existing time rail. Marks are discrete readings. */
+.personRail .rail{margin-inline:30px}
+.personRail .ticks .historical{height:10px;width:2px;top:-5px;background:#ffdd95}
+.personRail .ticks .literary{height:5px;width:5px;top:-2px;background:#a9d4e0;border-radius:50%}
+.personRail .names button{display:flex;gap:6px;letter-spacing:.02em;color:#c2cfc8}
+.personRail .names [aria-current]{color:#ffcf83}
+.personRail .names button:hover{text-decoration:underline;text-underline-offset:.2em}
+.personRail .personList{gap:12px;padding:0 14px;white-space:nowrap}
+.personRail .personList span{font:14px Georgia,serif}
+#drawer .indexEntry.stopRow{grid-template-columns:7.5em 1fr 18px}
+#drawer .stopRow strong{font-size:16px;letter-spacing:.03em}
+#drawer .stopRow[aria-current] i{font-size:13px}
+#intro .actorNext{line-height:1.7}
+@media(max-width:830px){
+ .personRail .rail{margin-inline:24px}
+ .personRail .names button{font-size:13px;gap:4px}
+ .personRail .personList{gap:7px;font-size:14px;padding:0 10px}
+ #drawer .indexEntry.stopRow{grid-template-columns:6.7em 1fr 14px}
+ #drawer .stopRow strong{font-size:14px}
+ #intro .actorNext{font-size:14px}
+}
+@media(max-width:390px){
+ .personRail .personList{gap:5px;padding:0 4px}
+ .personRail .playback{gap:3px}
+}
+body[data-mode=world] #track.personRail .names button{display:flex;transform:translateX(-50%)}
+body[data-mode=world] #track.personRail .names button[aria-current]{color:#ffdaa2;font-weight:bold}
+@media(max-width:830px){
+ body[data-mode=world] #track.personRail{min-height:94px;padding:2px 13px max(6px,env(safe-area-inset-bottom));gap:0}
+ body[data-mode=world] #track.personRail .rail{height:57px;margin-inline:30px}
+ body[data-mode=world] #track.personRail .names button{top:8px;min-height:31px}
+ body[data-mode=world] #track.personRail .personList{border-color:#e6c98d50;justify-content:center}
+ body[data-mode=world] #track.personRail .playback{gap:1px}
+ body[data-mode=world] #track.personRail #play{width:41px;height:41px}
+ body[data-mode=world].tracing #map{height:clamp(260px,36svh,450px)}
+ body[data-mode=world].tracing #intro{padding-top:3px;padding-bottom:14px}
+ body[data-mode=world].tracing #intro p{line-height:1.66}
+ body[data-mode=world].tracing #intro .actorChoices{margin-top:3px}
+}
+@media(max-width:360px){
+ body[data-mode=world] #track.personRail .personList{font-size:13px}
+ body[data-mode=world] #track.personRail .personList span{font-size:12px}
+ body[data-mode=world] #track.personRail .names button{font-size:12px}
+}

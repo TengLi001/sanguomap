@@ -65,6 +65,8 @@ const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations);
 const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references);
 let turn=null,actor=null,moment=null;
+let traces,personal=null,followScene=false;
+const tracks=()=>traces??=PersonTrack.create(annualPeople,cast.stars.library(),thread());
 let lens=null;
 const era=y=>eras.filter(a=>a[0]<=y).at(-1);
 const records=y=>events.filter(e=>e.year===y).sort((a,b)=>b.importance-a.importance);
@@ -144,6 +146,7 @@ function parse(){
     }
   }
   actor=free&&!moment?annualPeople.find(year,a.get('actor')):null;
+  followScene=!!(moment&&!moment.page&&a.get('trace')==='1'&&tracks().locate(null,moment));
   byBook=mode==='river'&&a.get('order')==='book';
   port=mode==='world'&&/^[0-5]b?$/.test(a.get('port'))?a.get('port'):null;
   if(mode==='river')station=clamp(a.get('river'),0,river.length-1);
@@ -178,6 +181,7 @@ function restoreStep(token,last,previous){
   const leaf=Collation.leaves.find(x=>x.id===id);
   if(token==='chapters')chaptersPanel();
   else if(token==='people')actions.castShelf();
+  else if(token==='personList'&&personal)actions.personList();
   else if(token==='outings')actions.outings();
   else if(token==='novel')actions.contents();
   else if(type==='refs'||type==='passages')return originals.open(token,year);
@@ -207,6 +211,7 @@ function routeHash(){
   if(turn)hash+='&turn='+turn.key;
   if(moment&&mode==='world'&&!compare&&!focus&&!turn)hash+=moment.page?'&episode='+moment.key:'&scene='+moment.scene.id+'&role='+moment.who;
   if(actor&&mode==='world'&&!compare&&!focus&&!turn)hash+='&actor='+encodeURIComponent(actor.name);
+  if(moment&&followScene&&mode==='world'&&!compare&&!focus&&!turn)hash+='&trace=1';
   if(mode==='river'&&byBook)hash+='&order=book';
   if(mode==='world'&&port!==null)hash+='&port='+port;
   if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf+(readerOrigin?AtlasAddress.append(readerOrigin.value):'');
@@ -266,6 +271,7 @@ function chooser(y,label,id){
   return '<label>'+label+' <select aria-label="'+label+'" id="'+id+'">'+years.map(t=>'<option '+(t===y?'selected':'')+' value="'+t+'">'+t+' 年</option>').join('')+'</select><small>版图 '+snap(y).base+'</small></label>';
 }
 function rail(){
+  if(personal)return PersonTrack.mount(track,personal,index=>{stop();movePerson(index)});
   if(turn){
     courseView.rail(track);
     $('time').oninput=e=>{stop();change(+e.target.value)};
@@ -286,6 +292,11 @@ function render(full=false){
   document.body.classList.toggle('readingCourse',!!turn);
   if(!turn)$('courseMap').hidden=true;
   if(mode!=='world'||compare||focus||turn){actor=null;moment=null;$('yearMarks').hidden=true}
+  const prior=personal?.name;
+  const available=actor||moment&&!moment.page?tracks().locate(actor,moment):null;
+  personal=actor||followScene?available:null;
+  track.classList.toggle('personRail',!!personal);
+  document.body.classList.toggle('tracing',!!personal);
   document.body.classList.toggle('readingActor',!!(actor||moment));
   if((actor||moment)&&!yearSky)yearSky=StarSky($('yearSky'));
   const paper=$('paper-switch');
@@ -344,7 +355,7 @@ function render(full=false){
   $('map').hidden=track.hidden=reading;intro.hidden=!!compare||reading;film.hidden=!reading;
   if(reading){drawFilm();return}
   film.replaceChildren();
-  if(full)rail();
+  if(full||prior!==personal?.name)rail();
   if(turn){
     $('layers').hidden=$('compare').hidden=true;
     $('chart').setAttribute('aria-label','局势示意图，可平移、缩放。点地名读前后事。');
@@ -353,12 +364,15 @@ function render(full=false){
     chart.display({snap:snap(year),layer:'realm',year,course:turn},null);
     return;
   }
-  const ordinal=railIndex();
-  $('time').value=biog?ordinal:year;
-  track.querySelector('[data-act=prev]').disabled=biog?ordinal===0:year===184;
-  track.querySelector('[data-act=next]').disabled=biog?ordinal===biog.length-1:year===280;
-  $('time').setAttribute('aria-valuetext',biog?places[biog[station][1]].name:year+'年');
-  track.style.setProperty('--pos',(biog?ordinal/(biog.length-1):(year-184)/96)*100+'%');
+  if(personal)PersonTrack.draw(track,personal);
+  else{
+    const ordinal=railIndex();
+    $('time').value=biog?ordinal:year;
+    track.querySelector('[data-act=prev]').disabled=biog?ordinal===0:year===184;
+    track.querySelector('[data-act=next]').disabled=biog?ordinal===biog.length-1:year===280;
+    $('time').setAttribute('aria-valuetext',biog?places[biog[station][1]].name:year+'年');
+    track.style.setProperty('--pos',(biog?ordinal/(biog.length-1):(year-184)/96)*100+'%');
+  }
   const current=records(year),activity={};
   for(const e of current)(activity[e.locationId]??=[]).push(e);
   const data={snap:snap(year),other:compare?snap(compare):null,year,layer:compare?'realm':layer,count:current.length,activity};
@@ -389,7 +403,7 @@ function render(full=false){
     const {sites}=moment||annualPeople.get(year);
     data.active=moment?.city.id||historyByYear.get(year).id;
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name};
-    intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar):actor?annualReader.actorPage(actor,text(history.state?.actorFrom||'')):annualReader.overview(year,current.length);
+    intro.innerHTML=moment?annualReader.scenePage(moment,history.state?.returnStar,personal,available):actor?annualReader.actorPage(actor,text(history.state?.actorFrom||''),personal):annualReader.overview(year,current.length);
     if(fromRun!==null)intro.insertAdjacentHTML('beforeend','<button class="related" data-run="'+fromRun+'">← 回到寻踪 · '+Traces[fromRun].title+'</button>');
   }
   if(mode==='world'&&fromChibi!==null&&!compare){
@@ -426,7 +440,20 @@ function change(t){
   }
   save();render();
 }
+function movePerson(index,scene){
+  const item=personal?.items[index];
+  if(!item)return;
+  if(drawer.open){
+    const variant=scene&&item.scenes?.find(s=>s.id===scene);
+    return go(variant?item.hash.replace('&scene='+item.scene.id+'&','&scene='+variant.id+'&'):item.hash);
+  }
+  actor=item.actor||null;followScene=!actor;
+  moment=actor?null:thread().moment(item.scene.id,item.who);
+  year=item.year;
+  save();render();chart.zoom('reset');
+}
 function advance(d){
+  if(personal)return movePerson(personal.index+d);
   if(turn)return change(turn.page+d);
   if(mode==='river')return change(sailing.list()[clamp(railIndex()+d,0,5)]);
   if(itinerary())return change(station+d);
@@ -1043,6 +1070,11 @@ function chronicle(){
 }
 
 const actions={
+  personList(){
+    if(!personal)return;
+    stop();trail.enter('personList');
+    PersonTrack.list(personal,panel,cn);
+  },
   castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment)},
   outings(){
     trail.enter('outings');
@@ -1104,13 +1136,13 @@ const actions={
   prev(){stop();advance(-1)},next(){stop();advance(1)},
   play(){
     if(timer)return stop();
-    const last=()=>turn?turn.page===course.steps.length-1:itinerary()?railIndex()===itinerary().length-1:year===280;
-    if(last())change(turn?0:mode==='river'?sailing.list()[0]:itinerary()?0:184);
+    const last=()=>personal?personal.index===personal.items.length-1:turn?turn.page===course.steps.length-1:itinerary()?railIndex()===itinerary().length-1:year===280;
+    if(last())personal?movePerson(0):change(turn?0:mode==='river'?sailing.list()[0]:itinerary()?0:184);
     $('play').innerHTML='Ⅱ';$('play').setAttribute('aria-label','暂停播放');
     if(mode==='river')sailing.play(true);
     timer=setInterval(()=>{
       advance(1);if(last())stop();else if(mode==='river')sailing.play(true);
-    },turn?13700:itinerary()?8200:2000);
+    },turn?13700:personal?8700:itinerary()?8200:2000);
   },
   compare(){
     stop();
@@ -1139,6 +1171,16 @@ const directory=AtlasDirectory.create({cn,references,index:cast.index,panel,row,
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if('beginTrace'in d&&moment&&tracks().locate(null,moment)){
+    return go(routeHash()+'&trace=1');
+  }
+  if('endTrace'in d&&personal)return go('world='+year);
+  if('personStop'in d&&personal){
+    stop();
+    movePerson(+d.personStop,d.stopScene);
+    if(b.classList.contains('actorNext'))intro.querySelector('h1')?.focus({preventScroll:true});
+    return;
+  }
   if(d.readEpisode&&pages().pages.has(d.readEpisode))return go(pages().pages.get(d.readEpisode).href);
   if(moment&&d.nearScene){
     const route=new URLSearchParams({stars:d.nearScene,follow:d.role});
@@ -1169,6 +1211,7 @@ document.addEventListener('click',e=>{
   }
   if(moment?.scene&&d.storyPerson){
     moment=thread().moment(moment.scene.id,d.storyPerson);
+    followScene=!!(followScene&&tracks().locate(null,moment));
     save();render();return;
   }
   if(moment&&'storyProof'in d)return book(moment.ref,moment.g.quote);
@@ -1202,10 +1245,6 @@ document.addEventListener('click',e=>{
     if(history.state?.actorBase===year||history.state?.actorFrom)return history.back();
     actor=null;stop();save();render();
     return;
-  }
-  if(d.anotherYear&&actor){
-    const target=annualPeople.find(+d.anotherYear,actor.name);
-    if(target)return go('world='+target.year+'&actor='+encodeURIComponent(actor.name));
   }
   if('actorScenes'in d&&actor){
     stop();
@@ -1471,6 +1510,7 @@ addEventListener('popstate',()=>{
   close(true);parse();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+addEventListener('resize',()=>{if(personal)PersonTrack.draw(track,personal)});
 const previousRoom=history.state?.roomReturn;
 function clearRoomReturn(){
   if(!history.state?.roomReturn)return;
