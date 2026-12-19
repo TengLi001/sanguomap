@@ -278,3 +278,15 @@ body[data-mode=world]:not(.comparing) #intro{padding-bottom:clamp(102px,15vh,200
 #intro .jTeaser span{white-space:nowrap;font-size:.84em;letter-spacing:.05em;border-bottom:1px solid #f4d49a70}
 #intro .jTeaser:hover{color:#fff2ca}
 #intro .jTeaser+.actions{margin-top:10px}
+
+/* The first heading lives in the document. There is no minimum display time. */
+#opening~header,#opening~#stage,#opening~#track{visibility:hidden}
+#opening{position:fixed;inset:0;isolation:isolate;display:grid;place-items:center;overflow:auto;text-align:center;background:radial-gradient(ellipse at 50% 43%,#16404a,#091f27 55%,#05171d)}
+#opening svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#83d8d943;stroke-width:.65;stroke-linecap:round;stroke-linejoin:round;mask-image:radial-gradient(ellipse,#0001,#000 62%,#0006);z-index:-1}
+#opening>div{display:grid;justify-items:center;gap:20px;padding:48px 25px;max-width:100%;text-shadow:0 2px 12px #031016}
+#opening i{display:block;background:#923c26;color:#f5d6a1;font:16px/1.06 var(--song);border:3px double #d79461;padding:5px 3px;letter-spacing:.05em;rotate:-3deg}
+#opening small{color:#e7cd98;font-size:16px;letter-spacing:.14em}
+#opening strong{display:block;font:500 clamp(32px,6vw,58px)/1.4 var(--song);letter-spacing:.09em;text-wrap:balance}
+#opening p{color:#c3d7ce;font-size:14px;letter-spacing:.09em;line-height:1.8}
+#opening p:before{content:"";display:block;width:43px;height:1px;background:var(--gold);margin:4px auto 19px}
+#opening button{border:1px solid #d6b36c83;padding:0 18px;color:var(--gold)}

@@ -1,4 +1,5 @@
 // Single-file, network-independent study copy, using the same data and rendering code.
+const writeEdition=require('./scripts/atomic-build.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const root=__dirname;
 require('./build-jingzhou.cjs');
@@ -32,7 +33,7 @@ const html=read('atlas.html').replace(/\?v=[0-9a-f]+/g,'')
     const prelude=name==='activity.js'?'<script>window.Folio='+JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>':'';
     return prelude+'<script>'+read(name).replace(/<\/script/gi,'<\\/script')+'</script>';
   });
-fs.writeFileSync(path.join(root,'artifacts/sanguo-atlas.html'),html);
+writeEdition(path.join(root,'artifacts/sanguo-atlas.html'),html);
 
 
-fs.writeFileSync(path.join(root,'artifacts/sanguomap.html'),html.replace('<body>','<body data-portable>'));
+writeEdition(path.join(root,'artifacts/sanguomap.html'),html.replace('<body>','<body data-portable>'));

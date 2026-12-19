@@ -1,4 +1,5 @@
 // Self-contained reading copy. The live atlas and full-book links stay in site/.
+const writeEdition=require('./scripts/atomic-build.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { scenes, sources } = require('./site/jingzhou-data.js');
@@ -22,4 +23,4 @@ const html = read('jingzhou.html')
   .replace(/<noscript>.*?<\/noscript>/,'<noscript>请开启 JavaScript 阅读本篇。</noscript>')
   .replace('</body>',()=>'<script type="application/json" id="licenses">'+JSON.stringify(licenses).replaceAll('<','\\u003c')+'</script>\n<script>window.JingzhouBundle='+JSON.stringify(bundle).replaceAll('<','\\u003c')+';</script>\n'+code+'\n</body>');
 fs.mkdirSync(path.join(__dirname,'artifacts'),{recursive:true});
-fs.writeFileSync(path.join(__dirname,'artifacts/jingzhou-offline.html'),html);
+writeEdition(path.join(__dirname,'artifacts/jingzhou-offline.html'),html);

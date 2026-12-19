@@ -36,7 +36,7 @@ async function request(key){
 }
 let geo,territory,links,library,annual;
 try{[geo,territory,links,library,annual]=await Promise.all(['atlas','territory_gis','reading/event-links','reading/index','annual'].map(load))}
-catch{intro.innerHTML='<p>地图资料未能加载。请刷新，或打开单文件离线版。</p>';return}
+catch{$('opening').dispatchEvent(new Event('unavailable'));return}
 const chart=PaintedMap.create(geo,territory,locations,(id,ids)=>{
   if(mode==='river'&&id!==river[station][1]){
     stop();change(river.findIndex(r=>r[1]===id));return;
@@ -2043,6 +2043,7 @@ function clearRoomReturn(){
 }
 addEventListener('pageshow',e=>{if(e.persisted)clearRoomReturn()});
 clearRoomReturn();
+$('opening').dispatchEvent(new Event('mounted'));
 parse();
 if(previousRoom?.hash===location.hash&&!room&&Leaf.check(previousRoom.ref,library.chapters)){
   book(previousRoom.ref,null,true);
