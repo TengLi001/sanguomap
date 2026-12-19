@@ -1,6 +1,6 @@
 // Stable seats make it possible to scrub a century without relearning the sky.
 // For a larger library the scene and selected person take priority over background names.
-window.StarOverview=function({model,directory,modal,text,popup,jump,save,closePanel,motion,read,enterCircle,rememberSky,leaveReel,cohort=false}){
+window.StarOverview=function({model,directory,onMap,modal,text,popup,jump,save,closePanel,motion,read,enterCircle,rememberSky,leaveReel,cohort=false}){
   const shell=modal.querySelector('.starShell');
   const age=StarAge.create(shell),light=StarPassage(shell,model,motion);
   const people=[...model.people.values()],first=model.first,last=model.last;
@@ -82,7 +82,7 @@ window.StarOverview=function({model,directory,modal,text,popup,jump,save,closePa
   function mount(){
     if(!shell.style.getPropertyValue('--panorama'))shell.style.setProperty('--panorama','url("'+Mountains.source('river')+'")');
     space.innerHTML='<section class="skyInfo"><div class="skyKicker"><em>三国</em>纵览群星<span class="eraName"></span></div>'+
-      '<div class="skyDate"><b></b> 年<button data-inyear></button></div>'+
+      '<div class="skyDate"><button class="skyToAtlas" data-moment><b></b><span> 年</span><small>地图 ↗</small></button><button data-inyear></button></div>'+
       '<div class="skyStory" aria-live="polite"></div></section>'+
       '<div class="skyArea"><div class="skyCamps"><button data-range aria-haspopup="dialog"></button></div><div class="ageDial" aria-hidden="true"></div><div class="skyPlot"></div>'+
       '<div class="skyKey"><span class="skyLegend">点星读人　·　同场才连线</span><button data-ages>回到星图 ↗</button></div></div>';
@@ -132,6 +132,7 @@ window.StarOverview=function({model,directory,modal,text,popup,jump,save,closePa
       e.stopPropagation();
       const b=e.target.closest('button');if(!b)return;
       const d=b.dataset;
+      if('moment'in d)return onMap(state.scene,pinned,state.year);
       if('runsky'in d){
         if(interval)return pause();
         if(!state.next)go(state.scope.items[0]);
@@ -291,12 +292,16 @@ window.StarOverview=function({model,directory,modal,text,popup,jump,save,closePa
     age.set(state.year);
     if(previous!==state.scope)marks();
     const {items,scene,prev,next}=state;
-    get('.skyDate b').textContent=state.year;
+    const stamp=get('.skyDate [data-moment]');
+    stamp.disabled=!!scene?.recalled;
+    stamp.querySelector('span').hidden=!!scene?.recalled;
+    stamp.querySelector('b').textContent=scene?.recalled?'旧事':state.year;
+    stamp.querySelector('small').textContent=scene?.recalled?'未系年':'地图 ↗';
     const picker=get('[data-inyear]');
     picker.disabled=!scene;
     picker.textContent=scene?'第 '+(items.indexOf(scene)+1)+' / '+items.length+' 幕 ⌄':'本年未选录';
     const story=get('.skyStory');
-    story.innerHTML=scene?'<h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p><button data-detail="'+scene.id+'">进入这一幕　↗</button>':
+    story.innerHTML=scene?'<h2><button data-detail="'+scene.id+'" aria-label="进入这一幕 · '+text(scene.title)+'">'+text(scene.title)+'<span aria-hidden="true">↗</span></button></h2><p>'+text(scene.note)+'</p>':
       '<h2>此年留白</h2><p>'+(camp?'本年没有这一组的选段。':'本年没有收录场景。')+'可以翻看相邻场景。</p><div>'+[prev,next].filter(Boolean).map(s=>'<button data-near="'+s.id+'">'+s.year+' · '+text(s.title)+'</button>').join('')+'</div>';
     if(scene){
       const g=scene.groups[0];

@@ -5,7 +5,7 @@
 .yearLabel>div{display:flex;align-items:center;justify-content:center;gap:3px}
 .yearLabel i{font:15px Georgia;opacity:.8}
 .yearLabel button{min-height:0;color:inherit;pointer-events:auto;text-shadow:0 1px 2px #001423,0 0 6px #001423;letter-spacing:.05em}
-.yearLabel [data-actor]{font:600 21px/1.5 var(--song);padding-inline:2px}
+.yearLabel :is([data-actor],[data-event],[data-story-star]){font:600 21px/1.5 var(--song);padding-inline:2px}
 .yearLabel .yearPlace{font:15px/1.6 var(--song);color:#f4e8d4;letter-spacing:.14em;padding-inline:7px}
 .yearLabel button:hover,.yearLabel [aria-pressed=true]{color:#fff;outline-offset:3px;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#edc87e}
 .yearLabel.distant:not(:hover){color:#e1dfcf}
@@ -20,7 +20,7 @@
 .actorChoices button.primary{color:white}
 .actorChoices .starBridge{display:inline-flex;font-size:17px;color:#fff1be;gap:10px;border-bottom:1px solid #dfb47096}
 @media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
- .yearLabel [data-actor]{font-size:16px;line-height:28px;min-width:35px;padding-inline:0}
+ .yearLabel :is([data-actor],[data-event],[data-story-star]){font-size:16px;line-height:28px;min-width:35px;padding-inline:0}
  .yearLabel .yearPlace{font-size:13px;line-height:22px}
  .yearLabel:before{inset:-10px -13px}
  #intro .actorHeading{font-size:30px;margin:4px 0}
@@ -54,4 +54,17 @@
 @media(max-width:830px){
  .readingActor #yearSky{opacity:.65}
  #intro .actorChoices .starBridge{font-size:16px}
+}
+#intro .anchorNote{font-size:14px;line-height:1.75;color:#c9d1c7;margin-top:14px;letter-spacing:.03em}
+.yearLabel [data-event]{color:#ffd095}
+.starBook .starDate.toAtlas{color:var(--lit);font-size:16px;letter-spacing:.07em;text-align:left}
+.starBook .skyDate .skyToAtlas{display:inline-flex;gap:6px;margin:0;border:0;align-items:baseline;color:inherit;font:inherit}
+.starBook .skyToAtlas small,.starBook .toAtlas small{font:15px var(--song);letter-spacing:.05em;white-space:nowrap;color:#f8deb2;border-bottom:1px solid #e6c17870;padding:3px 0}
+.starBook .skyToAtlas:disabled small{border:0}
+.starBook :is(.skyToAtlas,.toAtlas):hover small{color:white;border-color:currentColor}
+@media(max-width:830px){
+ .starBook .skyToAtlas small,.starBook .toAtlas small{font-size:13px}
+ .starBook .skyDate .skyToAtlas{gap:3px}
+ .starBook .starDate.toAtlas{font-size:14px}
+ #intro .anchorNote{margin-top:8px}
 }

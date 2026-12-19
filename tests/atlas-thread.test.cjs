@@ -45,3 +45,31 @@ test('224 年同一段里分读两个人，核对篇段与繁体字',()=>{
   }
   assert.notEqual(get(224,'徐盛').quote,get(224,'曹丕').quote);
 });
+test('逐角色还原星图场景，有原段者保留原段，旧事不系年，提名与书信不标人所在',()=>{
+  let count=0,exact=0,recalled=0;
+  for(const s of m.scenes)for(const [id,role] of s.roles){
+    const point=t.moment(s.id,id);
+    count++;
+    if(s.recalled){assert.equal(point,null);recalled++;continue}
+    assert.equal(point.who,id);assert.equal(point.g,role);assert.equal(point.year,s.year);
+    assert.equal(point.ref,role.ref);assert.equal(point.sites[0].id,point.city.id);
+    const label=point.sites[0].actors[0];
+    if(point.certainty==='scene'){
+      exact++;
+      assert(['solo','meet','death'].includes(role.kind));
+      assert.equal(label.name,m.people.get(id).name);
+      assert.equal(label.story,id);
+    }else{
+      assert.equal(point.context.locationId,point.city.id);
+      assert.equal(label.event,s.event);
+      assert.equal(label.name,'纪事');
+    }
+  }
+  assert(count>=900&&exact>450&&recalled>0);
+  assert.equal(t.moment('uncle','qi').city.name,'荆州');
+  assert.equal(t.moment('sails','cao').ref,'49.33');
+  assert.equal(t.moment('sails','gai').ref,'49.32');
+  assert.equal(t.moment('distrust','zhao').physical,false);
+  assert.equal(t.moment('potion','kang'),null);
+  assert.equal(t.moment('toString','liu'),null);
+});

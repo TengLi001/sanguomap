@@ -695,6 +695,7 @@ function create(geo,territory,places,select){
       progress=clamp(value,0,1);schedule();
     },
     display(data,center){
+      if(model?.subjects?.sites!==data.subjects?.sites)yearMap?.hide();
       if(data.course)course??=ChronicleMap.create(document.getElementById('courseMap'),channel);
       course?.update(data.course);
       if(data.river){

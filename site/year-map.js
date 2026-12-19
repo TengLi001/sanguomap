@@ -75,11 +75,14 @@
     function draw(data,viewport,project,ctx,spots,add){
       const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>a.name).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.story,a.event,a.action].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>'<div class="yearLabel">'+
-          '<div>'+r.actors.map(a=>'<button data-actor="'+a.name+'" aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>').join('<i aria-hidden="true">·</i>')+'</div>'+
+          '<div>'+r.actors.map(a=>{
+            const link=a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
+            return '<button '+link+' aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>';
+          }).join('<i aria-hidden="true">·</i>')+'</div>'+
           '<button class="yearPlace" data-city="'+r.id+'">'+r.where+'</button></div>').join('');
         buttons=[...element.children];
       }

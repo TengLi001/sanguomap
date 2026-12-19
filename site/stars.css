@@ -795,3 +795,6 @@ html:has(.starBook[open]){overflow:hidden}
 .starPopup:has(a.starRow) article{max-height:clamp(115px,35dvh,420px)}
 .starPopup:has(a.starRow) .starRow{min-height:42px;padding:7px 0}
 @media(max-width:400px){.starPopup:has(a.starRow) .starRow{font-size:14px;gap:6px}}
+.skyStory h2 button[data-detail]{position:static;display:inline;min-height:34px;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;background:none;border:0}
+.skyStory h2 button[data-detail] span{font:normal .56em var(--song);display:inline-block;color:var(--lit);margin-left:.38em;vertical-align:.14em}
+.skyStory h2 button[data-detail]:hover{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}

@@ -246,7 +246,7 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   const seed=rows.find(s=>s.scene===now().scene)||rows.find(s=>s.scene.order>=now().scene.order)||rows[0];
   const drift=walkButton(book.walk(seed.scene.id,seed.ids[0]));
   const here=key===now().city.id&&!now().scene.recalled?
-    '<button class="starRow" data-openworld="1">在山河地图看 '+now().scene.year+' 年<span>'+(now().approx?'看当年局势':text(rows[0].city.name)+'与四邻')+' ↗</span></button>':'';
+    '<button class="starRow" data-openworld="1">在山河地图看 '+now().scene.year+' 年<span>'+(now().approx?'纪事关联地 · ':'')+text(rows[0].city.name)+' ↗</span></button>':'';
   popup(rows[0].city.name+' · '+rows[0].city.modern,here+start+drift+rows.map(s=>{
    const id=s.ids.includes(hero)?hero:s.ids[0];
    return '<button class="starRow" data-guide="'+id+'" data-visit="'+s.scene.id+'">'+year(s)+'　'+text(s.scene.title)+'<span>'+text(s.ids.map(name).join('、'))+(s.approx?' · 纪事关联':'')+'</span></button>';
@@ -356,7 +356,7 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   if(b.playing&&!motion.matches)play(true);
   return true;
  }
- return {open,close,handle,key,restore,destination,current:now,get saved(){return !!bookmark&&!view},get active(){return !!view},
+ return {open,close,handle,key,restore,destination,current:now,focus:()=>now().scene.roles.has(hero)?hero:now().ids[0],get saved(){return !!bookmark&&!view},get active(){return !!view},
   interrupt(){if(view&&playing){pending=true;play(false)}},
   pause(){if(view&&playing)play(false)},
   resume(){if(view&&pending){pending=false;play(true)}},

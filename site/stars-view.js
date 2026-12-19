@@ -79,7 +79,19 @@ window.StarView=function({events,picture,load,text,go}){
       view:sky.state,scene:sky.state?sky.state.scene:scene,year:sky.state?.year||scene.year,marked:sky.pinned,
       collection:sky.state?.scope.items||list(),focus:sky.state?sky.pinned:focus,filter,volume
     })});
-    const sky=StarOverview({model,directory,modal,text,popup,jump,save,closePanel,motion,read:proof,enterCircle,rememberSky,leaveReel,cohort:params.get('cohort')==='1'});
+    function onMap(source,who,year){
+      if(source?.recalled)return;
+      const params=new URLSearchParams({world:source?.year||year});
+      if(source){
+        params.set('scene',source.id);
+        params.set('role',source.roles.has(who)?who:source.roles.keys().next().value);
+      }
+      if('#'+params===base&&!history.state?.starStep)return exit();
+      const label=source?.title||year+' 年';
+      teardown();
+      go(params.toString(),false,{returnStar:label});
+    }
+    const sky=StarOverview({model,directory,onMap,modal,text,popup,jump,save,closePanel,motion,read:proof,enterCircle,rememberSky,leaveReel,cohort:params.get('cohort')==='1'});
     const circle=StarCircle({model,modal,text,save,popup,closePanel,read:proof,choose:()=>directory.index('people',{onlyPeople:true}),
       locate:s=>{leaveCircle();sky.go(s)}});
     const journey=StarJourneyView({model,modal,events,load,text,popup,jump,save,closePanel,motion,read:proof});
@@ -100,6 +112,7 @@ window.StarView=function({events,picture,load,text,go}){
       exitButton.textContent=circle.active?'← '+sky.state.year+' 年星图':why?'← '+why:originText;
       get('[data-people]').textContent=circle.active?'换人':'查找';
       get('[data-sky]').textContent=scene.recalled?'纵览群星':scene.year+' 年星图';
+      get('[data-sky]').hidden=!!sky.state||why===get('[data-sky]').textContent;
       get('[data-directory]').title='英雄如星 · 目录';
     }
     function checkpoint(){
@@ -179,11 +192,16 @@ window.StarView=function({events,picture,load,text,go}){
       paint();save();
       get('[data-voice-pick][aria-pressed=true]').focus({preventScroll:true});
     }
+    function dateLine(place,novel=false){
+      const location='<span>'+text(place)+'</span>';
+      if(scene.recalled)return '<div class="starDate">追叙 · 未系年'+location+'</div>';
+      return '<button class="starDate toAtlas" data-moment>'+(
+        novel?'演义 · '+scene.year:'<b>'+scene.year+'</b>')+' 年'+location+'<small>地图 ↗</small></button>';
+    }
     function reading(){
       const {pair,index,name,note,group}=voice;
       const place=group.place||kinds[group.kind];
-      const date=scene.recalled?'旧事 · 未系年':scene.year+' 年';
-      return '<div class="starDate">演义 · '+date+'<span>'+text(place)+'</span></div>'+
+      return dateLine(place,true)+
         '<h2>'+text(pair.title)+'</h2><div class="voiceNames" role="group" aria-label="从谁读起">'+
         pair.sides.map(([,who],i)=>'<button data-voice-pick="'+pair.key+'-'+i+'" aria-pressed="'+(i===index)+'">'+text(who)+'</button>').join('<i aria-hidden="true">⇄</i>')+'</div>'+
         '<button data-voice-proof class="voiceQuote">「'+text(group.quote)+'」</button><p>'+text(note)+'</p>'+
@@ -208,7 +226,7 @@ window.StarView=function({events,picture,load,text,go}){
       const pairing=model.pairs.findIndex(pair=>pair.panes.some(p=>p.scene===scene));
       const pairValue=!filter&&!volume&&ChronicleVoices.byScene.get(scene.id);
       get('.starCopy').classList.toggle('twoVoices',!!voice);
-      get('.starCopy').innerHTML=voice?reading():'<div class="starDate"><b>'+scene.year+'</b> 年<span>'+text(location)+'</span></div><h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p>'+
+      get('.starCopy').innerHTML=voice?reading():dateLine(location)+'<h2>'+text(scene.title)+'</h2><p>'+text(scene.note)+'</p>'+
         '<div class="starActions"><button data-proof="'+scene.groups.indexOf(selected)+'">第 '+ref[0]+' 回 · 读原段 ↗</button>'+
         (pairValue?'<button data-voice-pick="'+pairValue+'">换个角度读</button>':'')+
         (pairing>=0?'<button data-pair="'+pairing+'">两段对读</button>':'')+
@@ -315,6 +333,7 @@ window.StarView=function({events,picture,load,text,go}){
         stop();closePanel();circle.close();sky.hide();return journey.restore();
       }
       if('exit'in d)return circle.active?leaveCircle():exit();
+      if('moment'in d)return onMap(scene,focus);
       if('directory'in d)return directory.menu();
       if('newCamp'in d||'nearbyPeople'in d)return sky.selectScope(d);
       if('storiesIndex'in d)return directory.stories();
@@ -323,12 +342,7 @@ window.StarView=function({events,picture,load,text,go}){
         if(!sky.state){checkpoint();overview(scene.year,scene.id)}
         return sky.opener(d.openGuide);
       }
-      if(d.openworld&&journey.active){
-        const {scene,city,approx}=journey.current();
-        const target='world='+scene.year+(approx?'':'&at='+city.id);
-        teardown();
-        return go(target,false,{returnStar:scene.title});
-      }
+      if(d.openworld&&journey.active)return onMap(journey.current().scene,journey.focus());
       if(journey.handle(d))return;
       if('journey'in d){
         checkpoint();stop();closePanel();circle.close();sky.hide();header();

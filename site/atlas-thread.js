@@ -70,7 +70,24 @@
       else params.set('follow',result.who);
       return params;
     }
-    return {fromActor,route,anchor};
+    function moment(key,focus){
+      const s=model?.byId.get(key);
+      // Retrospective interludes are filed with a chapter, not dated by it.
+      if(!s||s.recalled)return null;
+      const who=s.roles.has(focus)?focus:s.roles.keys().next().value;
+      const group=s.roles.get(who);
+      const at=anchor(s,group);
+      const name=model.people.get(who).name;
+      const peers=[...s.roles.keys()].map(id=>({id,name:model.people.get(id).name}));
+      const certainty=!at.physical||at.approx?'event':'scene';
+      const label=certainty==='scene'?name:'纪事';
+      const sites=[{id:at.city.id,where:at.city.name,actors:[{
+        name:label,story:certainty==='scene'?who:'',event:certainty==='event'?s.event:'',
+        action:certainty==='scene'?s.title:at.context.title
+      }]}];
+      return {...at,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
+    }
+    return {fromActor,route,anchor,moment};
   }
   return {create,pick,paragraphs};
 });

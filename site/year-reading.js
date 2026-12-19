@@ -47,7 +47,31 @@
         '<div class="actorChoices">'+bridge+
           '<button data-act="events">纪事与出处</button></div>'+direction;
     }
-    return {overview,actorPage};
+    function scenePage(m,fromStar){
+      const {year,name,city,g,scene,context,certainty,peers,who}=m;
+      const entry=historyByYear.get(year),historic=catalog.find(year,name);
+      const joined=historic&&thread().fromActor(historic)?.scene===scene;
+      const [chapter,n]=g.ref.split('.');
+      const where='<button data-city="'+city.id+'">'+city.name+' ↗</button>';
+      const heading=fromStar?'<button class="actorBack returnStar" data-story-return>← 英雄如星　<span>'+scene.title+'</span></button>':
+        '<button class="actorBack" data-story-star="'+who+'">← 英雄如星　<span>'+scene.title+'</span></button>';
+      const role=k=>({named:'书中提及',letter:'来信',reader:'收信',memory:'被追念',echo:'回望'})[k]||'';
+      const status=role(g.kind);
+      const explanation=certainty==='scene'?'小说写到 '+where:'纪事关联地 '+where;
+      const note=certainty==='event'?'<p class="anchorNote">'+(
+        status?name+'在这段中的身份为「'+status+'」，不据此判断其所在。':
+        (g.place?'原段场景为「'+g.place+'」。':'')+'星点标示「'+context.title+'」所涉地点。')+'</p>':'';
+      const beside=peers.filter(p=>p.id!==who);
+      let summary=scene.note.replace('点两颗星，各读一岸。','');
+      for(const p of beside)summary=summary.replace(p.name,'<button class="personInk" data-story-person="'+p.id+'">'+p.name+'</button>');
+      const history=joined?'<button data-story-history="'+historic.name+'">史事 · '+historic.name+historic.action+'　→</button>':
+        '<button data-story-history>年图 · '+entry.title+'　→</button>';
+      return heading+'<h1 tabindex="-1" class="actorHeading">'+name+'<small>演义 · '+year+' 年</small></h1>'+
+        '<div class="actorMeta">'+explanation+'</div><p>'+summary+'</p>'+note+
+        '<div class="actorChoices"><button class="starBridge" data-story-proof>第 '+chapter+' 回 · 第 '+n+' 段　↗</button>'+
+        history+'</div>';
+    }
+    return {overview,actorPage,scenePage};
   }
   if(typeof module==='object')module.exports={create};
   else root.YearReading={create};
