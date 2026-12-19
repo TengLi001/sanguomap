@@ -360,14 +360,43 @@ const filmRow=id=>row('data-film="'+id+'"','入画',stories.find(s=>s.id===id)?.
 function lifeRows(filter){
   return life.map(([y,id,t],i)=>filter(y,id)?row('data-life="'+i+'"',y+' · '+places[id].name,t):'').join('');
 }
+function rulingLink(id,y){
+  const point=duet.read(id,y,y).left;
+  const {shared}=Duet.evidence(id,y);
+  const label=point.city?(shared?'江陵城':'地点考订'):point.group?'底色推测':'底图';
+  return '<button class="rulingLink" data-evidence="'+id+'" data-date="'+y+'">'+label+'　'+caption(point)+'　<span>依据 ›</span></button>';
+}
+function evidencePanel(id,y){
+  const {current,stages,shared}=Duet.evidence(id,y);
+  const point=duet.read(id,y,y).left;
+  const entry=historyByYear.get(y);
+  const scope=shared?'荆州、南郡、江陵三处以江陵城为共同参照，不代表全州或全郡。':'';
+  const caution=current?'每年只取一个阶段。年份区间表示图志的取法，期间仍可能有争夺。':
+    (point.group?'这里按 '+point.base+' 年区域底色推测。色块只能说明大势，不能证明此地有哪一方驻军。':'此处没有单独裁定，也没有可用的区域底色。');
+  const stagesHtml=stages.map(({start,end,source})=>{
+    const at=duet.read(id,start,start).left;
+    return '<button class="rulingStage" data-world="'+start+'" data-place="'+id+'" data-realm="1"'+
+      (start<=y&&y<=end?' aria-current="true"':'')+'><span>'+start+(end===start?'':'–'+end)+'</span><strong>'+at.name+
+      '</strong><span>↗</span><small>'+source+'</small></button>';
+  }).join('');
+  panel(places[id].name+' · '+y+' 年',
+    '<section class="rulingHead"><span>'+(current?'地点考订':'区域底图')+'</span>'+caption(point)+
+    '<p>'+(current?current.source:caution)+'</p></section>'+
+    (y===219&&(shared||id==='gongan')?'<div class="sampleWarning">图取冬季。关羽北攻樊城在先，孙军取公安、江陵在后。</div>':'')+
+    '<p class="localNote">'+scope+(current?caution:'')+'</p>'+
+    (entry.id===id||shared&&entry.id==='jiangling'?'<h3>史事 · '+entry.title+'</h3><p>'+entry.summary+'</p>':'')+
+    (stages.length?'<h3>地点考订时段</h3><p class="localNote">点一行看该段首年的势力图。分组沿用首年称谓。</p>'+stagesHtml:'')+
+    row('data-world="'+y+'" data-place="'+id+'" data-realm="1"','看势力',y+' 年 · '+places[id].name)+
+    row('data-world="'+y+'"','天下大势',entry.title));
+}
 function vicinity(id){
   Notebook.remember({place:id,year});
   const region=local.read(id),{p,pair,list,nearby,close:adjacent,lead,type}=region;
   const now=list.filter(e=>e.year===year);
-  const keyYears=[...new Set(list.map(e=>e.year))];
+  const keyYears=Duet.landmarks(id,list);
   const prev=keyYears.filter(n=>n<year).at(-1),next=keyYears.find(n=>n>year);
   const chapter=Traces.flatMap(v=>v.stops).find(s=>s[5]===id||s[5]===pair?.id);
-  const at=(n,forward)=>n?'<button data-year-here="'+n+'" aria-label="转到此地 '+n+' 年纪事">'+(forward?n+' →':'← '+n)+'</button>':'<span></span>';
+  const at=(n,forward)=>n?'<button data-year-here="'+n+'" aria-label="转到此地 '+n+' 年">'+(forward?n+' →':'← '+n)+'</button>':'<span></span>';
   const near=layer==='near';
   $('vicinity').hidden=!near;
   if(near){
@@ -393,8 +422,9 @@ function vicinity(id){
     '<p>'+lead+'</p>'+
     (id==='jingzhou'&&year===219&&!history.state?.returnStar?'<button class="related" data-starscene="homemail" data-direct data-letterpair>荆州家书 · 随使者回营 ↗</button>':'')+
     '<div class="placeClock" aria-live="polite"><div class="cityYears">'+at(prev,false)+'<strong>'+year+' 年</strong>'+at(next,true)+'</div>'+
+    rulingLink(id,year)+
     (now.length?now.slice(0,2).map(e=>'<button data-event="'+e.id+'">'+e.title+' <span>↗</span></button>').join('')+
-      (now.length>2?'<button class="allHere" data-city="'+id+'">查看本年全部 '+now.length+' 件 →</button>':''):'<small>'+(list.length?'这一年本站未收录此地纪事。':'本站暂无此地独立纪事。')+'</small>')+'</div>'+
+      (now.length>2?'<button class="allHere" data-city="'+id+'">查看本年全部 '+now.length+' 件 →</button>':''):'<small>'+(list.length?'这一年未单列此地的演义纪事。':'暂无此地独立的演义纪事。')+'</small>')+'</div>'+
     '<div class="townActs"><button class="primary" data-city="'+id+'">此地纪事 · '+list.length+'　→</button>'+story+(id==='longzhong'&&(returnLeaf||fromRun!==null)?'<button data-v="open">三顾草庐 ↗</button>':jump)+study.related(id)+'</div>';
   return region;
 }
@@ -424,7 +454,7 @@ function place(id){
     lifeRows((_,x)=>id===x||x===pair?.id);
   panel(p.name,'<div class="localHero">'+(art==null?'':'<img alt="" class="place-art" src="'+Mountains.source(art)+'">')+
     '<h3>'+p.modern+'</h3><p>'+p.note+'</p>'+alias+names+buttons+study.pin(id,year)+study.related(id)+'</div>'+
-    '<h3>'+year+' 年 · 此地 '+now.length+' 件</h3>'+(now.length?now.map(eventRow).join(''):'<p class="localNote">本年未收录此地纪事。</p>')+
+    rulingLink(id,year)+'<h3>'+year+' 年 · 演义纪事 '+now.length+' 件</h3>'+(now.length?now.map(eventRow).join(''):'<p class="localNote">本年未单列此地的演义纪事。</p>')+
     (extras?'<h3>循文入画</h3>'+extras:'')+
     '<details class="localAround"><summary>周围地名与方位</summary>'+nearRows(id)+'</details>'+
     (rest.length?'<h3>其他年份 · '+rest.length+' 件</h3>'+rest.map(eventRow).join(''):''));
@@ -754,6 +784,7 @@ document.addEventListener('click',e=>{
     const s=Traces.flatMap(v=>v.stops).find(x=>x[5]===d.localQuote);
     return book(s[3],s[4]);
   }
+  if(d.evidence)return evidencePanel(d.evidence,+d.date);
   if(d.visit){
     if(focus===d.visit&&layer==='near'){close();window.scrollTo(0,0);return}
     return transition('world',{y:year,id:d.visit});

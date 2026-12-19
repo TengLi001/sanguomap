@@ -57,6 +57,25 @@
     ['zigui',221,221,'shu','先主传·军次秭归'],
     ['yiling',221,221,'wu','先主传、陆逊传·次年春进至夷陵']
   ];
+  // Keep the limits of each ruling visible, especially for years outside its interval.
+  const byPlace=new Map();
+  for(const [ids,start,end,group,source] of rulings){
+    for(const id of ids.split(' ')){
+      if(!byPlace.has(id))byPlace.set(id,[]);
+      byPlace.get(id).push({start,end,group,source});
+    }
+  }
+  function evidence(id,year){
+    const stages=byPlace.get(id)||[];
+    const current=stages.find(s=>s.start<=year&&year<=s.end);
+    const shared=['jingzhou','nanjun','jiangling'].includes(id);
+    return {current,stages,shared};
+  }
+  function landmarks(id,events){
+    const years=events.map(e=>e.year);
+    for(const stage of evidence(id).stages)years.push(stage.start);
+    return [...new Set(years)].sort((a,b)=>a-b);
+  }
   function annualFrames(samples,annual){
     return annual.map(([year])=>{
       const base=samples.findLast(t=>t.year<=year);
@@ -105,5 +124,5 @@
     }
     return {snap,read};
   }
-  return {create,readings,annualFrames,rulings};
+  return {create,readings,annualFrames,rulings,evidence,landmarks};
 });

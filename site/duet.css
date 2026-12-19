@@ -104,3 +104,17 @@ body[data-mode=world].comparing #stage{display:block;min-height:0}
   .sideKeys button{min-height:33px}
 }
 .comparing #legend{background:linear-gradient(90deg,transparent,#061a20b8 12%,#061a20b8 88%,transparent);padding-block:2px}
+
+/* Place-level rulings and their limits */
+.rulingLink,.rulingHead{background:#113438;color:#f2ddaf;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rulingLink{width:100%;padding:7px 12px;min-height:40px;font-size:15px;border-left:2px solid #d5ae72}
+.rulingLink span:last-child{margin-left:auto}
+#body .rulingLink{clear:both;margin-top:12px;color:#f2ddaf}
+.rulingLink:hover,#body .rulingLink:hover{background:#1d4949}
+.rulingHead{margin-top:10px;padding:18px 20px 16px}
+.rulingHead .inkKey{font-size:23px}
+#body .rulingHead p{width:100%;margin:0;color:#fff4dc;font-size:16px;line-height:1.65}
+.rulingStage{display:grid;grid-template-columns:6em 1fr auto;width:100%;text-align:left;gap:6px 8px;padding:12px;border-bottom:1px solid #aa83544a}
+.rulingStage[aria-current]{background:#e8d8b577;box-shadow:inset 3px 0 #9d4328}
+.rulingStage strong{font-weight:600}
+.rulingStage small{grid-column:1/-1;line-height:1.5;color:#725637;font-size:14px}

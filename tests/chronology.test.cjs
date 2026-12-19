@@ -87,3 +87,15 @@ test('裸底图本身也保留荆州局部修订，不靠点位遮盖',()=>{
     assert.equal(map.ownership(territory.snapshots.find(s=>s.year===y),id).group,f);
   }
 });
+
+test('地点卡与底图逐年共用裁定，城池与演义节点合并且不外推',()=>{
+  const {evidence,landmarks}=require('../site/duet');
+  for(const frame of frames)for(const {id} of locations){
+    assert.equal(evidence(id,frame.year).current?.group,frame.cities[id],id+frame.year);
+  }
+  assert.deepEqual(landmarks('jiangling',[{year:280},{year:209}]),[208,209,210,219,280]);
+  assert.equal(evidence('jingzhou',209).shared,true);
+  assert.equal(evidence('xiangyang',209).shared,false);
+  assert.equal(evidence('jiangling',280).current,undefined);
+  assert.equal(evidence('xinye',201).current.group,'guest');
+});
