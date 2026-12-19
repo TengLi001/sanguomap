@@ -1616,6 +1616,10 @@ function syncHash() {
     if (!terrVisible) p.set("v", "0");
     if (!labelsVisible) p.set("labels", "0");
     if (window.AtlasReader?.isOpen()) window.AtlasReader.writeHash(p);
+    // A paper guide can finish rendering while the linked chapter is still
+    // loading. Preserve the original address until the reader owns it.
+    if (!p.has("r") && (!window.AtlasReader || window.AtlasReader.isOpen())
+        && new URLSearchParams(location.hash.slice(1)).has("r")) return;
     const qs = p.toString();
     AtlasNavigation.write(qs ? "#" + qs : "#view=atlas");
   } catch (_) {

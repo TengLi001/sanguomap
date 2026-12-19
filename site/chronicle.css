@@ -158,3 +158,23 @@
 @media(prefers-reduced-motion:no-preference){
   .courseCurrent{animation:courseShow .42s ease-out both;animation-delay:calc(.4s + var(--n)*.16s)}
 }
+
+#intro .decisionLink{font:17px/1.6 var(--song);text-align:left;color:#f1e0b8;min-height:42px}
+#intro .decisionLink small{color:#bfcac0;border-right:1px solid #d8c2886b;font-size:14px;padding-right:12px;margin-right:12px}
+#intro .decisionLink:hover,#intro .decisionLink:focus-visible{color:#ffe397;text-decoration:underline}
+#drawer .oneChoice{padding-top:12px}
+#drawer .oneChoice h3{margin:9px 0 12px;color:#382719;font:600 23px/1.45 var(--song)}
+#drawer .oneChoice small{font-size:14px;color:#865129;line-height:1.7}
+#drawer .choiceQuote{display:block;width:100%;padding:11px 14px;margin:12px 0;border-left:3px solid #ac8150;background:#dbc69836;text-align:left}
+#drawer .choiceQuote span{display:block;color:#463722;font:18px/1.72 var(--song)}
+#drawer .choiceQuote small{display:block;margin-top:6px}
+#drawer .choiceQuote:hover{background:#d8bf8754}
+#drawer .choiceThen{margin-top:16px;padding-top:16px;border-top:1px solid #b795604d;color:#874327;font-weight:600}
+#drawer .choiceAgain{display:block;margin:10px auto;min-height:42px;color:#773f24;font-size:15px}
+#drawer .oneChoice .row{grid-template-columns:2em 1fr 16px}
+#drawer .oneChoice .indexEntry{grid-template-columns:3em 1fr 16px}
+@media(max-width:500px){
+ #drawer .oneChoice h3{font-size:21px}
+ #drawer .oneChoice p{margin:12px 0;line-height:1.8}
+ #drawer .oneChoice .row{padding-block:12px}
+}

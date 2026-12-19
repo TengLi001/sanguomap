@@ -129,3 +129,5 @@
   .echoes section button{min-height:38px;line-height:1.45}
   .echoes section p{margin-top:5px}
 }
+#journey-home{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.masthead span,.masthead #header-full-reading{flex-shrink:0}

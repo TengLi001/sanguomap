@@ -55,6 +55,8 @@
       p.has('sample')?'原著摘读 · 第 '+p.get('sample').split('.')[0]+' 回':
       p.has('hero')?'英雄如星 · '+p.get('hero')+(p.has('with')?'与'+p.get('with'):''):p.has('actor')?p.get('actor')+' · '+p.get('world')+' 年':
       p.has('scene')||p.has('episode')?p.get('world')+' 年 · 演义':
+      p.get('turn')?.startsWith('banks-')?'208 年 · 赤壁战前':
+      p.get('turn')?.startsWith('jing-')?p.get('world')+' 年 · 江汉之间':
       p.has('turn')?p.get('world')+' 年 · 大势':
       p.has('vs')?'两图对读':p.get('world')+' 年地图';
     return {value,p,label,href:'atlas.html#'+value};

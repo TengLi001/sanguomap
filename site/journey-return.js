@@ -43,6 +43,7 @@
   if (!hasJourney && !hasLetter && !fromReflection && !hasAtlas) return;
   if (hasJourney || hasLetter || hasAtlas) window.AtlasJourneyReturn = { writeHash(params) { params.set('j',p.get('j')); params.set('js',String(step)); if(at)params.set('ja',at.id);
     if(picks)params.set('jd',picks);
+    if(hasJourney&&caller)params.set('fromMap',caller.value);
     if(before)params.set('jp','before');
     if(readingOrder)params.set('jo','book');
     if(home||hasRiddle||hasVisits||hasPerson)params.set('jp',person);
@@ -71,7 +72,7 @@
         a.textContent = '← 回到《荆州，谁的家？》';
         return a;
       }
-      a.href = fromReflection ? 'games/letter/?resume=1' : 'journey.html#step=' + step+(before?'&phase=before':'')+(picks?'&picks='+picks:'');
+      a.href = fromReflection ? 'games/letter/?resume=1' : 'journey.html#step=' + step+(before?'&phase=before':'')+(picks?'&picks='+picks:'')+(hasJourney&&caller?AtlasAddress.append(caller.value):'');
       a.textContent = fromReflection ? '← 返回《一封军报》' : `← 回到赤壁九幕 · 第 ${step + 1} 幕`;
       return a;
     };

@@ -125,7 +125,7 @@ try{remembered=clamp(localStorage.getItem('atlas-life'),0,life.length-1)}catch{}
 if(off){$('brand').href='#cover=';$('brand').title='回到卷首'}
 const picture=id=>off?off.pics[id]:'images/'+(['city','camp','road','outside'].includes(id)?'jingzhou/':'atlas/')+id+'.webp';
 const itinerary=()=>mode==='river'?river:mode==='life'?life:null;
-let volume=-1,fromRun=null,fromChibi=null,returnPlace=null,readerOrigin=null;
+let volume=-1,fromRun=null,fromChibi=null,chibiOrigin=null,returnPlace=null,readerOrigin=null;
 function go(hash,replace=false,state=null){
   trail.savePosition();close(true);history[replace?'replaceState':'pushState'](state,'','#'+hash);parse();window.scrollTo(0,0);
 }
@@ -158,6 +158,7 @@ function parse(){
   readerOrigin=returnLeaf?AtlasAddress.read(a.get('fromMap')):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
   fromChibi=!off&&/^[0-8]b?(?:x[012]{9})?$/.test(a.get('fromChibi'))?a.get('fromChibi'):null;
+  chibiOrigin=fromChibi!==null?AtlasAddress.read(a.get('fromMap')):null;
   year=clamp(a.get('world')||208,184,280);
   station=clamp(a.get('life'),0,life.length-1);
   story=null;
@@ -278,6 +279,7 @@ function restoreStep(token,last,previous){
   else if(token==='bookPeers'&&hero)actions.bookPeers();
   else if(token==='personList'&&personal)actions.personList();
   else if(token==='outings')actions.outings();
+  else if(type==='choice')return showChoice(token);
   else if(token==='games')actions.gameShelf();
   else if(token==='novel')actions.contents();
   else if(type==='refs'||type==='passages')return originals.open(token,year);
@@ -302,7 +304,7 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,DecisionMap.citation(previous,ref)||endReader.cite(previous,ref)||GeoSketch.citation(previous,ref)||originals.line(previous||'',ref)||match?.quote||placeLine?.quote||(!previous&&GamePath.quote(year,focus,ref))||actorQuote||YearGroup.quotes(co,ref)||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
   }else return false;
   return true;
 }
@@ -321,7 +323,7 @@ function routeHash(){
   if(mode==='world'&&port!==null)hash+='&port='+port;
   if(returnLeaf&&mode==='world')hash+='&leaf='+returnLeaf+(readerOrigin?AtlasAddress.append(readerOrigin.value):'');
   if(compare&&lens)hash+='&lens='+lens;
-  if(mode==='world'&&fromChibi!==null)hash+='&fromChibi='+fromChibi;
+  if(mode==='world'&&fromChibi!==null)hash+='&fromChibi='+fromChibi+(chibiOrigin&&!readerOrigin?AtlasAddress.append(chibiOrigin.value):'');
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
   if(mode==='world'&&!compare&&layer!==(focus?'near':moment&&followScene?'relief':'realm'))hash+='&layer='+layer;
   return hash;
@@ -519,6 +521,8 @@ function render(full=false){
     $('chart').setAttribute('aria-label','局势示意图，可平移、缩放。点地名读前后事。');
     if(turn.topic){
       GeographicReading.draw(turn,track,intro,annualPeople,history.state?.questionFrom?text(history.state.questionFrom):'');
+      const card=DecisionMap.match({year,turn});
+      if(card)intro.querySelector('.geoTheme').innerHTML=DecisionMap.link(card);
       chart.display({snap:snap(year),layer:'relief',year,course:turn},full?null:undefined);
     }else{
       courseView.draw(turn,track,intro);
@@ -596,7 +600,7 @@ function render(full=false){
     back.className='related returnChibi';
     back.textContent='← 回到赤壁九幕 · 第 '+(+fromChibi[0]+1)+' 幕';
     back.onclick=()=>location.href='journey.html#step='+fromChibi[0]+(fromChibi[1]==='b'?'&phase=before':'')+'&part=map'+
-      (fromChibi.includes('x')?'&picks='+fromChibi.split('x')[1]:'');
+      (fromChibi.includes('x')?'&picks='+fromChibi.split('x')[1]:'')+(chibiOrigin?AtlasAddress.append(chibiOrigin.value):'');
     intro.prepend(back);
   }
   if(history.state?.fromBook&&mode==='world'&&!moment&&!compare&&!focus){
@@ -1389,7 +1393,7 @@ const actions={
     const choice=mode==='world'&&!hero?pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key}):null;
     const local=mode==='world'&&!compare&&!off&&GamePath.near(year,id,hero);
     const game=mode==='world'&&!compare&&Interludes.select({year,place:id,book:hero,actor:actor?.name,scene:moment?.scene?.id||together?.point.scene?.id});
-    directory.outings({year,place:id,suggested:choice,local,origin:routeHash(),hero,actor,moment,pair:together,game});
+    directory.outings({year,turn,world:mode==='world'&&!compare,place:id,suggested:choice,local,origin:routeHash(),hero,actor,moment,pair:together,game});
   },
   pairs,chronicle,timeline,
   swap(){stop();[compare,year]=[year,compare];save(true);render()},
@@ -1496,10 +1500,25 @@ const sketches=GeoSketchView.create({cn,row,panel,trail,source:Collation.source,
   const s=pairIndex().choose(item.pair,item.year,item.when);
   return s?pairView.link(s):null;
 }});
+function showChoice(token){
+  const card=DecisionMap.get(token);
+  if(!card||year!==208||mode!=='world')return false;
+  const prev=drawer.querySelector('[data-choice="'+card.token+'"]');
+  trail.enter(token);
+  const {title,body}=DecisionMap.draw(card,{cn,text,row,off,origin:routeHash(),back:!!prev});
+  panel(title,body);
+  return true;
+}
 const directory=AtlasDirectory.create({cn,text,picture,references,printView,index:cast.index,panel,row,places,events,annual:annualPeople,thread,stars:cast.stars,links,life,river,off});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.choice)return showChoice(d.choice);
+  if(d.choiceRead){
+    const card=DecisionMap.get(d.choiceRead);
+    if(card&&year===208)return book(card.ref,card.quote);
+    return;
+  }
   if(d.edge){
     const next=ends().decode(d.edge);
     if(!next)return;

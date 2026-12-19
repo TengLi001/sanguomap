@@ -4,9 +4,10 @@
   const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const places = new Map(SANGUO_DATA.locations.map(l=>[l.id,l]));
   const Choices=ChibiChoices;
-  let step = 0, phase = 'after', atlas = null, picks=Choices.blank;
+  let step = 0, phase = 'after', atlas = null, picks=Choices.blank,caller=null;
   const record=()=>picks===Choices.blank?'':'&picks='+picks;
-  const address=(map=false)=>ChibiMap.hash(step,phase,map)+record();
+  const fromMap=()=>caller?AtlasAddress.append(caller.value):'';
+  const address=(map=false)=>ChibiMap.hash(step,phase,map)+record()+fromMap();
   function remember(){
     const last=step===data.stages.length-1;
     AtlasActivity.record({key:'journey:chibi',kind:'journey',title:last&&phase==='after'?'回看赤壁九幕':'继续赤壁概览 · 第'+(step+1)+'幕',
@@ -14,6 +15,7 @@
   }
   function sourceURL(s, original = false, paragraph) {
     const p = new URLSearchParams({s:String(s.storyIndex),su:s.unit,j:'chibi',js:String(step)});
+    if(caller)p.set('fromMap',caller.value);
     if(phase==='before')p.set('jp','before');
     if(picks!==Choices.blank)p.set('jd',picks);
     if (original) {
@@ -97,7 +99,7 @@
   const terrain=new Image();
   terrain.onload=drawMap;
   terrain.src=Mountains.source('relief');
-  const spotLink=id=>'atlas.html#world=208&at='+id+'&fromChibi='+step+(phase==='before'?'b':'')+(picks===Choices.blank?'':'x'+picks);
+  const spotLink=id=>'atlas.html#world=208&at='+id+'&fromChibi='+step+(phase==='before'?'b':'')+(picks===Choices.blank?'':'x'+picks)+fromMap();
   function drawMap(){
     const scene=data.stages[step];
     const {cx,cy,scale,xy,pins:nodes,lines}=ChibiMap.project(scene,step,places);
@@ -169,7 +171,13 @@
   }
   function restore(focus=false){
     const saved=ChibiMap.parse(location.hash);
-    picks=Choices.clean(new URLSearchParams(location.hash.slice(1)).get('picks'));
+    const params=new URLSearchParams(location.hash.slice(1));
+    picks=Choices.clean(params.get('picks'));
+    caller=AtlasAddress.read(params.get('fromMap'));
+    const home=document.getElementById('journey-home');
+    home.href=caller?.href||'./#view=home';
+    home.textContent='← '+(caller?.label||'三国图志');
+    home.title=home.textContent;
     step=saved.step;phase=location.hash?saved.phase:'before';render(focus);
     if(saved.map)requestAnimationFrame(()=>{
       root.querySelector('.scene-map').scrollIntoView({block:'start'});

@@ -115,7 +115,8 @@
     }
     function outings(context){
       const {year,place,origin}=context;
-      const [feature,other]=guide.select(context);
+      const choice=context.world&&DecisionMap.match(context);
+      const [feature,other]=choice?[DecisionMap.cover(choice)]:guide.select(context);
       const head=cover(feature,origin)+(other?row(other.action,other.name||places[other.id].name,other.title):'');
       // Start at the same port if possible. If the voyage belongs to
       // another year, say so before the reader leaves the current map.
@@ -124,7 +125,7 @@
       const voyage=row('data-river="'+Math.max(0,port)+'"','沿长江',near?near[0]+' 年 · '+places[near[1]].name+'登舟':'大江东去 · 江行六泊');
       const step=life.findIndex(([y,id])=>y===year&&(!place||id===place));
       const path=step>=0?row('data-life="'+step+'"','跟刘备',life[step][2]):row('data-mode="life"','跟刘备','刘备一生 · 十七站');
-      const journey=off?'':'<a class="indexEntry" href="journey.html"><strong>做决断</strong><span>赤壁九幕</span><i>↗</i></a>';
+      const journey=off?'':'<a class="indexEntry" href="'+DecisionMap.launch(origin,choice)+'"><strong>做决断</strong><span>赤壁九幕</span><i>↗</i></a>';
       const games=row('data-act="gameShelf"','玩一局','小游戏 · 按年代与地点');
       const trip='<details class="outingRoutes"><summary><small>走一程</small><strong>随人访地、沿江读、找城</strong><i></i></summary>'+
         path+voyage+row('data-mode="stories"','读书信','关羽三篇')+
