@@ -37,6 +37,9 @@
 :is(.bookActions,.bookPlaces) button:hover,#intro [data-book-read]:hover small,.bookLaunch:hover{color:white;text-decoration:underline;text-underline-offset:.2em}
 .bookLaunch{justify-content:space-between;gap:3px;flex-wrap:wrap;width:100%;margin-bottom:12px}
 .bookLaunch span{font-size:15px}
+#drawer .bookLaunch{padding:10px 14px;color:#ffdf9e;background:#14343b}
+#drawer .bookLaunch span{color:#ffefd0}
+#drawer .bookLaunch:is(:hover,:focus-visible){color:white;background:#234954}
 @media(prefers-reduced-motion:no-preference){
  .bookOrbit{animation:bookLight .5s ease-out both}
  .bookOrbit i{transition:transform .25s}

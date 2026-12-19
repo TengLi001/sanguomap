@@ -1,6 +1,6 @@
 // One index for the scene and the sky. Defaults stay near the reader.
 // Results carry the same ids as the full book, including indirect mentions.
-window.StarDirectory=function({model,modal,popup,text,references,context}){
+window.StarDirectory=function({starReadings,load,model,modal,popup,text,references,context}){
   const get=key=>modal.querySelector(key);
   const person=id=>model.people.get(id),name=id=>person(id).name;
   const simple=AtlasOpenCC.Converter({from:'t',to:'cn'});
@@ -23,6 +23,27 @@ window.StarDirectory=function({model,modal,popup,text,references,context}){
     popup(title,before+'<div class="starMatches"></div>');
     AtlasChoices.mount(get('.starMatches'),{size:innerHeight<730?4:5,format:simple,...props});
   }
+  // Only fetch what stays on this page. Reuse the atlas's chapter cache
+  // and keep a stable guide caption if the original is slow or unavailable.
+  let previewTimer;
+  function preview(year,rows){
+    clearTimeout(previewTimer);
+    const buttons=rows.querySelectorAll('[data-star-reading] small');
+    if(!buttons.length)return;
+    previewTimer=setTimeout(()=>buttons.forEach(async node=>{
+      if(!node.isConnected)return;
+      const name=node.parentElement.dataset.starReading;
+      const s=starReadings.opening(name,year);
+      if(!s)return;
+      try{
+        const chapter=await load('reading/'+String(s.part.ch).padStart(3,'0'));
+        if(!node.isConnected)return;
+        const line=chapter.paragraphs[s.span.n-1].text;
+        const clip=BookStars.excerpt(line,{...s.span,clip:null},innerWidth<430?16:23);
+        if(clip)node.textContent=simple(clip.before+clip.word+clip.after);
+      }catch{/* Keep the caption on a weak connection. */}
+    }),100);
+  }
   function index(mode='people',options={}){
     const {view,scene,year,collection,focus}=context();
     const isPeople=mode==='people',current=[...scene?.roles.keys()||[]];
@@ -31,6 +52,14 @@ window.StarDirectory=function({model,modal,popup,text,references,context}){
     const added=options.onlyPeople?[]:references.names.filter(name=>!model.byName.has(name)).map(name=>({name,raw:true}));
     const population=[...model.people.values(),...added];
     const around=[...yearIds].map(person);
+    const shelf=options.onlyPeople?null:starReadings.at(year);
+    if(shelf&&isPeople){
+      const byName=new Map(population.map(p=>[p.name,p]));
+      for(const [name,hint] of shelf){
+        const p=byName.get(name);
+        if(p&&hint.kind&&!current.includes(p.id)&&!yearIds.has(p.id))around.push(p);
+      }
+    }
     const peopleGroups=[
       {label:'此幕',items:roles},{label:year+' 年',items:around},{label:'全书',items:population}
     ];
@@ -45,9 +74,17 @@ window.StarDirectory=function({model,modal,popup,text,references,context}){
     if(isPeople){
       const attr=view?'data-skyprofile':'data-follow';
       list({...common,items:population,groups:peopleGroups,key:personKey,active:person(focus),
+        onRows:(_,rows)=>preview(year,rows),
         placeholder:'搜全书 · 姓名、字或别称',row:p=>{
-          if(p.raw)return '<button class="starRow" data-refs="'+references.token([p.name])+'"><div><b>'+text(p.name)+'</b></div><span>原著 · '+references.count(p.name)+' 段　›</span></button>';
           const role=scene?.roles.get(p.id);
+          if(p.raw||!role&&shelf?.get(p.name)?.kind){
+            const entry=starReadings.describe(p.name,year);
+            if(entry){
+              const line=entry.split?'':'<small>'+text(simple(starReadings.opening(p.name,year).part.title))+'</small>';
+              return '<button class="starRow" data-star-reading="'+text(p.name)+'"><b>'+text(p.name)+'</b><span>'+entry.label+'　›</span>'+line+'</button>';
+            }
+            return '<button class="starRow" data-refs="'+references.token([p.name])+'"><div><b>'+text(p.name)+'</b></div><span>原著 · '+references.count(p.name)+' 段　›</span></button>';
+          }
           const feature=role?StarBook.kinds[role.kind]:yearIds.has(p.id)?'本年选读':'';
           return '<button class="starRow" '+attr+'="'+p.id+'"><div><b>'+text(p.name)+'</b>'+
             (p.style?'　'+text(p.style):'')+'</div><span>'+feature+(feature?' · ':'')+model.list(p.id).length+' 幕　›</span></button>';

@@ -1597,7 +1597,8 @@ const actions={
   echo(){panel('桃园与白帝城','<h3>最初，三个人一起说</h3><p>「上报国家，下安黎庶。」</p>'+row('data-ref="1.14"','第一回','重读桃园誓言')+'<h3>最后，只剩一个人说</h3><p>「若嗣子可辅，则辅之。」</p>'+row('data-ref="85.14"','第八十五回','重读白帝托孤')+'<p>从桃园到白帝，他最初答应要照顾的人，和最后放不下的人，你在沿途都见过了吗？</p>'+row('data-life="0"','回到起点','涿郡')+row('data-world="223"','地图','此后的天下'))},
   forward:()=>forward(1),back:()=>forward(-1)
 };
-const cast=CastView({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
+const starReadings=StarReadings.create({segments:NovelSegments,book:byAuthor,calendar});
+const cast=CastView({starReadings,readingAddress,events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links});
 let edgeIndex;
 const ends=()=>edgeIndex??=PersonEnds.create({model:cast.stars.library(),thread:thread(),references,book:byAuthor()});
 const endReader=PersonEndsView.create({get:ends,cn,text,load,print,panel,trail,row});

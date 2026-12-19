@@ -1,8 +1,8 @@
 (function(root){
 'use strict';
-root.CastView=function({events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links}){
+root.CastView=function({starReadings,readingAddress,events,references,load,places,chart,cn,text,picture,snap,book,go,panel,row,close,links}){
   const index=People.create(events,AtlasSearch.aliases,cn),$=id=>document.getElementById(id);
-  const stars=StarView({events,picture,load,text,go,references});
+  const stars=StarView({starReadings,readingAddress,events,picture,load,text,go,references});
   let state,back;
   const aliases=n=>AtlasSearch.aliases[n]||[];
   const short=e=>places[e.locationId].name.split('（')[0];

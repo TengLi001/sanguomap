@@ -179,3 +179,10 @@
 #nameIndex .yearPlaceGroup small{color:#665039;font-size:14px;line-height:1.5;text-wrap:balance}
 #nameIndex .yearPlaceGroup i{position:absolute;right:5px;top:8px;font:18px Georgia,serif;color:#966535}
 #nameIndex .yearPlaceGroup button:first-of-type:last-child i{top:50%;transform:translateY(-50%)}
+
+.starPopup .choiceRows .starRow[data-star-reading]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-content:center}
+.starPopup .choiceRows [data-star-reading] small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.starPopup .choiceRows [data-star-reading] span{font-variant-numeric:tabular-nums}
+@media(max-width:360px){
+ .starPopup .choiceRows [data-star-reading] span{font-size:12px}
+}

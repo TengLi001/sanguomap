@@ -48,8 +48,15 @@ async function visit(b,width,height,offline){
   const sky='#world=224&stars=xuchang&sky=224&look=xuchang';
   await p.goto(url+sky);
   await click('.starTop [data-people]');await el('.choiceQuery').fill('霍峻');
-  await click('.starMatches [data-refs]');await show();
-  await click('#drawer [data-act=close]');await see('.skyPlot');assert.equal(new URL(p.url()).hash,sky);
+  await see('.starMatches [data-star-reading=霍峻]');
+  assert.match(await el('.starMatches [data-star-reading]').innerText(),/213 年图/);
+  await click('.starMatches [data-star-reading]');await see('#intro [data-book-read] mark');
+  assert.equal(args().get('hero'),'霍峻');assert.equal(args().get('via'),'224');
+  await click('#intro [data-refs]');await show();await click('#drawer [data-act=close]');
+  await click('[data-hero-back]');await see('.skyPlot');assert.equal(new URL(p.url()).hash,sky);
+  await see('.starMatches [data-star-reading=霍峻]');
+  assert.equal(await el('.starMatches .choiceQuery').inputValue(),'霍峻');
+  await click('.starClose');
   await p.goto(url+'#world=208&open=people');
   await el('#nameIndex input').fill('王粲');await click('#nameIndex [data-refs]');await show();
   assert.match(await el('#drawerTitle').innerText(),/王粲/);

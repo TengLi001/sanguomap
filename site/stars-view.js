@@ -1,5 +1,5 @@
 // A reader above a portrait, map or story. Preserve the underlying reading position.
-window.StarView=function({events,picture,load,text,go,references}){
+window.StarView=function({starReadings,readingAddress,events,picture,load,text,go,references}){
   let model;
   const kinds=StarBook.kinds;
   const person=id=>model.people.get(id),name=id=>person(id).name;
@@ -92,7 +92,7 @@ window.StarView=function({events,picture,load,text,go,references}){
       if(!landing){landing=target;stop();history.back()}
       return true;
     }
-    const directory=StarDirectory({model,modal,popup,text,references,context:()=>({
+    const directory=StarDirectory({starReadings,load,model,modal,popup,text,references,context:()=>({
       view:sky.state,scene:sky.state?sky.state.scene:scene,year:sky.state?.year||scene.year,marked:sky.pinned,
       collection:sky.state?.scope.items||list(),focus:sky.state?sky.pinned:focus,filter,volume
     })});
@@ -359,6 +359,16 @@ window.StarView=function({events,picture,load,text,go,references}){
       }
       if('exit'in d)return circle.active?leaveCircle():exit();
       if('moment'in d)return onMap(scene,focus);
+      if(d.starReading){
+        const year=sky.state?.year||scene.year;
+        const s=starReadings.read(d.starReading,year);
+        if(!s)return;
+        const choice=get('.starMatches .choiceList')?.choiceState?.save();
+        const starLookup={at:location.hash,choice,scroll:panel.scrollTop,name:s.name};
+        history.replaceState({...history.state,starLookup},'',location.href);
+        teardown();
+        return go(readingAddress(s)+(s.groups.length>1?'&open=bookNames':''),false,{heroFrom:year+' 年 · 找人'});
+      }
       if(d.hero&&model.byName.has(d.hero)){
         const selected=model.byId.get(d.heroScene);
         const group=selected?.roles.get(model.byName.get(d.hero));
@@ -523,6 +533,17 @@ window.StarView=function({events,picture,load,text,go,references}){
     else if(sky.state&&params.has('riverbook'))sky.travel(params.get('riverbook'),params.get('thread'),Number(params.get('verse'))-1,params.get('riverbook')==='fall'&&!params.has('verse'));
     else if(sky.state&&params.has('duo'))sky.compare(params.get('duo'),Number(params.get('beat'))-1,params.get('eye'));
     else if(sky.state&&params.has('circle'))enterCircle(params.get('circle'),params.get('withstar'),model.byId.get(params.get('meeting')));
+    const restore=history.state?.starLookup;
+    if(!push&&restore?.at===location.hash){
+      const {starLookup,...rest}=history.state;
+      history.replaceState(rest,'',location.href);
+      directory.index();
+      get('.starMatches .choiceList')?.choiceState?.restore(restore.choice);
+      panel.scrollTop=restore.scroll||0;
+      const selected=[...detail.querySelectorAll('[data-star-reading]')].find(b=>b.dataset.starReading===restore.name);
+      selected?.focus({preventScroll:true});
+      return;
+    }
     if(push&&state.origin&&state.route?.has('stars')&&!state.route.has('sky'))return;
     if(push&&state.origin){
       overview(scene.year,scene.id,null,state.route?.get('trail')||'');
