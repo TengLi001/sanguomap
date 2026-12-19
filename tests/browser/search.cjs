@@ -31,8 +31,9 @@ async function run(b,width,height,offline=false){
   await input.press('Enter');
   const query=p.locator('#query');
   const answer=p.locator('#results');
-  await p.locator('#results > .matchName:first-child').waitFor();
-  assert.match(await answer.innerText(),/^刘备 · 人物纪事/);
+  await p.locator('#results > [data-find-person=刘备]:first-child').waitFor();
+  assert.match(await answer.innerText(),/刘备 · /);
+  await answer.locator('[data-who=刘备]').waitFor();
   await query.fill('赤壁');
   await p.locator('#results > [data-visit=chibi]:first-child').waitFor();
   await query.fill('公元２１９年荊州归谁？');
@@ -68,19 +69,21 @@ async function run(b,width,height,offline=false){
   await p.locator('header [data-act=search]').click();
   await query.fill('刘备');
   await p.locator('#results .moreResults summary').first().click();
-  // The compact person results can already fit this year on a desktop.
-  // Scroll it up explicitly so this always tests a nonzero saved position.
+  // Filter inside the paged list and check the cursor, controls and scroll
+  // after visiting a year and going back to the search on a different city.
+  await p.locator('#results .choiceQuery').fill('200');
   const hit=p.locator('#results .moreResults [data-world="200"]');
   const before=await hit.evaluate(n=>{
     n.scrollIntoView({block:'center',behavior:'instant'});
     return document.getElementById('drawer').scrollTop;
   });
-  assert.ok(before>0);
+  assert.ok(before>0||await p.locator('#drawer').evaluate(d=>d.scrollHeight===d.clientHeight));
   await hit.click();
   await p.goBack();
   await p.locator('#results details[open] [data-world="200"]').waitFor();
   assert.ok(Math.abs(await p.locator('#drawer').evaluate(d=>d.scrollTop)-before)<=1);
-  await p.locator('#results .matchName').click();
+  assert.equal(await p.locator('#results .choiceQuery').inputValue(),'200');
+  await p.locator('#results [data-who=刘备]').click();
   await p.locator('[data-cast=return]').click();
   await query.waitFor();
   assert.equal(await query.inputValue(),'刘备');

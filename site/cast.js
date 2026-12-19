@@ -46,12 +46,6 @@ root.CastView=function({events,references,load,places,chart,cn,text,picture,snap
     root.AtlasActivity?.record({key:'journey:atlas-people',kind:'journey',title:'人物 · '+s.who,
       detail:s.e.year+' 年 · '+s.e.title,href:'atlas.html#'+h});
   }
-  function match(q,y){
-    const who=index.normalize(q);
-    if(!who)return '';
-    const s=index.select(who,'',null,y);
-    return '<button class="matchName" data-who="'+who+'" data-item="'+s.e.id+'"><span>'+who+' · 人物纪事<small>'+s.all.length+' 件　'+s.years.length+' 个年份</small></span><span>从 '+s.e.year+' 年读起 →</span></button>';
-  }
   // The five answers are tied to the same evidence as the person pages. Keep this run in the drawer only.
   function quiz(step=0,score=0,answer=''){
     const q=People.questions[step];
@@ -167,6 +161,6 @@ root.CastView=function({events,references,load,places,chart,cn,text,picture,snap
     }else return false;
     return true;
   }
-  return {index,parse,render,match,click,step,stars,title:()=>state.who+' · 人物纪事'};
+  return {index,parse,render,click,step,stars,title:()=>state.who+' · 人物纪事'};
 };
 })(globalThis);

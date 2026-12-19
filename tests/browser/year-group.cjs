@@ -44,6 +44,7 @@ async function run(b,width,height,offline=false){
   assert.equal(hash('scene'),'crowd');assert.equal(hash('role'),'liu');
   await hit('[data-story-return]');await see('#intro [data-co-read="0"]');
   assert.equal(hash('pick'),'crowd._._');
+  await see('#yearMarks [data-co-read="2"]');
   assert.deepEqual(await p.locator('#yearMarks .yearPlace').allInnerTexts(),['樊城','宛城','柴桑']);
   await p.goto(src+'#'+url);
   await hit('#track [data-act=next]');await see('#intro .missing');

@@ -1016,28 +1016,28 @@ function searchList(title,items,render,limit){
   const other=items.length>limit?'<details class="moreResults"><summary>其余 '+(items.length-limit)+' 条'+title+'</summary>'+items.slice(limit).map(render).join('')+'</details>':'';
   return '<h3>'+title+' · '+items.length+'</h3>'+lead+other;
 }
+let peopleFinder;
+function profiles(){
+  return peopleFinder??=PeopleFinder.create({index:cast.index,references,book:byAuthor,groups,load,cn,text,places,row,eventRow});
+}
+const findName=word=>cast.index.normalize(word)||references.normalize(word)||
+  (annualPeople.people.has(word)||cast.stars.library().byName.has(word)?word:null);
 function results(q){
-  const query=Inquiry.parse(q,cast.index,cn);
+  const query=Inquiry.parse(q,cast.index,cn,year);
   const out=$('results');
-  const words=query||Inquiry.parse(q,{normalize:word=>references.normalize(word)},cn);
+  const words=query||Inquiry.parse(q,{normalize:findName},cn,year);
   const duo=words?.who||references.parse(q);
   const combined=duo?.length===2&&pairIndex().choose(duo,words?.year||year);
   if(duo?.length===2&&!words?.year){
     const answer=query&&Inquiry.answer(query,cast.index,StarIndex.get(cn));
     const both=!combined&&byAuthor().both(...duo,null,year);
-    if(combined||both){
-      out.innerHTML=combined?pairView.results(combined,answer):pairView.original(both,answer);
-      return;
-    }
-  }
-  if(query){
-    out.innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
-    const lead=out.querySelector('.queryHead');
-    const state=query.year&&query.who.length>1&&groups().choose(query.who,query.year);
-    const extra=(combined&&combined.point.year===query.year?pairView.launch(combined):'')+references.entry(query.who,row);
-    if(state?.count)lead.outerHTML=groupView.launch(state)+extra;
-    else lead?.insertAdjacentHTML('afterend',extra);
+    out.innerHTML=combined?pairView.results(combined,answer):both?pairView.original(both,answer):
+      Inquiry.separate(duo,answer?.common,row);
     return;
+  }
+  if(words?.year&&words.who.length>1){
+    const state=groups().choose(words.who,words.year);
+    if(state){out.innerHTML=groupView.results(state,combined,row);return}
   }
   const spot=Inquiry.locate(q,locations,cn);
   if(spot?.dates.length){out.innerHTML=placeAnswer(spot);return}
@@ -1048,7 +1048,8 @@ function results(q){
     return;
   }
   const term=raw.replace(/^(?:公元)?(\d{3})年?$/,'$1');
-  const word=cast.index.normalize(term)||term;
+  const single=words?.year&&words.who.length===1?words.who[0]:findName(term);
+  const word=single||term;
   const loc=local.search(word);
   const twins=loc.find(p=>p.name===word&&local.read(p.id).pair);
   const list=events.filter(e=>(twins&&[twins.id,local.read(twins.id).pair.id].includes(e.locationId))||
@@ -1061,28 +1062,26 @@ function results(q){
   const topics=matches.stories.filter(([, ,to])=>!(to==='visits='&&visitsMatch||
     to==='life=0'&&['刘备','刘备一生'].includes(word)||to==='stories='&&['关羽','关羽三篇'].includes(word)))
     .map(([title,detail,to])=>row('data-topic="'+to+'"',title,detail)).join('');
-  const hits=term?StarIndex.get(cn).find(term):[];
+  const hits=term?StarIndex.get(cn).find(single||term):[];
   const scenes=hits.length?'<h3>英雄如星 · 选幕</h3>'+hits.map(h=>
     '<button class="row" data-starhit="'+h.id+'"><small>'+(h.main?'长卷':'单幕')+'</small><strong>'+text(h.title)+
     '<em>'+text(h.detail)+'</em></strong><span>›</span></button>').join(''):'';
-  const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(term)||n.includes(term)):[];
+  const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(single||term)||n.includes(single||term)):[];
   const paired=term?Collation.leaves.filter(leaf=>leaf.title.includes(term)||leaf.year+''===term||places[leaf.place].name===term||term==='史传对读'||term==='史料').map(pairedReading).join(''):'';
   const puzzles=term?Proofs.cases.filter(x=>['推理','两句相证','解谜'].includes(term)||x.title.includes(term)).map(x=>caseEntry(x.id)).join(''):'';
   const chapters=annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+
     (annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):'');
   const annals=!chapters?'':annualHits.length>2?'<details class="moreResults"><summary>相关编年 · '+annualHits.length+' 年</summary>'+chapters+'</details>':'<h3>编年</h3>'+chapters;
-  const personName=references.normalize(word);
-  const profile=personName?row('data-hero="'+personName+'"','英雄如星',personName+' · 沿原著读')+
-    row('data-partners="'+personName+'"','两人合读','与谁同场，又和谁同篇'):'';
-  const portrait=cast.match(word,year)+profile+
-    (word==='刘备'||word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
-    (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
+  const portrait=(word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
+    (word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
   const quick=id=>'<button class="quickLocal" data-visit="'+id+'">'+year+' 年 · '+places[id].name+'与四邻　→</button>';
   const town=spot?quick(spot.id)+row('data-city="'+spot.id+'"','历年纪事',places[spot.id].name+' · '+places[spot.id].modern):'';
   const featured=PlaceReadings.search(term,spot?.id).map(nameLink).join('')+puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'');
+  if(single&&profiles().show(out,{name:single,year:words?.year||year,explicit:!!words?.year,place:focus||moment?.city.id,
+    hits,featured:featured+town,dates:annualHits,list}))return;
   const direct=GeoSketch.search(term,row)+Interludes.search(term)+waterView.search(term,year)+portrait+town+references.entry(references.parse(q),row);
-  const selected=personName&&scenes?'<details class="skyChoices"><summary>星图选幕 · '+hits.length+' 幕</summary>'+scenes+'</details>':scenes;
+  const selected=single&&scenes?'<details class="skyChoices"><summary>星图选幕 · '+hits.length+' 幕</summary>'+scenes+'</details>':scenes;
   const rest=loc.filter(p=>p.id!==spot?.id);
   out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+
     (hits[0]?.score===0?selected+featured:featured+selected)+(!/^\d{3}$/.test(term)?annals:'')+
@@ -1445,6 +1444,11 @@ const directory=AtlasDirectory.create({cn,text,picture,references,printView,inde
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.findPerson){
+    const point=groups().index(d.findPerson).get(+d.atYear)?.find(a=>a.key===d.readingKey);
+    if(point)return go(point.hash,false,{personFrom:'查找结果'});
+    return;
+  }
   if(d.co){
     const state=groups().choose(d.co.split('.'),+d.coYear);
     if(!state)return;
@@ -1538,7 +1542,7 @@ document.addEventListener('click',e=>{
   if(d.hero){
     const ref=d.heroRef||moment?.ref;
     const event=d.heroEvent&&events.find(e=>e.id===d.heroEvent);
-    const s=byAuthor().choose(d.hero,null,year,false,ref,event?.locationId||focus||moment?.city.id,event?.id);
+    const s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,false,ref,event?.locationId||focus||moment?.city.id,event?.id);
     if(!s)return;
     const from=drawer.open?$('drawerTitle').textContent:actor?year+' 年 · '+actor.name:screenTitle();
     return go(byAuthor().address(s),false,{heroFrom:from});

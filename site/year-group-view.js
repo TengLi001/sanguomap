@@ -4,10 +4,38 @@
     const source=a=>a.actor?'史事':'第 '+a.ref.split('.')[0]+' 回';
     const cut=a=>a.actor?'史事':'第 '+a.ref.split('.')[0]+' 回 · '+a.ref.split('.')[1]+' 段';
     function launch(s){
-      if(!s||!s.count)return '';
+      if(!s)return '';
+      const desc=s.count?s.count===s.names.length?s.sites.map(a=>a.where).join(' · '):
+        s.rows.filter(r=>r.point?.id).map(r=>r.name+' · '+r.point.where).join('　'):'本年未标地点，沿年尺查其他年份';
+      const n=s.sites.length===1&&s.count===s.names.length?' · '+caption(s):'';
       return '<button class="groupPrompt" data-co="'+s.names.join('.')+'" data-co-year="'+s.year+'">'+
         '<small>'+s.year+' 年　／　同图看人</small><strong>'+s.names.join(' · ')+'</strong>'+
-        '<span>'+s.rows.map(r=>r.point?.id?r.point.where:'未标').join('　·　')+'</span><i>→</i></button>';
+        '<span>'+desc+n+'</span><i aria-hidden="true">→</i></button>';
+    }
+    function results(s,pair,row){
+      const {names,year,shared}=s;
+      const primary=s.years.size?launch(s):'<p class="localNote">'+year+' 年未收录这几人的在场选段或人物史事。</p>';
+      const both=pair&&pair.point.year===year?row('data-read-pair="'+pair.code+'" data-when="'+pair.point.key+'"',
+        '两人合读',pair.point.title+' · '+pair.items.length+' 条'):'';
+      const parts=names.map(name=>row('data-find="'+year+' '+name+'"',name,'单独读 · '+year+' 年')).join('');
+      const options='<details class="yearRoute"><summary>分开查每个人</summary>'+parts+'</details>';
+      let passage='';
+      if(shared&&new Set(shared.map(a=>a.id)).size>1){
+        const scene=new Map();
+        for(const a of [...shared].sort((a,b)=>a.order-b.order)){
+          if(!scene.has(a.scene.id))scene.set(a.scene.id,{a,names:[]});
+          scene.get(a.scene.id).names.push(a.name);
+        }
+        const hits=[...scene.values()];
+        const quote=[hits[0],hits.find(t=>t.a.id!==hits[0].a.id)];
+        passage='<section class="parallelText"><h3>读同一段中的两处地方</h3>'+
+          quote.map(({a,names})=>'<button data-starhit="'+a.scene.id+'"><b>'+names.join('、')+' · '+a.where+' ↗</b><span>'+text(cn(a.quote))+'</span></button>').join('')+
+          row('data-ref="'+shared[0].ref+'"','读全段',cut(shared[0]))+'</section>';
+      }
+      const scope=!s.count?'':s.count<names.length?'只给有依据的人标出地点。':
+        s.rows.some(r=>r.point?.actor)?'史事所标为相关地，未必本人在场。':'选段有先后，同年未必同时。';
+      return primary+(scope?'<p class="localNote">'+scope+'</p>':'')+both+passage+references.entry(names,row)+options+
+        row('data-world="'+year+'"','年图',historyByYear.get(year).title);
     }
     function line(r){
       const a=r.point;
@@ -82,7 +110,7 @@
       track.querySelector('#play').disabled=!s.stops.length||s.stops.length===1&&s.year===s.stops[0];
       track.querySelector('#time').setAttribute('aria-valuetext',s.year+' 年，'+s.count+' 人标在图上');
     }
-    return {launch,draw,select,dates,rail,progress,caption};
+    return {launch,results,draw,select,dates,rail,progress,caption};
   }
   root.YearGroupView={create};
 })(globalThis);

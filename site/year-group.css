@@ -38,3 +38,14 @@ button.coSource{text-decoration:underline;text-decoration-color:#ddc28d73;text-u
 @media(max-width:480px) and (orientation:portrait){
  body.groupOfFour #map{min-height:320px}
 }
+.findPerson span b{font-weight:500;color:#ffe59f;border-bottom:1px solid #dcc082}
+#results .profileMore[open]>summary{margin-bottom:9px}
+#results .profileMore .choiceGroups{flex-wrap:wrap;gap:3px 21px}
+#results .profileMore .choiceGroups button{font-size:14px}
+#results .profileMore .choiceRows strong{font-size:16px}
+#results .findNames{margin:10px 0 7px;padding:15px}
+#results .parallelText h3{font-size:17px;margin-top:16px}
+@media(max-width:370px){
+ #results .profileMore .choiceGroups{gap:2px 14px}
+ #results .profileMore summary{font-size:15px}
+}

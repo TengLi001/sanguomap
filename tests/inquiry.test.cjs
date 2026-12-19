@@ -45,3 +45,15 @@ test('地点加年 · 只取确切地名或别名，保存两侧顺序，不接�
   for(const p of locations)assert.equal(locate(p.name+' 219').id,p.id,p.name);
   for(const t of ['219','江陵 1222','江陵 281','江陵 -19','江陵和荆州','219江陵 220 221','208 刘备','<img>江陵','205 江'])assert.equal(locate(t),null,t);
 });
+
+test('按当前年询问多人，只给明确的三四人名单补年，承接长问句和常见别称',()=>{
+  assert.deepEqual(parse('关羽和曹操一共有过哪些重要交集？'),{who:['关羽','曹操'],year:null});
+  assert.deepEqual(parse('云长与曹操是什么关系'),{who:['关羽','曹操'],year:null});
+  assert.deepEqual(parse('208 年，刘备曹操孙权各自身在何处？'),{who:['刘备','曹操','孙权'],year:208});
+  const ask=q=>inquiry.parse(q,index,t=>t,198);
+  assert.equal(ask('刘备、关羽、张飞').year,198);
+  assert.equal(ask('刘备、关羽、张飞 208').year,208);
+  assert.equal(ask('刘备关羽').year,null);
+  assert.equal(ask('刘备关羽张飞刘备'),null);
+  assert.equal(ask('刘备、关羽、张飞 180'),null);
+});
