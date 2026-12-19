@@ -107,7 +107,7 @@
         '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
     }
-    function draw(s,origin){
+    function draw(s,origin,plate){
       if(s.partner)return both(s,origin);
       const {name,part,span,land,scene,who}=s;
       host.hidden=land;
@@ -120,7 +120,7 @@
       const beside=w?.ref===span.ref?w.people.filter(a=>a.name!==name):[];
       const joined=beside.length&&beside.length<=2&&beside.every(a=>same.some(p=>p.name===a.name));
       const peerLinks=people=>people.map(p=>'<button data-book-peer="'+p.name+'"'+(p.witness?' data-peer-scene="'+p.witness+'"':'')+' aria-label="同段换读'+p.name+'">'+p.name+'</button>').join('');
-      const reading=land&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
+      const reading=land&&!plate&&same.length&&!joined?'<div class="linePeople"><span>同段换读</span>'+peerLinks(same.slice(0,2))+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查姓名 '+s.count+' 段　⌄</button>':'';
@@ -133,7 +133,7 @@
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
         '<button data-book-read><span>读原段</span><small>'+(span.speaker?labelFor(name,span):span.verified&&!s.reported?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
         reading+(land?'<div class="bookPlaces">'+location+'</div>':'')+
-        (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':'')+
+        (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(plate?.note||part.summary)+'</p>':'')+
         (sceneLink||refs?'<div class="bookActions">'+sceneLink+refs+'</div>':'');
       proof(intro.querySelector('[data-book-read] span'),s);
     }
@@ -219,12 +219,12 @@
         (e.id===scene?.event?' · 本幕':e.figures.includes(name)?' · '+name:byCity(e)?' · 同地':''),e.title);
       AtlasChoices.mount(document.getElementById('bookDates'),{items,active:primary,key,format:cn,row:item,size:4,search:items.length>4,placeholder:'查姓名、地名或纪事'});
     }
-    function layers({land,geography:g,witnesses:w},host){
+    function layers({land,geography:g,witnesses:w},host,plate=false){
       host.hidden=!land||!g.max;
       if(host.hidden)return;
       const area=host.querySelector('[data-book-marks="0"]');
       area.setAttribute('aria-pressed',!g.page);
-      area.textContent=w?'在场人物':'导读地点';
+      area.textContent=plate?'江面图':w?'在场人物':'导读地点';
       const original=host.querySelector('[data-book-marks="1"]');
       original.setAttribute('aria-pressed',!!g.page);
       original.textContent='原段地名 '+g.mentions.length;

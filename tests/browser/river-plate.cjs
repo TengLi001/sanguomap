@@ -1,0 +1,106 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{chromium}=require('playwright');
+const site=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
+const file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
+const plates=require('../../site/river-plate').plates;
+async function inspect(b,width,height,offline=false){
+  const url=offline?file:site;
+  const errors=[],reduce=width!==390;
+  const p=await b.newPage({viewport:{width,height},offline,reducedMotion:reduce?'reduce':'no-preference',hasTouch:width<=820});
+  p.on('pageerror',err=>errors.push(err.message));p.setDefaultTimeout(5000);
+  const go=async hash=>p.goto(url+'#world=208&'+hash);
+  const click=async sel=>p.locator(sel).click();
+  const query=()=>new URLSearchParams(new URL(p.url()).hash.slice(1));
+  const plate=async (item,role)=>{
+    await p.waitForSelector('[data-plate-role="'+role.id+'"][aria-current=true]');
+    await p.waitForSelector('#yearMarks [data-city="'+item.places[0][0]+'"]');
+    await p.evaluate(()=>document.fonts.ready);
+    await p.evaluate(()=>window.scrollTo(0,0));
+    await p.waitForTimeout(100);
+    const state=await p.evaluate(()=>{
+      const take=sel=>[...document.querySelectorAll(sel)];
+      const visible=e=>e.getBoundingClientRect().width>0;
+      const buttons=take('#yearMarks button, #riverPlate button, #layers button, #zoom button').filter(visible);
+      const bad=[];
+      for(const b of buttons){
+        const r=b.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        if(!b.contains(hit)||r.x<0||r.right>innerWidth||b.closest('#riverPlate,#yearMarks')&&r.height<42)
+          bad.push([b.outerHTML.slice(0,107),hit?.outerHTML.slice(0,74),r.x,r.y,r.width,r.height]);
+      }
+      const regions=take('#chart,#riverPlate').map(e=>e.getBoundingClientRect());
+      return {bad,roles:take('#riverPlate button').map(e=>e.dataset.plateRole),
+        places:take('#yearMarks [data-book-place]').map(e=>e.dataset.city),
+        animation:take('.platePage svg *').some(e=>getComputedStyle(e).animationName!=='none'),
+        gap:regions[1].top-regions[0].bottom,overflow:document.documentElement.scrollWidth-innerWidth,
+        picture:document.querySelector('.platePage img').naturalWidth};
+    });
+    assert.deepEqual(state.bad,[],width+' '+JSON.stringify(state.bad));
+    assert.deepEqual(state.roles,item.roles.map(r=>r.id));
+    assert.deepEqual(state.places.sort(),item.places.map(([id])=>id).sort());
+    assert.equal(state.animation,!reduce);
+    assert(Math.abs(state.gap)<1&&state.overflow<=0&&state.picture>700,JSON.stringify(state));
+  };
+  const proof=async role=>{
+    const [ch,n]=role.ref.split('.');
+    await click('[data-plate-role="'+role.id+'"]');
+    const marked=p.locator('#chapter mark').filter({hasText:role.line});
+    await marked.waitFor();
+    assert(query().get('open').endsWith('read-'+ch+'-'+n));
+    await p.reload();
+    await marked.waitFor();
+    await p.goBack();
+    await p.waitForSelector('#drawer',{state:'hidden'});
+  };
+  try{
+    const s=plates.sails,[cao,gai]=s.roles;
+    await go('actor=曹操&stars=sails&voices=fire-1');
+    const start=p.url();
+    await click('.starDate');
+    await plate(s,cao);
+    await click('[data-plate-role=gai]');
+    await plate(s,gai);
+    assert.equal(query().get('role'),'gai');
+    await click('#yearMarks [data-city=chibi]');
+    await p.waitForSelector('#drawer[open]');
+    assert.equal(query().get('open'),'city-chibi');
+    await p.goBack();
+    await proof(gai);
+    await click('#intro [data-story-return]');
+    await p.waitForSelector('.starDate');
+    assert.equal(p.url(),start);
+    await go('hero=曹操&part='+s.part+'&within=49.33&witness=sails&land=1');
+    await plate(s,cao);
+    await click('#zoom [data-act=in]');
+    await p.waitForTimeout(250);
+    const x=async()=> (await p.locator('#yearMarks [data-city=sanjiangkou]').boundingBox()).x;
+    const zoomed=await x();
+    await click('[data-plate-role=gai]');
+    await plate(s,gai);
+    assert(Math.abs(await x()-zoomed)<2,'retain zoom');
+    assert.equal(query().get('hero'),'黄盖');
+    await click('#zoom [data-act=reset]');
+    await click('[data-book-marks="1"]');
+    await p.waitForSelector('#riverPlate',{state:'hidden'});
+    assert.equal(query().get('marks'),'1');
+    assert.equal(await p.locator('[data-book-marks="0"]').textContent(),'江面图');
+    await click('[data-book-marks="0"]');
+    await plate(s,gai);
+    await proof(gai);
+    await click('#yearMarks [data-city=sanjiangkou]');
+    await p.waitForSelector('#drawer[open]');
+    assert.equal(query().get('open'),'city-sanjiangkou');
+    await p.goBack();
+    await go('hero=黄盖&part='+s.part+'&within=49.33&land=1');
+    await p.waitForSelector('#riverPlate',{state:'hidden'});
+    assert.notEqual(await p.locator('#layers [data-book-marks="0"]:visible').count()?await p.locator('[data-book-marks="0"]').textContent():'','江面图');
+    assert.deepEqual(errors,[]);
+    console.log('ok',width,height,offline?'offline':'web');
+  }catch(e){console.error(width,decodeURI(p.url()),errors);throw e}
+  finally{await p.close()}
+}
+(async()=>{
+  const b=await chromium.launch({channel:'chrome',headless:true});
+  try{for(const dims of [[320,640,true],[390,844],[820,1080],[930,560],[1366,800]])await inspect(b,...dims)}
+  finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

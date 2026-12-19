@@ -110,7 +110,9 @@
       const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.witness,a.action,a.siteRole,a.origin].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
-        element.innerHTML=rows.map(r=>r.step!==undefined?
+        element.innerHTML=rows.map(r=>data.plate?
+          '<div class="yearLabel"><button class="yearPlace" data-book-place="'+r.id+'" data-city="'+r.id+'">'+
+          r.where+'<small>'+r.actors[0].name+'</small></button></div>':r.step!==undefined?
           '<div class="yearLabel traceThere"><button data-person-stop="'+r.step+'" aria-label="年表 · '+r.actors[0].name+' · '+r.where+' · '+r.actors[0].action+'">'+
           '<small>'+(r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)+'</small><span>'+r.where+'</span></button></div>':
           '<div class="yearLabel">'+

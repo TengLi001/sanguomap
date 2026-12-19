@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="book-stars.css?v=cb010e28a72a">
 <link rel="stylesheet" href="chronicle.css?v=6b2d1260f2e6">
 <link rel="stylesheet" href="interludes.css?v=dc380e1c80e5">
+<link rel="stylesheet" href="river-plate.css?v=cd1a9e841227">
 <link rel="stylesheet" href="geo-sketch.css?v=f9d68232399a">
 <link rel="stylesheet" href="oars.css?v=d219fe7548c0">
 <link rel="stylesheet" href="qin.css?v=287fa6292d87">
@@ -109,7 +110,8 @@
 <div id="compare" hidden><button data-act="changes" id="changes">两图有何不同？</button><div id="leftYear"></div><div id="rightYear"></div><button id="swapYears" data-act="swap" title="交换左右年份" aria-label="交换左右年份">⇄</button><div id="split" role="slider" aria-label="拖动分隔线" tabindex="0" aria-valuemin="5" aria-valuemax="95"><b>‹　›</b></div></div>
 <div id="zoom"><button data-act="in" aria-label="放大">＋</button><button data-act="out" aria-label="缩小">−</button><button data-act="reset" aria-label="复位地图"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button></div>
 <div id="wake" hidden></div><span id="arrival" aria-live="polite"></span>
-<div id="legend"></div></section>
+<div id="legend"></div>
+<div id="riverPlate" role="group" hidden></div></section>
 <section id="duet" aria-label="一城两图" hidden>
   <button id="duetCity" data-act="recenter" title="在图上重新定位"></button>
   <div id="duetText" aria-live="polite" aria-atomic="true"></div>
@@ -138,6 +140,7 @@
 <script src="side-stories-data.js?v=0d0b6f354c3a"></script>
 <script src="game-path.js?v=cf7759a49bb6"></script>
 <script src="proofs.js?v=7cc5155f3d1e"></script>
+<script src="river-plate.js?v=a76d6cf2b6e1"></script>
 <script src="geo-sketch.js?v=aac6621b625f"></script>
 <script src="geo-sketch-view.js?v=dfba6009524c"></script>
 <script src="place-readings.js?v=6a20217a2e4c"></script>
@@ -185,7 +188,7 @@
 <script src="city-book-view.js?v=f28f21ac0d2b"></script>
 <script src="book-calendar.js?v=125240c29c69"></script>
 <script src="book-stars.js?v=74ab93597a43"></script>
-<script src="book-stars-view.js?v=3c8d32e8b3b6"></script>
+<script src="book-stars-view.js?v=96458a289ac1"></script>
 <script src="novel-view.js?v=06692d43c409"></script>
 <script src="journey-data.js?v=1cfe7a21d1ea"></script>
 <script src="journey-choices.js?v=bfccb81e3213"></script>
@@ -217,9 +220,9 @@
 <script src="year-group.js?v=399cd5526a76"></script>
 <script src="year-group-view.js?v=c742bc49b16c"></script>
 <script src="year-group-picker.js?v=b6ab3063ed17"></script>
-<script src="year-reading.js?v=f827fa5236ae"></script>
+<script src="year-reading.js?v=fe47a7481ac7"></script>
 <script src="reading-region.js?v=80445b122c57"></script>
-<script src="year-map.js?v=609e8fd18e7e"></script>
+<script src="year-map.js?v=92f454f36b82"></script>
 <script src="water-atlas.js?v=006dd2783fee"></script>
 <script src="water-map.js?v=d916f49c716c"></script>
 <script src="water-view.js?v=7fc9c901d6eb"></script>
@@ -258,5 +261,5 @@
 <script src="oars-sound.js?v=562f2a6aa20e"></script>
 <script src="oars-view.js?v=b624724f53c9"></script>
 <script src="interludes.js?v=c4a4af39b63a"></script>
-<script src="atlas.js?v=43610e788e77"></script>
+<script src="atlas.js?v=a25665ab63d4"></script>
 </body></html>

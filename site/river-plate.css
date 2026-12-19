@@ -1,0 +1,48 @@
+/* Keep the geographic projection and the story illustration in separate
+   coordinate systems. The button targets belong to the illustration. */
+body.readingPlate #map{--leaf-h:min(47%,28vw);--plate-left:min(35vw,515px)}
+.readingPlate #map :is(#chart,#yearMarks,#yearSky){height:calc(100% - var(--leaf-h));bottom:auto}
+body.readingPlate[data-mode=world]:not(.comparing) #shade:before,.readingPlate #north{display:none}
+.readingPlate .yearLabel .yearPlace small{display:block;font:14px/1.45 var(--song);color:#c1d5da;letter-spacing:.1em}
+.readingPlate .yearLabel .yearPlace{display:block;min-height:44px;font-size:18px;line-height:1.45;color:#ffdf9f}
+
+.readingPlate #legend{bottom:calc(var(--leaf-h) + 10px);font-size:12px;column-gap:12px}
+.readingPlate #zoom{top:15px;bottom:auto;right:14px}
+.readingPlate #zoom button{min-height:36px;width:37px}
+.readingPlate #map #layers{top:13px}
+#riverPlate{container-type:size;position:absolute;inset:auto 0 0 var(--plate-left);height:var(--leaf-h);background:#061a23;isolation:isolate}
+#riverPlate:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(to right,transparent,#bea679 15%,#eed59c,transparent);z-index:2}
+.platePage{position:relative;margin:auto;width:min(100%,280cqh);height:100%}
+.platePage img,.platePage svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.platePage img{object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 10% 91%,transparent)}
+.platePage .plateSight{fill:none;stroke:#ffedb9e0;vector-effect:non-scaling-stroke;stroke-width:1.5px;stroke-linecap:round;stroke-dasharray:.022 .021;filter:drop-shadow(0 1px 2px #162d33)}
+.platePage .plateHere{fill:#ffdb8055;stroke:#fff0bf;stroke-width:1.1;vector-effect:non-scaling-stroke}
+.platePage .plateLight{display:none}
+.platePage button{position:absolute;display:flex;gap:10px;align-items:baseline;min-height:45px;transform:translate(-50%,-50%);white-space:nowrap;letter-spacing:.12em;color:#fff5dc;text-shadow:0 1px 4px #021319,0 0 10px #021319}
+.platePage button:before{content:"";position:absolute;inset:-23% -28%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#031723d6 19%,transparent 70%)}
+.platePage button b{font:normal clamp(21px,2vw,33px) Brush,var(--song)}
+.platePage button span{font:16px var(--song);color:#e1e5d5}
+.platePage button[aria-current=true] b{color:#ffda85;text-decoration:underline;text-underline-offset:.26em;text-decoration-thickness:1px}
+.platePage button:is(:hover,:focus-visible) b{color:#fff5cb}
+.platePage [data-plate-role=cao]{left:24%;top:52%}
+.platePage [data-plate-role=gai]{left:69%;top:32%}
+.platePage .plateCaption{position:absolute;bottom:6%;left:7%;color:#ced9d3;font:14px/1.45 var(--song);letter-spacing:.14em;text-shadow:0 1px 8px #001723}
+@media(prefers-reduced-motion:no-preference){
+ .platePage .plateLight{display:block;fill:none;stroke:#ffefba;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:.022 1;filter:drop-shadow(0 0 7px #ffd470);animation:lookAcross 1.6s ease-in-out both}
+ @keyframes lookAcross{0%{stroke-dashoffset:0;opacity:0}18%,80%{opacity:1}100%{stroke-dashoffset:-.978;opacity:0}}
+}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ body.readingPlate[data-mode=world]:not(.comparing,.visiting) #map{--plate-left:0px;--leaf-h:clamp(154px,46vw,274px);height:calc(var(--leaf-h) + clamp(202px,26svh,306px))}
+ .readingPlate .yearLabel .yearPlace small{font-size:12px}
+ .readingPlate .yearLabel .yearPlace{font-size:16px}
+ .readingPlate #legend{font-size:11px;bottom:calc(var(--leaf-h) + 6px)}
+ .readingPlate #zoom{right:9px;top:12px}
+ .readingPlate #zoom button{min-height:33px;width:33px}
+ .readingPlate #map #layers{top:9px}
+ .platePage img{mask-image:none}
+ .platePage button{gap:6px;align-items:center;min-height:44px;letter-spacing:.035em}
+ .platePage button span{font-size:14px}
+ .platePage [data-plate-role=cao]{top:58%}
+ .platePage [data-plate-role=gai]{left:73%;top:25%}
+ .platePage .plateCaption{font-size:12px;letter-spacing:.08em;bottom:4%;left:5%}
+}

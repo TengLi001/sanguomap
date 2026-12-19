@@ -112,7 +112,7 @@
         '<p>'+copy+(other?'　'+other:'')+'</p>'+note+
         '<div class="actorChoices">'+(otherYear||star)+history+'</div>';
     }
-    function scenePage(m,fromStar,track,available,from){
+    function scenePage(m,fromStar,track,available,from,plate){
       if(m.page)return episodePage(m);
       const {year,name,city,g,scene,context,certainty,peers,who}=m;
       const entry=historyByYear.get(year),historic=catalog.find(year,name);
@@ -131,7 +131,7 @@
       const explanation=certainty==='scene'?'小说写到 '+where:
         m.witness?'同段 · '+m.witness.name+'在 '+where:
         m.annualPoint?'当年史事相关地 '+where:dated+'纪事关联地 '+where;
-      const note=certainty==='scene'?'':'<p class="anchorNote">'+(
+      const note=plate?'<p class="anchorNote">地名据纪事与导读。点图中人名换读，点当前名字查原句。</p>':certainty==='scene'?'':'<p class="anchorNote">'+(
         m.witness?roleNote+'图上标的是'+m.witness.name+'的场景。':
         m.annualPoint?m.annualPoint.note||roleNote+'年图在此记录'+name+m.annualPoint.action+'。':
         (roleNote||(g.place?'原段场景为「'+g.place+'」。':''))+
@@ -139,7 +139,9 @@
           roleNote?'不能据此确定其所在。':'星点标示「'+context.title+'」所涉地点。'))+'</p>';
       const beside=peers.filter(p=>p.id!==who);
       let summary;
-      if(certainty==='scene'&&g.quote){
+      if(plate){
+        summary='<blockquote class="sceneWord">'+text(cn(g.quote))+'</blockquote><p>'+text(plate.note||scene.note.replace('点两颗星，各读一岸。',''))+'</p>';
+      }else if(certainty==='scene'&&g.quote){
         // The map shows the local evidence. The star screen tells the
         // scene as a whole, including other places and other voices.
         const same=beside.filter(p=>scene.roles.get(p.id)===g&&g.kind==='meet');
