@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {compile,library,links,events,model,sources,skip,cn,annual}=require('./index-original.cjs');
 const {create}=require('../site/novel-references');
+const {witnesses,contexts}=require('./original-spellings.cjs');
 const physical=require('../site/stars-journey').physical;
 function guideReview(source,reference){
   const {locations}=window.SANGUO_DATA;
@@ -68,7 +69,10 @@ function write(result){
     '- 已选有在场依据的段落共 '+selected+' 个。还有 '+unselected.length+' 个命中姓名没有对应的在场选段。',
     '- 以下 '+missing.length+' 个检索名没有命中。请先核对版本和称谓。'+missing.join('、')+'。',
     '- 暂不自动归入个人的群体、官称或姓氏有 '+excluded.join('、')+'。',
-    '- 表字有歧义，跳过 '+ambiguous.join('、')+'。','',
+    '- 表字有歧义，停用全书别名，已核对的原段可单独保留。涉及 '+ambiguous.join('、')+'。','',
+    '## 同名分读与首条见证','',
+    '- 核过 '+witnesses.length+' 个补充写法的见证。回次、段号和局部限定见 scripts/original-spellings.cjs。',
+    ...Object.entries(contexts).map(([name,groups])=>'- '+name+'　'+groups.map(([title,chapters])=>title+'（第 '+chapters.join('、')+' 回）').join('、')),'',
     '## 片段、地点与年图的复核','',
     '- '+g.index.byId.size+' 个导读片段，'+g.index.byName.size+' 种姓名或角色，共 '+g.spans.length+' 条对应。'+g.spans.filter(h=>h.part.spans.get(h.name).verified).length+' 条只靠选段中的在场证据补入。',
     '- 只在选段中按角色读取的称呼有 '+g.titles.join('、')+'。全书不能使用这些称呼泛指同一人。',

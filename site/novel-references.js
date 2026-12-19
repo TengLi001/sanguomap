@@ -11,11 +11,14 @@
   const token=names=>'refs-'+names.map(encode).join('-');
   function create(data,cn){
     const {hits,words}=data;
+    const contexts=name=>Object.hasOwn(data.contexts||{},name)?data.contexts[name]:[];
+    const context=(name,ch)=>contexts(name).find(([,chapters])=>chapters.includes(ch))?.[0]||'';
     const names=Object.keys(hits).filter(name=>hits[name].length);
     const byCode=new Map(names.map(n=>[encode(n),n]));
     const byForm=new Map(),terms=new Map(),cache=new Map();
     // Convert distinct written forms once. A common name occurs in hundreds of paragraphs.
-    const forms=words.map(word=>word.startsWith('姓')?null:cn(word));
+    const ambiguous=new Set(data.ambiguous||[]);
+    const forms=words.map(word=>word.startsWith('姓')||ambiguous.has(cn(word))?null:cn(word));
     for(const name of names){
       const labels=new Set([name,cn(name)]),v=hits[name];
       for(let j=1;j<v.length;j+=2){
@@ -92,7 +95,7 @@
       if(!n)return '';
       return row('data-refs="'+token(names)+'"','原著全文',names.join('、')+(names.length>1?' · 同段提及 ':' · 见于 ')+n+' 段');
     }
-    return {names,terms,around,parse,normalize,token,decode,lookup,passages,count,line,entry};
+    return {names,terms,around,contexts,context,parse,normalize,token,decode,lookup,passages,count,line,entry};
   }
 
   function extract(raw,words,limit=48){

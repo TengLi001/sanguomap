@@ -53,10 +53,15 @@
       return score<18?list[0]:best;
     }
     function choose(name,partId,year,land=false,ref=null,city=null,event=null){
-      const items=byName.get(name);
-      if(!items)return null;
+      const corpus=byName.get(name);
+      if(!corpus)return null;
       const part=partId?byId.get(partId):nearest(name,year,ref,city,event);
       if(!part?.spans.has(name))return null;
+      const groups=(references.contexts?.(name)||[]).map(([label,chapters])=>({
+        label,items:corpus.filter(p=>chapters.includes(p.ch))
+      })).filter(g=>g.items.length);
+      const branch=groups.find(g=>g.items.includes(part));
+      const items=branch?.items||corpus;
       let span=part.spans.get(name);
       const candidates=listed(name,part);
       const related=candidates.find(e=>e.year===year&&part.points.some(p=>p.id===e.locationId))||
@@ -79,7 +84,7 @@
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
       const index=items.indexOf(part);
-      return {name,part,items,index,span,year,land,context,dates,related,scene,matches,who,count:references.count(name),
+      return {name,part,items,corpus,groups,branch,index,span,year,land,context,dates,related,scene,matches,who,count:references.count(name),
         yearActor:related&&annual.find(related.year,name)};
     }
     function address(s){

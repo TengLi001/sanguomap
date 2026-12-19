@@ -7,6 +7,7 @@ const at=file=>path.join(root,file);
 const cn=require('../site/vendor/opencc/reader').Converter({from:'t',to:'cn'});
 const edition=require('../site/data/reading/index.json');
 const links=require('../site/data/reading/event-links.json');
+const {witnesses,limited,contexts}=require('./original-spellings.cjs');
 const {aliases}=require('../site/search-engine');
 const {readings:extra,introductions:spelling}=require('./original-terms.cjs');
 global.window={};require('../site/data');require('../site/editorial').correct(window.SANGUO_DATA);
@@ -14,7 +15,8 @@ const {locations,events}=window.SANGUO_DATA;
 const annual=require('../site/year-people').create(require('../site/data/annual.json'),locations);
 const model=require('../site/stars-model').create(require('../site/stars-data'),events);
 const unique=x=>[...new Set(x)];
-const sources=unique([...events.flatMap(e=>e.figures),...model.byName.keys(),...annual.people.keys(),...Object.keys(extra)]);
+const sources=unique([...events.flatMap(e=>e.figures),...model.byName.keys(),...annual.people.keys()]);
+const vocabulary=unique([...sources,...Object.keys(extra),...witnesses.map(w=>w.name)]);
 // Collective actors, titles and shared family names require context. Keep
 // ambiguous personal names as text searches only; never assign these to a life.
 const skip=new Set(['汉军','汉廷','蜀军','吴军','洛阳百姓','徐州百姓','洛阳人','牧童','督邮','李氏','押狱妻','吴押狱']);
@@ -25,7 +27,7 @@ function discover(){
   for(const [chapter,data] of library)for(const [i,{text}] of data.paragraphs.entries()){
     for(const [literal,surname,given,style] of text.matchAll(form)){
       const normalized=cn(surname+given);
-      const name=spelling[normalized]||sources.find(n=>cn(n)===normalized)||normalized;
+      const name=spelling[normalized]||vocabulary.find(n=>cn(n)===normalized)||normalized;
       lines.push({name,style:cn(style),ref:chapter*1000+i+1,literal});
     }
   }
@@ -33,7 +35,11 @@ function discover(){
 }
 function compile(){
   const introductions=discover();
-  const names=unique([...sources,...introductions.map(a=>a.name)]).filter(n=>!skip.has(n));
+  for(const {name,ref} of witnesses){
+    const p=library.get(Math.floor(ref/1000))?.paragraphs[ref%1000-1];
+    if(!p||!cn(p.text).includes(name))throw Error('Unknown spelling '+name+' at '+ref);
+  }
+  const names=unique([...vocabulary,...introductions.map(a=>a.name)]).filter(n=>!skip.has(n));
   const candidates=new Map(),ambiguous=new Set();
   function add(term,name){
     const simple=cn(term);
@@ -55,7 +61,20 @@ function compile(){
     for(const word of [name,...aliases[name]||[],...extra[name]||[]])add(word,name);
   }
   for(const word of ambiguous)candidates.delete(word);
-  const dictionary=[...candidates.keys()].sort((a,b)=>b.length-a.length);
+  const checked=new Map();
+  for(const [term,contexts] of Object.entries(limited)){
+    candidates.delete(term);
+    const selected=new Map();
+    for(const [loc,name] of Object.entries(contexts)){
+      const [ch,n]=loc.split('.').map(Number);
+      const raw=library.get(ch)?.paragraphs[n-1]?.text;
+      if(!names.includes(name)||!raw||!cn(raw).includes(term))throw Error('Bad local alias '+term+' '+loc);
+      selected.set(ch*1000+n,name);
+    }
+    checked.set(term,selected);
+    if(new Set(selected.values()).size>1)ambiguous.add(term);
+  }
+  const dictionary=[...candidates.keys(),...checked.keys()].sort((a,b)=>b.length-a.length);
   if(dictionary.some(w=>!/^\p{Script=Han}+$/u.test(w)))throw Error('Unreviewed term');
   const regex=new RegExp(dictionary.join('|'),'gu');
   const hits=Object.fromEntries(names.map(n=>[n,[]]));
@@ -69,7 +88,8 @@ function compile(){
       const ref=chapter*1000+i+1,simple=cn(text);
       const found=new Map();
       for(const match of simple.matchAll(regex)){
-        const word=match[0],name=candidates.get(word);
+        const word=match[0],name=candidates.get(word)||checked.get(word)?.get(ref);
+        if(!name)continue;
         let index=match.index,literal=text.slice(index,index+word.length);
         if(cn(literal)!==word){
           const start=Array.from(simple.slice(0,match.index)).length;
@@ -96,7 +116,17 @@ function compile(){
       }
     }
   }
-  const data={edition:edition.edition,total,words,hits,introductions};
+  for(const {name,ref} of witnesses){
+    if(!paragraphs.get(ref)?.includes(name))throw Error('Suppressed introduction '+name+' at '+ref);
+  }
+  for(const [name,sets] of Object.entries(contexts)){
+    const assigned=sets.flatMap(([,chapters])=>chapters);
+    const actual=new Set(hits[name].filter((_,i)=>i%2===0).map(n=>Math.floor(n/1000)));
+    if(assigned.length!==actual.size||new Set(assigned).size!==actual.size||!assigned.every(ch=>actual.has(ch))){
+      throw Error('Review matching chapters for '+name+' '+[...actual]);
+    }
+  }
+  const data={edition:edition.edition,total,words,hits,introductions,contexts,ambiguous:[...ambiguous]};
   return {data,forms,ambiguous,paragraphs,occurrences};
 }
 const generated=result=>'// Generated by scripts/index-original.cjs. Literal references only.\n'+

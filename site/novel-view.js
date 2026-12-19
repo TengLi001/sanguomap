@@ -22,7 +22,9 @@
       const dates=group.length&&!event?'按本年纪事所涉回目筛选，同一回可能跨年。':'';
       const instructions=event?'按这件事里的人名查找相关回目，也可能读到前因后果。':
         names.length>1?'同段可能写到书信、谈话或追忆。':'按原文姓名与别称查找，同名须结合上下文分辨。';
-      const note='<p class="referenceScope">'+instructions+dates+'</p>';
+      const different=names.filter(n=>index.contexts(n).length);
+      const scope=different.length?different.join('、')+'有同名用例，按各段所述情节分辨。':'';
+      const note='<p class="referenceScope">'+scope+instructions+dates+'</p>';
       const lines=new Map(),atlas=model();
       for(const s of atlas?.scenes||[]){
         if(s.recalled||event&&s.event!==event.id)continue;
@@ -38,9 +40,10 @@
       const host=document.getElementById('concordance');
       const key=r=>[r.ch,'第'+r.ch+'回',r.ref,title(r.ch),...index.around(r.key).flatMap(n=>index.terms.get(n))].join(' ');
       const row=r=>{
+        const group=different.map(n=>index.context(n,r.ch)).filter(Boolean).join(' · ');
         const id=lines.get(r.ref);
         const scene=id?'<button data-starscene="'+id+'" data-direct>✦ '+(!event&&names.length>1?'同场选读':'星图选读')+' ↗</button>':'';
-        return '<section class="referenceRow"><div><span>第 '+r.ch+' 回 · 第 '+r.n+' 段</span>'+scene+'</div>'+
+        return '<section class="referenceRow"><div><span>第 '+r.ch+' 回 · 第 '+r.n+' 段'+(group?' · '+group:'')+'</span>'+scene+'</div>'+
           '<button class="citation" data-ref="'+r.ref+'" data-with-names="'+value+'"><span>'+text(title(r.ch))+'</span><i>›</i></button></section>';
       };
       const match=async(slot,r)=>{

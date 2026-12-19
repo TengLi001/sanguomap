@@ -37,13 +37,14 @@
       host.hidden=land;
       if(!land)constellation(s);
       const toggle='<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
+      const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
       const relatedLink=dates.length?'<button data-act="bookDates">同回纪事 · '+dates.join('、')+' 年　⌄</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
       const location=part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
       intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
         '<div class="bookOverline">英雄如星　·　演义 '+chapter(part)+'</div>'+
-        '<h1 class="actorHeading" tabindex="-1">'+name+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>'+
+        '<h1 class="actorHeading" tabindex="-1">'+name+group+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>'+
         (land?'<div class="bookPlaces">'+location+'</div><p class="bookAbout">'+copy(part.summary)+'</p>':
           '<button data-book-read><span>'+copy(part.summary)+'</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>')+
         '<div class="bookActions">'+toggle+
@@ -83,12 +84,14 @@
       }).join('');
       if(focused)line.querySelector('[aria-current]')?.focus({preventScroll:true});
     }
-    function parts({name,items,part}){
-      panel(name+' · 原著片段','<div id="bookParts"></div><p class="referenceScope">按原著回次排列。地名取自本段导读，可能是去向、消息来源或旧事发生地。</p>');
-      const key=p=>[p.ch,'第'+p.ch+'回',p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
+    function parts({name,corpus:items,part,groups,branch}){
+      const sets=branch?[branch,...groups.filter(g=>g!==branch)]:[];
+      const caution=branch?'同一个写法在不同情节中有不同所指。按回次分读，切换后只播放所选一组。':'';
+      panel(name+' · 原著片段','<div id="bookParts"></div><p class="referenceScope">'+caution+'地名取自本段导读，可能是去向、消息来源或旧事发生地。</p>');
+      const key=p=>[p.ch,'第'+p.ch+'回',references.context(name,p.ch),p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
       const row=p=>'<button class="indexEntry stopRow" data-book-part="'+p.id+'" '+(p===part?'aria-current="true"':'')+'>'+
-        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
-      AtlasChoices.mount(document.getElementById('bookParts'),{items,active:part,size:5,key,format:cn,row,search:items.length>5,
+        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+(branch?references.context(name,p.ch)+' · ':'')+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
+      AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,search:items.length>5,
         placeholder:'查地点、回次或同篇的人'});
     }
     function peers({name,part}){

@@ -69,6 +69,16 @@ async function test(browser,width,height,offline){
   const step=+await el('#time').inputValue();
   await hit('#track [data-act=next]');assert.equal(+await el('#time').inputValue(),step+1);
   await hit('#track [data-act=prev]');assert.equal(+await el('#time').inputValue(),step);
+  await p.goto(url+'#world=219&hero=马忠');await sky('马忠');
+  assert.equal(await el('#time').getAttribute('max'),'6');
+  await hit('.nameBranch');await hit('#bookParts [data-scope="1"]');await hit('#bookParts [data-book-part]');await sky('马忠');
+  assert.equal(await el('#time').getAttribute('max'),'25');
+  assert.match(await el('.nameBranch').textContent(),/蜀军/);
+  await p.reload();await sky('马忠');assert.equal(await el('#time').getAttribute('max'),'25');
+  await hit('#intro [data-refs]');await wait('#concordance .citation mark');
+  assert.match(await el('#concordance').textContent(),/潘璋部将|蜀军将领/);
+  await p.goto(url+'#world=200&open=people');await el('#nameIndex input').fill('郭图');
+  await hit('#nameIndex [data-refs]');await hit('#drawer [data-hero]');await sky('郭图');
   await p.goto(url+'#world=280&hero=孙皓');await sky('孙皓');await hit('[data-act=bookDates]');
   await wait('#bookDates');assert.equal(await p.locator('[data-book-year]').count(),2);
   await p.goto(url+'#world=198&hero=王垕');await sky('王垕');assert(await el('#track').isHidden());

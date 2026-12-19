@@ -69,3 +69,5 @@
  .bookOverline{font-size:12px}
  .bookLegend{font-size:12px}
 }
+#intro .nameBranch{color:#ffdb98;font:15px/1.6 var(--song);letter-spacing:.035em;min-height:34px}
+#intro .nameBranch:hover{color:white;text-decoration:underline;text-underline-offset:.25em}

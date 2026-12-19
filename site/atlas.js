@@ -315,7 +315,7 @@ function render(full=false){
   if(mode!=='world'||compare||focus||turn){actor=null;moment=null;$('yearMarks').hidden=true}
   const prior=personal?.name,priorHero=track.dataset.hero;
   if(hero)track.dataset.hero=hero.name;
-  else delete track.dataset.hero;
+  else {delete track.dataset.hero;delete track.dataset.branch}
   document.body.classList.toggle('readingNames',!!hero);
   document.body.classList.toggle('bookLand',!!hero?.land);
   $('nameSky').hidden=!hero||hero.land;
@@ -387,7 +387,8 @@ function render(full=false){
     $('layers').hidden=$('compare').hidden=true;
     $('chart').setAttribute('aria-label',hero.land?'导读中的山川与地点，点地名查阅。':'同篇人物背景');
     track.hidden=hero.items.length===1;
-    if(priorHero!==hero.name)heroView.rail(hero,i=>{stop();moveHero(i)});
+    if(priorHero!==hero.name||track.dataset.branch!==(hero.branch?.label||''))heroView.rail(hero,i=>{stop();moveHero(i)});
+    track.dataset.branch=hero.branch?.label||'';
     heroView.progress(hero);
     heroView.draw(hero,history.state?.heroFrom);
     chart.display({year,snap:snap(year),layer:'relief',subjects:heroView.map(hero)},null);

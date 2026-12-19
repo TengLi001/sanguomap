@@ -84,3 +84,36 @@ test('徐盛在场与同段、王粲的多地背景、末回跨年各自有边�
   assert.equal(book.choose('假名',null,208),null);
   assert.equal(book.choose('__proto__',null,208),null);
 });
+test('每条新增姓名都有见证，词中嵌名、误读和共用表字都按原文语境处理',()=>{
+  const {witnesses,contexts}=require('../scripts/original-spellings.cjs');
+  assert(witnesses.length>=316);
+  for(const {name,ref} of witnesses){
+    assert(references.lookup([name]).some(r=>r.key===ref),name);
+    assert(book.byName.has(name),name);
+  }
+  assert.equal(references.normalize('奉孝'),undefined);
+  assert(!references.lookup(['郭嘉']).some(r=>r.ref==='77.24'));
+  assert(references.lookup(['郭嘉']).some(r=>r.ref==='33.23'));
+  assert(references.lookup(['刘理']).some(r=>r.ref==='77.24'));
+  assert.equal(references.normalize('单福'),'徐庶');
+  assert.equal(references.normalize('陈元龙'),'陈登');
+  assert.deepEqual(references.lookup(['陈元']).map(r=>r.ref),['120.9']);
+  assert.deepEqual(references.lookup(['张先']).map(r=>r.ref),['17.25']);
+  assert(!references.lookup(['王威']).some(r=>r.ref==='69.19'));
+  assert(!references.lookup(['留平']).some(r=>r.ref==='10.12'));
+  assert(!references.lookup(['何曾']).some(r=>r.ref==='29.16'));
+  for(const name in contexts){
+    const distinct=contexts[name];
+    const parts=book.byName.get(name);
+    for(const p of parts){
+      const h=book.choose(name,p.id,208);
+      assert.equal(h.groups.length,distinct.length);
+      assert.equal(h.groups.flatMap(g=>g.items).length,parts.length);
+      assert.equal(h.items[h.index],p);
+      for(const row of h.items)assert.equal(references.context(name,row.ch),h.branch.label);
+    }
+  }
+  const prisoner=book.choose('马忠',null,219);
+  assert(prisoner.items.every(p=>p.ch<=83));
+  assert.equal(prisoner.groups[1].label,'蜀军将领');
+});
