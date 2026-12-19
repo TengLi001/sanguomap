@@ -18,7 +18,9 @@ test('全部人物、所列年份与地点中每项纪事皆可复原',()=>{
       assert.deepEqual(s.grounds.flatMap(g=>g.events.map(e=>e.id)).sort(),s.now.map(e=>e.id).sort());
     }
   }
-  assert.equal(count,630);
+  assert.equal(count,632);
+  assert.equal(index.select('关羽','e076').e.year,199);
+  assert.equal(index.select('伏皇后','e226').e.year,214);
 });
 test('同列人物的两人合读保持事件和方向，不串入只写一人的纪事',()=>{
   for(const e of events)for(const a of e.figures)for(const b of e.figures)if(a!==b){

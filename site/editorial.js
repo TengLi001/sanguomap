@@ -11,6 +11,19 @@
   };
   // These are novel summaries. Keep original IDs for bookmarks and chapter links.
   const readings={
+    e075:{
+      year:199,yearLabel:'建安四年',sourceParagraph:'c021-p008',
+      editorialNote:'《演义》第二十一回第 8–11 段写煮酒、落箸与闯园。按《三国志·先主传》所叙在刘备出许之前，参照《武帝纪》建安四年遣备邀袁术的次序读图。这里的年份是这一段的参照，未定席间月日。'
+    },
+    e076:{
+      year:199,yearLabel:'建安四年',sourceParagraph:'c021-p028',
+      editorialNote:'第二十一回第 21 段明写建安四年，后文第 28 段写关羽斩车胄。《三国志·武帝纪》将杀车胄系于刘备，图中关羽赚城依小说读。'
+    },
+    e226:{
+      year:214,yearLabel:'建安十九年',sourceParagraph:'c066-p030',
+      summary:'华歆押伏皇后至外殿，献帝下殿相抱而哭。甲士带走伏后，曹操下令杀后与二子。献帝一连数日不能进食。',
+      editorialNote:'第六十六回第 29–30 段写帝后诀别与伏后遇害，明记建安十九年十一月。《后汉书·献帝纪》同年同月记此事。第 31 段改入次年，写册立曹氏。'
+    },
     e087:{
       title:'关羽追敌，下邳失守', sourceParagraph:'c025-p002',
       summary:'夏侯惇在城下搦战，关羽出城追赶，回路被截，只得屯兵土山。诈降的兵卒偷开城门，曹操入城，关羽在山上望见火光。',
@@ -43,7 +56,7 @@
     }
   };
   function correct(data) {
-    if (!data || data.editorialRevision === '2026-12-19') return data;
+    if (!data || data.editorialRevision === '2026-12-20') return data;
     data.events = data.events.filter(e => e.id !== correction.duplicate);
     const event = data.events.find(e => e.id === correction.canonical);
     if (event) {
@@ -59,6 +72,7 @@
       coronation.sourceParagraph='c073-p005';
     }
     for(const e of data.events)if(Object.hasOwn(readings,e.id))Object.assign(e,readings[e.id]);
+    data.events.sort((a,b)=>a.year-b.year);
     gazetteer.apply(data.locations);
     const ford=data.locations.find(p=>p.id==='xiaoyaojin');
     if(ford)ford.note='第六十七回写孙权兵败，跃马过小师桥。点位仅示合肥附近战场。';
@@ -68,7 +82,7 @@
     for(const type of Object.keys(data.stats.byType||{}))data.stats.byType[type]=data.locations.filter(p=>p.type===type).length;
     for (const n of [1, 2, 3]) data.stats.byImportance[n] = data.events.filter(e => e.importance === n).length;
     for (const l of data.locations) l.eventCount = data.events.filter(e => e.locationId === l.id).length;
-    data.editorialRevision = '2026-12-19';
+    data.editorialRevision = '2026-12-20';
     return data;
   }
   function chapterEvents(events, links, chapter, scope = 'chapter', currentIds = []) {

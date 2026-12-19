@@ -187,3 +187,6 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 .yearLabel.manyNames>div button{min-width:33px;letter-spacing:.015em}
 .yearLabel.manyNames>div i{font-size:12px}
 .yearLabel [aria-current=true]{color:#ffe19a;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.yearLabel.manyNames.twoRows>div{display:grid;grid-template-columns:auto 7px auto;gap:0 2px;justify-items:center}
+.yearLabel.twoRows>div i:nth-child(4){display:none}
+.yearLabel.twoRows>div button:nth-child(5):last-child{grid-column:1/-1}

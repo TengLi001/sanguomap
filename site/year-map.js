@@ -38,8 +38,8 @@
       const sharedSource=p.actors.length>1&&p.actors.every(a=>a.origin===p.actors[0].origin)?p.actors[0].origin:'';
       const captions=p.actors[0]?.origin?(sharedSource?1:p.actors.length)*(mobile?18:20):0;
       const dense=mobile&&p.actors.length>=3;
-      const width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*(dense?9:13)+(dense?4:14)+captions,placeWidth);
-      const height=p.step!==undefined?(mobile?42:48):mobile?51:60;
+      let width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*(dense?9:13)+(dense?4:14)+captions,placeWidth);
+      let height=p.step!==undefined?(mobile?42:48):mobile?51:60;
       const candidates=[];
       const other=anchors.filter(t=>t!==p).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
       const separation=other?Math.hypot(other.x-p.x,other.y-p.y):Infinity;
@@ -74,14 +74,24 @@
       // A short viewport can fit an extra name in the gap between the
       // standard radial offsets. Search the free space before giving up
       // on the caption. Never shift the geographic anchor itself.
-      if(!candidates.length){
+      const scan=()=>{
         const r=w-width/2-4,b=h-height/2-33;
         for(let x=left+width/2+4;x<r+7;x+=7){
           for(let y=height/2+6;y<b+6;y+=6)test(x-p.x,y-p.y);
         }
+      };
+      if(!candidates.length)scan();
+      // In a short map, a single four-person line can span every anchor.
+      // Let the names use two rows, retaining their order and touch sizes.
+      let stacked=false;
+      if(!candidates.length&&dense&&p.actors.length<=4&&!captions){
+        const cols=[0,0];
+        for(const [i,a] of p.actors.entries())cols[i%2]=Math.max(cols[i%2],a.name.length,2);
+        width=Math.max(placeWidth,(cols[0]+cols[1])*17+14);
+        height=80;stacked=true;scan();
       }
       const choice=candidates.sort((a,b)=>a.cost-b.cost)[0];
-      if(choice){areas.push(choice.area);labels.push({...p,...choice,siteRole,dense,sharedSource,ax:p.x,ay:p.y,compact,separation})}
+      if(choice){areas.push(choice.area);labels.push({...p,...choice,siteRole,dense,stacked,sharedSource,ax:p.x,ay:p.y,compact,separation})}
     }
     // When the closest caption takes the only space for a longer
     // one, offer the missed town first. Keep the original tab order.
@@ -134,6 +144,7 @@
         const el=buttons[i],current=r.step===undefined&&r.actors.some(p=>p.name===data.actor);
         el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';
         el.classList.toggle('manyNames',!!r.dense);
+        el.classList.toggle('twoRows',!!r.stacked);
         el.classList.toggle('traceHere',!!(data.regional&&current));
         const dim=!!data.actor&&!current;
         el.classList.toggle('distant',dim);

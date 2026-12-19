@@ -9,6 +9,17 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
         summary:'建安二十四年秋七月，刘备在沔阳登坛，受贺为汉中王，立刘禅为王世子，封赏群臣。图上借汉中示意沔阳一带。',
         editorialNote:'底本第七十三回第五段写「築壇於沔陽」。本站旧索引作成都，现改用汉中示意。'});
       assert.ok(JSON.parse(read('data/reading/073.json')).paragraphs.find(p=>p.id===e.sourceParagraph).text.includes('築壇於沔陽'));
+    }else if(['e075','e076','e226'].includes(e.id)){
+      const [year,yearLabel,sourceParagraph,quote]={
+        e075:[199,'建安四年','c021-p008','今天下英雄，惟使君與操耳'],
+        e076:[199,'建安四年','c021-p028','雲長趕來，手起一刀'],
+        e226:[214,'建安十九年','c066-p030','建安十九年十一月']
+      }[e.id];
+      const line=JSON.parse(read('data/reading/'+sourceParagraph.slice(1,4)+'.json')).paragraphs.find(p=>p.id===sourceParagraph);
+      assert(line.text.includes(quote));
+      assert(e.editorialNote);
+      assert.deepEqual(e,{...src,year,yearLabel,sourceParagraph,editorialNote:e.editorialNote,
+        ...(e.id==='e226'?{summary:'华歆押伏皇后至外殿，献帝下殿相抱而哭。甲士带走伏后，曹操下令杀后与二子。献帝一连数日不能进食。'}:{})});
     }else if(['e087','e157','e176','e229','e241','e242'].includes(e.id)){
       const [id,loc,quote]={
         e087:['c025-p002','xiapi','引三千人馬出城'],

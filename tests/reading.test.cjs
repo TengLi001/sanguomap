@@ -47,7 +47,7 @@ test('跨页面共用续读签，保留旧纸本记录和其他存档，拒绝�
   temp.set('92.4',.5);assert.equal(temp.temporary(),true);assert.equal(temp.last().depth,.5);
 });
 
-test('23 个跨年回目可任选本回纪事年份，优先保留地图来时年份',()=>{
+test('24 个跨年回目可任选本回纪事年份，优先保留地图来时年份',()=>{
   const {mapDates}=create();
   let multi=0;
   for(let n=1;n<=120;n++){
@@ -58,7 +58,9 @@ test('23 个跨年回目可任选本回纪事年份，优先保留地图来时�
     for(const year of result.years)
       assert.equal(mapDates(events,links,n,year).year,year);
   }
-  assert.equal(multi,23);
+  assert.equal(multi,24);
+  assert.deepEqual(mapDates(events,links,66,214),{year:214,years:[214,215]});
+  assert.deepEqual(mapDates(events,links,21,200),{year:199,years:[199]});
   assert.deepEqual(mapDates(events,links,120,280),{year:280,years:[279,280]});
   assert.equal(mapDates(events,links,120,208).year,279);
 });
