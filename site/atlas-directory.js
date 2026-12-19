@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const unique=arr=>[...new Set(arr)];
-  function create({cn,references,index,panel,row,places,events,annual,thread,stars,links,life,river,off}){
+  function create({cn,references,printView,index,panel,row,places,events,annual,thread,stars,links,life,river,off}){
     const short=e=>places[e.locationId].name.split('（')[0];
     const findName=name=>name+' '+(AtlasSearch.aliases[name]||[]).join(' ');
     const host=id=>document.getElementById(id);
@@ -64,7 +64,8 @@
         '<div id="nameIndex"></div>'+
         (hero?'<p class="localNote">选择同篇的人会留在这一段。片段也可能提到未在场的人。</p>':(pair?row('data-starscene="'+pair.id+'"','英雄如星',scenes.length===1?'演义选段 · '+pair.title:'看 '+year+' 年的群星'):'')+more+
         '<p class="localNote">年图选读当年的史事。演义按纪事系年，一起列名的两人可能身在两地。</p>'));
-      AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn});
+      AtlasChoices.mount(host('nameIndex'),{items:all,groups,key,row:item,size:5,placeholder:'查姓名、字或别称',format:cn,
+        empty:term=>'名录里没找到这个写法。'+(printView.entry(term)||'可以试试姓名或别称。')});
     }
     function entries(hostNode,list,{year,actor,eventRow,allLabel='全部',atPlace=false}){
       if(!list.length)return;

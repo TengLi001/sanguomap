@@ -33,7 +33,7 @@
       switches.hidden=!!term||scopes.length<2;
       switches.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===group?'true':'false'));
       hint.hidden=!term;hint.textContent=term?'全部结果 · '+count+' 项':'';
-      rows.innerHTML=count?visible.map(row).join(''):'<p class="nothing">'+empty+'</p>';
+      rows.innerHTML=count?visible.map(row).join(''):'<p class="nothing">'+(typeof empty==='function'?empty(term):empty)+'</p>';
       if(onRows&&count)onRows(visible,rows);
       bar.hidden=pages<2;
       bar.innerHTML=pages<2?'':'<button data-page="-1" '+(!page?'disabled':'')+'>‹　上一页</button>'+

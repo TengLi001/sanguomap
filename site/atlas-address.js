@@ -12,6 +12,7 @@
   const ref=/^[1-9]\d{0,2}\.[1-9]\d{0,2}$/;
   const allowed={
     world:year,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,episode:id,trace:/^1$/,
+    sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,
     hero:name,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,
     port:/^[0-5]b?$/,layer:/^(realm|near|relief|events)$/,leaf:ref,read:ref,
     fromRun:/^[012]$/,fromChibi:/^[0-8]b?(?:x[012]{9})?$/,
@@ -25,7 +26,7 @@
     for(const [k,v] of raw){
       if(p.has(k))return '';
       if(k==='open'){
-        const list=trail.tokens(raw);
+        const list=trail.tokens(raw).filter(step=>step!=='fullText');
         if(list.length)p.set(k,list.join('.'));
       }else if(starKeys.has(k)){
         if(id.test(v))p.set(k,v);
@@ -43,6 +44,7 @@
     if(!value||typeof value!=='string'||capture(value)!==value)return null;
     const p=new URLSearchParams(value);
     const label=p.has('stars')?'回到英雄如星':
+      p.has('sample')?'原著摘读 · 第 '+p.get('sample').split('.')[0]+' 回':
       p.has('hero')?'英雄如星 · '+p.get('hero'):p.has('actor')?p.get('actor')+' · '+p.get('world')+' 年':
       p.has('scene')||p.has('episode')?p.get('world')+' 年 · 演义':
       p.has('turn')?p.get('world')+' 年 · 大势':

@@ -87,10 +87,20 @@
       return {name,part,items,corpus,groups,branch,index,span,year,land,context,dates,related,scene,matches,who,count:references.count(name),
         yearActor:related&&annual.find(related.year,name)};
     }
+    // An excerpt keeps its chapter and reading location. The search term
+    // itself does not become a new member of the roster or enter the URL.
+    function sample(span,year,land=true){
+      const part=byId.get(span?.part);
+      if(!part||span.ch!==part.ch)return null;
+      const context=years.get(part.ch)||[];
+      const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
+      return {sample:true,name:'第'+part.ch+'回',part,span,items:[part],corpus:[part],index:0,year,land,context,dates};
+    }
     function address(s){
+      if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
       return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.land?'&land=1':'');
     }
-    return {byId,byName,byChapter,choose,address,nearest,listed};
+    return {byId,byName,byChapter,choose,sample,address,nearest,listed};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

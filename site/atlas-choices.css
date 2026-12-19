@@ -123,3 +123,8 @@
  #drawer .referenceRow .citation{font-size:16px}
  #intro .actorMeta .actorBooks{font-size:14px}
 }
+
+#drawer .printEntry{display:block;padding:9px 0;margin:4px 0 10px;color:#903b27;font:17px/1.65 var(--song);text-align:left;overflow-wrap:anywhere}
+#drawer .printEntry:hover{text-decoration:underline;text-underline-offset:.3em}
+#drawer #printLedger .referenceScope{margin:0 0 10px}
+#drawer #printLedger .referenceRow>div{flex-wrap:wrap;gap:0 1em}

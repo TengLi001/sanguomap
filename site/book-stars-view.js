@@ -36,21 +36,23 @@
       const {name,year,part,span,land,scene,dates,who}=s;
       host.hidden=land;
       if(!land)constellation(s);
-      const toggle='<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
+      const toggle=!part.names.length?'':'<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
       const relatedLink=dates.length?'<button data-act="bookDates">同回纪事 · '+dates.join('、')+' 年　⌄</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
       const location=part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
       intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
-        '<div class="bookOverline">英雄如星　·　演义 '+chapter(part)+'</div>'+
-        '<h1 class="actorHeading" tabindex="-1">'+name+group+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>'+
-        (land?'<div class="bookPlaces">'+location+'</div><p class="bookAbout">'+copy(part.summary)+'</p>':
+        (s.sample?'<div class="bookOverline">原著摘读　·　'+chapter(part)+'</div><h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
+          '<div class="bookOverline">英雄如星　·　演义 '+chapter(part)+'</div>'+
+          '<h1 class="actorHeading" tabindex="-1">'+name+group+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
+        (land?'<div class="bookPlaces">'+location+'</div>':'')+
+        (land&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':
           '<button data-book-read><span>'+copy(part.summary)+'</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>')+
         '<div class="bookActions">'+toggle+
           refs+'</div>'+
           (sceneLink||relatedLink?'<div class="bookLinks">'+sceneLink+relatedLink+'</div>':'');
-      if(!land)proof(intro.querySelector('[data-book-read] span'),s);
+      if(!land||s.sample)proof(intro.querySelector('[data-book-read] span'),s);
     }
     function rail(s,move){
       const {name,items}=s,one=items.length===1;

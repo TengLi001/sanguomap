@@ -1,6 +1,6 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({resume,film,clip,literal,onPosition,drawer,chapters,load,cn,text,locations,datesFor,entry,quote,offset,depth,back,pop,readOn,visit}){
   // A concordance can cite two literal names in separate parts of one
   // paragraph. Keep the first spelling as the excerpt anchor for Ink.
   const mentions=Array.isArray(quote)?quote:null;
@@ -210,6 +210,10 @@ window.ReadingRoom=function({resume,film,clip,onPosition,drawer,chapters,load,cn
     }
     edgeTarget=edge;
     if(!origin){if(current)Notebook.remember({ref:current.ref});engaged=true}
+    if(origin&&literal){
+      const hit=literal(ch.paragraphs[p-1].text);
+      if(hit){quote=hit.term;offset=hit.index;act('anchor').textContent='引文'}
+    }
     if(origin&&clip&&/^\d{1,3}\.\d{1,3}\.\d{1,5}\.\d{1,3}$/.test(clip)){
       const [bookNo,line,at,length]=clip.split('.').map(Number);
       const raw=ch.paragraphs[p-1]?.text;
