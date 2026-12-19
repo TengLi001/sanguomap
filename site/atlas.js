@@ -78,6 +78,9 @@ const waterPage=()=>along&&focus&&layer==='near'?waters().view(along,focus,year,
 const hereCalendar=()=>along?waters().route(along):cities.read(focus);
 const cityReader=CityBookView.create({model:cities,cn,text,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
 const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,cn,text,panel,references,places,row:(...args)=>row(...args)});
+let pairedReadings,together=null;
+const pairIndex=()=>pairedReadings??=PairReading.create({annual:annualPeople,model:cast.stars.library(),thread:thread(),references,places});
+const pairView=PairView.create({cn,text,references,historyByYear,panel,row:(...args)=>row(...args)});
 let traces,personal=null,followScene=false;
 const tracks=()=>traces??=PersonTrack.create(annualPeople,cast.stars.library(),thread());
 let lens=null;
@@ -104,7 +107,7 @@ const study=Study({datesFor,places,chapters:library.chapters,cn,load,book,go,rea
 const homes=Households({go,book,picture,cn,panel,close,setYear:y=>{year=y}});
 const game=TraceGame({riddle,places,cn,picture,go,book,chart,snap});
 const visits=ThreeVisits({picture,book,cn,places,geo,go,panel,close,row:(...args)=>row(...args)});
-const screenTitle=()=>focus?places[focus].name+' · '+year+' 年':hero?.sample?'原著摘读 · '+hero.name:hero?'英雄如星 · '+hero.name+' · 第 '+hero.part.ch+' 回':moment?moment.title+' · '+moment.name:actor?actor.name+' · '+actor.year+' 年':turn?'天下大势 · '+turn.title:mode==='homes'?'江上人家':mode==='riddle'?'无名图':mode==='visits'?'三顾草庐':mode==='people'?cast.title():mode==='quest'?'山河寻踪':mode==='cover'?'卷首':mode==='river'?'大江东去':mode==='life'?'刘备一生':mode==='stories'?story?.title||'关羽三篇':'天下大势';
+const screenTitle=()=>together?together.name+' · '+year+' 年':focus?places[focus].name+' · '+year+' 年':hero?.sample?'原著摘读 · '+hero.name:hero?'英雄如星 · '+hero.name+' · 第 '+hero.part.ch+' 回':moment?moment.title+' · '+moment.name:actor?actor.name+' · '+actor.year+' 年':turn?'天下大势 · '+turn.title:mode==='homes'?'江上人家':mode==='riddle'?'无名图':mode==='visits'?'三顾草庐':mode==='people'?cast.title():mode==='quest'?'山河寻踪':mode==='cover'?'卷首':mode==='river'?'大江东去':mode==='life'?'刘备一生':mode==='stories'?story?.title||'关羽三篇':'天下大势';
 function suggestedPlace(a,b){
   const start=Math.min(a,b),end=Math.max(a,b);
   const match=Duet.readings.find(r=>r.a===start&&r.b===end);
@@ -171,6 +174,15 @@ function parse(){
   if(hero&&!hero.sample&&!a.has('part')){
     a.delete('within');a.set('part',hero.part.id);history.replaceState(history.state,'','#'+a);
   }
+  together=free&&!moment&&!actor&&!hero&&a.has('pair')?pairIndex().read(a.get('pair'),year,a.get('when')):null;
+  if(together){
+    year=together.point.year;
+    if(a.get('world')!==String(year)||!a.has('when')){
+      a.set('world',String(year));a.set('when',together.point.key);
+      history.replaceState(history.state,'','#'+a);
+    }
+    if(!['relief','realm','events'].includes(a.get('layer')))setLayer('relief');
+  }
   followScene=!!(moment&&!moment.page&&a.get('trace')==='1'&&tracks().locate(null,moment));
   if(followScene&&!['relief','realm','events'].includes(a.get('layer')))setLayer('relief');
   byBook=mode==='river'&&a.get('order')==='book';
@@ -180,6 +192,7 @@ function parse(){
   view=story&&a.get('view')==='1'?1:0;
   if(story)year=pages().pages.get(selectedPage()).year;
   stop();render(lastMoment!==(moment?.page||moment?.scene)||lastYear!==year||mode!=='world'||!!compare||!!focus||!!turn);document.title=screenTitle()+' · 三国图志';
+  if(together&&!a.has('open')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberPair();
   if(hero&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberHero();
   if(turn&&!a.has('open')&&!a.has('read')&&!a.has('stars')&&!a.has('find')&&!a.has('desk'))rememberCourse();
   if((mode==='cover'||mode==='river')&&a.has('dream'))Frontispiece.restoreDream();
@@ -197,7 +210,7 @@ function parse(){
     if(ctx?.event&&!a.has('open')&&events.some(e=>e.id===ctx.event))eventInfo(ctx.event);
     const origin=drawer.open?drawer:intro;
     cast.stars.fromAtlas(origin.querySelector('[data-actor-scenes],[data-voices],[data-starscene],[data-act=events]'),a.get('stars'),
-      mode==='life'?'行迹':drawer.open?'纪事':hero?'原著 · '+hero.name:turn?turn.year+' · '+turn.title:moment?year+' · '+moment.name:actor?year+' · '+actor.name:year+' 年地图',{push:false});
+      mode==='life'?'行迹':drawer.open?'纪事':together?together.name:hero?'原著 · '+hero.name:turn?turn.year+' · '+turn.title:moment?year+' · '+moment.name:actor?year+' · '+actor.name:year+' 年地图',{push:false});
   }
   if(mode==='river'&&a.get('read')===river[station][4]){book(river[station][4],river[station][5]);return}
   if(!drawer.open&&Leaf.check(a.get('read'),library.chapters)&&mode==='world'){book(a.get('read'),null,true);return}
@@ -236,12 +249,13 @@ function restoreStep(token,last,previous){
     const source=actor&&thread().fromActor(actor);
     const actorQuote=source?.kind==='passage'&&source.ref===ref?source.quote:null;
     if(previous==='fullText'){book(ref,null,true);return true}
-    book(ref,originals.line(previous||'',ref)||match?.quote||placeLine?.quote||actorQuote||(moment?.ref===ref?moment.g.quote:null),true);
+    book(ref,originals.line(previous||'',ref)||match?.quote||placeLine?.quote||actorQuote||PairReading.quotes(together?.point,ref)||(moment?.ref===ref?moment.g.quote:null),true);
   }else return false;
   return true;
 }
 function routeHash(){
   if(hero)return byAuthor().address(hero);
+  if(together)return together.point.hash+(layer==='relief'?'':'&layer='+layer);
   let hash=mode==='world'?'world='+year+(compare?'&vs='+compare:'')+(focus||returnPlace?'&at='+(focus||returnPlace):''):
     itinerary()?mode+'='+station:'stories='+(story?story.id+'&step='+step+(view?'&view=1':''):'');
   if(along&&(focus||returnPlace))hash+='&along='+along+(banks.length?'&banks='+banks.join('.'):'');
@@ -257,6 +271,10 @@ function routeHash(){
   if(mode==='world'&&fromRun!==null)hash+='&fromRun='+fromRun;
   if(mode==='world'&&!compare&&layer!==(focus?'near':moment&&followScene?'relief':'realm'))hash+='&layer='+layer;
   return hash;
+}
+function rememberPair(){
+  window.AtlasActivity?.record({key:'journey:atlas-pair',kind:'journey',title:screenTitle(),
+    detail:PairReading.labels[together.point.kind]+' · '+together.point.title,href:'atlas.html#'+routeHash()});
 }
 function rememberHero(){
   window.AtlasActivity?.record({key:'journey:atlas-book',kind:'journey',title:screenTitle(),
@@ -274,7 +292,7 @@ function save(push=false){
     const old=!push&&history.state;
     let state=null;
     if(hero&&old?.heroFrom)state={heroFrom:old.heroFrom};
-    else if((actor||moment)&&old&&personOrigin())state={personFrom:personOrigin()};
+    else if((actor||moment||together)&&old&&personOrigin())state={personFrom:personOrigin()};
     else if(actor&&push)state={actorBase:year};
     else if((actor||moment)&&old?.actorBase)state={actorBase:old.actorBase};
     else if(mode==='world'&&old?.returnStar)state={returnStar:old.returnStar};
@@ -284,6 +302,7 @@ function save(push=false){
   const title=screenTitle();
   document.title=title+' · 三国图志';
   if(hero)return rememberHero();
+  if(together)return rememberPair();
   if(mode==='life'){
     remembered=station;
     try{localStorage.setItem('atlas-life',station)}catch{}
@@ -298,7 +317,7 @@ function transition(next,options={}){
   fromRun=options.fromRun??(mode==='world'&&next==='world'?fromRun:null);
   port=next==='world'?(mode==='river'?String(station)+(byBook?'b':''):mode==='world'?port:null):null;
   byBook=false;
-  along=null;mode=next;turn=null;actor=null;moment=null;hero=null;followScene=false;setLayer('realm');
+  along=null;mode=next;turn=null;actor=null;moment=null;hero=null;together=null;followScene=false;setLayer('realm');
   if(next==='river'){station=options.i??0;year=river[station][0]}
   if(next==='life'){station=options.i??remembered;year=life[station][0]}
   if(next==='world'){year=options.y??year;focus=options.id||null;if(focus)setLayer(options.layer||'near')}
@@ -343,7 +362,7 @@ function render(full=false){
   $('brand').href=(off?'':'./')+Frontispiece.coverHash(year,!!off);
   document.body.classList.toggle('readingCourse',!!turn);
   if(!turn)$('courseMap').hidden=true;
-  if(mode!=='world'||compare||focus||turn){actor=null;moment=null;$('yearMarks').hidden=true}
+  if(mode!=='world'||compare||focus||turn){actor=null;moment=null;together=null;$('yearMarks').hidden=true}
   const prior=personal?.name,priorHero=track.dataset.hero;
   if(hero)track.dataset.hero=hero.name;
   else {delete track.dataset.hero;delete track.dataset.branch}
@@ -352,18 +371,19 @@ function render(full=false){
   $('nameSky').hidden=!hero||hero.land;
   if(!hero&&priorHero)$('nameSky').replaceChildren();
   const available=actor||moment&&!moment.page?tracks().locate(actor,moment):null;
-  personal=actor||followScene?available:null;
+  personal=together||(actor||followScene?available:null);
   track.classList.toggle('personRail',!!(personal||hero));
   document.body.classList.toggle('tracing',!!personal);
-  document.body.classList.toggle('readingRegion',!!(personal&&moment||hero?.land));
-  document.body.classList.toggle('readingActor',!!(actor||moment));
-  if((actor||moment||hero)&&!yearSky)yearSky=StarSky($('yearSky'));
+  document.body.classList.toggle('readingRegion',!!(together||personal&&moment||hero?.land));
+  document.body.classList.toggle('readingActor',!!(actor||moment||together));
+  document.body.classList.toggle('pairReading',!!together);
+  if((actor||moment||hero||together)&&!yearSky)yearSky=StarSky($('yearSky'));
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
   if(!paper.hidden){
-    const city=focus||actor?.id||moment?.city.id||hero?.part.points[0]?.id;
+    const city=focus||actor?.id||moment?.city.id||together?.point.id||hero?.part.points[0]?.id;
     paper.href='./#view=atlas&y='+year+(city?'&l='+city:'')+
-      (actor||turn||moment||hero||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
+      (actor||turn||moment||hero||together||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
   }
   const biog=itinerary(),reading=mode==='stories';
   $('wake').hidden=mode!=='river';
@@ -434,7 +454,7 @@ function render(full=false){
     chart.display({snap:snap(year),layer:'realm',year,course:turn},null);
     return;
   }
-  if(personal)PersonTrack.draw(track,personal);
+  if(personal){track.hidden=personal.items.length===1;PersonTrack.draw(track,personal)}
   else{
     const ordinal=railIndex();
     $('time').value=biog?ordinal:year;
@@ -470,6 +490,12 @@ function render(full=false){
   }else if(focus){
     cityReader.calendar(track,focus,year,along&&waters().route(along));
     data.active=focus;data.local=vicinity(focus);
+  }else if(together){
+    const {point}=together;
+    data.active=point.id;
+    data.subjects={year,sites:point.sites,regional:true,pair:true};
+    $('chart').setAttribute('aria-label',together.name+' · '+PairReading.labels[point.kind]+'。点地名读当地纪事。');
+    intro.innerHTML=pairView.draw(together,personOrigin());
   }else{
     const {sites}=moment||annualPeople.get(year);
     data.active=moment?.city.id||historyByYear.get(year).id;
@@ -517,6 +543,7 @@ function moveHero(index){
 }
 function change(t){
   if(hero)return moveHero(t);
+  if(together)return movePerson(t);
   if(turn){
     const target=course.steps[clamp(t,0,course.steps.length-1)];
     if(turn===target)return;
@@ -538,6 +565,13 @@ function change(t){
 function movePerson(index,scene){
   const item=personal?.items[index];
   if(!item)return;
+  if(together){
+    if(drawer.open)return go(item.hash,false,{personFrom:together.name+' · 合读目录'});
+    together={...together,index,point:item};
+    year=item.year;
+    save();render();chart.zoom('reset');
+    return;
+  }
   if(drawer.open){
     const variant=scene&&item.scenes?.find(s=>s.id===scene);
     const hash=variant?item.hash.replace('&scene='+item.scene.id+'&','&scene='+variant.id+'&'):item.hash;
@@ -912,9 +946,15 @@ function searchList(title,items,render,limit){
 function results(q){
   const query=Inquiry.parse(q,cast.index,cn);
   const out=$('results');
+  const duo=query?.who||references.parse(q);
+  const combined=duo?.length===2&&pairIndex().choose(duo,query?.year||year);
+  if(combined&&!query?.year){
+    out.innerHTML=pairView.results(combined,query&&Inquiry.answer(query,cast.index,StarIndex.get(cn)));
+    return;
+  }
   if(query){
     out.innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
-    out.querySelector('.queryHead')?.insertAdjacentHTML('afterend',references.entry(query.who,row));
+    out.querySelector('.queryHead')?.insertAdjacentHTML('afterend',(combined&&combined.point.year===query.year?pairView.launch(combined):'')+references.entry(query.who,row));
     return;
   }
   const spot=Inquiry.locate(q,locations,cn);
@@ -996,7 +1036,7 @@ function book(ref,highlight,readOn=false,offset){
   if(focus)back+='&ja='+focus+'&jl='+layer+(fromRun!==null?'&jq='+fromRun:'');
   const saved=Leaf.last(library.chapters);
   const depth=readOn&&saved?.ref===ref?saved.depth:0;
-  if(drawer.open||(actor||moment||hero)&&!readOn)trail.enter('read-'+ref.replace('.','-'));
+  if(drawer.open||(actor||moment||hero||together)&&!readOn)trail.enter('read-'+ref.replace('.','-'));
   panel('读原著','');
   // Keep the original map and its public panels, never a search term or notebook text.
   const origin=mode==='world'?routeHash()+'&':'';
@@ -1195,6 +1235,7 @@ const actions={
   personList(){
     if(!personal)return;
     stop();trail.enter('personList');
+    if(together)return pairView.list(together);
     PersonTrack.list(personal,panel,cn);
   },
   castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment,actor,hero)},
@@ -1269,7 +1310,7 @@ const actions={
     if(town&&(!town.length||town.length===1&&year===town[0]))return;
     if(town?.length===1)return change(town[0]);
     const last=()=>town?year>=town.at(-1):hero?hero.index===hero.items.length-1:personal?personal.index===personal.items.length-1:turn?turn.page===course.steps.length-1:itinerary()?railIndex()===itinerary().length-1:year===280;
-    if(hero&&hero.items.length===1)return;
+    if(hero&&hero.items.length===1||personal?.items.length===1)return;
     if(last())hero?moveHero(0):personal?movePerson(0):change(town?town[0]:turn?0:mode==='river'?sailing.list()[0]:itinerary()?0:184);
     $('play').innerHTML='Ⅱ';$('play').setAttribute('aria-label','暂停播放');
     if(mode==='river')sailing.play(true);
@@ -1314,6 +1355,32 @@ document.addEventListener('click',e=>{
     if(a.has('find')&&!a.has('open')&&print.word(a.get('find'))===q)return printView.open(q);
     const base=mode==='world'?routeHash():'world='+year;
     return go(base+'&find='+encodeURIComponent(q)+'&open=fullText');
+  }
+  if(d.readPair){
+    const selected=pairIndex().read(d.readPair,year,d.when);
+    if(!selected)return;
+    const from=drawer.open?$('drawerTitle').textContent:screenTitle();
+    return go(selected.point.hash,false,{personFrom:from});
+  }
+  if(together){
+    const {point,names}=together;
+    if('pairBack'in d)return personOrigin()?history.back():go('world='+year);
+    if('pairRead'in d){
+      const g=point.proofs[+d.pairRead];
+      if(g)return book(g.ref,PairReading.quotes(point,g.ref));
+      return;
+    }
+    if('pairEye'in d){
+      const i=+d.pairEye,side=point.sides?.[i];
+      const value=side?'scene='+point.scene.id+'&role='+side.who:'actor='+encodeURIComponent(names[i]);
+      return go('world='+year+'&'+value,false,{personFrom:together.name+' · '+year+' 年'});
+    }
+    if(point.scene&&('pairStars'in d||d.storyStar)){
+      stop();
+      const s=point.scene;
+      const who=d.storyStar||point.sides[0].who;
+      return cast.stars.fromAtlas(b,s.id,together.name,{route:new URLSearchParams({stars:s.id,follow:who})});
+    }
   }
   if(d.sample){
     const s=byAuthor().sample(print.parse(d.sample),year);
@@ -1416,7 +1483,7 @@ document.addEventListener('click',e=>{
     const subject=annualPeople.find(+d.atYear||year,d.actor||d.yearLead);
     if(!subject)return;
     stop();
-    if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||subject.year!==year){
+    if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||together||subject.year!==year){
       const from=drawer.open?$('drawerTitle')?.textContent:along?year+' 年 · '+waters().route(along).name+'沿线':turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
       return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{personFrom:from});
     }

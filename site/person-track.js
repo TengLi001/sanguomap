@@ -3,7 +3,7 @@
 // not elapsed time or a journey on a known road.
 (function(root){
   'use strict';
-  const kind=item=>item.actor?'史事':'演义';
+  const kind=item=>item.kind?PairReading.labels[item.kind]:item.actor?'史事':'演义';
   const text=item=>kind(item)+' · '+item.year+' 年 · '+item.where+' · '+item.title;
   function create(annual,model,thread){
     const cache=new Map();
@@ -53,18 +53,19 @@
   }
   function mount(track,state,onChange){
     const {name,items}=state;
-    const max=items.length-1;
+    const max=Math.max(1,items.length-1);
     track.innerHTML='<div class="playback"><button data-act="prev" aria-label="上一处">‹</button><button id="play" data-act="play" aria-label="自动播放">▶</button><button data-act="next" aria-label="下一处">›</button></div>'+
       '<div class="rail"><div class="line"></div><div class="ticks">'+items.map((a,i)=>
         '<i class="'+(a.actor?'historical':'literary')+'" style="left:'+(100*i/max)+'%"></i>').join('')+'</div>'+
       '<input id="time" type="range" aria-label="'+name+'年表" min="0" max="'+max+'" step="1"><div class="ticks names"></div></div>'+
-      '<button class="compareBtn personList" data-act="personList" aria-haspopup="dialog">'+name+'年表 <span></span> ⌄</button>';
+      '<button class="compareBtn personList" data-act="personList" aria-haspopup="dialog">'+(state.pair?'两人合读':name+'年表')+' <span></span> ⌄</button>';
     const input=track.querySelector('#time');
     input.oninput=e=>onChange(+e.target.value);
   }
   function draw(track,state){
-    const {items,index,point}=state,max=items.length-1;
+    const {items,index,point}=state,max=Math.max(1,items.length-1);
     const input=track.querySelector('#time');
+    if(items.length===1)return;
     input.value=index;
     input.setAttribute('aria-valuetext',text(point));
     track.querySelector('[data-act=prev]').disabled=index===0;
@@ -73,11 +74,11 @@
     track.style.setProperty('--pos',100*index/max+'%');
     const names=track.querySelector('.names');
     const keyboard=names.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
-    const spaced=names.clientWidth>660?108:names.clientWidth<280?84:94;
+    const spaced=names.clientWidth>660?102:names.clientWidth<280?84:94;
     names.innerHTML=ticks(items.length,index,names.clientWidth,spaced).map(i=>{
       const a=items[i];
       return '<button data-person-stop="'+i+'" title="'+text(a)+'" aria-label="'+text(a)+'" '+
-        (i===index?'aria-current="step" ':'')+'style="left:'+100*i/max+'%"><small class="'+(a.actor?'chronicle':'')+'">'+(a.actor?'史':'演')+'</small>'+a.year+' <span>'+a.where+'</span></button>';
+        (i===index?'aria-current="step" ':'')+'style="left:'+100*i/max+'%"><small class="'+(a.actor?'chronicle':'')+'">'+(a.actor?'史':'演')+'</small>'+a.year+' <span>'+(a.tick||a.where)+'</span></button>';
     }).join('');
     if(keyboard)names.querySelector('[aria-current]')?.focus({preventScroll:true});
   }

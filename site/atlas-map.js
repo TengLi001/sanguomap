@@ -329,7 +329,7 @@ function create(geo,territory,places,select){
   function paint(){
     if(!w||!h)return;
     const {snap,other,active,route}=model;
-    const subjects=model.layer==='events'&&model.subjects?.regional?
+    const subjects=model.layer==='events'&&model.subjects?.regional&&!model.subjects.pair?
       {...model.subjects,sites:model.subjects.sites.slice(0,1)}:model.subjects;
     const regional=subjects?.regional&&model.layer!=='events';
     const hasSubjects=!!subjects?.sites.length;
