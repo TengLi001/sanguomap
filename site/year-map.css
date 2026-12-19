@@ -155,11 +155,12 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 /* Keep the rail with the map on taller touch screens, too. A long passage
    can then scroll freely without a sticky footer hiding its last line. */
 @media(max-width:830px) and (min-height:780px){
- body[data-mode=world]:not(.comparing,.readingCourse,.visiting){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
- body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #stage{display:contents}
- body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #map{grid-row:2;height:clamp(290px,38svh,500px)}
- body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #track{grid-row:3;position:relative;bottom:auto;border-bottom:1px solid var(--faint)}
- body[data-mode=world]:not(.comparing,.readingCourse,.visiting) #intro{grid-row:4;padding-top:12px}
+ body[data-mode=world]:not(.comparing,.visiting){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+ body[data-mode=world]:not(.comparing,.visiting) #stage{display:contents}
+ body[data-mode=world]:not(.comparing,.visiting) #map{grid-row:2}
+ body[data-mode=world]:not(.comparing,.visiting,.readingCourse) #map{height:clamp(290px,38svh,500px)}
+ body[data-mode=world]:not(.comparing,.visiting) #track{grid-row:3;position:relative;bottom:auto;border-bottom:1px solid var(--faint)}
+ body[data-mode=world]:not(.comparing,.visiting) #intro{grid-row:4;padding-top:12px}
 }
 
 .personRail .names button small{font:inherit;font-size:.92em;color:#abd9de;letter-spacing:0}

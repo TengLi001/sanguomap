@@ -150,7 +150,14 @@
 @media(max-width:830px){
  .readingQuestion #track .names button{font-size:14px}
  .readingQuestion .geoTheme{margin-top:12px}
- .readingQuestion .courseTop span{font-size:14px}
+ .readingQuestion #intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center}
+ .readingQuestion #intro>*{grid-column:1/-1}
+ .readingQuestion #intro .courseTop{grid-column:1;margin:0;padding:0;border:0;min-height:40px;gap:9px}
+ .readingQuestion #intro .courseTop span{font-size:14px;white-space:nowrap}
+ .readingQuestion #intro .courseTop button{min-width:0;text-align:left;line-height:1.5}
+ .readingQuestion #intro .meta{grid-column:2;margin-left:12px;padding-left:12px;border-left:1px solid #dfbb7850}
+ .readingQuestion #intro .meta i{display:none}
+ .readingQuestion #intro h1{border-top:1px solid #dfbb7850;padding-top:8px;margin:0 0 8px}
  .readingQuestion #intro .primary{font-size:15px}
  .readingQuestion #intro .actions{gap:8px}
 }

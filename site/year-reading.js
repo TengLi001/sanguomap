@@ -65,7 +65,8 @@
       const own=a.note!==a.entry[3];
       const sketch=root.GeoSketch?.find(year,id);
       const line=sketch?root.GeoSketch.phrase(year,id,a.note,name):own?a.note:excerpt(a);
-      const note='<p>'+withNamesExcept(a,line)+'</p>'+related(a);
+      const prose=withNamesExcept(a,line);
+      const note='<p>'+(root.GeographicReading?.forActor(a,prose)||prose)+'</p>'+related(a);
       const count=references.count(name);
       const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>':'';
       const result=thread().fromActor(a);

@@ -126,6 +126,37 @@ async function run(b,width,height,offline){
   assert.equal(key('turn'),'fire');
   await hit('#intro .sketchWord');await see('#track [data-turn=banks-cao][aria-current=step]');
   await hit('#intro [data-act=questionBack]');await see('#intro [data-voices=fire]');
+  const step=k=>'#track [data-turn="'+k+'"][aria-current=step]';
+  const entries=[
+    [208,'刘琮','banks-cao'],[208,'刘备','banks-bei'],[208,'曹操','banks-cao'],
+    [208,'周瑜','banks-yu'],[208,'孙权','banks-quan'],[209,'周瑜','jing-banks'],
+    [209,'刘备','jing-banks'],[209,'曹仁','jing-banks'],[210,'刘备','jing-north'],
+    [210,'鲁肃','jing-north'],[219,'关羽','jing-rear'],[219,'吕蒙','jing-rear'],[217,'吕蒙','jing-upper']
+  ];
+  for(const [y,name,k] of entries){
+    await p.goto(src+'#world='+y+'&actor='+name);
+    await hit('#intro .sketchWord[data-turn="'+k+'"]');await see(step(k));
+    assert.equal(key('world'),String(y));
+    assert.equal(await at('[data-act=questionBack]').innerText(),'← '+name+' · '+y+' 年');
+    if(width<=830){
+      const placement=await p.evaluate(()=>{
+        const rect=id=>document.querySelector(id).getBoundingClientRect();
+        return [Math.abs(rect('#map').bottom-rect('#track').top)<2,
+          rect('#track').bottom<=rect('#intro').top+1,document.documentElement.scrollWidth<=innerWidth];
+      });
+      assert.deepEqual(placement,[true,true,true],width+' '+name);
+    }
+    if(k==='jing-upper')continue;
+    await hit('#intro [data-actor="'+name+'"]');await see('[data-actor-back]');
+    assert.equal(key('actor'),name);assert.equal(key('turn'),null);
+    assert(!await p.locator('[data-actor-back]').innerText().then(s=>s.includes('江汉之间')||s.includes('赤壁战前')));
+  }
+  if(width===390)assert(await p.locator('#intro .primary').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
+  await hit('#intro .primary');await see(step('jing-rear'));await p.reload();await see(step('jing-rear'));
+  await hit('#intro [data-actor=关羽]');await see('.actorHeading');
+  await hit('#intro [data-turn=jing-rear]');await see(step('jing-rear'));
+  await hit('#intro [data-act=questionBack]');await see('.actorHeading');
+  assert.equal(key('world'),'217');assert.equal(key('actor'),'吕蒙');
   assert.deepEqual(errors,[]);
   console.log(width,offline?'单文件':'网页','五期江汉、四方赤壁、城卡、读图依据、回到原处');
   await p.close();

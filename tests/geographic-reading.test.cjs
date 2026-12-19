@@ -83,3 +83,23 @@ test('同读赤壁战前，人物可入年表，现代干流上的箭头在战�
     assert.equal(target.year,course.find(key).year);
   }
 });
+
+test('从一条史事读图只提供一处就地入口，年份和读者身份与读图相符',()=>{
+  const reader=require('../site/year-reading').create(annual,course,null,null);
+  const found=[];
+  for(const [year,{actors}] of annual.years)for(const actor of actors){
+    const line=actor.note!==actor.entry[3]?actor.note:reader.excerpt(actor);
+    const html=geo.forActor(actor,line);
+    const matches=Array.from(html.matchAll(/data-turn="([^"]+)"/g));
+    assert.equal(html.replace(/<[^>]+>/g,''),line);
+    if(!matches.length)continue;
+    assert.equal(matches.length,1);
+    const page=questions.find(matches[0][1]);
+    assert.equal(page.year,year);assert(page.names.includes(actor.name));
+    assert(html.includes(page.heading));found.push([year,actor.name,page.key]);
+  }
+  assert.equal(found.length,13);
+  assert.deepEqual(found.filter(([y])=>y===217),[[217,'吕蒙','jing-upper']]);
+  assert.equal(found.filter(([,,k])=>k.startsWith('banks-')).length,5);
+  assert.equal(geo.forActor({year:224,name:'曹操'},'长江'),'长江');
+});

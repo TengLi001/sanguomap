@@ -354,10 +354,10 @@ function save(push=false){
   if(location.hash!=='#'+hash){
     const old=!push&&history.state;
     let state=null;
-    if(turn?.topic&&old?.questionFrom)state={questionFrom:old.questionFrom};
+    if(turn?.topic&&old?.questionFrom)state={questionFrom:old.questionFrom,fromSubject:old.fromSubject};
     else if(co&&old)state={coFrom:old.coFrom,coYears:old.coYears};
     else if(hero&&old?.heroFrom)state={heroFrom:old.heroFrom};
-    else if((actor||moment||together)&&old&&personOrigin())state={personFrom:personOrigin()};
+    else if((actor||moment||together)&&old&&personOrigin())state={personFrom:personOrigin(),fromQuestion:old.fromQuestion};
     else if(actor&&push)state={actorBase:year};
     else if((actor||moment)&&old?.actorBase)state={actorBase:old.actorBase};
     else if(mode==='world'&&old?.returnStar)state={returnStar:old.returnStar};
@@ -1231,8 +1231,10 @@ function openTurn(key){
   const target=findTurn(key);
   if(!target)return;
   if(turn&&!drawer.open&&turn.topic===target.topic){stop();change(target.page);return}
-  const from=drawer.open?$('drawerTitle').textContent:turn?.title||places[focus]?.name||year+' 年图';
-  go('world='+target.year+'&turn='+target.key,false,target.topic?{questionFrom:from}:null);
+  if(!drawer.open&&actor&&target.topic&&history.state?.fromQuestion===target.key)return history.back();
+  const from=drawer.open?$('drawerTitle').textContent:actor?screenTitle():turn?.title||places[focus]?.name||year+' 年图';
+  const fromSubject=actor&&!drawer.open?actor.year+'/'+actor.name:null;
+  go('world='+target.year+'&turn='+target.key,false,target.topic?{questionFrom:from,fromSubject}:null);
 }
 function timeline(){
   trail.enter('timeline');
@@ -1766,7 +1768,9 @@ document.addEventListener('click',e=>{
     stop();
     if(drawer.open||mode!=='world'||focus||turn||compare||moment||hero||together||co||subject.year!==year){
       const from=drawer.open?$('drawerTitle')?.textContent:along?year+' 年 · '+waters().route(along).name+'沿线':turn?turn.title:moment?.title||places[focus]?.name||screenTitle();
-      return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{personFrom:from});
+      const fromQuestion=turn?.topic&&!drawer.open?turn.key:null;
+      if(fromQuestion&&history.state?.fromSubject===subject.year+'/'+subject.name)return history.back();
+      return go('world='+subject.year+'&actor='+encodeURIComponent(subject.name),false,{personFrom:from,fromQuestion});
     }
     const enter=!actor;actor=subject;save(enter);render();
     if($('map').getBoundingClientRect().bottom<100)window.scrollTo(0,0);

@@ -20,7 +20,7 @@
         body:'江陵城里储着军需。曹操怕刘备先占江陵，轻装急追，在长坂追上了他。刘备此后斜趋汉津，与关羽的船队会合，转往夏口。',
         detail:'《先主传》把江陵的储备放在急追之前。黄线到长坂为止，虚线把长坂和争夺的目标放在一起看。',
         refs:[['三國志/卷32','先主传','以江陵有軍實']],course:'flight'},
-      {id:'banks',year:209,heading:'两岸各驻一军',names:['周瑜','刘备'],
+      {id:'banks',year:209,heading:'两岸各驻一军',names:['周瑜','刘备','曹仁'],
         pins:[['xiangyang','曹氏防区'],['jiangling','周瑜屯驻'],['gongan','刘备治所']],links:['0-1','1-2'],
         body:'赤壁之后，曹仁仍守江陵。又经一场争夺，周瑜才领南郡太守，驻在江陵。刘备则在江南的公安。把两处放在一起，便知道「得荆州」还得细问是哪座城。',
         detail:'《周瑜传》并记江陵、公安两处。图按年图将周瑜屯江陵放在 209 年，曹仁撤离的具体月份不作推定。',
@@ -113,6 +113,26 @@
     fire:['船舰','banks-cao','赤壁战前各方局势'],jiangling:['江陵','jing-banks','江陵与公安'],
     public:['江陵','jing-north','南郡的交接'],home:['江陵','jing-rear','前线和后方']
   };
+  // Refer to the same year and the named reader's own perspective.
+  // One phrase in the notice is enough. Do not turn every place into a link.
+  const clues={
+    208:{刘琮:['南下','banks-cao'],刘备:['夏口','banks-bei'],曹操:['长江','banks-cao'],
+      周瑜:['赤壁','banks-yu'],孙权:['长江','banks-quan']},
+    209:{周瑜:['江陵','jing-banks'],刘备:['长江两岸','jing-banks'],曹仁:['江陵','jing-banks']},
+    210:{刘备:['荆州','jing-north'],鲁肃:['江陵','jing-north']},
+    217:{吕蒙:['西屯陆口','jing-upper']},
+    219:{关羽:['沿汉水向南看','jing-rear'],吕蒙:['江陵','jing-rear']}
+  };
+  const pagesByKey=new Map(sheets.flatMap(t=>t.pages.map(p=>[t.id+'-'+p.id,p])));
+  function forActor(a,line){
+    const clue=clues[a.year]?.[a.name];
+    if(!clue)return line;
+    const [word,key]=clue;
+    const page=pagesByKey.get(key);
+    if(!page?.names.includes(a.name)||page.year!==a.year)return line;
+    const label='读图 · '+page.heading;
+    return line.replace(word,'<button class="sketchWord" data-turn="'+key+'" title="'+label+'" aria-label="'+word+' · '+label+'">'+word+'</button>');
+  }
   function phrase(year,prose){
     const target=words[year]||context[year];
     if(!target)return prose;
@@ -166,5 +186,5 @@
       '<div class="actions">'+go+(next?'<button data-act="freeMap">年图</button>':'<button data-turn="'+list[0].key+'">重看</button>')+'</div>'+
       '<div class="geoTheme">'+t.question+'</div>';
   }
-  return {create,offer,answer,rail,draw,phrase};
+  return {create,offer,answer,rail,draw,phrase,forActor};
 });
