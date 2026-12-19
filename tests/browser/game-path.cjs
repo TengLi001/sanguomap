@@ -13,10 +13,19 @@ async function run(b,width,height){
   const at=s=>p.locator(s).filter({visible:true}).first(),hit=s=>at(s).click(),see=s=>at(s).waitFor();
   const map=async suffix=>{await p.goto(root+'atlas.html#'+suffix);await see('nav [data-act=outings]')};
   const check=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url());
+  const playNearby=async id=>{
+    if(id==='letter'){
+      await see('.outingLead[data-choice=choice-6]');
+      assert.match(await at('[data-act=gameShelf]').innerText(),/208 年 · 一封军报/);
+      await hit('[data-act=gameShelf]');
+      assert.equal(await at('#gameShelf .gameEntry').getAttribute('data-side-play'),id);
+    }
+    await hit('[data-side-play="'+id+'"]');
+  };
   for(const g of stories){
     const route='world='+g.year+'&at='+g.location;
     await map(route);await hit('nav [data-act=outings]');
-    await hit('[data-side-play="'+g.id+'"]');await see('.map-origin');
+    await playNearby(g.id);await see('.map-origin');
     assert.equal(Path.caller(new URL(p.url()).hash)?.value,route);
     await check();await hit('[data-action=start]');await see('.run-head');await check();
     await p.reload();await see('.run-head');await see('.map-origin');
@@ -37,16 +46,16 @@ async function run(b,width,height){
   }
   await map('world=208&actor=周瑜');await hit('nav [data-act=outings]');
   assert.equal(await p.locator('#drawer [data-film=letter]').count(),0);
-  await hit('[data-side-play=letter]');
+  await playNearby('letter');
   const cold=await make();await cold.goto(p.url());
   await cold.locator('.map-origin').click();await cold.locator('.actorHeading').waitFor();
   assert.equal(new URLSearchParams(new URL(cold.url()).hash.slice(1)).get('actor'),'周瑜');
   await cold.close();
-  await map('world=208&at=chibi&along=jiang');await hit('nav [data-act=outings]');await hit('[data-side-play=letter]');
+  await map('world=208&at=chibi&along=jiang');await hit('nav [data-act=outings]');await playNearby('letter');
   await hit('.map-origin');await see('#vicinity .waterPin');assert.equal(new URL(p.url()).hash,'#world=208&at=chibi&along=jiang');
   await map('world=208&actor=刘琮');await hit('nav [data-act=outings]');
   assert.equal(await p.locator('#drawer [data-side-play]').count(),0);
-  await hit('#drawer summary');await hit('[data-act=gameShelf]');
+  await hit('[data-act=gameShelf]');
   assert.ok((await p.locator('#gameShelf .gameEntry').count())<=4);
   await at('#gameShelf input').fill('匠');await hit('[data-side-play=planks]');await hit('.map-origin');await see('.actorHeading');
   assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('actor'),'刘琮');

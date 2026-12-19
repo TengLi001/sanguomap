@@ -308,6 +308,9 @@ function restoreStep(token,last,previous){
   }else return false;
   return true;
 }
+function outingPlace(){
+  return focus||moment?.city.id||actor?.id||together?.point.id||turn?.pins[0]?.id;
+}
 function routeHash(){
   if(co)return YearGroup.address(co,layer);
   if(hero)return readingAddress(hero);
@@ -1385,11 +1388,11 @@ const actions={
   castShelf(){trail.enter('people');directory.people(year,focus||moment?.city.id||actor?.id,moment,actor,hero,co,groupPicker)},
   gameShelf(){
     trail.enter('games');
-    directory.games(year,routeHash());
+    directory.games(year,routeHash(),outingPlace());
   },
   outings(){
     trail.enter('outings');
-    const id=focus||moment?.city.id||actor?.id||together?.point.id||turn?.pins[0]?.id;
+    const id=outingPlace();
     const choice=mode==='world'&&!hero?pages().suggest({year,id,name:moment?.name||actor?.name,ref:moment?.ref,key:moment?.key}):null;
     const local=mode==='world'&&!compare&&!off&&GamePath.near(year,id,hero);
     const game=mode==='world'&&!compare&&Interludes.select({year,place:id,book:hero,actor:actor?.name,scene:moment?.scene?.id||together?.point.scene?.id});

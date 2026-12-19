@@ -38,7 +38,10 @@ async function run(b,width,height,offline=false){
   assert.ok(at('world=200'));await click('[data-episode-point]');
   assert.ok(at('world=208'));assert.ok(at('episode=oldfriend-2-1'));
   await click('[data-episode-return]');await see('[data-view="1"][aria-pressed=true]');
-  await goto('world=208&actor=曹操');await click('nav [data-act=outings]');await click('[data-read-episode=river-3]');
+  await goto('world=208&actor=曹操');await click('nav [data-act=outings]');
+  await see('.outingLead[data-choice=choice-5]');
+  assert.match(await p.locator('.outingRoutes summary').innerText(),/帆从哪里来/);
+  await click('.outingRoutes summary');await click('.outingRoutes button:first-of-type[data-read-episode=river-3]');
   await click('#intro [data-episode]');await click('.actorChoices [data-story-star]');
   await see('.starCopy [data-voice-pick="fire-1"]');await click('.starHead [data-exit]');
   await click('[data-episode-return]');await see('.sBridge');

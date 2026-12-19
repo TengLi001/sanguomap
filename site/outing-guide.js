@@ -74,9 +74,13 @@
     }
     return {select};
   }
-  function groups(all,year){
+  function groups(all,year,place){
     const near=all.filter(g=>g.year===year);
     if(!near.length||near.length===all.length)return [];
+    if(place){
+      const here=g=>(g.place||g.location)===place;
+      near.sort((a,b)=>Number(here(b))-Number(here(a)));
+    }
     return [{label:year+' 年',items:near},{label:'全部',items:all}];
   }
   return {create,groups};

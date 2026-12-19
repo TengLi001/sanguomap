@@ -110,9 +110,9 @@
       return '<a class="indexEntry gameEntry" data-side-play="'+g.id+'" href="'+GamePath.launch(g.id,origin)+'"><strong>'+
         g.locationName+'</strong><span>'+g.gameTitle+'<small>番外 · '+g.year+' 年　'+g.role+' · '+g.mechanic.split(' · ')[0]+'</small></span><i aria-hidden="true">↗</i></a>';
     }
-    function games(year,origin){
-      const all=[...Interludes.items,...(off?[]:AtlasSideData.stories)].sort((a,b)=>a.year-b.year);
-      const groups=OutingGuide.groups(all,year);
+    const all=[...Interludes.items,...(off?[]:AtlasSideData.stories)].sort((a,b)=>a.year-b.year);
+    function games(year,origin,place){
+      const groups=OutingGuide.groups(all,year,place);
       const nearest=all.reduce((p,v)=>Math.abs(v.year-year)<Math.abs(p.year-year)?v:p);
       const key=g=>[g.year,g.town,g.name,g.terms,g.description,g.figures,g.locationName,g.gameTitle,g.role,g.mechanic,g.title,g.chapter].join(' ');
       panel('从故事入局','<div id="gameShelf"></div><p class="localNote">玩法为虚构。途中能原路返回，结局可看同年人物或原文。</p>');
@@ -141,9 +141,17 @@
       const step=life.findIndex(([y,id])=>y===year&&(!place||id===place));
       const path=step>=0?row('data-life="'+step+'"','跟刘备',life[step][2]):row('data-mode="life"','跟刘备','刘备一生 · 十七站');
       const journey=off?'':'<a class="indexEntry" href="'+DecisionMap.launch(origin,choice)+'"><strong>做决断</strong><span>赤壁九幕</span><i>↗</i></a>';
-      const games=row('data-act="gameShelf"','玩一局','小游戏 · 按年代与地点');
-      const trip='<details class="outingRoutes"><summary><small>走一程</small><strong>随人访地、沿江读、找城</strong><i></i></summary>'+
-        path+voyage+row('data-mode="stories"','读书信','关羽三篇')+
+      const matches=OutingGuide.groups(all,year,place)[0]?.items||[];
+      const titles=matches.filter(g=>g!==feature.side&&feature.action!=='data-play-story="'+g.id+'"')
+        .map(g=>g.name||g.gameTitle);
+      const games=row('data-act="gameShelf"','玩一局',titles.length?year+' 年 · '+titles.join('、'):'小游戏 · 按年代与地点');
+      // A dilemma can share a chapter with an old journey. Keep that
+      // journey first in its section, without listing its start twice.
+      const page=choice&&context.suggested;
+      const focus=page?row('data-read-episode="'+page.key+'"',page.label,page.title):'';
+      const hint=(page?'<strong class="tripFirst">'+text(page.label+' · '+page.title)+'</strong>':'')+'<strong>随人访地、沿江读、找城</strong>';
+      const trip='<details class="outingRoutes"><summary><small>走一程</small>'+hint+'<i></i></summary>'+
+        focus+(page?.key?.startsWith('life-')?'':path)+(page?.key?.startsWith('river-')?'':voyage)+row('data-mode="stories"','读书信','关羽三篇')+
         row('data-mode="quest"','找城池','山河寻踪 · 据线索辨地名')+
         row('data-v="open"','访草庐','三顾草庐 · 隆中')+
         row('data-home="open"','看民生','江上人家 · 虚构番外')+journey+'</details>';

@@ -53,6 +53,11 @@ test('查找小游戏先见本年。全部按年排列，每页三局，不把�
     if(!match.length)continue;
     assert.deepEqual(groups[0].items,match);
     assert.equal(groups[1].items,all);
+    for(const g of match){
+      const ordered=G.groups(all,y,g.location||g.place);
+      assert.equal(ordered[0].items[0],g);
+      assert.deepEqual(ordered[1].items,all);
+    }
     assert.equal(Math.floor(all.indexOf(match[0])/3),Math.floor(all.indexOf(match.at(-1))/3));
   }
 });

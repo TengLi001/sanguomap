@@ -148,6 +148,7 @@
 #drawer .outingRoutes summary{display:grid;align-items:center;grid-template-columns:90px 1fr 16px;gap:8px;min-height:58px;cursor:pointer;border-bottom:1px solid #9b8b6b52}
 #drawer .outingRoutes summary::-webkit-details-marker{display:none}
 #drawer .outingRoutes summary strong{font-weight:normal}
+#drawer .outingRoutes:not([open]) .tripFirst+strong,#drawer .outingRoutes[open] .tripFirst{display:none}
 #drawer .outingRoutes summary small{color:#8b5837}
 #drawer .outingRoutes summary i:after{content:'＋';font-style:normal}
 #drawer .outingRoutes[open] summary i:after{content:'−'}
