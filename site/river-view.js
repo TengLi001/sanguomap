@@ -40,7 +40,7 @@ window.RiverView=function({chart,go,book,cn,places,picture,stop,change,panel}){
       '<button class="quote" data-ref="'+ref+'">「'+cn(q)+'」<small>第 '+ref.split('.')[0]+' 回　↗</small></button>'+
       '<button class="sBridge" data-sail="echo"><span>'+(last?'首尾':'对读')+'</span>'+sub+' <small>↗</small></button>'+
       '<div class="actions"><button class="primary" '+(last?'data-ref="1.2"':'data-act="next"')+'>'+(last?'再读开篇':'去'+name(leg.next))+'　→</button>'+
-      '<button data-world="'+y+'" data-place="'+id+'">看这一年 ↗</button></div>'+
+      '<button data-episode>看 '+y+' 年图 ↗</button></div>'+
       (id==='chibi'?'<button class="hLanding dream-port" aria-haspopup="dialog">▷　山河一梦 · 火照赤壁</button>':'')+
       (station===0||last?'<button class="hLanding" data-household="'+(last?'register':'market')+'">虚构番外　·　'+(last?'归家名簿':'白帝小集')+'　↗</button>':'');
     const port=intro.querySelector('.dream-port');

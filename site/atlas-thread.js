@@ -70,6 +70,31 @@
       else params.set('follow',result.who);
       return params;
     }
+    // Other independently located scenes of this event can be read from
+    // the same map. Prefer the very same paragraph, never infer a route.
+    function beside(year,ref,event,here){
+      const result=[],used=new Set([here.id]);
+      for(const s of model.years.get(year)||[]){
+        if(s.recalled||s.event!==event)continue;
+        for(const g of s.groups){
+          if(!journey.physical(g)||g.place?.includes('追叙'))continue;
+          const a=anchor(s,g);
+          if(!a.approx&&a.city.id!==here.id&&a.city.name!==here.name)
+            result.push({s,g,a,same:g.ref===ref});
+        }
+      }
+      const sites=[];
+      for(const {s,g,a,same} of result.sort((l,r)=>Number(r.same)-Number(l.same))){
+        const p=a.city;
+        if(used.has(p.id)||sites.length>=2||Math.abs(p.lng-here.lng)+Math.abs(p.lat-here.lat)<.045)continue;
+        const id=g.ids.find(id=>s.id==='news'&&id==='liu')||g.ids[0];
+        if(!id||s.roles.get(id)!==g)continue;
+        const name=model.people.get(id).name;
+        sites.push({id:p.id,where:p.name,same,actors:[{name,related:s.id,role:id,action:s.title}]});
+        used.add(p.id);
+      }
+      return sites;
+    }
     function moment(key,focus){
       const s=model?.byId.get(key);
       // Retrospective interludes are filed with a chapter, not dated by it.
@@ -85,9 +110,10 @@
         name:label,story:certainty==='scene'?who:'',event:certainty==='event'?s.event:'',
         action:certainty==='scene'?s.title:at.context.title
       }]}];
+      sites.push(...beside(s.year,group.ref,s.event,at.city));
       return {...at,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
     }
-    return {fromActor,route,anchor,moment};
+    return {fromActor,route,anchor,moment,beside};
   }
   return {create,pick,paragraphs};
 });

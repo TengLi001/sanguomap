@@ -26,7 +26,11 @@
       const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
         const a=now.find(a=>a.name===name);
-        if(story?.peers.some(p=>p.name===name)){
+        if(story?.page&&story.peers.some(p=>p.name===name)){
+          if(story.page.other&&name!==story.name)return two('data-episode-eye="'+story.page.other+'"',name,'换个视角 · '+story.title);
+          if(story.name===name)return two('data-story-proof',name,'读原段 · '+story.title);
+        }
+        if(story?.scene&&story.peers.some(p=>p.name===name)){
           const peer=story.peers.find(p=>p.name===name);
           return two('data-person-scene="'+story.scene.id+'" data-role="'+peer.id+'"',name,'演义 · '+story.title);
         }
@@ -70,19 +74,20 @@
       AtlasChoices.mount(hostNode,{items:list,groups,key,row:eventRow,search:list.length>5,
         size:5,placeholder:atPlace?'找年份、人物或事件':'找人物、地点或事件',format:cn});
     }
-    function outings(year,place){
+    function outings(year,place,suggested){
       const same=life.findIndex(([y,id])=>y===year&&(!place||id===place));
       const port=river.findIndex(([y,id])=>id===place||!place&&y===year);
       const route=life.findIndex(([y])=>y===year);
       const step=same>=0?same:route;
-      const primary=year===208?row('data-film="letter"','新野','刘备何时知道荆州已降？'):
+      const primary=suggested?row('data-read-episode="'+suggested.key+'"',places[suggested.id].name,suggested.label+' · '+suggested.title):
+        year===208?row('data-film="letter"','新野','刘备何时知道荆州已降？'):
         year===219?row('data-film="city"','荆州','一封家书怎样改变军心？'):
         year===207?row('data-v="open"','隆中','三顾草庐，等先生醒来'):
         year===223?row('data-home="open"','白帝','江上人家 · 在渡口摆一天摊'):'';
       const optional=primary?'<h3>'+year+' 年 · 从这里读</h3>'+primary:'';
       const nearby=port>=0?river[port]:null;
-      const voyage=row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));
-      const path=step>=0?row('data-life="'+step+'"','行迹','刘备一生 · '+life[step][2]):row('data-mode="life"','行迹','刘备一生 · 十七站');
+      const voyage=suggested?.key.startsWith('river-')?'':row('data-river="'+Math.max(0,port)+'"','顺江','大江东去'+(nearby?' · '+places[nearby[1]].name+'登舟':' · 江行六泊'));
+      const path=suggested?.key.startsWith('life-')?'':step>=0?row('data-life="'+step+'"','行迹','刘备一生 · '+life[step][2]):row('data-mode="life"','行迹','刘备一生 · 十七站');
       const games=!off?'<a class="indexEntry" href="games/"><strong>番外</strong><span>众生小传 · 普通人的选择</span><i>↗</i></a>':'';
       panel('故事与游历',optional+'<h3>沿图走一程</h3>'+voyage+path+row('data-mode="stories"','书信','关羽三篇')+
         row('data-mode="quest"','找城','山河寻踪 · 读线索辨地名')+

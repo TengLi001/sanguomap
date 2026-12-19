@@ -11,7 +11,7 @@
   const year=/^(?:18[4-9]|19\d|2[0-7]\d|280)$/;
   const ref=/^[1-9]\d{0,2}\.[1-9]\d{0,2}$/;
   const allowed={
-    world:year,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,
+    world:year,vs:year,at:id,lens:id,turn:id,scene:id,role:id,actor:name,episode:id,
     port:/^[0-5]b?$/,layer:/^(realm|near|relief|events)$/,leaf:ref,read:ref,
     fromRun:/^[012]$/,fromChibi:/^[0-8]b?(?:x[012]{9})?$/,
     people:name,item:/^e\d{3}$/,peer:name,life:/^(?:[0-9]|1[0-6])$/
@@ -43,7 +43,7 @@
     const p=new URLSearchParams(value);
     const label=p.has('stars')?'回到英雄如星':
       p.has('actor')?p.get('actor')+' · '+p.get('world')+' 年':
-      p.has('scene')?p.get('world')+' 年 · 演义':
+      p.has('scene')||p.has('episode')?p.get('world')+' 年 · 演义':
       p.has('turn')?p.get('world')+' 年 · 大势':
       p.has('vs')?'两图对读':p.get('world')+' 年地图';
     return {value,p,label,href:'atlas.html#'+value};

@@ -54,7 +54,30 @@
         '<div class="actorChoices">'+bridge+
           '<button data-act="events">纪事与出处</button></div>'+direction;
     }
+    function episodePage(m){
+      const {page:p,city,year,name}=m;
+      const [ch,n]=p.ref.split('.');
+      const a=catalog.find(year,name);
+      const match=a&&a.id===city.id&&!p.note;
+      const history=match?'<button data-story-history="'+name+'">史事 · '+a.action+' →</button>':
+        '<button data-story-history>'+year+' 年图 →</button>';
+      const other=p.other?'<button class="personInk" data-episode-eye="'+p.other+'">换到'+p.peer+' ⇄</button>':'';
+      const star=m.scene?'<button class="starBridge" data-story-star="'+m.who+'">英雄如星 · '+m.scene.title+' ↗</button>':'';
+      const proof='<button class="episodeProof" data-story-proof>第 '+ch+' 回 · 第 '+n+' 段 ↗</button>';
+      const place='<button data-city="'+city.id+'">'+city.name+' ↗</button>';
+      const note=p.note?'<p class="anchorNote">'+p.note+'</p>':'';
+      const letter=m.letter?'襄阳发信，宛城收信。消息到了新野，靠的是宋忠的口述。':'';
+      const copy=p.aside?(letter||p.lead)+'<br><strong>'+name+'</strong>　'+p.aside:p.lead;
+      const otherYear=p.key.startsWith('oldfriend-3-')?'<button data-episode-point="oldfriend-2-'+(p.name==='张辽'?1:0)+'">208 · 华容道 ↗</button>':
+        p.key.startsWith('oldfriend-2-')?'<button data-episode-point="oldfriend-3-'+(p.name==='张辽'?0:1)+'">200 · 传令时 ↗</button>':'';
+      return '<button class="actorBack" data-episode-return>← '+p.label+'　<span>'+p.part+'</span></button>'+
+        '<h1 class="actorHeading" tabindex="-1">'+name+'<small>演义 · '+year+' 年</small></h1>'+
+        '<div class="actorMeta">'+(m.physical?'小说写到 ':p.note?'参照地 ':'选读地点 ')+place+' · '+proof+'</div>'+
+        '<p>'+copy+(other?'　'+other:'')+'</p>'+note+
+        '<div class="actorChoices">'+(otherYear||star)+history+'</div>';
+    }
     function scenePage(m,fromStar){
+      if(m.page)return episodePage(m);
       const {year,name,city,g,scene,context,certainty,peers,who}=m;
       const entry=historyByYear.get(year),historic=catalog.find(year,name);
       const joined=historic&&thread().fromActor(historic)?.scene===scene;
