@@ -35,6 +35,21 @@
     if(new Set(who).size!==who.length||(!year&&who.length!==2))return null;
     return {who,year};
   }
+  // Match an exact gazetteer entry, with one year or the two sides of a comparison.
+  function locate(value,locations,convert){
+    const q=convert(value.normalize('NFKC').trim());
+    if(q.length>80)return null;
+    const dates=q.match(/\d+/g)||[];
+    if(dates.length>2||dates.some(y=>y.length!==3||+y<184||+y>280))return null;
+    const term=q.replace(/(?:从\s*)?(?:公元)?\s*\d{3}\s*年?\s*(?:(?:到|至|与|和)\s*(?=(?:公元)?\d{3}))?/g,' ')
+      .replace(/[\s、，,。?？—–\-~～/]+/g,'').replace(/(?:的?归属|属谁|归谁|属于谁|是谁的|在谁手中)$/,'');
+    if(!term)return null;
+    const exact=locations.find(p=>p.name.normalize('NFKC')===term);
+    const aliases=locations.filter(p=>p.alias?.includes(term)||p.name.split(/[（）]/).includes(term));
+    const place=exact||(aliases.length===1&&aliases[0]);
+    if(!place)return null;
+    return {id:place.id,dates:[...new Set(dates.map(Number))]};
+  }
   function answer(query,index,sky){
     const {who,year}=query;
     const people=who.map(name=>{
@@ -95,5 +110,5 @@
     return intro+echoes+(year?'<p class="localNote">地名据星图选录的在场原句，依书中场景排列。各人未必同时，地点也不构成完整行程。</p>'+sections+
       row('data-world="'+year+'"','看山河',year+' 年天下大势')+shared:shared+sections);
   }
-  return {parse,answer,parallel,render};
+  return {parse,locate,answer,parallel,render};
 });

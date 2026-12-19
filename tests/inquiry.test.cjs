@@ -33,3 +33,15 @@ test('同段对读 · 以幕序展现第 40 回第 19 段，合并同场，不�
     assert.ok(s.groups.some(g=>['solo','meet','death'].includes(g.kind)&&g.ids.includes(model.byName.get(name))&&g.place===hit.place&&g.ref===hit.ref));
   }
 });
+test('地点加年 · 只取确切地名或别名，保存两侧顺序，不接受任意地点或年份',()=>{
+  const locate=q=>inquiry.locate(q,locations,s=>s.replace('荊','荆'));
+  assert.deepEqual(locate('公元２１９年荊州归谁？'),{id:'jingzhou',dates:[219]});
+  assert.deepEqual(locate('江陵 219 209'),{id:'jiangling',dates:[219,209]});
+  assert.deepEqual(locate('江陵从209年到219年'),{id:'jiangling',dates:[209,219]});
+  assert.deepEqual(locate('江陵 209—219'),{id:'jiangling',dates:[209,219]});
+  assert.deepEqual(locate('江陵 209 209'),{id:'jiangling',dates:[209]});
+  assert.deepEqual(locate('永安'),{id:'baidicheng',dates:[]});
+  assert.deepEqual(locate('虎牢关 190'),{id:'hulao',dates:[190]});
+  for(const p of locations)assert.equal(locate(p.name+' 219').id,p.id,p.name);
+  for(const t of ['219','江陵 1222','江陵 281','江陵 -19','江陵和荆州','219江陵 220 221','208 刘备','<img>江陵','205 江'])assert.equal(locate(t),null,t);
+});

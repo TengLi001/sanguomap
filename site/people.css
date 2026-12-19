@@ -160,3 +160,16 @@ body[data-mode=people] #track{position:relative;display:flex;gap:4vw;min-height:
 .parallelText [data-starhit]{display:block;width:100%;text-align:left;padding:10px 14px;background:#a58b5214;border-left:2px solid #9c4e31;margin-top:8px}
 .parallelText b{display:block;font-weight:500;color:#883820;margin-bottom:6px;font-size:15px}
 .parallelText span{font-size:16px;line-height:1.75}
+
+#results .moreResults summary{color:#854526;padding:14px 0;cursor:pointer;font-size:16px;border-bottom:1px solid #a883542f}
+.queryPlace{background:#112e35;color:#ffedcf;padding:15px 18px 14px;margin:16px 0 0;border-left:3px solid #bc995d}
+#body .queryPlace h3{margin:0 0 8px;color:#ffedcf;letter-spacing:.08em;font-weight:normal;font-size:21px}
+.queryPlace h3 small{font-size:13px;letter-spacing:0;color:#dfc699}
+#body .queryPlace button{display:flex;width:100%;gap:8px 14px;flex-wrap:wrap;justify-content:start;align-items:center;padding:12px 0;border-top:1px solid #e8c89b3d;color:#ffeeca;font-size:16px}
+#body .queryPlace button:hover{color:#fff5e8;background:#ffeacd0c}
+.queryPlace button small{margin-left:auto;color:#eacf9e;font-size:14px}
+#body .queryPlace p{margin:5px 0 0;color:#ebe4d3;font-size:15px;line-height:1.7}
+@media(max-width:400px){.queryPlace{padding:13px}#body .queryPlace button{gap:7px 10px;font-size:15px}.queryPlace button small{font-size:13px}}
+.querySource{display:block;color:#e6ceac;font-size:14px;line-height:1.65;margin-top:6px}
+#results .row{padding-block:10px;line-height:1.45}
+#results .row strong{overflow-wrap:anywhere}

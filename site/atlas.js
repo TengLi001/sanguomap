@@ -593,17 +593,59 @@ function search(q=''){
   $('query').value=q;$('query').focus();results(q);
 
 }
+function placeAnswer({id,dates}){
+  const name=places[id].name;
+  const [a,b=a]=dates;
+  const info=duet.read(id,a,b);
+  const evidence=y=>{
+    const {current,shared}=Duet.evidence(id,y);
+    const point=y===a?info.left:info.right;
+    const scope=current?(shared?'以江陵城为据':'地点考订'):point.group?'底色推测':'暂无裁定';
+    return '<button data-evidence="'+id+'" data-date="'+y+'"><span>'+y+' 年'+(y===219&&info.winter?'冬':'')+'</span>'+
+      caption(point)+'<small>'+scope+' ›</small></button>';
+  };
+  const pair=a!==b,via=pair&&duet.detour(id,a,b);
+  const mark=Duet.evidence(id,a);
+  let note=pair?(via?'两端同色，'+via.at.sample+' 年却标作「'+via.at.name+'」。':info.lead):
+    mark.current?'':(info.left.group?'此地仅有 '+info.left.base+' 年区域底色，无法据此断定城内驻军。':'此处没有可用的地点裁定或底色。');
+  if(mark.shared)note+='此处只指江陵城，不代表整个荆州或南郡。';
+  const source=!pair&&mark.current?'<small class="querySource">据　'+text(mark.current.source)+'</small>':'';
+  const action=pair?row('data-compare-place="'+id+'" data-date="'+a+'" data-end="'+b+'"','两图对读',name+' · '+a+' 与 '+b+' 年'):
+    row('data-world="'+a+'" data-place="'+id+'" data-realm="1"','看势力',a+' 年 · '+name);
+  const collation=Collation.leaves.filter(leaf=>leaf.year>=info.start&&leaf.year<=info.end&&Collation.find(leaf.year,id)===leaf);
+  return '<section class="queryPlace"><h3>'+name+'　<small>图志标注 · 点年份查依据</small></h3>'+
+    evidence(a)+(pair?evidence(b):'')+(note?'<p>'+text(note)+'</p>':'')+source+'</section>'+action+
+    collation.map(pairedReading).join('')+
+    (info.events.length?'<h3>演义纪事 · '+info.events.length+'</h3>'+info.events.map(eventRow).join(''):'')+
+    row('data-city="'+id+'"','历年纪事',name);
+}
+function searchList(title,items,render,limit){
+  if(!items.length)return '';
+  const lead=items.slice(0,limit).map(render).join('');
+  const other=items.length>limit?'<details class="moreResults"><summary>其余 '+(items.length-limit)+' 条'+title+'</summary>'+items.slice(limit).map(render).join('')+'</details>':'';
+  return '<h3>'+title+' · '+items.length+'</h3>'+lead+other;
+}
 function results(q){
   const query=Inquiry.parse(q,cast.index,cn);
+  const out=$('results');
   if(query){
-    $('results').innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
+    out.innerHTML=Inquiry.render(query,cast.index,StarIndex.get(cn),row,eventRow);
     return;
   }
-  const term=cn(q.trim()).replace(/\s+/g,'');
+  const spot=Inquiry.locate(q,locations,cn);
+  if(spot?.dates.length){out.innerHTML=placeAnswer(spot);return}
+  const raw=cn(q.normalize('NFKC').trim()).replace(/\s+/g,'');
+  if(!raw){
+    out.innerHTML=row('data-act="contents"','原著','《三国演义》全 120 回')+
+      '<h3>试着找一找</h3>'+['关羽 曹操','208 刘备 曹操 孙权','219 荆州','江陵 209 219','赤壁','诸葛亮','英雄如星','史传对读','两句相证'].map(s=>'<button class="tag" data-find="'+s+'">'+s+'</button>').join('');
+    return;
+  }
+  const term=raw.replace(/^(?:公元)?(\d{3})年?$/,'$1');
   const word=cast.index.normalize(term)||term;
   const loc=local.search(word);
   const twins=loc.find(p=>p.name===word&&local.read(p.id).pair);
-  const list=events.filter(e=>(twins&&[twins.id,local.read(twins.id).pair.id].includes(e.locationId))||[e.title,e.year,e.yearLabel,places[e.locationId].name,...e.figures].join(' ').includes(word));
+  const list=events.filter(e=>(twins&&[twins.id,local.read(twins.id).pair.id].includes(e.locationId))||
+    [e.title,e.year,e.yearLabel,places[e.locationId].name,...e.figures].join(' ').includes(word));
   const matches=Frontispiece.discover(term,!!off);
   const modes=matches.stars.map(([key,title,detail])=>row('data-skyroute="'+key+'"',title,detail));
   const stars=modes.length<3?modes.join(''):modes[0]+
@@ -619,16 +661,24 @@ function results(q){
   const annualHits=term?annual.filter(([y,,t,n])=>String(y)===term||t.includes(term)||n.includes(term)):[];
   const paired=term?Collation.leaves.filter(leaf=>leaf.title.includes(term)||leaf.year+''===term||places[leaf.place].name===term||term==='史传对读'||term==='史料').map(pairedReading).join(''):'';
   const puzzles=term?Proofs.cases.filter(x=>['推理','两句相证','解谜'].includes(term)||x.title.includes(term)).map(x=>caseEntry(x.id)).join(''):'';
-  const featured=puzzles+paired+(annualHits.length?'<h3>编年 · '+annualHits.length+'</h3>'+annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+(annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):''):'')+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
-    (visitsMatch?visits.shelf():'')+cast.match(word,year)+
+  const chapters=annualHits.slice(0,5).map(([y,,t])=>row('data-world="'+y+'"',y+' 年',t)).join('')+
+    (annualHits.length>5?row('data-act="timeline"','全表','按年代查看'):'');
+  const annals=!chapters?'':annualHits.length>2?'<details class="moreResults"><summary>相关编年 · '+annualHits.length+' 年</summary>'+chapters+'</details>':'<h3>编年</h3>'+chapters;
+  const portrait=cast.match(word,year)+
     (word==='刘备'||word==='刘备一生'?row('data-life="0"','行迹','刘备一生'):'')+
     (word==='关羽'||word==='关羽三篇'?row('data-mode="stories"','画卷','关羽三篇'):'');
-    $('results').innerHTML=(hits[0]?.score===0?scenes+featured:featured+scenes)+(word?'':row('data-act="contents"','原著','《三国演义》全 120 回')+'<h3>试着找一找</h3>'+['关羽 曹操','208 刘备 曹操 孙权','荆州','赤壁','诸葛亮','英雄如星'].map(s=>'<button class="tag" data-find="'+s+'">'+s+'</button>').join(''))+
+  const quick=id=>'<button class="quickLocal" data-visit="'+id+'">'+year+' 年 · '+places[id].name+'与四邻　→</button>';
+  const town=spot?quick(spot.id)+row('data-city="'+spot.id+'"','历年纪事',places[spot.id].name+' · '+places[spot.id].modern):'';
+  const featured=puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
+    (visitsMatch?visits.shelf():'');
+  const direct=portrait+town;
+  const rest=loc.filter(p=>p.id!==spot?.id);
+  out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+
+    (hits[0]?.score===0?scenes+featured:featured+scenes)+(!/^\d{3}$/.test(term)?annals:'')+
     (twins?'<p class="localNote">许昌、许都同地合读。下列纪事也包括标题提及此名的其他地点。</p>':'')+
-    (word&&loc.length?'<button class="quickLocal" data-visit="'+loc[0].id+'">在图上看'+loc[0].name+'与四邻　→</button>':'')+
-    (loc.length?'<h3>地点 · '+loc.length+'</h3>'+loc.map(p=>row('data-city="'+p.id+'"',p.name,p.modern)).join(''):'')+
-    (list.length?'<h3>纪事 · '+list.length+'</h3>'+list.map(eventRow).join(''):'')+
-    (word&&!featured&&!scenes&&!loc.length&&!list.length?'<p>当前地图里没有找到。可以试试地名、人物姓名或公元年份。</p>'+
+    (!spot&&loc.length?quick(loc[0].id):'')+
+    searchList('地点',rest,p=>row('data-city="'+p.id+'"',p.name,p.modern),6)+searchList('纪事',list,eventRow,10)+
+    (!direct&&!featured&&!annals&&!scenes&&!loc.length&&!list.length?'<p>当前地图里没有找到。可以试试人物姓名、地名或 184 至 280 年的年份。</p>'+
       (off?'':'<a class="tag" href="./#view=library&q='+encodeURIComponent(q)+'">去故事目录查这个词 ↗</a>'):'');
 }
 let room,storyUrl;
@@ -996,6 +1046,7 @@ document.addEventListener('click',e=>{
   if(d.world)return transition('world',{y:+d.world,id:d.place,fromRun:d.fromRun,layer:d.realm?'realm':undefined});
   if(d.river)return transition('river',{i:+d.river});
   if(d.life)return transition('life',{i:+d.life});
+  if(d.comparePlace)return showPair(d.comparePlace,+d.date,+d.end);
   if(d.locate)return showPair(d.locate,compare,year);
   if(d.peek){
     stop();chart.peek(d.peek,lens);$('map').scrollIntoView({block:'nearest'});
