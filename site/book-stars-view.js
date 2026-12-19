@@ -43,7 +43,7 @@
       const here=parallel&&place(main)?' data-place="'+text(place(main))+'"':'';
       host.innerHTML='<div class="bookOrbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
         '<ellipse cx="50" cy="42" rx="34" ry="33"/><ellipse cx="50" cy="42" rx="41" ry="39"/>'+threads+'</svg>'+
-        '<strong class="bookCenter"'+here+'><i aria-hidden="true"></i>'+name+'</strong>'+
+        '<strong class="bookCenter"'+here+'><i aria-hidden="true"></i>'+(s.series?.term.length<=5?copy(s.series.term):name)+'</strong>'+
         points.map(node).join('')+'</div>'+
         '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+items.length+' 人 ⌄</button>'+text(relation):'此处只检出一个名字')+
         (sample?'':'<button data-partners="'+name+'">两人合读 ⌄</button>')+'</div>';
@@ -75,7 +75,7 @@
     function lead(s,origin){
       const {period:p,part}=s;
       const from=origin?text(origin):'回到 '+p.origin+' 年图';
-      const label=s.sample?'原著摘读':s.partner?'两人合读':'英雄如星';
+      const label=s.series?'原字「'+copy(s.series.term)+'」':s.sample?'原著摘读':s.partner?'两人合读':'英雄如星';
       const year=p.current.label+' · '+p.year+' 年';
       const back='<button class="actorBack" data-hero-back>← '+from+'</button>';
       const switcher=s.items.length===1&&lens(s);
@@ -160,12 +160,12 @@
       const {name,items}=s,one=items.length===1;
       // A dense novel like Cao Cao's has hundreds of stops. The live range
       // uses every stop, the printed scale only the beginning of each chapter.
-      const list=items.map((a,i)=>items[i-1]?.ch===a.ch?'':'<i class="literary" style="left:'+(100*i/Math.max(1,items.length-1))+'%"></i>').join('');
+      const list=items.map((a,i)=>!s.series&&items[i-1]?.ch===a.ch?'':'<i class="literary" style="left:'+(100*i/Math.max(1,items.length-1))+'%"></i>').join('');
       track.innerHTML='<div class="playback" '+(one?'hidden':'')+'><button data-act="prev" aria-label="上一段">‹</button><button id="play" data-act="play" aria-label="自动播放">▶</button><button data-act="next" aria-label="下一段">›</button></div>'+
         '<div class="rail" '+(one?'hidden':'')+'><div class="line"></div><div class="ticks">'+list+'</div>'+
-        '<input id="time" type="range" aria-label="'+name+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
+        '<input id="time" type="range" aria-label="'+(s.series?copy(s.series.term):name)+'的原著片段" min="0" max="'+(items.length-1)+'" step="1"><div class="ticks names"></div></div>'+
         '<div class="bookControls">'+(one||s.partner?'':'<button class="bookLens" data-book-land></button>')+
-        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog"><b>'+(s.partner?'两人合读':s.brief?'选读':name)+'</b> <span></span> ⌄</button></div>';
+        '<button class="compareBtn personList" data-act="bookParts" aria-haspopup="dialog"><b>'+(s.series?'原字':s.partner?'两人合读':s.brief?'选读':name)+'</b> <span></span> ⌄</button></div>';
       track.querySelector('#time').oninput=e=>move(+e.target.value);
     }
     function progress(s){
@@ -178,7 +178,7 @@
       }
       const max=Math.max(1,items.length-1);
       const input=track.querySelector('#time');
-      input.value=index;input.setAttribute('aria-valuetext',chapter(part)+' · '+part.title);
+      input.value=index;input.setAttribute('aria-valuetext',chapter(part)+(s.series?' 第 '+s.span.n+' 段':'')+' · '+part.title);
       track.querySelector('[data-act=prev]').disabled=index===0;
       track.querySelector('[data-act=next]').disabled=index===items.length-1;
       track.querySelector('.personList span').textContent=(index+1)+' / '+items.length;
@@ -188,6 +188,11 @@
       const focused=line.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
       line.innerHTML=indices.map(i=>{
         const p=items[i];
+        if(s.series){
+          const {n}=s.series.rows[i],tick=items[0].ch===items.at(-1).ch?'第 '+n+' 段':p.ch+' · '+n;
+          return '<button data-repeat-step="'+i+'" style="left:'+100*i/max+'%" '+(i===index?'aria-current="step"':'')+
+            ' aria-label="'+chapter(p)+' 第 '+n+' 段，'+copy(p.title)+'">'+tick+'</button>';
+        }
         if(i!==index&&seen.has(p.ch))return '';
         seen.add(p.ch);
         return '<button data-book-part="'+p.id+'" style="left:'+100*i/max+'%" '+(i===index?'aria-current="step"':'')+
@@ -195,7 +200,30 @@
       }).join('');
       if(focused)line.querySelector('[aria-current]')?.focus({preventScroll:true});
     }
+    function repeats(s,host){
+      if(!s.series)return;
+      host.removeAttribute('data-resume');
+      const items=s.series.rows;
+      const key=r=>[r.ref,'第'+r.ch+'回',s.items[s.series.positions.get(r.key)].title,
+        cities(s.items[s.series.positions.get(r.key)]),r.simple].join(' ');
+      const row=r=>{
+        const i=s.series.positions.get(r.key),p=s.items[i],here=i===s.index;
+        const clip=BookStars.excerpt(r.raw,r,30);
+        return '<button class="indexEntry stopRow startHere" data-repeat-step="'+i+'" '+(here?'aria-current="true"':'')+'>'+
+          '<strong>第 '+r.ch+' 回<small>第 '+r.n+' 段</small></strong><span>'+
+          '<span class="choiceExcerpt">'+copy(clip.before)+'<mark>'+copy(clip.word)+'</mark>'+copy(clip.after)+'</span>'+
+          '<small>'+copy(p.points[0].name+' · '+p.title)+'</small></span><i>'+(here?'●':'›')+'</i></button>';
+      };
+      AtlasChoices.mount(host,{items,active:items[s.index],size:4,key,format:cn,row,
+        search:items.length>4,placeholder:'查地点、回次或段中的字'});
+    }
     function parts(s,identities=false){
+      if(s.sample){
+        if(!s.repeat)return panel('原著摘读','<p class="referenceScope">当前只读这一段。</p>');
+        panel('原字'+(s.series?'「'+copy(s.series.term)+'」':'')+' · 按回次读图',
+          '<div id="bookParts" data-resume>正在查找同样的字…</div><p class="referenceScope">每段只列第一处。地名取自导读，同字也可能写到不同的人或事。</p>');
+        return repeats(s,document.getElementById('bookParts'));
+      }
       const {name,partner,corpus,part,groups,branch}=s;
       const split=identities&&branch;
       const items=!split&&branch?branch.items:corpus;
@@ -304,7 +332,7 @@
       }
       return {...frame,sites};
     }
-    return {draw,rail,progress,parts,peers,dates,map,layers};
+    return {draw,rail,progress,parts,repeats,peers,dates,map,layers};
   }
   root.BookStarsView={create};
 })(globalThis);

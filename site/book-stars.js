@@ -120,9 +120,8 @@
     }
     function peers(s){
       const list=literalPeers(s),notes=byPart.get(s.part);
-      if(!notes)return list;
       const model=stars?.();
-      for(const {name,scene,ref,n,index,length} of notes){
+      for(const {name,scene,ref,n,index,length} of notes||[]){
         if(name===s.name||ref!==s.span.ref)continue;
         const prior=list.findIndex(p=>p.name===name);
         if(prior!==-1&&list[prior].same&&s.scene?.id!==scene)continue;
@@ -131,6 +130,14 @@
         const peer={name,same:true,span:{ref,n,index,length,aside:true},witness:scene,aside,scene:selected};
         if(prior!==-1)list[prior]=peer;
         else list.push(peer);
+      }
+      if(s.series){
+        // A result can start well inside a paragraph. Prefer the subjects
+        // named by this guide and the words nearest the selected occurrence.
+        const near=p=>Math.abs(p.span.index-s.span.index);
+        return list.sort((a,b)=>Number(b.same)-Number(a.same)||
+          Number(s.part.title.includes(b.name))-Number(s.part.title.includes(a.name))||
+          (a.same?near(a)-near(b):0));
       }
       return list.sort((a,b)=>Number(b.same)-Number(a.same)||(a.same?a.span.index-b.span.index:0));
     }
@@ -229,6 +236,14 @@
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
       return {sample:true,name:'第'+part.ch+'回',part,span,items:[part],corpus:[part],index:0,year,land,context,dates};
+    }
+    function consecutive(s,series,i=series?.positions.get(s?.span?.key)){
+      if(!s?.sample||!series?.rows[i])return null;
+      const r=series.rows[i],state=sample(r,s.year,s.land);
+      if(!state)return null;
+      const items=series.rows.map(a=>byId.get(a.part));
+      if(items.some(p=>!p))return null;
+      return {...state,series,repeat:true,items,corpus:items,index:i};
     }
     // Keep a pair in the common reading guide, never in an inferred year.
     // A name with documented homonyms keeps its own reading branch.
@@ -352,7 +367,7 @@
       return {main,items};
     }
     function base(s){
-      if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
+      if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.repeat?'&repeat=1':'')+(s.land?'':'&names=1');
       if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id+(s.within?'&within='+s.within:'');
       return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.within?'&within='+s.within:'')+(s.witness?'&witness='+s.witness:'')+(s.land?'&land=1':'');
     }
@@ -360,7 +375,7 @@
       const state=s.geography;
       return base(s)+(s.brief?'&brief=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,readingList,choose,both,sample,address,nearest,listed,atLine,readable,literalPeers,peers,staging,pairStage,sky,witnesses};
+    return {byId,byName,byChapter,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,literalPeers,peers,staging,pairStage,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

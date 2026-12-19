@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   function create({print,book,cn,text,off,panel,trail,drawer}){
-    let job,progress=0;
+    let job,ready,progress=0;
     const word=print.word;
     const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
     const entry=q=>{
@@ -22,14 +22,19 @@
         if(!res.ok)throw Error('Unavailable source');
         lines=print.unpack(await res.text());
       }
-      return print.index(lines,report,pause);
+      ready=await print.index(lines,report,pause);
+      return ready;
     }
+    const ensure=()=>job??=prepare().catch(error=>{job=null;progress=0;throw error});
+    const cached=span=>ready?.series(span);
+    const series=async span=>(await ensure()).series(span);
     const clip=s=>text(cn(s));
     function draw(host,list){
       const parts=book().byId;
+      const follow=ready.series(list.find(r=>r.part))?' data-repeat':'';
       const row=r=>{
         const p=parts.get(r.part);
-        const jump=p?'<button data-sample="'+r.key+'" aria-label="看'+p.points[0].name+'和同篇人物">'+p.points[0].name+' · 看图 ↗</button>':'';
+        const jump=p?'<button data-sample="'+r.key+'"'+follow+' aria-label="看'+p.points[0].name+'和同篇人物">'+p.points[0].name+' · 看图 ↗</button>':'';
         const q=BookStars.excerpt(r.raw,r,innerWidth<500?36:51);
         return '<section class="referenceRow"><div><span>第 '+r.ch+' 回 · 第 '+r.n+' 段</span>'+jump+'</div>'+
           '<button class="citation" data-ref="'+r.ref+'" data-literal><span>'+clip(q.before)+'<mark>'+clip(q.word)+'</mark>'+clip(q.after)+'</span><i>›</i></button></section>';
@@ -51,7 +56,7 @@
       host.innerHTML='<p role="status">正在查原著　<span id="printCount">'+(progress?progress+' / 120 回':'')+'</span></p>';
       let find;
       try{
-        find=await(job??=prepare().catch(error=>{job=null;progress=0;throw error}));
+        find=await ensure();
       }catch{
         host.innerHTML='<p>暂时读不到这版原著。<button class="printEntry" data-print-retry>重新载入</button></p>';
         return;
@@ -73,7 +78,7 @@
       const host=drawer.querySelector('#printLedger');
       if(host)run(host,host.dataset.word);
     }
-    return {entry,word,open,reload};
+    return {entry,word,open,reload,cached,series};
   }
   root.NovelPrintView={create};
 })(globalThis);

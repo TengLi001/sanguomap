@@ -15,7 +15,7 @@
     co:/^\p{Script=Han}{1,10}(?:\.\p{Script=Han}{1,10}){1,3}$/u,
     pick:/^(?:[a-z]{1,24}|_)(?:\.(?:[a-z]{1,24}|_)){1,3}$/,
     pair:/^\p{Script=Han}{1,10}\.\p{Script=Han}{1,10}$/u,when:id,
-    sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,
+    sample:/^[1-9]\d{0,2}\.[1-9]\d{0,2}\.\d{1,5}\.[1-9]\d?$/,names:/^1$/,repeat:/^1$/,
     hero:name,with:name,brief:/^1$/,witness:id,within:/^[1-9]\d{0,2}\.[1-9]\d{0,2}$/,part:/^[a-z][a-z0-9-]{0,79}$/,land:/^1$/,marks:/^(?:0|[1-9]\d?)$/,
     port:/^[0-5]b?$/,layer:/^(realm|near|relief|events)$/,leaf:ref,read:ref,
     fromRun:/^[012]$/,fromChibi:/^[0-8]b?(?:x[012]{9})?$/,

@@ -87,6 +87,31 @@ function alignReading(s,choice){
     s.mapPair=pair||pairIndex().choose(s.names,year);
   }
 }
+async function resumeSeries(reader){
+  try{
+    const series=await printView.series(reader.span);
+    if(hero!==reader)return;
+    const next=byAuthor().consecutive(reader,series);
+    if(!next){
+      reader.repeat=false;
+      if($('bookParts')?.hasAttribute('data-resume'))$('bookParts').textContent='当前只读这一段。';
+      return;
+    }
+    hero=Object.assign(next,{geography:reader.geography});
+    alignReading(hero,reader.period.year);
+    render();
+    if($('bookParts')?.hasAttribute('data-resume')){
+      heroView.repeats(hero,$('bookParts'));
+      const at=history.state?.atlasPoint;
+      if(at&&drawer.open){
+        $('bookParts').querySelector('.choiceList')?.choiceState?.restore(at.lists?.[0]);
+        drawer.scrollTop=at.top;
+      }
+    }
+  }catch{
+    if(hero===reader&&$('bookParts')?.hasAttribute('data-resume'))$('bookParts').textContent='暂时无法载入全书，仍可读当前段。';
+  }
+}
 function readingAddress(s,choice){
   const period=choice===undefined&&s.period?s.period:calendar().resolve(s,choice);
   return BookCalendar.address(byAuthor().address(s),period);
@@ -216,6 +241,13 @@ function parse(){
   if(free&&!moment&&!actor&&!hero&&a.has('sample')){
     const span=print.parse(a.get('sample'));
     if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
+  }
+  if(hero?.sample&&a.get('repeat')==='1'){
+    hero.repeat=true;
+    const series=printView.cached(hero.span);
+    if(series)hero=byAuthor().consecutive(hero,series)||hero;
+    else if(series===undefined)resumeSeries(hero);
+    else hero.repeat=false;
   }
   if(hero){
     const nav=window.navigation;
@@ -459,7 +491,7 @@ function render(full=false){
   const prior=personal?.name,priorHero=track.dataset.hero,priorCo=track.dataset.co;
   if(co)track.dataset.co=co.names.join('.');
   else delete track.dataset.co;
-  if(hero)track.dataset.hero=hero.partner?hero.names.join('.'):hero.name;
+  if(hero)track.dataset.hero=hero.series?'series-'+hero.series.rows[0].key:hero.partner?hero.names.join('.'):hero.name;
   else {delete track.dataset.hero;delete track.dataset.branch}
   document.body.classList.toggle('readingNames',!!hero);
   document.body.classList.toggle('bookLand',!!hero?.land);
@@ -661,10 +693,10 @@ function personReading(){
 }
 function moveHero(index){
   const part=hero?.items[index];
-  if(!part||hero.part===part)return;
+  if(!part||hero.index===index)return;
   const marks=hero.geography.max?Math.min(1,hero.geography.page):null;
   const selected=hero.period.custom&&hero.part.ch===part.ch?hero.period.year:undefined;
-  hero=hero.brief?selections().read(hero,part.id):
+  hero=hero.series?byAuthor().consecutive(hero,hero.series,index):hero.brief?selections().read(hero,part.id):
     hero.partner?byAuthor().both(hero.name,hero.partner,part.id,hero.year):byAuthor().choose(hero.name,part.id,hero.year,hero.land);
   alignReading(hero,selected);
   hero.geography=BookStars.geography(hero,marks);
@@ -1415,7 +1447,7 @@ const actions={
     const s=personReading();
     if(!s)return;
     stop();trail.enter('bookParts');heroView.parts(s);
-    if(!s.partner)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(s.name));
+    if(!s.partner&&!s.sample)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(s.name));
   },
   bookNames(){if(hero?.branch){stop();trail.enter('bookNames');heroView.parts(hero,true)}},
   bookPeers(){if(hero){stop();trail.enter('bookPeers');heroView.peers(hero)}},
@@ -1712,6 +1744,7 @@ document.addEventListener('click',e=>{
   }
   if(d.sample){
     const s=byAuthor().sample(print.parse(d.sample),year);
+    if(s&&'repeat' in d)s.repeat=true;
     const from=b.closest('#cityEvents')?$('drawerTitle').textContent:'原著查找';
     if(s)return go(readingAddress(s),false,{heroFrom:from});
     return;
@@ -1759,6 +1792,13 @@ document.addEventListener('click',e=>{
     if('bookLand'in d){
       stop();hero.land=!hero.land;save();render();
       window.scrollTo(0,0);return;
+    }
+    if(hero.series&&'repeatStep'in d){
+      const i=+d.repeatStep;
+      if(!drawer.open){stop();return moveHero(i)}
+      const next=byAuthor().consecutive(hero,hero.series,i);
+      if(next)return go(readingAddress(next),false,{heroFrom:$('drawerTitle').textContent});
+      return;
     }
     if(d.bookPeer||d.bookPart){
       const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:d.peerRef||hero.span.ref);

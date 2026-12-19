@@ -70,3 +70,25 @@ test('查原字能读未入名录的称谓。定位只传书中坐标，地图�
     assert.equal(print.word(value),'');assert.deepEqual(find(value),[]);
   }
 });
+test('循同字读图只存字位。按段前后读，不给文本命中创建人物或在场记录',async()=>{
+  const find=await print.index(lines);
+  for(const [term,n] of [['牛金',6],['木牛',19],['赤兔马',18],['子午谷',6],['带来洞主',6]]){
+    const rows=find(term),series=find.series(print.parse(rows[0].key));
+    assert.equal(series.rows.length,n);
+    const first=book.sample(rows[0],211);
+    for(const [i,r] of rows.entries()){
+      const hit=book.consecutive(first,series,i),hash=book.address(hit);
+      assert.equal(hit.part.id,r.part);assert.equal(hit.index,i);
+      assert.equal(hit.items.length,n);assert.equal(hit.span.ref,r.ref);
+      assert.equal(hit.scene,undefined);
+      assert.equal(hash,'world=211&sample='+r.key+'&repeat=1');
+      assert.equal(address.capture(hash),hash);
+      const span=print.parse(new URLSearchParams(hash).get('sample'));
+      const restored=book.consecutive(book.sample(span,211),find.series(span));
+      assert.equal(restored.index,i);
+    }
+  }
+  assert.equal(find.series(print.parse('1.1.0.1')),null);
+  assert.equal(find.series(find('士孙瑞')[0]),null);
+  assert.equal(find.series(null),null);
+});

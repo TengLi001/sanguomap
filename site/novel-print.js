@@ -66,7 +66,7 @@
         chapter.forEach((raw,k)=>all.push({ch:i+1,n:k+1,raw,simple:cn(raw)}));
         if(i%6===5){progress?.(i+1);if(pause)await pause()}
       }
-      return q=>{
+      const find=q=>{
         const term=word(q),results=[];
         if(!term)return results;
         for(const {ch,n,raw,simple} of all){
@@ -77,6 +77,22 @@
         }
         return results;
       };
+      // Reopen a run of identical spellings from an edition offset only.
+      // Always verify it is the very hit returned for that paragraph.
+      let cached;
+      find.series=span=>{
+        if(!span?.part)return null;
+        const raw=lines[span.ch-1]?.[span.n-1];
+        if(!raw)return null;
+        const term=word(raw.slice(span.index,span.index+span.length));
+        if(Array.from(term).length<2)return null;
+        if(cached?.term!==term){
+          const rows=find(term).filter(p=>p.part);
+          cached={term,rows,positions:new Map(rows.map((r,i)=>[r.key,i]))};
+        }
+        return cached.rows.length>1&&cached.positions.has(span.key)?cached:null;
+      };
+      return find;
     }
     return {word,unpack,portable,describe,parse,index,match};
   }
