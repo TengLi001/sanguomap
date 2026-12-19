@@ -4,7 +4,8 @@
 (function(root){
   'use strict';
   const kind=item=>item.kind?PairReading.labels[item.kind]:item.actor?'史事':'演义';
-  const text=item=>kind(item)+' · '+item.year+' 年 · '+item.where+' · '+item.title;
+  const place=item=>item.actor?.placeLabel||item.where;
+  const text=item=>kind(item)+' · '+item.year+' 年 · '+place(item)+' · '+item.title;
   function create(annual,model,thread){
     const cache=new Map();
     function items(name){
@@ -85,7 +86,7 @@
   function next(state){
     const {index,items}=state,after=items[index+1],tip=after||items[index-1];
     return '<button class="actorNext" data-person-stop="'+tip.index+'">'+
-      (after?'下一处':'上一处')+'　'+kind(tip)+' · '+tip.year+'　'+tip.where+'　'+tip.title+(after?' →':' ↖')+'</button>';
+      (after?'下一处':'上一处')+'　'+kind(tip)+' · '+tip.year+'　'+place(tip)+'　'+tip.title+(after?' →':' ↖')+'</button>';
   }
   function list(state,panel,cn){
     const {name,items:stops,point}=state;
@@ -99,7 +100,7 @@
       '按选读次序排列，间隔长短不代表相隔年数。'+(novel.length?'演义只取有在场与地点依据的片段。下方年尺将同年同地合为一处。':'')+'</p>');
     const row=a=>'<button class="indexEntry stopRow" data-person-stop="'+a.index+'" '+
       (a.scene?'data-stop-scene="'+a.scene.id+'" ':'')+(a===current?'aria-current="true"':'')+'>'+
-      '<strong>'+a.year+' · '+a.where+'</strong><span>'+kind(a)+' · '+a.title+'</span><i>'+(a===current?'●':'›')+'</i></button>';
+      '<strong>'+a.year+' · '+a.where+'</strong><span>'+kind(a)+' · '+(a.actor?.siteRole?a.actor.siteRole+' · ':'')+a.title+'</span><i>'+(a===current?'●':'›')+'</i></button>';
     root.AtlasChoices.mount(document.getElementById('personStops'),{
       items,active:current,size:5,key:text,format:cn,row,search:items.length>5,
       placeholder:'查年份、地点或事件',groups:years.length&&novel.length?[{label:'全部',items},{label:'史事',items:years},{label:'演义',items:novel}]:[]

@@ -111,6 +111,20 @@
     [279,['巴郡','王濬','率水军东下'],['巴郡','唐彬','顺江伐吴']],
     [280,['建业','王濬','水军抵石头城'],['建业','孙皓','出降']]
   ];
+  // These qualifications belong to the action in the annual notice.
+  // Never change the town name itself or apply the wording in other years.
+  const context={
+    185:{洛阳:'朝议'},188:{绵竹:'治所'},190:{长安:'迁往',洛阳:'迁出'},
+    196:{许都:'迁都'},200:{乌巢:'粮屯'},205:{冀州:'区域'},207:{襄平:'方向'},
+    210:{江陵:'交接'},211:{成都:'治所'},215:{长沙:'归属',零陵:'归属'},
+    217:{汉中:'目标',陆口:'约址'},
+    225:{南中:'区域'},226:{江夏:'战区'},230:{汉中:'目标'},232:{襄平:'方向'},
+    237:{襄平:'方向'},240:{南中:'区域'},244:{汉中:'战区'},245:{建业:'吴廷'},
+    247:{西凉:'区域'},249:{洛阳:'政变'},253:{合肥:'新城'},
+    259:{襄阳:'防区'},268:{江夏:'目标',襄阳:'目标'},269:{襄阳:'防区'},
+    270:{西陵:'防区'},273:{西陵:'防区'},274:{西陵:'防区'},276:{襄阳:'防区'},
+    277:{西凉:'区域'},278:{襄阳:'防区'},279:{巴郡:'出发'}
+  };
   function create(annual,places){
     const ids=new Map(places.map(p=>[p.name,p.id]));
     const years=new Map(),people=new Map();
@@ -119,7 +133,9 @@
       for(const [where,name,action,note,source] of records){
         const id=where&&ids.get(where);
         if(where&&!id)throw Error('年图地名不存在 '+where);
-        const actor={name,year,id,where,action,note:note||entry[3],source,entry};
+        const siteRole=context[year]?.[where]||'';
+        const placeLabel=where?where+(siteRole?' · '+siteRole:''):'交趾';
+        const actor={name,year,id,where,action,note:note||entry[3],source,entry,siteRole,placeLabel};
         if(!people.has(name))people.set(name,[]);
         if(!sites.has(id))sites.set(id,{id,where,actors:[]});
         people.get(name).push(actor);sites.get(id).actors.push(actor);actors.push(actor);
@@ -130,5 +146,5 @@
     const find=(year,name)=>get(year)?.actors.find(a=>a.name===name)||null;
     return {get,find,people,years};
   }
-  return {create};
+  return {create,context};
 });

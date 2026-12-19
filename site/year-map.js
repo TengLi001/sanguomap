@@ -25,13 +25,19 @@
     }
     return {s,ox:clamp(ox,l-low*s,r-hi*s),oy:clamp(oy,t-top*s,b-end*s)};
   }
-  function layout(input,{w,h,left,mobile,reserved}){
+  function layout(input,viewport,retry=true){
+    const {w,h,left,mobile,reserved}=viewport;
     const anchors=input.filter(p=>p.x>=left+4&&p.y>=4&&p.x<w-4&&p.y<h-22);
     const areas=anchors.map(p=>box(p.x,p.y,20,20)).concat(reserved);
     const labels=[];
     for(const p of anchors){
+      const first=p.actors[0]?.siteRole;
+      const siteRole=first&&p.actors.every(a=>a.siteRole===first)?first:'';
+      const placeWidth=siteRole?(p.where.length+siteRole.length)*(mobile?15:18)+24:p.where.length*15+10;
       const chars=p.actors.reduce((n,a)=>n+a.name.length,0);
-      const width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*13+14,p.where.length*15+10);
+      const sharedSource=p.actors.length>1&&p.actors.every(a=>a.origin===p.actors[0].origin)?p.actors[0].origin:'';
+      const captions=p.actors[0]?.origin?(sharedSource?1:p.actors.length)*(mobile?18:20):0;
+      const width=p.step!==undefined?Math.max(mobile?56:70,p.where.length*(mobile?14:16)+10):Math.max(57,chars*(mobile?17:22)+(p.actors.length-1)*13+14+captions,placeWidth);
       const height=p.step!==undefined?(mobile?42:48):mobile?51:60;
       const candidates=[];
       const other=anchors.filter(t=>t!==p).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -74,7 +80,18 @@
         }
       }
       const choice=candidates.sort((a,b)=>a.cost-b.cost)[0];
-      if(choice){areas.push(choice.area);labels.push({...p,...choice,ax:p.x,ay:p.y,compact,separation})}
+      if(choice){areas.push(choice.area);labels.push({...p,...choice,siteRole,sharedSource,ax:p.x,ay:p.y,compact,separation})}
+    }
+    // When the closest caption takes the only space for a longer
+    // one, offer the missed town first. Keep the original tab order.
+    if(retry&&labels.length<anchors.length){
+      const used=new Set(labels.map(r=>r.id));
+      const first=anchors.filter(p=>!used.has(p.id));
+      const alternative=layout([...first,...anchors.filter(p=>used.has(p.id))],viewport,false);
+      if(alternative.length>labels.length){
+        const order=anchors.map(p=>p.id);
+        return alternative.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+      }
     }
     return labels;
   }
@@ -84,20 +101,22 @@
     function draw(data,viewport,project,ctx,spots,add){
       const inputs=data.sites.map(p=>{const [x,y]=project(p.id);return {...p,x,y}});
       const rows=layout(inputs,viewport);
-      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action].join(':')).join()).join('/')+data.year;
+      const signature=rows.map(r=>r.id+'-'+r.actors.map(a=>[a.name,a.step,a.bookPlace,a.bookRef,a.story,a.speaker,a.actorName,a.event,a.excerpt,a.related,a.role,a.episode,a.group,a.action,a.siteRole,a.origin].join(':')).join()).join('/')+data.year;
       if(key!==signature){
         key=signature;
         element.innerHTML=rows.map(r=>r.step!==undefined?
           '<div class="yearLabel traceThere"><button data-person-stop="'+r.step+'" aria-label="年表 · '+r.actors[0].name+' · '+r.where+' · '+r.actors[0].action+'">'+
           '<small>'+(r.actors[0].name.startsWith('史')?'史事':'演义')+' '+r.actors[0].name.slice(2)+'</small><span>'+r.where+'</span></button></div>':
           '<div class="yearLabel">'+
-          '<div>'+r.actors.map(a=>{
+          '<div>'+r.actors.map((a,idx)=>{
             const link=a.group!==undefined?'data-co-read="'+a.group+'"':a.bookRef?'data-book-read="'+a.bookRef+'"':a.bookPlace?'data-book-place="'+a.bookPlace+'" data-city="'+a.bookPlace+'"':a.related?'data-near-scene="'+a.related+'" data-role="'+a.role+'"':
               a.speaker?'data-story-person="'+a.speaker+'"':a.actorName?'data-story-history="'+a.actorName+'"':
               a.episode?'data-episode-point="'+a.episode+'"':a.excerpt?'data-story-proof':a.story?'data-story-star="'+a.story+'"':a.event?'data-event="'+a.event+'"':'data-actor="'+a.name+'"';
-            return '<button '+link+' aria-label="'+a.name+' · '+a.action+' · '+r.where+'">'+a.name+'</button>';
+            const source=a.origin&&(!idx||!r.sharedSource)?' data-origin="'+a.origin+'"':'';
+            const label=a.origin==='演'?'演义 · ':a.origin==='史'?'史事 · ':'';
+            return '<button '+link+source+' aria-label="'+label+a.name+' · '+a.action+' · '+r.where+(a.siteRole?' · '+a.siteRole:'')+'">'+a.name+'</button>';
           }).join('<i aria-hidden="true">·</i>')+'</div>'+
-          '<button class="yearPlace" data-city="'+r.id+'">'+r.where+'</button></div>').join('');
+          '<button class="yearPlace" data-city="'+r.id+'">'+r.where+(r.siteRole?'<em> · '+r.siteRole+'</em>':'')+'</button></div>').join('');
         buttons=[...element.children];
       }
       element.hidden=!rows.length;

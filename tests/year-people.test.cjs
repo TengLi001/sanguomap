@@ -84,3 +84,21 @@ test('年图第一步不离开本年，前后事只取同一人的编年原句',
   assert.equal(loss.actor.year,197);assert.match(reader.excerpt(loss.actor),/宛城/);
   assert.equal(reader.compare(book.find(186,'赵慈')),null);
 });
+
+test('在粮屯、目标、防区等图签说明地点用途，年图、合读和年表不能修改地名',()=>{
+  const {context}=require('../site/year-people');
+  for(const [year,list] of Object.entries(context))for(const [where,role] of Object.entries(list)){
+    const site=book.get(+year).sites.find(p=>p.where===where);
+    assert(site,[year,where]);
+    assert.equal(role.length,2);
+    assert(site.actors.every(a=>a.siteRole===role&&a.placeLabel===where+' · '+role));
+    assert.equal(locations.find(p=>p.id===site.id).name,where);
+  }
+  for(const [year,person,label] of [[200,'袁绍','乌巢 · 粮屯'],[217,'刘备','汉中 · 目标'],[217,'法正','汉中 · 目标'],
+    [219,'曹操','汉中'],[245,'陆逊','建业 · 吴廷'],[274,'陆抗','西陵 · 防区'],[272,'陆抗','西陵'],[271,'陶璜','交趾']])
+    assert.equal(book.find(year,person).placeLabel,label);
+  const site=book.get(200).sites.find(p=>p.where==='乌巢');
+  const test=actors=>map.layout([{...site,actors,x:150,y:130}],{w:320,h:275,left:0,mobile:true,reserved:[]})[0];
+  assert.equal(test(site.actors).siteRole,'粮屯');
+  assert.equal(test([...site.actors,{name:'曹操'}]).siteRole,'');
+});

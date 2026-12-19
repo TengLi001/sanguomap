@@ -59,7 +59,7 @@
       const tip=next?'<button class="actorNext" data-person-stop="'+next.index+'">'+(forward?'下一处':'上一处')+'　'+next.year+' · '+text(next.scene?next.title:next.where)+(forward?' →':' ↖')+'</button>':'';
       const refs=s.count?'<button data-refs="'+references.token(names)+'">同段提及 '+s.count+' 段　⌄</button>':'';
       if(!scene){
-        const actions=p.actors.map((a,i)=>'<button class="pairAction" data-pair-eye="'+i+'"><span>'+a.where+'　·　'+a.name+'</span>'+text(a.action)+' ↗</button>').join('');
+        const actions=p.actors.map((a,i)=>'<button class="pairAction" data-pair-eye="'+i+'"><span>'+a.placeLabel+'　·　'+a.name+'</span>'+text(a.action)+' ↗</button>').join('');
         return lead+title+stamp+actions+'<p class="anchorNote">同一年不同人物的行动所涉地点，未必同时或同场。</p>'+
           '<div class="actorChoices"><button data-act="events">纪事与出处　⌄</button>'+refs+'</div>'+tip;
       }

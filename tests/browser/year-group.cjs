@@ -7,7 +7,7 @@ const groups=require('../../site/year-group').create(tracks,n=>sources.includes(
 const base=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
 const file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
 const names=[...new Set([...annual.people.keys(),...model.byName.keys()])];
-const scenarios=[];
+const scenarios=[[190,'洛阳百姓.曹操.曹仁',3]];
 for(let y=184;y<=280;y++){
   const available=names.filter(n=>groups.index(n).get(y)?.some(a=>a.id));
   if(available.length<2)continue;
@@ -66,6 +66,23 @@ async function run(b,width,height,offline=false){
   await p.goto(src+'#world=280&co=刘备.曹操.孙权');
   await see('#intro .missing');assert.equal(await p.locator('#yearMarks').isVisible(),false);
   await hit('#track [data-act=prev]');await see('#yearMarks [data-co-read]');
+  await p.goto(src+'#world=200&co=曹操.袁绍&pick=annal.annal');
+  await see('#yearMarks [data-city=wuchao] em');
+  assert.match(await at('#yearMarks [data-city=wuchao]').innerText(),/乌巢 · 粮屯/);
+  assert.match(await at('#intro [data-co-read="1"]').innerText(),/乌巢 · 粮屯/);
+  assert.equal(await p.locator('#yearMarks [data-origin]').count(),0);
+  await hit('[data-co-select="1"]');await hit('[data-co-key=refuse]');
+  await see('#yearMarks [data-origin="演"]');
+  assert.deepEqual(await p.locator('#yearMarks [data-co-read]').evaluateAll(rows=>rows.map(b=>b.dataset.origin)),['史','演']);
+  assert.deepEqual(await p.locator('#yearMarks .yearPlace').allInnerTexts(),['官渡']);
+  await hit('#yearMarks [data-origin="演"]');await see('[data-story-return]');
+  await hit('[data-story-return]');await see('#yearMarks [data-origin="演"]');
+  await hit('#yearMarks [data-origin="史"]');await see('.actorLocation');
+  await hit('[data-actor-back]');await see('#yearMarks [data-origin="史"]');
+  await p.goto(src+'#world=200&pair=袁绍.曹操&when=y200');await see('.pairAction');
+  assert.match(await at('.pairAction').innerText(),/乌巢 · 粮屯/);
+  await hit('#yearMarks [data-actor=袁绍]');await see('.actorLocation');
+  assert.match(await at('.actorLocation').innerText(),/乌巢 · 粮屯/);
   const tests=width===320||width===1440?scenarios:scenarios.filter(([y])=>[198,208,219,224,228,234,263,280].includes(y));
   const failures=await p.evaluate(async samples=>{
     const wait=()=>new Promise(requestAnimationFrame),fail=[];

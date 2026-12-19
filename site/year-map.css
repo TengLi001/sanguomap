@@ -7,6 +7,8 @@
 .yearLabel button{min-height:0;color:inherit;pointer-events:auto;text-shadow:0 1px 2px #001423,0 0 6px #001423;letter-spacing:.05em}
 .yearLabel :is([data-actor],[data-co-read],[data-event],[data-story-star],[data-story-proof],[data-near-scene],[data-episode-point]){font:600 21px/1.5 var(--song);padding-inline:2px}
 .yearLabel .yearPlace{font:15px/1.6 var(--song);color:#f4e8d4;letter-spacing:.14em;padding-inline:7px}
+.yearLabel .yearPlace:has(em){display:block;letter-spacing:.04em;padding-inline:2px}
+.yearLabel .yearPlace em{pointer-events:none;font:normal .92em var(--song);letter-spacing:.025em;color:#d1e8e9}
 .yearLabel button:hover,.yearLabel [aria-pressed=true]{color:#fff;outline-offset:3px;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#edc87e}
 .yearLabel.distant:not(:hover){color:#e1dfcf}
 #intro .actorHeading{margin:15px 0 6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;font-size:clamp(36px,3.8vw,68px)}
@@ -172,3 +174,11 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 #intro .castAtPlace{display:flex;align-items:center;flex-wrap:wrap;column-gap:1.1em}
 #intro .castAtPlace .personInk{font:inherit;color:var(--gold);min-height:33px;text-decoration:underline dotted #ddbe8080;text-underline-offset:.33em}
 #intro .castAtPlace .personInk:hover{color:white}
+
+/* The small type travels with the name, including two readings at one town. */
+.yearLabel [data-origin]{gap:3px}
+.yearLabel [data-origin]::before{content:attr(data-origin);font:14px var(--song);color:#f3d193;align-self:center}
+.yearLabel [data-origin="演"]::before{color:#aee5f1}
+@media(max-width:830px),(max-height:530px) and (max-width:950px) and (orientation:landscape){
+ .yearLabel [data-origin]::before{font-size:13px}
+}

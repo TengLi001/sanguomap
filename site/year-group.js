@@ -71,12 +71,19 @@
         if(!a)continue;
         if(a.id){
           if(!sites.has(a.id))sites.set(a.id,{id:a.id,where:a.where,actors:[]});
-          sites.get(a.id).actors.push({name:r.name,action:a.title,group:i});
+          const at={name:r.name,action:a.title,group:i};
+          if(a.actor?.siteRole)at.siteRole=a.actor.siteRole;
+          sites.get(a.id).actors.push(at);
         }
         if(a.ref){
           if(!proofs.has(a.ref))proofs.set(a.ref,[]);
           proofs.get(a.ref).push(a);
         }
+      }
+      const sources=rows.filter(r=>r.point?.id).map(r=>!!r.point.actor);
+      if(sources.includes(true)&&sources.includes(false)){
+        for(const site of sites.values())for(const marker of site.actors)
+          marker.origin=rows[marker.group].point.actor?'史':'演';
       }
       const shared=[...proofs.values()].filter(v=>v.length>=2).sort((a,b)=>b.length-a.length)[0];
       const years=new Map();

@@ -38,7 +38,7 @@
       const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
         if(name.actors)return '<div class="yearPlaceGroup" role="group" aria-label="'+name.where+'"><b>'+name.where+'</b>'+
-          name.actors.map(a=>'<button data-actor="'+a.name+'" aria-label="'+a.name+' · '+name.where+' · '+a.action+'">'+
+          name.actors.map(a=>'<button data-actor="'+a.name+'" aria-label="'+a.name+' · '+a.placeLabel+' · '+a.action+'">'+
             '<strong>'+a.name+'</strong><small>'+a.action+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>';
         const seen=co?.rows.find(r=>r.name===name);
         if(seen?.point)return two('data-co-read="'+seen.index+'"',name,seen.point.where+' · '+seen.point.title);
@@ -53,7 +53,7 @@
           const peer=story.peers.find(p=>p.name===name);
           return two('data-person-scene="'+story.scene.id+'" data-role="'+peer.id+'"',name,'演义 · '+story.title);
         }
-        if(a)return two('data-actor="'+name+'"',name,[a.where||'交趾',a.action].join(' · '));
+        if(a)return two('data-actor="'+name+'"',name,[a.placeLabel,a.action].join(' · '));
         const exact=near.find(e=>e.figures.includes(name));
         if(index.names.has(name)){
           const e=exact||index.select(name,'',null,year).e;
@@ -62,7 +62,7 @@
         const past=annual.people.get(name);
         if(past){
           const a=past.reduce((x,y)=>Math.abs(year-x.year)<=Math.abs(year-y.year)?x:y);
-          return two('data-actor="'+name+'" data-at-year="'+a.year+'"',name,a.year+' · '+(a.where||'交趾')+' · '+a.action);
+          return two('data-actor="'+name+'" data-at-year="'+a.year+'"',name,a.year+' · '+a.placeLabel+' · '+a.action);
         }
         if(!model.byName.has(name))return two('data-refs="'+references.token([name])+'"',name,'原著 · '+references.count(name)+' 段');
         const id=model.byName.get(name),s=model.nearest(id,null,year);

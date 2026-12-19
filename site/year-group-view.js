@@ -45,10 +45,11 @@
         return '<div class="coEntry missing">'+(namesake?'<button data-hero="'+namesake+'" class="coMain">'+label+'<small>查原著 ↗</small></button>':
           '<div class="coMain">'+label+'</div>')+'</div>';
       }
+      const place=a.actor?.placeLabel||a.where;
       const cite=r.items.length>1?'<button class="coSource" data-co-select="'+r.index+'" aria-haspopup="dialog" aria-label="'+r.name+' · '+cut(a)+'，换一条记录">'+source(a)+' ⌄</button>':
         '<span class="coSource">'+source(a)+'</span>';
-      return '<div class="coEntry"><button class="coMain" data-co-read="'+r.index+'" aria-label="读'+r.name+' · '+a.where+' · '+a.title+' · '+cut(a)+'">'+
-        '<strong>'+r.name+'</strong><span>'+a.where+'<small>'+a.title+'</small></span>›</button>'+cite+'</div>';
+      return '<div class="coEntry"><button class="coMain" data-co-read="'+r.index+'" aria-label="读'+r.name+' · '+place+' · '+a.title+' · '+cut(a)+'">'+
+        '<strong>'+r.name+'</strong><span>'+place+'<small>'+a.title+'</small></span>›</button>'+cite+'</div>';
     }
     function caption(s){
       if(!s.count)return '暂无可标记录';
@@ -75,7 +76,7 @@
       trail.enter('coPick-'+i);
       panel(r.name+' · '+s.year+' 年','<p class="localNote">换一条记录看地图。其他人的选段保持不动。</p><div id="coEntries"></div>');
       const row=a=>'<button class="indexEntry stopRow" data-co-set="'+i+'" data-co-key="'+a.key+'"'+(r.point===a?' aria-current="true"':'')+'>'+
-        '<strong>'+a.where+' · '+a.title+'</strong><span>'+cut(a)+'</span><i>'+(a===r.point?'●':'›')+'</i></button>';
+        '<strong>'+(a.actor?.placeLabel||a.where)+' · '+a.title+'</strong><span>'+cut(a)+'</span><i>'+(a===r.point?'●':'›')+'</i></button>';
       root.AtlasChoices.mount(document.getElementById('coEntries'),{items:r.items,active:r.point,row,key:a=>a.where+a.title+cut(a),search:false,size:5});
       return true;
     }

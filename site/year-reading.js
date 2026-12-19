@@ -55,13 +55,13 @@
       const lead=compare(a);
       if(!lead)return '';
       const p=lead.actor;
-      return '<button class="actorEarlier" data-actor="'+p.name+'" data-at-year="'+p.year+'"><small>'+lead.label+'　'+p.year+' 年 · '+(p.where||'交趾')+' ↗</small>'+
+      return '<button class="actorEarlier" data-actor="'+p.name+'" data-at-year="'+p.year+'"><small>'+lead.label+'　'+p.year+' 年 · '+p.placeLabel+' ↗</small>'+
         '<span>'+excerpt(p)+'</span></button>';
     }
     function actorPage(a,from,track){
       const {name,year,where,id}=a;
       const entry=historyByYear.get(year);
-      const place=where?'<button data-city="'+id+'">'+where+' ↗</button>':'<span>交趾 · 底图以南</span>';
+      const place=where?'<button data-city="'+id+'">'+a.placeLabel+' ↗</button>':'<span>交趾 · 底图以南</span>';
       const own=a.note!==a.entry[3];
       const sketch=root.GeoSketch?.find(year,id);
       const line=sketch?root.GeoSketch.phrase(year,id,a.note,name):own?a.note:excerpt(a);
