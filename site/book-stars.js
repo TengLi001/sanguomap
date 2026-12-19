@@ -25,16 +25,28 @@
         const name=segments.people[later[i]],n=later[i+1],ref=ch+'.'+n;
         extra.set(name+'/'+ref,{ref,n,index:later[i+2],length:later[i+3],verified:false});
       }
-      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra};
+      const speakers=segments.speakers?.[id]||[],speech=new Map();
+      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra,speech};
       byId.set(id,part);
       if(!byChapter.has(ch))byChapter.set(ch,[]);
       byChapter.get(ch).push(part);
-      for(let i=0;i<hits.length;i+=4){
-        const name=segments.people[hits[i]];
+      function include(name,span){
         names.push(name);
-        spans.set(name,{ref:ch+'.'+hits[i+1],n:hits[i+1],index:hits[i+2],length:Math.abs(hits[i+3]),verified:hits[i+3]<0});
+        spans.set(name,span);
         if(!byName.has(name))byName.set(name,[]);
         byName.get(name).push(part);
+      }
+      for(let i=0;i<hits.length;i+=4){
+        const n=hits[i+1];
+        include(segments.people[hits[i]],{ref:ch+'.'+n,n,index:hits[i+2],length:Math.abs(hits[i+3]),verified:hits[i+3]<0});
+      }
+      // A reading inferred from dialogue never replaces an earlier explicit
+      // anchor, nor does it enter the list of witnessed roles in a scene.
+      for(let i=0;i<speakers.length;i+=3){
+        const name=segments.people[speakers[i]],n=speakers[i+1],ref=ch+'.'+n;
+        const span={ref,n,index:speakers[i+2],length:2,verified:false,speaker:true};
+        speech.set(name+'/'+ref,span);
+        if(!spans.has(name))include(name,span);
       }
     }
     // Use only ranges compiled inside this exact guide. The boundary
@@ -48,7 +60,7 @@
       const who=stars?.()?.byName.get(name);
       for(const [n,index,length] of Object.values(part.proofs[who]||{}))
         if(part.ch+'.'+n===ref)return {ref,n,index,length,verified:true};
-      return null;
+      return part.speech.get(name+'/'+ref)||null;
     }
     function peers(s){
       const primary=[],secondary=[];
@@ -159,18 +171,20 @@
       if(first[0].ref===first[1].ref)return first;
       const numbers=new Set(first.map(s=>s.n));
       for(const a of part.extra.values())numbers.add(a.n);
+      for(const a of part.speech.values())numbers.add(a.n);
       for(const name of names){
         const who=stars?.()?.byName.get(name);
         for(const [n] of Object.values(part.proofs[who]||{}))numbers.add(n);
       }
-      let fallback;
+      let fallback,dialogue;
       for(const n of [...numbers].sort((a,b)=>a-b)){
         const both=onPage(part.ch+'.'+n);
         if(!both)continue;
+        if(both.some(r=>r.speaker)){dialogue??=both;continue}
         if(!both.some(r=>r.verified))return both;
         fallback??=both;
       }
-      return fallback;
+      return fallback||dialogue;
     }
     function both(name,partner,partId,year,wanted){
       if(name===partner||!byName.has(name)||!byName.has(partner))return null;
@@ -197,13 +211,17 @@
       const left=choose(name,part.id,year,true),right=choose(partner,part.id,year,true);
       const first=names.map(n=>part.spans.get(n));
       const common=sharedLine(part,names,wanted);
-      const spans=wanted===null?first:common||first;
+      // If both explicit passages are available, keep their separate
+      // geography. An inferred speech can be read together on request.
+      const inferred=!!common?.some(p=>p.speaker);
+      const retain=inferred&&!first.some(p=>p.speaker)&&common[0].ref!==wanted;
+      const spans=wanted===null||retain?first:common||first;
       const shared=spans[0].ref===spans[1].ref;
       const within=shared&&first.some(r=>r.ref!==spans[0].ref)?spans[0].ref:undefined;
       const scenes=left.matches.filter(s=>right.matches.includes(s));
       const joint=scenes.find(scene=>names.every((n,i)=>scene.roles.get(stars().byName.get(n))?.ref===spans[i].ref))||scenes[0]||null;
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
-        span:spans[0],spans,shared,within,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
+        span:spans[0],spans,shared,within,inferred,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
     }
     function base(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');

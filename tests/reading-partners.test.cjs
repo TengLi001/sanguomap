@@ -60,13 +60,18 @@ test('逐个核对双人原句和纸本偏移量，内含短句只画一次',()=
 });
 test('按上下文选篇，同名分组，地点来自段落导读，不能据此给两个人添加日期',()=>{
   const q=book.both('郭图','袁绍',null,200);
-  assert.equal(q.items.length,10);
+  assert.equal(q.items.length,11);
+  const recovered=q.items.filter(p=>p.spans.get('袁绍').speaker);
+  assert.deepEqual(recovered.map(p=>p.spans.get('袁绍').ref),['22.5']);
   assert.equal(q.part.id,'wenchou-falls-yanjin');assert.equal(q.shared,true);
   assert.equal(q.scene,null);
   const read=Address.read(book.address(q));
   assert.equal(read.p.get('with'),'袁绍');assert.equal(read.p.get('world'),'200');
   assert.equal(read.label,'英雄如星 · 郭图与袁绍');
   const both=book.both('李意','陈震',null,221);
+  assert.equal(both.inferred,true);assert.equal(both.common,'81.17');
+  const dialogue=book.both('李意','陈震',both.part.id,221,both.common);
+  assert.equal(dialogue.spans[1].speaker,true);assert.equal(dialogue.shared,true);
   assert.equal(both.shared,false);assert.equal(both.count,0);assert.equal(both.items.length,1);
   const a=book.both('马忠','关羽',null,219);
   assert.equal(a.branch.label,'潘璋部将');

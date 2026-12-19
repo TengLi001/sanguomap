@@ -16,7 +16,7 @@ test('全书导读的起止与人名能从原文重建。引句补证不会把�
   const chapters=new Map([...library].map(([n,ch])=>[n,engine.compile(ch)]));
   assert.equal(book.byChapter.size,120);
   assert(book.byId.size>=1529);assert(book.byName.size>=345);
-  let mentions=0,supplied=0,matched=0;
+  let mentions=0,supplied=0,matched=0,dialogue=0;
   for(const part of book.byId.values()){
     const {ch,id,names,points,spans}=part;
     assert.equal(names.length,spans.size);
@@ -31,6 +31,10 @@ test('全书导读的起止与人名能从原文重建。引句补证不会把�
         const who=model.byName.get(name);
         assert(Object.keys(part.proofs[who]).some(s=>model.byId.get(s).groups.some(g=>g.ids.includes(who)&&g.quote===word&&g.ref===span.ref)));
         supplied++;
+      }else if(span.speaker){
+        assert.equal(cn(word),name.at(-1)+'曰');
+        assert(part.title.includes(name)||part.summary.includes(name));
+        dialogue++;
       }else{
         assert(proofKeys.has([name,ch*1000+span.n,span.index,word].join('/')));
         mentions++;
@@ -47,7 +51,7 @@ test('全书导读的起止与人名能从原文重建。引句补证不会把�
       }
     }
   }
-  assert(mentions>=8301);assert(supplied>40);assert(matched>800);
+  assert.deepEqual([mentions,supplied,dialogue],[9367,73,71]);assert(matched>800);
   assert(!references.normalize('操'));assert(!references.normalize('李氏'));
   assert(book.byName.has('李氏'));assert.equal(book.choose('李氏',null,219).count,0);
 });

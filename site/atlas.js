@@ -1609,10 +1609,10 @@ document.addEventListener('click',e=>{
   if(d.twin){
     const names=d.twin.split('.');
     if(names.length!==2)return;
-    const ref=hero?.part?.id===d.twinPart&&hero?.name===names[0]?hero.span.ref:undefined;
-    const s=byAuthor().both(names[0],names[1],d.twinPart,year,d.twinRef||ref);
+    const same=hero&&hero.part.id===d.twinPart&&hero.name===names[0];
+    const s=byAuthor().both(names[0],names[1],d.twinPart,same?hero.year:year,d.twinRef||(same?hero.span.ref:undefined));
     if(!s)return;
-    return go(readingAddress(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:screenTitle()});
+    return go(readingAddress(s,same?year:undefined),false,{heroFrom:drawer.open?$('drawerTitle').textContent:screenTitle()});
   }
   if(d.readPair){
     const selected=pairIndex().read(d.readPair,year,d.when);
