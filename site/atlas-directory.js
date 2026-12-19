@@ -23,8 +23,23 @@
         {label:place&&localNames.length?'此地':'演义',items:place&&localNames.length?localNames:named},
         {label:'全部',items:all}
       ];
+      // Group the annual index by the same locations seen on the map.
+      // A second person at a site remains a separate action.
+      if(!hero&&!story&&!co){
+        const rows=new Map();
+        for(const name of groups[0].items){
+          const a=now.find(actor=>actor.name===name);
+          if(!rows.has(a.id))rows.set(a.id,{where:a.where||'交趾',actors:[]});
+          rows.get(a.id).actors.push(a);
+        }
+        groups[0].items=[...rows.values()];
+        groups[0].count=now.length;
+      }
       const key=name=>[findName(name),model.people.get(model.byName.get(name))?.style,...references.terms.get(name)||[],now.find(a=>a.name===name)?.where].join(' ');
       const item=name=>{
+        if(name.actors)return '<div class="yearPlaceGroup" role="group" aria-label="'+name.where+'"><b>'+name.where+'</b>'+
+          name.actors.map(a=>'<button data-actor="'+a.name+'" aria-label="'+a.name+' · '+name.where+' · '+a.action+'">'+
+            '<strong>'+a.name+'</strong><small>'+a.action+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>';
         const seen=co?.rows.find(r=>r.name===name);
         if(seen?.point)return two('data-co-read="'+seen.index+'"',name,seen.point.where+' · '+seen.point.title);
         if(hero&&hero.part.spans.has(name))return two('data-book-peer="'+name+'"',name,'第 '+hero.part.spans.get(name).n+' 段 · '+(name===hero.name?'正在读':'留在同篇'));

@@ -167,3 +167,14 @@
  #drawer .outingLead span{font-size:14px}
  #drawer .outingShelf .row,#drawer .outingRoutes summary{grid-template-columns:55px 1fr 14px;font-size:15px;line-height:1.65}
 }
+
+#nameIndex .yearPlaceGroup{display:grid;grid-template-columns:min(23%,5.2em) repeat(2,minmax(0,1fr));align-items:center;min-height:60px;border-bottom:1px solid #9b8b6b52}
+#nameIndex .yearPlaceGroup b{font-size:16px;font-weight:400;color:#47534a}
+#nameIndex .yearPlaceGroup button{display:grid;position:relative;justify-content:stretch;width:100%;min-height:60px;text-align:left;gap:4px;padding:7px 6px 7px 10px}
+#nameIndex .yearPlaceGroup button:hover,#nameIndex .yearPlaceGroup button:focus-visible{background:#ecddbea1}
+#nameIndex .yearPlaceGroup button:first-of-type:last-child{grid-column:span 2;grid-template-columns:max-content 1fr;gap:12px;align-items:center;padding-right:16px}
+#nameIndex .yearPlaceGroup button+button{border-left:1px solid #9674433e;padding-left:12px}
+#nameIndex .yearPlaceGroup strong{font:18px var(--song);color:#733b21}
+#nameIndex .yearPlaceGroup small{color:#665039;font-size:14px;line-height:1.5;text-wrap:balance}
+#nameIndex .yearPlaceGroup i{position:absolute;right:5px;top:8px;font:18px Georgia,serif;color:#966535}
+#nameIndex .yearPlaceGroup button:first-of-type:last-child i{top:50%;transform:translateY(-50%)}

@@ -21,7 +21,7 @@
     const scopes=groups.filter(g=>g.items.length);
     let group=0,page;
     host.innerHTML='<div class="choiceList">'+(search?'<input type="search" class="choiceQuery" aria-label="'+placeholder+'" placeholder="'+placeholder+'" autocomplete="off">':'')+
-      '<div class="choiceGroups" role="group" aria-label="选择范围">'+scopes.map(({label,items},i)=>'<button data-scope="'+i+'">'+label+'<small>'+items.length+'</small></button>').join('')+'</div>'+
+      '<div class="choiceGroups" role="group" aria-label="选择范围">'+scopes.map(({label,items,count},i)=>'<button data-scope="'+i+'">'+label+'<small>'+(count??items.length)+'</small></button>').join('')+'</div>'+
       '<div class="choiceHint"></div><div class="choiceRows"></div><div class="choicePager"></div>'+extra+'</div>';
     const pick=s=>host.querySelector(s),queryBox=pick('.choiceQuery');
     if(queryBox)queryBox.value=query;

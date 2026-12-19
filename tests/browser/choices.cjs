@@ -13,7 +13,7 @@ async function visit(b,width,height,offline){
   const check=async(selector,max=5)=>{
     await see(selector+' .choiceRows button');
     const info=await el(selector).evaluate(q=>({
-      count:q.querySelectorAll('.choiceRows button').length,
+      count:q.querySelector('.yearPlaceGroup')?q.querySelectorAll('.choiceRows>.yearPlaceGroup').length:q.querySelectorAll('.choiceRows button').length,
       overflow:q.scrollWidth-q.clientWidth
     }));
     assert(info.count>0&&info.count<=max);assert(info.overflow<=1,selector+' '+info.overflow);
@@ -22,6 +22,13 @@ async function visit(b,width,height,offline){
   assert.equal(await p.locator('header nav button').count(),3);
   await click('nav [data-act=castShelf]');await check('#nameIndex',4);
   assert.equal(key(),'#world=208&open=people');
+  assert.deepEqual(await p.locator('#nameIndex .yearPlaceGroup b').allTextContents(),['襄阳','长坂坡','赤壁','柴桑']);
+  assert.equal(await p.locator('#nameIndex .yearPlaceGroup button').count(),5);
+  await click('#nameIndex [data-actor="孙权"]');await see('.actorHeading');
+  assert.match(key(),/actor=孙权/);await click('[data-actor-back]');await check('#nameIndex',4);
+  await click('#nameIndex [data-scope="1"]');await check('#nameIndex',5);
+  await click('#nameIndex [data-page="1"]');await check('#nameIndex',5);
+  await click('#nameIndex [data-scope="0"]');await check('#nameIndex',4);
   await click('#nameIndex [data-actor="刘备"]');await see('.actorHeading');
   assert.match(key(),/actor=刘备/);await click('[data-actor-back]');
   await check('#nameIndex',4);
@@ -57,6 +64,21 @@ async function visit(b,width,height,offline){
   await el('.journeyFind input').fill('玄德');await click('.journeyFind [data-personstar=liu]');
   await check('.journeyClips');await p.keyboard.press('Escape');await check('.journeyFind');
   assert.equal(await el('.journeyFind input').inputValue(),'玄德');
+  if(offline){
+    const {annual}=require('../../scripts/index-original.cjs');
+    for(const [year,entry] of annual.years){
+      await p.goto(url+'#world='+year+'&open=people');
+      await p.waitForFunction(y=>document.querySelector('#drawerTitle')?.textContent===y+' 年的人物',year);
+      const groups=await p.locator('#nameIndex .yearPlaceGroup').evaluateAll(rows=>rows.map(row=>({
+        name:row.querySelector('b').innerText,
+        buttons:[...row.querySelectorAll('button')].map(b=>b.dataset.actor),
+        fits:row.scrollWidth<=row.clientWidth+1&&[...row.querySelectorAll('button')].every(b=>b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)
+      })));
+      assert(groups.length>=1&&groups.length<=4&&groups.every(g=>g.fits),year+' '+JSON.stringify(groups));
+      const all=groups.flatMap(g=>g.buttons.map(n=>g.name+'/'+n));
+      assert.deepEqual(all.sort(),entry.actors.map(a=>(a.where||'交趾')+'/'+a.name).sort());
+    }
+  }
   assert.deepEqual(errors,[]);console.log('人物、纪事、城池、目录、合读与长卷往返',width,offline?'断网':'站点');
   await p.close();
 }
