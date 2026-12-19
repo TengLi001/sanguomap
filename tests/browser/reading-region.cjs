@@ -56,7 +56,10 @@ async function inspect(browser,width,height,offline){
   await hit('[data-layer=events]');await frame();assert.equal(await p.locator('.traceThere').count(),0);
   await hit('[data-layer=realm]');await frame();assert.equal(get('layer'),'realm');
   await p.reload();await see('.traceThere');assert.equal(await el('[data-layer=realm]').getAttribute('aria-pressed'),'true');
-  await hit('[data-layer=relief]');await hit('#yearMarks [data-person-stop="19"]');await frame();
+  await hit('[data-layer=relief]');
+  // Additional earlier entries move this stop along the rail.
+  await p.locator('#yearMarks').getByRole('button',{name:/219 · 樊城 · 雨后相见/}).click();
+  await frame();
   assert.equal(get('scene'),'rainwater');assert.equal(get('layer'),null);
   await hit('#intro [data-story-proof]');await see('#chapter mark');await p.goBack();await see('.traceHere');
   if(width===320||width>=1000){
