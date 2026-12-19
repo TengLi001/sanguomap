@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="notebook.css?v=99ca22de84a8">
 <link rel="stylesheet" href="access.css?v=13e1c4a63b47">
 <link rel="stylesheet" href="river-scroll.css?v=e7d7bdf1ecff">
+<link rel="stylesheet" href="chronicle.css?v=ce780a5f4192">
 </head>
 <body>
 <header>
@@ -37,7 +38,7 @@
 <main id="stage">
 <section id="map" aria-label="势力与行迹图">
 <canvas id="chart" aria-label="拖动平移，滚轮缩放。也可从查找进入各地纪事。"></canvas>
-<div id="shade"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
+<div id="shade"></div><div id="courseKey" aria-hidden="true"></div><div id="courseMap" hidden role="group" aria-label="本页地点，按地名读前后事"></div><div id="targets" hidden role="group" aria-label="三处候选地"></div>
 <div id="castMapTitle" hidden></div><div id="castMarkers" hidden role="group" aria-label="本年关联纪事地点"></div>
 <div id="vicinity" role="group" aria-label="点地名移步，点当前地点读纪事" hidden></div>
 <div id="layers"  role="group" aria-label="地图图层">
@@ -125,7 +126,10 @@
 <script src="voyage.js?v=b82dfd4e2618"></script>
 <script src="vessel.js?v=274a6a9e9f8d"></script>
 <script src="river-view.js?v=e2d09383a8b1"></script>
-<script src="atlas-map.js?v=0da9c332c8d3"></script>
+<script src="chronicle.js?v=e098be533b68"></script>
+<script src="chronicle-map.js?v=9e36703935ae"></script>
+<script src="chronicle-view.js?v=099c8a37236c"></script>
+<script src="atlas-map.js?v=138d811c714d"></script>
 <script src="river-scroll.js?v=2e3969e89adb"></script>
 <script src="frontispiece.js?v=f48e5d2631b7"></script>
 <script src="search-engine.js?v=1a2451fa7601"></script>
@@ -149,5 +153,5 @@
 <script src="homes-view.js?v=b2d5135ae162"></script>
 <script src="inquiry.js?v=af03eca82108"></script>
 <script src="star-index.js?v=4fc4835c1ea1"></script>
-<script src="atlas.js?v=9ac14f2c8fd8"></script>
+<script src="atlas.js?v=66c987dbb18a"></script>
 </body></html>

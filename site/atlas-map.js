@@ -51,6 +51,7 @@ function create(geo,territory,places,select){
     return owners.get(key);
   }
   const byId=Object.fromEntries(places.map(p=>[p.id,p]));
+  let course;
   const channel=Voyage.channel(geo,byId);
   let leg,progress=0;
   const toScreen=(p)=>[ox+(p.lng-111)*s*.85,oy+(33-p.lat)*s];
@@ -326,6 +327,26 @@ function create(geo,territory,places,select){
     if(!focus&&!other&&!model.river&&active&&zoom===1&&!panX&&!panY){
       const [x,y]=toScreen(byId[active]);
       oy+=clamp(y,35,h-57)-y;ox+=clamp(x,margin+36,w-48)-x;
+    }
+    if(model.course){
+      const view=ChronicleMap.frame(course.pointsFor(model.course),w,h,mobile,zoom,panX,panY);
+      s=view.s;ox=view.ox;oy=view.oy;
+      land();flat(c);c.drawImage(layer,0,0,w,h);regions(snap);
+      hits=[];tip.hidden=signal.hidden=true;
+      const boxes=course.draw(model.course,w,h,mobile,toScreen,view.left);
+      c.save();c.textAlign='center';c.textBaseline='middle';
+      for(const [name,lng,lat,angle] of rangeNames){
+        const [x,y]=toScreen({lng,lat});
+        if(x<view.left+50||x>w-66||y<47||y>h-73)continue;
+        if(boxes.some(p=>Math.abs(p.x-x)<p.w/2+46&&Math.abs(p.y-y)<p.h/2+32))continue;
+        const water=/江|河|水|湖|海/.test(name);
+        c.save();c.translate(x,y);c.rotate(angle);
+        c.font=(mobile?13:19)+'px "Songti SC",serif';c.shadowColor='#04151a';c.shadowBlur=6;
+        c.fillStyle=water?'#b8e5e8':'#f3dfab';c.fillText(name,0,0);c.restore();
+        boxes.push({x,y,w:76,h:36});
+      }
+      c.restore();
+      return;
     }
     if(model.candidates){
       // Fit the three targets to the visible portion of the map, including label gutters.
@@ -658,6 +679,8 @@ function create(geo,territory,places,select){
       progress=clamp(value,0,1);schedule();
     },
     display(data,center){
+      if(data.course)course??=ChronicleMap.create(document.getElementById('courseMap'),channel);
+      course?.update(data.course);
       if(data.river){
         progress=0;
         leg=channel.leg(data.toPort?data.active:data.river[0],data.toPort||data.active);

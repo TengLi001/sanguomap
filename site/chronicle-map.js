@@ -1,0 +1,111 @@
+// Fit only the places named in this passage. The anchors never move away
+// from the map projection. Captions can move to keep neighbouring names legible.
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.ChronicleMap=api;
+})(globalThis,function(){
+  'use strict';
+  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const crosses=(a,b,g=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+g&&Math.abs(a.y-b.y)<(a.h+b.h)/2+g;
+  function frame(pins,w,h,mobile,zoom=1,px=0,py=0){
+    const left=mobile?0:Math.min(530,w*.367),right=w-(mobile?32:84);
+    const xs=pins.map(p=>(p.lng-111)*.85),ys=pins.map(p=>33-p.lat);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const padX=mobile?56:103,padY=mobile?73:113;
+    // Keep enough of the surrounding valley or river to read the map in context.
+    const s=Math.min(Math.max(90,right-left-padX*2)/Math.max(2.35,maxX-minX),
+      Math.max(90,h-padY*2)/Math.max(1.85,maxY-minY),mobile?102:207)*zoom;
+    return {s,ox:(left+right-(maxX+minX)*s)/2+px,oy:h*.478-(maxY+minY)*s/2+py,left};
+  }
+  function layout(points,sizes,bounds,reserved){
+    const labels=[],taken=[...reserved,...points.map(([x,y])=>box(x,y,18,18))];
+    const cx=points.reduce((n,p)=>n+p[0],0)/points.length,cy=points.reduce((n,p)=>n+p[1],0)/points.length;
+    const near=(x,y)=>points.reduce((n,[a,b])=>n+1/(Math.hypot(a-x,b-y)+1),0);
+    // Work from the most crowded points first. Try the sides nearest the
+    // anchor before admitting a longer leader line elsewhere in the frame.
+    const order=points.map(([x,y],i)=>({x,y,i,d:near(x,y)})).sort((a,b)=>b.d-a.d);
+    for(const {x,y,i} of order){
+      const [w,h]=sizes[i],L=bounds.l+w/2,R=bounds.r-w/2,T=bounds.t+h/2,B=bounds.b-h/2;
+      let score=Infinity,best=null;
+      function tryAt(a,b){
+        const p=box(Math.round(clamp(a,L,R)),Math.round(clamp(b,T,B)),w,h);
+        const length=Math.hypot(p.x-x,p.y-y);
+        const penalty=taken.some(q=>crosses(p,q,4))?2000:0;
+        const side=(x-cx)*(p.x-x)+(y-cy)*(p.y-y)<0?9:0;
+        const cost=length+penalty+side+.08*Math.min(Math.abs(p.x-x),Math.abs(p.y-y));
+        if(cost<score){score=cost;best=p}
+      }
+      for(let k=0;k<5&&score>1000;k++){
+        const rx=w/2+14+k*13,ry=h/2+16+k*13;
+        for(const offset of [0,-.48,.48,-.94,.94]){
+          tryAt(x+offset*rx,y-ry);tryAt(x+offset*rx,y+ry);
+          tryAt(x-rx,y+offset*ry);tryAt(x+rx,y+offset*ry);
+        }
+      }
+      if(score>1000)for(let a=L;a<=R;a+=5)for(let b=T;b<=B;b+=5)tryAt(a,b);
+      labels[i]=best;taken.push(best);
+    }
+    return labels;
+  }
+  function create(container,channel){
+    let key=null,labels=[],anchors=[],leaders=[],routes=[],sections=[];
+    function pointsFor(scene){
+      return scene.pins.concat(...sections.filter(Boolean));
+    }
+    function update(scene){
+      if(!scene){container.hidden=true;container.replaceChildren();key=null;return}
+      if(key===scene.key)return;
+      key=scene.key;container.hidden=false;
+      sections=scene.arrows.map(a=>a.water?channel.leg(scene.pins[a.from].id,scene.pins[a.to].id).section():null);
+      container.innerHTML=`<svg class="journeyLines" aria-hidden="true">
+        <defs><marker id="courseArrow" markerWidth="7" markerHeight="8" viewBox="0 0 7 8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8L2 4Z" fill="#ffdc8d"/></marker></defs>
+        ${scene.arrows.map((a,i)=>`<path class="courseSpan ${a.water?'water '+(a.directed?'move':'trace'):a.directed?'move':'pair'}" style="--n:${i}" pathLength="1" ${a.directed?'marker-end="url(#courseArrow)"':''}/>`).join('')}
+        ${scene.pins.map(()=>'<path class="courseLead"/>').join('')}</svg>`+
+        scene.pins.map((p,i)=>`<i class="coursePin" aria-hidden="true"></i><button type="button" data-city="${p.id}" style="--n:${i}"><b>${p.name}</b><small>${p.note}</small></button>`).join('');
+      labels=[...container.querySelectorAll('button')];
+      anchors=[...container.querySelectorAll('i')];
+      leaders=[...container.querySelectorAll('.courseLead')];
+      routes=[...container.querySelectorAll('.courseSpan')];
+    }
+    function draw(scene,w,h,mobile,where,left){
+      const points=scene.pins.map(where);
+      const sizes=labels.map(b=>[b.offsetWidth,b.offsetHeight]);
+      const nearest=points.map(([x,y],i)=>Math.min(...points.map(([a,b],j)=>i===j?Infinity:Math.hypot(x-a,y-b))));
+
+      const controls=mobile?[box(w-25,65,41,119)]:
+        [box(w-52,69,66,103),box(w-52,h-119,60,143)];
+      const keyBox=document.getElementById('courseKey').getBoundingClientRect(),origin=container.getBoundingClientRect();
+      controls.push(box(keyBox.x-origin.x+keyBox.width/2,keyBox.y-origin.y+keyBox.height/2,keyBox.width,keyBox.height));
+      const positions=layout(points,sizes,{l:left+6,r:w-7,t:8,b:h-(mobile?41:50)},controls);
+      const visible=points.map(([x,y])=>x>left-5&&x<w+4&&y>0&&y<h-22);
+      scene.arrows.forEach(({from,to,directed},i)=>{
+        if(sections[i]){
+          const projected=sections[i].map(where);
+          routes[i].setAttribute('d',projected.map(([x,y],index)=>(index?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(''));
+          return;
+        }
+        const [x,y]=points[from],[a,b]=points[to],dx=a-x,dy=b-y,r=Math.max(1,Math.hypot(dx,dy));
+        const end=Math.min(directed?14:9,r*.23);
+        const bend=r>85?.092:0;
+        routes[i].setAttribute('d',`M${x} ${y} Q${(x+a)*.5+dy*bend} ${(y+b)*.5-dx*bend} ${a-end*dx/r} ${b-end*dy/r}`);
+      });
+      labels.forEach((label,i)=>{
+        const [x,y]=points[i],p=positions[i];
+        const hide=!visible[i];
+        const dot=Math.max(3.5,Math.min(mobile?10:14,nearest[i]*.54))+'px';
+        anchors[i].style.width=anchors[i].style.height=dot;
+        anchors[i].classList.toggle('small',nearest[i]<18);
+        label.hidden=anchors[i].hidden=hide;
+        leaders[i].style.display=hide?'none':'';
+        label.style.left=p.x+'px';label.style.top=p.y+'px';
+        anchors[i].style.left=x+'px';anchors[i].style.top=y+'px';
+        leaders[i].setAttribute('d',`M${x} ${y}L${p.x} ${p.y}`);
+      });
+      return positions;
+    }
+    return {update,draw,pointsFor};
+  }
+  return {frame,layout,create};
+});
