@@ -1,155 +1,63 @@
-.stage-message {
-  color: #5c6755;
-  min-height: 28px;
+.stage-message{color:#526544;min-height:28px;font-size:15px;margin:8px 0 15px}
+.stage-bottom{display:flex;gap:14px;align-items:center;padding-top:20px}
+.marketScene{display:grid;grid-template-columns:1.07fr 1fr;gap:32px}
+.marketScene h2,.market-change h2{margin:0;font:600 19px/1.5 var(--serif);letter-spacing:.5px}
+.goodsArt{display:block;width:65px;max-width:100%;flex:none}
+.market-bag{position:relative;padding:12px 18px 18px;background:linear-gradient(135deg,#f4e7ca,#e7d5b3);border:1px solid #c9b88f;box-shadow:0 2px 1px #8059312e}
+.market-bag:before{content:'';display:block;position:absolute;top:0;right:0;left:0;height:5px;background:repeating-linear-gradient(110deg,#714839 0 14px,#ae8a5a 14px 18px)}
+.bagHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.bagHeader h2{font-size:17px}
+.bagHeader button{padding:6px 0;color:#714132;font-size:14px;min-height:38px}
+.merchandise{display:flex;align-items:stretch;gap:8px}
+.merchandise button{padding:5px 3px;flex:1 1 0;border:1px solid #b8a783;color:#433827;background:#f7ecd5;position:relative}
+.merchandise button:hover{border-color:#6b432b}
+.merchandise button[aria-pressed=true]{background:#fff8e0;color:#1d4832;border-color:#355c46;box-shadow:inset 0 0 0 1px #355c46}
+.merchandise button[aria-pressed=true]:after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#355c46}
+.merchandise svg{margin:0 auto 2px;width:62px}
+.merchandise span{font-size:15px;font-weight:600}
+.market-counter{margin-top:19px}
+.offer{display:grid;grid-template-columns:64px auto max-content;gap:12px;align-items:center;border:1px solid #b9b292;background:#fffaf0;width:100%;text-align:left;margin-top:10px;padding:12px}
+.offer:hover{border-color:#547455;background:#fffdf8}
+.offer b{font-size:17px}
+.offer small,.market-needs p,.market-change p{display:block;font-size:14px;line-height:1.6;color:#675746;margin:2px 0}
+.offer strong{justify-self:end;padding:7px 10px;background:#355b48;color:#fff6e1;font-size:15px;font-weight:500}
+.market-needs{border-top:1px solid #bda57b;padding:16px 0}
+.market-needs h2{color:#6a4232}
+.market-needs article,.wholeStreet li{padding:16px 0;display:grid;gap:12px;align-items:center;grid-template-columns:60px auto max-content;border-bottom:1px solid #cfc5ad}
+.market-needs article.met{background:#e4ead8}
+.market-needs h3{font-size:17px}
+.market-needs em,.wholeStreet em{font-size:14px;font-style:normal;color:#7b5037}
+.market-needs .met em{color:#31533b}
+.market-needs button,.wholeStreet button{padding:8px 12px;min-height:44px;font-size:15px}
+.wholeStreet{margin:0;padding:0;list-style:none}
+.wholeStreet li{grid-template-columns:48px auto max-content}
+.wholeStreet span,.wholeStreet small{display:block}
+.wholeStreet small{color:#75634d}
+.market-change{display:flex;gap:18px;padding:20px;background:#efe5ce;margin-top:18px;align-items:flex-start}
+.market-change p{margin:8px 0 12px}
+.market-change button{padding:10px 14px;font-size:15px;min-height:44px}
+.review li{margin:12px 0}
+@media(max-width:850px){
+  .marketScene{gap:19px}
+  .offer{grid-template-columns:49px auto max-content;gap:8px;padding:10px 8px}
+  .market-needs article,.wholeStreet li{gap:8px;grid-template-columns:46px auto max-content;padding:12px 0}
+  .market-needs button,.wholeStreet button{font-size:14px;padding:8px}
 }
-.stage-bottom {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding-top: 22px;
-}
-.market-bag {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: #ede6d5;
-  border: 1px solid #d3c5aa;
-  padding: 14px;
-  border-radius: 9px;
-}
-.market-bag p {
-  margin: 0 0 8px;
-}
-.market-bag > div {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.market-bag .chosen {
-  background: #3b5f4b;
-  color: #fff;
-}
-.market-needs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 24px 0;
-}
-.market-needs article {
-  padding: 16px;
-  background: #f1e6ce;
-  border-radius: 10px;
-  border-top: 3px solid #ac714b;
-}
-.market-needs h2 {
-  font-size: 19px;
-}
-.market-needs p {
-  font-size: 14px;
-  min-height: 60px;
-}
-.market-needs .met {
-  background: #e0e9d9;
-  border-color: #537450;
-}
-.market-section {
-  font-size: 25px;
-}
-.market-stalls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-.stall {
-  display: flex;
-  gap: 14px;
-  padding: 16px;
-  background: #fffaf0;
-  border: 1px solid #d2c5ab;
-  border-radius: 10px;
-}
-.stall h3 {
-  margin: 0;
-}
-.stall p {
-  font-size: 14px;
-}
-.stall small {
-  color: #72664e;
-}
-.stall-sign {
-  flex-shrink: 0;
-  background: #795340;
-  color: #fff3cf;
-  font-size: 24px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 48px;
-  height: 56px;
-  border-radius: 0 0 20px 20px;
-}
-.stall.visited {
-  background: #e7e9df;
-}
-.stall .actions {
-  gap: 6px;
-  margin: 12px 0 0;
-}
-.stall .secondary {
-  font-size: 14px;
-  padding: 9px;
-}
-.market-needs button:disabled,
-.stall button:disabled {
-  opacity: 0.45;
-}
-.market-needs button {
-  min-height: 44px;
-}
-.review li {
-  margin: 12px 0;
-}
-@media (max-width: 620px) {
-  .market-needs {
-    grid-template-columns: 1fr;
-    gap: 9px;
-    margin: 16px 0;
-  }
-  .market-needs article {
-    padding: 12px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .market-needs h2 {
-    grid-column: 1/3;
-    font-size: 18px;
-    margin: 0;
-  }
-  .market-needs p {
-    min-height: 0;
-    margin: 0;
-  }
-  .market-needs button {
-    align-self: center;
-    font-size: 13px;
-    padding: 8px;
-  }
-  .market-stalls {
-    grid-template-columns: 1fr;
-  }
-  .market-bag {
-    padding: 10px;
-  }
-  .market-bag button {
-    padding: 8px 10px;
-    min-height: 44px;
-  }
-  .run-head h1 {
-    font-size: 28px;
-  }
-  .stage-message {
-    font-size: 14px;
-  }
+@media(max-width:760px){
+  .marketScene{grid-template-columns:1fr}
+  .run-head h1{font-size:27px}
+  .market-bag{padding:8px 10px 10px}
+  .merchandise{gap:6px}
+  .merchandise svg{width:50px}
+  .merchandise span{font-size:14px}
+  .stage-message{font-size:14px;margin:5px 0 9px}
+  .market-counter{margin-top:14px}
+  .marketScene h2{font-size:17px}
+  .offer{margin-top:8px}
+  .offer strong{padding:6px 8px;font-size:14px}
+  .offer small,.market-needs p{font-size:13px}
+  .offer b,.market-needs h3{font-size:16px}
+  .market-needs{padding:10px 0 0}
+  .market-change{display:block;padding:16px}
+  .market-change svg{float:right;width:54px}
 }

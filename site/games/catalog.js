@@ -204,6 +204,7 @@
       "assets": [
         "index.html",
         "engine.js",
+        "goods.js",
         "game.js",
         "game.css"
       ]
