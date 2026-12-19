@@ -67,6 +67,7 @@ window.StarJourneyView=function({model,events,load,modal,popup,closePanel,read,j
   const dissolve=perspective?easing((.64-t)/.085):1;
   const showMap=locked||perspective&&!panorama||(!stay&&!motion.matches&&!panorama&&(personal()?stops.length>1&&stops.at(-1)!==f:
    ['seats','cottage','cross','baqiu','young','night','command','trust','echo','pages','wind','loose','chair'].includes(f.scene.id)));
+  if(showMap&&playing)map.warm();
   const arrive=perspective?.64:memory?(f.fall?.62:.46):.62;
   const fade=locked?1:showMap?easing((t-arrive)/.13):0;
   const zoom=locked||!showMap?1:1+.18*(1-easing((t-arrive)/.32));

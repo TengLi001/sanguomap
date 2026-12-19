@@ -66,7 +66,7 @@ function create(geo,territory,places,select){
   moveDivider(split);
   function schedule(){
     if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(model && canvas.offsetWidth){
-        if(!document.getElementById('drawer').open)ensureArt();
+        if(!document.getElementById('drawer').open&&!document.querySelector('.starBook[open]'))ensureArt();
         paint();
         scan?.();
       }})}
@@ -90,6 +90,7 @@ function create(geo,territory,places,select){
   terrain.onload=()=>{cacheKey='';schedule()};
   let scan;
   document.getElementById('drawer').addEventListener('close',schedule);
+  canvas.addEventListener('atlas-reveal',schedule);
   function ensureArt(){
     if(terrain.src)return;
     terrain.src=source('relief');

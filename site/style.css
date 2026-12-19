@@ -10,7 +10,7 @@
   --gold-soft: #b6a78b;
   --line: #d9d4c7;
   --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
-  --brush: "Ma Shan Zheng", "Noto Serif SC", "SimSun", serif;
+  --brush: Brush, "Ma Shan Zheng", var(--serif);
   --sans: Arial, "Microsoft YaHei", sans-serif;
   --green: #455e51;
 }

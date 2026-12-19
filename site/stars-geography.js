@@ -13,10 +13,16 @@ window.StarGeography=function(canvas,load,redraw){
   }
   add(feature.geometry.coordinates);return path;
  };
- load('atlas').then(geo=>{
-  paths=['land','lakes','rivers'].map(k=>geo[k].map(shape));key=null;redraw();
- }).catch(()=>{}); // The place pins still work if the map layer is unavailable.
- relief.onload=()=>{key=null;redraw()};relief.src=Mountains.source('relief');
+ // A paused portrait or a sky-only scene should not fetch the relief map.
+ let started=false;
+ function warm(){
+  if(started)return;
+  started=true;
+  load('atlas').then(geo=>{
+   paths=['land','lakes','rivers'].map(k=>geo[k].map(shape));key=null;redraw();
+  }).catch(()=>{}); // The place pins still work if the map layer is unavailable.
+  relief.onload=()=>{key=null;redraw()};relief.src=Mountains.source('relief');
+ }
  function resize(){
   w=canvas.clientWidth;h=canvas.clientHeight;d=Math.min(devicePixelRatio,2,2100/w);
   for(const a of [canvas,base]){
@@ -25,6 +31,7 @@ window.StarGeography=function(canvas,load,redraw){
   key=null;
  }
  function prepare(cities,regional=false){
+  warm();
   const xs=cities.map(p=>p.lng*.85),ys=cities.map(p=>-p.lat);
   const wide=w>720,x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
   const s=regional?Math.min(w/6.2,h/3.6):Math.min(w*.60/Math.max(x2-x1,wide?3.6:2.4),h*.30/Math.max(y2-y1,1.35));
@@ -119,5 +126,5 @@ window.StarGeography=function(canvas,load,redraw){
   c.globalAlpha=.45+.15*pulse;c.beginPath();c.arc(x,y,21+3*pulse,0,tau);c.stroke();c.restore();
   return {x,y};
  }
- return {draw,region,resize};
+ return {draw,region,resize,warm};
 };

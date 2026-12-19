@@ -8,8 +8,26 @@ const off=window.Folio;
 const cn=AtlasOpenCC.Converter({from:'t',to:'cn'});
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const pad=n=>('0'+n).slice(-2), clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(Number(n)||0)));
+const chapters=new Map();
 async function load(key){
+  if(key==='atlas'&&geo)return geo;
   if(off)return off[key];
+  if(!/^reading\/\d{3}$/.test(key))return request(key);
+  if(chapters.has(key)){
+    const hit=chapters.get(key);
+    chapters.delete(key);chapters.set(key,hit);
+    return hit;
+  }
+  const pending=request(key);
+  chapters.set(key,pending);
+  if(chapters.size>6)chapters.delete(chapters.keys().next().value);
+  try{return await pending}
+  catch(error){
+    if(chapters.get(key)===pending)chapters.delete(key);
+    throw error;
+  }
+}
+async function request(key){
   const res=await fetch('data/'+key+'.json');
   if(!res.ok)throw Error(key);
   return res.json();

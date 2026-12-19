@@ -109,7 +109,7 @@ window.StarView=function({events,picture,load,text,go}){
     }
     function teardown(){
       journey.close();stop();closePanel();circle.close();sky.hide();controller.abort();disconnect();
-      modal.close();modal.remove();button?.focus({preventScroll:true});
+      modal.close();modal.remove();document.getElementById('chart')?.dispatchEvent(new Event('atlas-reveal'));button?.focus({preventScroll:true});
     }
     function returnDetail(){
       closePanel();sky.hide();paint();save();
