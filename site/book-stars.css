@@ -214,3 +214,16 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
  .bookCenter[data-place]::after{font-size:12px}
  .readingNames:not(.bookLand) #map{min-height:274px}
 }
+
+#drawer .indexEntry.startHere{grid-template-columns:5.5em minmax(0,1fr) 15px;gap:14px;padding-block:11px}
+#drawer .startHere strong,#drawer .startHere span{line-height:1.55}
+#drawer .startHere strong{font-size:17px;font-weight:500}
+#drawer .startHere small{display:block;font:14px/1.5 var(--song);color:#705f48;letter-spacing:.02em;margin-top:3px}
+#drawer .startHere[aria-current=true] strong{color:var(--tint)}
+@media(max-width:540px){
+ #drawer .indexEntry.startHere{grid-template-columns:4.35em minmax(0,1fr) 12px;gap:8px;padding-block:9px}
+ #drawer .startHere strong{font-size:15px}
+ #drawer .startHere small{font-size:13px}
+}
+#drawer .startHere .choiceExcerpt mark{color:#8d3420;background:transparent;font-weight:600}
+#drawer .startHere .choiceExcerpt+small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

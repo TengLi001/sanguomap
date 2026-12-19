@@ -62,6 +62,17 @@
         if(part.ch+'.'+n===ref)return {ref,n,index,length,verified:true};
       return part.speech.get(name+'/'+ref)||null;
     }
+    // This hint can choose among existing literal passages. It cannot
+    // identify a speaker or put anyone on the map.
+    function readable(part,name){
+      const rows=segments.readingCues?.[part.id];
+      if(!rows)return null;
+      for(let i=0;i<rows.length;i+=3)if(segments.people[rows[i]]===name){
+        const span=atLine(part,name,part.ch+'.'+rows[i+1]);
+        if(span&&!span.speaker&&!span.verified)return {span,weight:rows[i+2]};
+      }
+      return null;
+    }
     function peers(s){
       const primary=[],secondary=[];
       for(const name of s.part.names){
@@ -279,9 +290,9 @@
     }
     function address(s){
       const state=s.geography;
-      return base(s)+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
+      return base(s)+(s.brief?'&brief=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers,staging,sky,witnesses};
+    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,readable,peers,staging,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

@@ -68,7 +68,8 @@ const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations,annualPeople);
 const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text);
 let turn=null,actor=null,moment=null,hero=null;
-let originalIndex,readingCalendar;
+let originalIndex,readingCalendar,starter;
+const selections=()=>starter??=BookSelection.create({book:byAuthor(),model:cast.stars.library(),references,thread:thread(),annual:annualPeople});
 const calendar=()=>readingCalendar??=BookCalendar.create(cast.stars.library());
 function riverReading(s=hero){
   if(!s&&!moment?.scene)return null;
@@ -98,7 +99,7 @@ const waters=()=>riverAtlas??=WaterAtlas.create({geo,places,cities,stars:cast.st
 const waterPage=()=>along&&focus&&layer==='near'?waters().view(along,focus,year,banks):null;
 const hereCalendar=()=>along?waters().route(along):cities.read(focus);
 const cityReader=CityBookView.create({model:cities,cn,text,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
-const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,cn,text,panel,references,places,book:byAuthor,row:(...args)=>row(...args)});
+const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,selections,cn,text,panel,references,places,book:byAuthor,row:(...args)=>row(...args)});
 let pairedReadings,together=null,partners;
 const pairIndex=()=>pairedReadings??=PairReading.create({annual:annualPeople,model:cast.stars.library(),thread:thread(),references,places});
 function partnerIndex(){
@@ -215,9 +216,11 @@ function parse(){
     if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
   }
   if(hero){
+    if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id)||hero;
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));
     const before=a.toString();
+    if(!hero.brief)a.delete('brief');
     if(!hero.sample&&!a.has('part'))a.set('part',hero.part.id);
     if(hero.within)a.set('within',hero.within);else a.delete('within');
     if(hero.witness)a.set('witness',hero.witness);else a.delete('witness');
@@ -284,6 +287,7 @@ function restoreStep(token,last,previous){
   else if(type==='links')return openPartners(partnerIndex().decode(token));
   else if(token==='bookDates'&&hero)actions.bookDates();
   else if(token==='bookParts'&&hero)actions.bookParts();
+  else if(token==='bookNames'&&hero?.branch)actions.bookNames();
   else if(token==='bookPeers'&&hero)actions.bookPeers();
   else if(token==='personList'&&personal)actions.personList();
   else if(token==='outings')actions.outings();
@@ -525,8 +529,9 @@ function render(full=false){
     heroView.layers(hero,$('layers'),plate||hero.geography.page&&riverReading({...hero,geography:null}));
     if(!plate)$('chart').setAttribute('aria-label',hero.land?(hero.geography.page?'原文提到的地名，点段号读原文。':hero.witnesses?'选段在场人物。点姓名读原句，点地名查看当地纪事。':'导读中的山川与地点，点地名查阅。'):'同篇人物背景');
     track.hidden=hero.items.length===1;
-    if(priorHero!==track.dataset.hero||track.dataset.branch!==(hero.branch?.label||''))heroView.rail(hero,i=>{stop();moveHero(i)});
-    track.dataset.branch=hero.branch?.label||'';
+    const scope=(hero.brief?'brief/':'')+(hero.branch?.label||'');
+    if(priorHero!==track.dataset.hero||track.dataset.branch!==scope)heroView.rail(hero,i=>{stop();moveHero(i)});
+    track.dataset.branch=scope;
     heroView.progress(hero);
     heroView.draw(hero,history.state?.heroFrom,plate);
     chart.display({year,snap:snap(year),layer:'relief',subjects:RiverPlate.map(plate,places)||heroView.map(hero)},plate?undefined:null);
@@ -647,7 +652,8 @@ function moveHero(index){
   if(!part||hero.part===part)return;
   const marks=hero.geography.max?Math.min(1,hero.geography.page):null;
   const selected=hero.period.custom&&hero.part.ch===part.ch?hero.period.year:undefined;
-  hero=hero.partner?byAuthor().both(hero.name,hero.partner,part.id,hero.year):byAuthor().choose(hero.name,part.id,hero.year,hero.land);
+  hero=hero.brief?selections().read(hero,part.id):
+    hero.partner?byAuthor().both(hero.name,hero.partner,part.id,hero.year):byAuthor().choose(hero.name,part.id,hero.year,hero.land);
   alignReading(hero,selected);
   hero.geography=BookStars.geography(hero,marks);
   save();render();
@@ -1398,6 +1404,7 @@ const actions={
     stop();trail.enter('bookParts');heroView.parts(hero);
     if(!hero.partner)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(hero.name));
   },
+  bookNames(){if(hero?.branch){stop();trail.enter('bookNames');heroView.parts(hero,true)}},
   bookPeers(){if(hero){stop();trail.enter('bookPeers');heroView.peers(hero)}},
   coYears(){if(co){stop();groupView.dates(co)}},
   personList(){
@@ -1724,14 +1731,14 @@ document.addEventListener('click',e=>{
     }
     if(d.bookPeer||d.bookPart){
       const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:d.peerRef||hero.span.ref);
-      const s=hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
+      const s=d.brief?selections().read(hero,d.bookPart):hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
         byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref,null,null,d.peerScene);
       if(!s)return;
       if(!drawer.open&&d.bookPart){stop();return moveHero(s.index)}
-      if((d.bookPart||s.within)&&hero.geography.max){
+      if(!s.brief&&(d.bookPart||s.within)&&hero.geography.max){
         s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));
       }
-      const choice=hero.period.custom&&hero.part.ch===s.part.ch?year:undefined;
+      const choice=!s.brief&&hero.period.custom&&hero.part.ch===s.part.ch?year:undefined;
       return go(readingAddress(s,choice),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
     }
     if(d.witness&&hero.land&&!hero.geography.page){
