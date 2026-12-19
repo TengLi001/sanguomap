@@ -21,6 +21,16 @@
       summary:'张辽与太史慈交锋。吴军阵乱，张辽追赶孙权，程普引军截住张辽，救下孙权。',
       editorialNote:'第五十三回第 20–22 段写合淝城外的交战。旧索引混入了第六十七回的逍遥津断桥情节，两段按演义分读。'
     },
+    e241:{
+      title:'汉水救援，赵云先救黄忠再救张著',sourceParagraph:'c071-p023',
+      summary:'黄忠过了午时还没回来。赵云从汉水营中出迎，先救出黄忠，又转向东南，救出张著。',
+      editorialNote:'第七十一回第 19、23、24 段分写约时、救黄忠和救张著。图上取汉中附近的汉水上游作参照。'
+    },
+    e242:{
+      title:'汉水营前，赵云一身是胆',sourceParagraph:'c071-p026',
+      summary:'赵云立在大开的营门外。等曹军回身，他把枪一招，壕中弓弩齐发。曹兵拥到汉水边，落水者甚多。刘备到营中问明经过，赞赵云一身都是胆。',
+      editorialNote:'第七十一回第 26、27 段写招枪发弩。隔天到营和击鼓的细节可对看《赵云传》注引《云别传》。'
+    },
     e229:{
       title:'逍遥津，孙权跃马过桥',locationId:'xiaoyaojin',sourceParagraph:'c067-p030',
       summary:'张辽、李典两路杀出，凌统护着孙权奔小师桥。桥板已拆，孙权退回几丈，纵马跃过断处。吴军败退，收兵回濡须。',
@@ -49,6 +59,8 @@
     if(ford)ford.note='第六十七回写孙权兵败，跃马过小师桥。点位仅示合肥附近战场。';
     data.eventAliases = { ...data.eventAliases, [correction.duplicate]: correction.canonical };
     data.stats.eventCount = data.events.length;
+    data.stats.locationCount=data.locations.length;
+    for(const type of Object.keys(data.stats.byType||{}))data.stats.byType[type]=data.locations.filter(p=>p.type===type).length;
     for (const n of [1, 2, 3]) data.stats.byImportance[n] = data.events.filter(e => e.importance === n).length;
     for (const l of data.locations) l.eventCount = data.events.filter(e => e.locationId === l.id).length;
     data.editorialRevision = '2026-12-19';

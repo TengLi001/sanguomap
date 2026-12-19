@@ -26,8 +26,8 @@ test('方位和球面距离在四个基准方向与零点符合预期',()=>{
   }
   assert.equal(measure(origin,origin).km,0);
 });
-test('173 地均有三个可分别定位的去处，纪事没有丢失或串入',()=>{
-  assert.equal(locations.length,173);
+test('174 地均有三个可分别定位的去处，纪事没有丢失或串入',()=>{
+  assert.equal(locations.length,174);
   for(const p of locations){
     const item=index.read(p.id);
     assert.equal(new Set([p.id,...item.nearby.map(n=>n.p.id)]).size,4,p.name);

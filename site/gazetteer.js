@@ -5,7 +5,15 @@
   if(typeof module==='object')module.exports=api;
   else root.Gazetteer=api;
 })(globalThis,function(){
+  // The anchor is a vertex of the installed Natural Earth Han line near
+  // Dingjun and Hanzhong. It is not a coordinate for Zhao Yun's camp.
+  const middle={id:'hanmiddle',name:'汉水中游',modern:'湖北省襄阳市附近汉江，方位参照',
+    type:'region',lng:112,lat:32.05,alias:['汉江','汉水','汉水襄阳段'],eventCount:0,
+    note:'在襄阳与樊城之间找汉水。第七回的孙策、七十四回的关羽和汉中战场的赵云相隔很远。第三十一回只写刘备退到汉江岸边，沙滩所在未详。',
+    readingId:'hanshui',readingChapters:[7,31,74]};
   const edits={
+    hanshui:{modern:'陕西省汉中市一带汉江上游',type:'region',lng:106.832,lat:33.134,alias:['汉江','汉水上游','汉水汉中段'],
+      note:'定军山战后，曹军与刘备争汉中，赵云在汉水接应黄忠。此处取现代河道作区域参照，军营与北山粮寨位置未定。'},
     jiangling:{modern:'湖北省荆州市荆州区一带',note:'汉末南郡的治所。图上以今荆州古城一带示意古江陵城。'},
     nanjun:{modern:'湖北省荆州市荆州区一带（取治所）',type:'region',
       note:'南郡是郡名。图上借治所江陵定位，演义中攻取「南郡」常写到城门与守军。'},
@@ -21,6 +29,9 @@
       note:'孙权从公安迁到鄂，改名武昌。这里取今鄂州城区的参考点，吴王城遗址在鄂州。'}
   };
   function apply(locations){
+    if(locations.some(p=>p.id==='hanshui')&&!locations.some(p=>p.id===middle.id)){
+      locations.push({...middle,alias:middle.alias.slice(),readingChapters:middle.readingChapters.slice()});
+    }
     for(const p of locations){
       if(!Object.hasOwn(edits,p.id))continue;
       const {alias,...fields}=edits[p.id];
@@ -35,6 +46,8 @@
     return copy;
   }
   function brief(id,year){
+    if(id==='hanshui')return '这里看汉中一带的汉水上游，非营址。';
+    if(id==='hanmiddle')return '以襄阳附近河段示意，非古渡口定位。';
     if(id==='wuchang')return year<221?'此时尚称鄂，图上沿用演义地名。':'吴国武昌在今鄂州。';
     if(['xuchang','xudu'].includes(id))return year<221?'当时县名为许，221 年改称许昌。':'许县在 221 年改称许昌。';
     if(id==='jiangxia')return '古江夏郡不能与今天的江夏区画等号。';

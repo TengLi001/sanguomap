@@ -94,6 +94,8 @@ window.createReaderMap = function ({ container, onExplore, onReadUnit }) {
     }
     for (const unit of storyUnits)
       for (const place of unit.places) add(place.id);
+    for (const loc of locations.values())
+      if (loc.readingChapters?.includes(next.chapter)) add(loc.id);
     if (selected) add(selected);
     allGroups = [...grouped.values()];
     currentPassage =

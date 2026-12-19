@@ -331,6 +331,8 @@
     );
   function prepareGeonyms() {
     const ids = new Set(relatedEvents().map((e) => e.locationId));
+    for (const loc of DATA.locations)
+      if (loc.readingChapters?.includes(chapter.number)) ids.add(loc.id);
     for (const unit of window.AtlasStoryIndex?.forChapter(chapter.number) || [])
       for (const place of unit.places) ids.add(place.id);
     const candidates = new Map();

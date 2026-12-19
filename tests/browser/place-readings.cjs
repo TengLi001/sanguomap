@@ -31,6 +31,31 @@ async function tour(browser,width,offline){
       await see(selector);
     }
   }
+  for(const [ref,id] of [['71.19','hanshui'],['74.16','hanmiddle']]){
+    await goto('world=219&read='+ref);
+    await see('#chapter');
+    if(!await p.locator('[data-map][aria-label*=汉水]').isVisible())await click('[data-act=names]');
+    await click('[data-map][aria-label*=汉水]');
+    await see('#intro [data-continue]');
+    assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('at'),id);
+  }
+  if(!offline){
+    const home=new URL('./',site);
+    for(const [s,su,id,name] of [[23,'sun-ce-grief','hanmiddle','孙策'],[54,'han-river-counsel','hanmiddle','刘备'],[92,'zhaoyun-keeps-noon-promise-rescues-two','hanshui','赵云']]){
+      await p.goto(home+'#s='+s+'&su='+su);
+      const selector='[data-guide-place="'+id+'"]';
+      await see(selector);
+      assert((await p.locator(selector).first().textContent()).includes(name));
+      await p.goto('about:blank');
+    }
+    for(const [r,pid,id] of [[7,'c007-p027','hanmiddle'],[31,'c031-p023','hanmiddle'],[71,'c071-p019','hanshui'],[74,'c074-p016','hanmiddle']]){
+      await p.goto(home+'#r='+r+'&p='+pid+'&rf=1');
+      await click('#reader [data-reader-map-location="'+id+'"]');
+      await see('#reader-map-details');
+      assert.match(await p.locator('#reader-map-details').innerText(),id==='hanshui'?/汉中市/:/襄阳市/);
+      await p.goto('about:blank');
+    }
+  }
   await goto('world=208&find=208%20鄂县');
   await see('.queryPlace');
   assert.match(await p.locator('.queryPlace').innerText(),/尚称鄂/);
@@ -42,6 +67,6 @@ async function tour(browser,width,offline){
 }
 (async()=>{
   const b=await chromium.launch({channel:'chrome',headless:true});
-  try{await tour(b,1360,false);await tour(b,320,true);console.log('地名小考 · 六处引用，站点与断网文件，回目与四邻往返通过')}
+  try{await tour(b,1360,false);await tour(b,320,true);console.log('地名小考 · 八处引用，站点与断网文件，回目与四邻往返通过')}
   finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

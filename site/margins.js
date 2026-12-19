@@ -30,7 +30,9 @@
   function index(ch,locations,cn){
     const lines=ch.paragraphs.map(a=>cn(a.text));
     return picks[ch.number-1].split(' ').map(name=>{
-      const place=locations.find(p=>p.name===name);
+      const base=locations.find(p=>p.name===name);
+      const local=locations.find(p=>p.readingId===base?.id&&p.readingChapters?.includes(ch.number));
+      const place=local?{...local,name}:base;
       const hits=lines.flatMap((s,i)=>s.includes(name)?[i+1]:[]);
       return {place,hits};
     });

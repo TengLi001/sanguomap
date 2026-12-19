@@ -53,7 +53,7 @@ test('一城一历。关心当年有谁、有何依据，去向、回忆与消�
   }
   assert.equal(historic.size,187);assert.equal(novel.size,424);
   assert.equal(guides.size,1535);assert.equal(keyed.size,430);
-  assert.deepEqual(empty,['huayin','liucheng']);
+  assert.deepEqual(empty,['huayin','liucheng','hanmiddle']);
 });
 test('从江陵找年与从下邳看人。江陵、荆州与南郡只在部分地点标注上共用考订',()=>{
   const city=cities.read('jiangling'),actors=y=>city.dates.get(y).actors.map(a=>a.name);
