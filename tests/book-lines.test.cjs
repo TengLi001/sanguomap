@@ -36,7 +36,7 @@ test('后续提名与引文内名字逐字核对，前后都要在同一篇内',
       ranges++;
     }
     for(const name of p.names){
-      const s=book.choose(name,p.id,198),others=book.peers(s);
+      const s=book.choose(name,p.id,198),others=book.literalPeers(s);
       assert.equal(others.length,p.names.length-1);
       coverage+=others.some(r=>r.same);
       for(const peer of others){

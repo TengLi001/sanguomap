@@ -68,12 +68,16 @@
       const prose=withNamesExcept(a,line);
       const note='<p>'+(root.GeographicReading?.forActor(a,prose)||prose)+'</p>'+related(a);
       const count=references.count(name);
-      const refs=count?'<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>':'';
       const result=thread().fromActor(a);
+      const view=result?.kind==='scene';
+      // A scene is the immediate jump. Longer reading first opens the
+      // same person's index over the map, so the scope is visible.
+      const refs=!count?'':view?'<button class="actorHero" data-act="bookParts">'+name+'选读 ⌄</button>':
+        '<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>';
       const study=root.Collation?.find(year,id);
       const parallel=study?.novelPlace?'<button class="starBridge" data-collate="'+study.id+'">史传与演义 · 掉头受箭 ↗</button>':'';
       const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
-        result.kind==='scene'?'演义 · '+result.title:
+        view?'✦ 英雄如星 · '+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
         '演义纪事 · '+result.title)+'　↗</button>':parallel;
       const direction=track&&!bridge&&!compare(a)?PersonTrack.next(track):'';

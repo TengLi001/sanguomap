@@ -79,13 +79,16 @@ test('长目录逐人选读，短目录不截断，逐段重开和校验具体�
       assert(!hint.span.speaker&&!hint.span.verified);
     }
   }
-  assert.deepEqual([branches,large,count,scene,placed,links],[672,291,1430,420,283,46]);
+  assert.deepEqual([branches,large,count,scene,placed,links],[672,291,1430,420,283,47]);
 });
 test('白门楼以后引述吕布的段落保留在全部篇目。临终原句可先于本篇首次姓名',()=>{
   const picks=name=>selection.stops(book.choose(name,null,198));
   const bu=picks('吕布');
   assert.deepEqual(bu.map(a=>a.city.name),['洛阳','虎牢关','长安','徐州','下邳']);
   assert.equal(bu.at(-1).ref,'19.44');
+  assert.equal(bu.at(-1).at.scene.id,'plead');
+  const other=book.choose('吕布',null,198,true,'19.44',null,null,'tower');
+  assert.equal(selection.read(other,other.part.id,true).witness,'tower');
   assert(book.byName.get('吕布').some(p=>p.ch>40));
   for(const [n,ref] of [['孙策','29.22'],['审配','32.29']]){
     const end=picks(n).at(-1);

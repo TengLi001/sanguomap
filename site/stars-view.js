@@ -359,14 +359,15 @@ window.StarView=function({events,picture,load,text,go,references}){
       }
       if('exit'in d)return circle.active?leaveCircle():exit();
       if('moment'in d)return onMap(scene,focus);
-      if(d.hero&&references.count(d.hero)){
+      if(d.hero&&model.byName.has(d.hero)){
+        const selected=model.byId.get(d.heroScene);
+        const group=selected?.roles.get(model.byName.get(d.hero));
         const year=sky.state?.year||scene.year;
         const label=sky.state?year+' 年星图':scene.title;
-        const focus=scene?.groups.find(g=>g.ids.includes(model.byName.get(d.hero)));
         const base=new URLSearchParams({world:year,hero:d.hero});
-        if(focus){
-          base.set('within',focus.ref);
-          base.set('witness',scene.id);
+        if(group){
+          base.set('within',group.ref);
+          base.set('witness',selected.id);
         }
         teardown();return go(base.toString(),false,{heroFrom:label});
       }

@@ -82,7 +82,8 @@ window.StarDirectory=function({model,modal,popup,text,references,context}){
     const peers=model.circle(id);
     popup(p.name+(p.style?'　字'+p.style:''),'<small>'+(scene?.recalled?'追叙':year+' 年')+'　'+text(detail)+'</small>'+reference+
       '<button class="starRow" data-gold '+(view?'data-followstar':'data-follow')+'="'+id+'">跟随'+text(p.name)+'<span>顺读 '+all.length+' 幕　→</span></button>'+
-      (references.count(p.name)?'<button class="starRow" data-hero="'+text(p.name)+'">沿原著读'+text(p.name)+'<span>全书 '+references.count(p.name)+' 段　↗</span></button>':'')+
+      (g||references.count(p.name)?'<button class="starRow" data-hero="'+text(p.name)+'"'+(g?' data-hero-scene="'+scene.id+'"':'')+'>沿原著读'+text(p.name)+
+        '<span>'+(g?'接第 '+g.ref.split('.')[0]+' 回 · 第 '+g.ref.split('.')[1]+' 段':'全书 '+references.count(p.name)+' 段')+'　↗</span></button>':'')+
       (peers.length?'<button class="starRow" data-social="'+id+'">见过哪些人？<span>同场 '+peers.length+' 人　↗</span></button>':'')+
       (all.length>1?'<button class="starRow subtle" data-past="'+id+'">挑一幕往事<span>'+text(all[0].title)+'起　›</span></button>':'')+
       (view?'<button class="starRow subtle" data-pin="'+id+'">'+(marked===id?'取消标记':'标在星图和年尺上')+'<span>◇</span></button>':''));

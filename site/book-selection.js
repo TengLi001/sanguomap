@@ -29,14 +29,18 @@
       const list=[];
       for(const [i,part] of items.entries()){
         const span=part.spans.get(name);
-        if(ch&&part.ch>ch)continue;
+        if(!span||ch&&part.ch>ch)continue;
         const quotes=Object.keys(part.proofs[who]||{}).map(id=>{
           const scene=model.byId.get(id);
           return thread.anchor(scene,scene.roles.get(who));
         });
         const witnessed=quotes.filter(a=>a.physical);
         witnessed.sort((a,b)=>priority(b.scene)-priority(a.scene)||Number(a.approx)-Number(b.approx));
-        const at=witnessed.find(a=>a.g.kind==='death')||witnessed[0];
+        const end=witnessed.find(a=>a.g.kind==='death');
+        // One paragraph can contain a conversation followed by a death.
+        // Keep the year map's encounter when both anchors are on that line.
+        const shared=end&&witnessed.find(a=>a.g.ref===end.g.ref&&a.scene.year===end.scene.year&&annualScenes.has(a.scene));
+        const at=shared||end||witnessed[0];
         // The first literal occurrence can follow an identified quotation
         // in the same guide (notably Sun Ce, 29.22 and Shen Pei, 32.29).
         if(!at&&(quotes.some(a=>a.reported)||part.ch===ch&&span.n>n))continue;
@@ -88,18 +92,23 @@
     }
     function stops(s){
       if(!s||s.partner||s.sample)return [];
-      const items=s.branch?.items||s.corpus;
+      // Supplementary letters and recollections have a place in the
+      // complete reading only. They carry no weight in a short selection.
+      const items=s.branch?.items||book.byName.get(s.name);
       if(items.length<=limit)return [];
       const key=s.name+'/'+(s.branch?.label||'');
       if(!cache.has(key))cache.set(key,pick(candidates(s.name,items)));
       return cache.get(key);
     }
-    function read(s,partId){
+    function read(s,partId,restore=false){
       const brief=stops(s);
       const index=brief.findIndex(p=>p.part.id===partId);
       if(index<0)return null;
       const {part,at,ref}=brief[index];
-      const selected=book.choose(s.name,part.id,s.year,s.land,ref,null,null,at?.scene.id);
+      // An existing share may identify the other quotation on that line.
+      const direct=restore&&s.part===part&&s.witness&&s.span.ref===ref&&s.scene?.year===at?.scene.year&&
+        thread.anchor(s.scene,s.scene.roles.get(s.who)).physical;
+      const selected=direct?s:book.choose(s.name,part.id,s.year,s.land,ref,null,null,at?.scene.id);
       if(!selected||selected.span.ref!==ref)return null;
       return {...selected,items:brief.map(p=>p.part),brief,index};
     }

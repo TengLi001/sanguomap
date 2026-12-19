@@ -216,7 +216,7 @@ function parse(){
     if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
   }
   if(hero){
-    if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id)||hero;
+    if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id,true)||hero;
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));
     const before=a.toString();
@@ -286,7 +286,7 @@ function restoreStep(token,last,previous){
   else if(token==='people')actions.castShelf();
   else if(type==='links')return openPartners(partnerIndex().decode(token));
   else if(token==='bookDates'&&hero)actions.bookDates();
-  else if(token==='bookParts'&&hero)actions.bookParts();
+  else if(token==='bookParts'&&(hero||actor))actions.bookParts();
   else if(token==='bookNames'&&hero?.branch)actions.bookNames();
   else if(token==='bookPeers'&&hero)actions.bookPeers();
   else if(token==='personList'&&personal)actions.personList();
@@ -646,6 +646,9 @@ function render(full=false){
   chart.display(data,biog?(closeup?data.active:null):full?focus:undefined);
   if(full&&compare)chart.locate(lens);
   if(biog&&closeup)chart.zoom('in');
+}
+function personReading(){
+  return hero||(actor&&byAuthor().choose(actor.name,null,year,false,null,actor.id));
 }
 function moveHero(index){
   const part=hero?.items[index];
@@ -1400,9 +1403,10 @@ function chronicle(){
 const actions={
   bookDates(){if(hero){stop();trail.enter('bookDates');heroView.dates(hero)}},
   bookParts(){
-    if(!hero)return;
-    stop();trail.enter('bookParts');heroView.parts(hero);
-    if(!hero.partner)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(hero.name));
+    const s=personReading();
+    if(!s)return;
+    stop();trail.enter('bookParts');heroView.parts(s);
+    if(!s.partner)$('bookParts').insertAdjacentHTML('beforebegin',endReader.link(s.name));
   },
   bookNames(){if(hero?.branch){stop();trail.enter('bookNames');heroView.parts(hero,true)}},
   bookPeers(){if(hero){stop();trail.enter('bookPeers');heroView.peers(hero)}},
@@ -1699,6 +1703,13 @@ document.addEventListener('click',e=>{
     const s=byAuthor().sample(print.parse(d.sample),year);
     const from=b.closest('#cityEvents')?$('drawerTitle').textContent:'原著查找';
     if(s)return go(readingAddress(s),false,{heroFrom:from});
+    return;
+  }
+  if(!hero&&actor&&d.bookPart&&b.closest('#bookParts')){
+    const current=personReading();
+    if(!current)return;
+    const next=d.brief?selections().read(current,d.bookPart):byAuthor().choose(actor.name,d.bookPart,year);
+    if(next)return go(readingAddress(next),false,{heroFrom:$('drawerTitle').textContent});
     return;
   }
   if(d.hero){

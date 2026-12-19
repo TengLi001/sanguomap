@@ -60,7 +60,8 @@ async function inspect(b,width,height,offline=false){
     }
     await p.reload();
     await see('#yearMarks [data-city=xiapi]');
-    assert.equal(key('witness'),'tower');
+    assert.equal(key('witness'),'plead');
+    await see('#yearMarks [data-witness=plead][data-role=liu]');
     await hit('#intro [data-book-read]');
     await see('#chapter mark');
     await p.goBack();

@@ -17,8 +17,9 @@ async function run(b,width,height,offline){
   await see('#partners');await el('#partners input').fill('孟德');await hit('#partners [data-read-pair]');
   await see('.pairNames');assert.equal(get('pair'),'吕布.曹操');
   await hit('#intro .actorBack');await see('#partners');assert.equal(await el('#partners input').inputValue(),'孟德');
-  await hit('#drawer [data-act=close]');await see('[data-hero=吕布]');
-  await hit('#intro [data-hero=吕布]');await hit('#nameSky [data-partners]');
+  await hit('#drawer [data-act=close]');await see('#intro [data-act=bookParts]');
+  await hit('#intro [data-act=bookParts]');
+  await hit('#bookParts [data-book-part=baimenlou-decisions]');await hit('#nameSky [data-partners]');
   assert.equal(await p.locator('#partners .choiceRows button').count(),5);
   await hit('#partners [data-read-pair="吕布.刘备"]');await see('.pairNames');
   assert.equal(get('when'),'plead');

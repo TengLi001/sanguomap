@@ -49,6 +49,27 @@
         if(!spans.has(name))include(name,span);
       }
     }
+    // Some subjects are only addressed by a title or recalled much
+    // later. Their own reading can include the citation, but the shared
+    // name index, guide cast, pairs and geography must stay untouched.
+    const asides=new Map(),byPart=new Map(),personal=new Map(),order=new Map([...byId.values()].map((p,i)=>[p,i]));
+    for(const [id,name,scene,n,index,length] of segments.asides||[]){
+      if(!asides.has(name))asides.set(name,[]);
+      const part=byId.get(id),ref=part.ch+'.'+n;
+      const note={part,name,scene,ref,n,index,length};
+      asides.get(name).push(note);
+      if(!byPart.has(part))byPart.set(part,[]);
+      byPart.get(part).push(note);
+    }
+    function readingList(name){
+      const list=byName.get(name);
+      if(!list||!asides.has(name))return list;
+      if(!personal.has(name)){
+        const extra=asides.get(name).filter(a=>!a.part.spans.has(name)).map(a=>a.part);
+        personal.set(name,extra.length?[...new Set([...list,...extra])].sort((a,b)=>order.get(a)-order.get(b)):list);
+      }
+      return personal.get(name);
+    }
     // Use only ranges compiled inside this exact guide. The boundary
     // between adjacent scenes can run through the middle of a paragraph.
     function atLine(part,name,ref){
@@ -73,7 +94,7 @@
       }
       return null;
     }
-    function peers(s){
+    function literalPeers(s){
       const primary=[],secondary=[];
       for(const name of s.part.names){
         if(name===s.name)continue;
@@ -82,6 +103,22 @@
         else secondary.push({name,same:false,span:s.part.spans.get(name)});
       }
       return [...primary.sort((a,b)=>a.span.index-b.span.index),...secondary];
+    }
+    function peers(s){
+      const list=literalPeers(s),notes=byPart.get(s.part);
+      if(!notes)return list;
+      const model=stars?.();
+      for(const {name,scene,ref,n,index,length} of notes){
+        if(name===s.name||ref!==s.span.ref)continue;
+        const prior=list.findIndex(p=>p.name===name);
+        if(prior!==-1&&list[prior].same&&s.scene?.id!==scene)continue;
+        const selected=model?.byId.get(scene),aside=selected?.roles.get(model.byName.get(name));
+        if(!aside)continue;
+        const peer={name,same:true,span:{ref,n,index,length,aside:true},witness:scene,aside,scene:selected};
+        if(prior!==-1)list[prior]=peer;
+        else list.push(peer);
+      }
+      return list.sort((a,b)=>Number(b.same)-Number(a.same)||(a.same?a.span.index-b.span.index:0));
     }
     function listed(person,part){
       return (years.get(part.ch)||[]).filter(e=>e.figures.includes(person));
@@ -109,15 +146,20 @@
       return score<18?list[0]:best;
     }
     function choose(name,partId,year,land=false,ref=null,city=null,event=null,witness=null){
-      const corpus=byName.get(name);
+      const corpus=readingList(name);
       if(!corpus)return null;
       // Two different quoted scenes can occupy the very same paragraph.
       // Accept a scene hint only if the role, paragraph and guide all agree.
       const model=stars?.(),who=model?.byName.get(name);
       const source=witness&&ref&&model?.byId.get(witness);
-      const exact=source&&source.roles.get(who)?.ref===ref&&corpus.find(p=>p.proofs[who]?.[witness]);
+      const notes=asides.get(name)||[];
+      const direct=source&&source.roles.get(who)?.ref===ref;
+      const annotated=direct&&notes.find(a=>a.scene===witness&&a.ref===ref);
+      const exact=direct&&(annotated?.part||corpus.find(p=>p.proofs[who]?.[witness]));
       const part=partId?byId.get(partId):exact||nearest(name,year,ref,city,event);
-      if(!part?.spans.has(name))return null;
+      const supplemental=part&&!part.spans.has(name)&&notes.find(a=>a.part===part);
+      const aside=annotated?.part===part?annotated:supplemental;
+      if(!part||!part.spans.has(name)&&!aside)return null;
       const groups=(references.contexts?.(name)||[]).map(([label,chapters])=>({
         label,items:corpus.filter(p=>chapters.includes(p.ch))
       })).filter(g=>g.items.length);
@@ -134,16 +176,19 @@
       const matches=Object.keys(proof||{}).map(id=>model.byId.get(id));
       const a=annual.find(year,name);
       const preferred=a&&thread?.().fromActor(a)?.scene;
-      const pinned=exact===part?source:null;
+      const pinned=aside?model.byId.get(aside.scene):exact===part?source:null;
       const scene=pinned||matches.find(s=>ref===part.ch+'.'+proof[s.id][0])||
         (matches.includes(preferred)?preferred:null)||matches.find(s=>s.event===related?.id)||
         matches.find(s=>s.year===year)||matches[0]||null;
-      if(scene&&(span.verified||scene===preferred)){
+      if(scene&&!aside&&(span.verified||scene===preferred)){
         const [n,index,length]=proof[scene.id];
         span={ref:part.ch+'.'+n,n,index,length,verified:true};
       }
-      const range=atLine(part,name,ref);
-      if(range){
+      const range=aside?null:atLine(part,name,ref);
+      if(aside){
+        const {ref,n,index,length}=aside;
+        span={ref,n,index,length,verified:false,aside:true};
+      }else if(range){
         span=range;
         // A person's name may first occur earlier in this paragraph. When a
         // verified scene contains the same name, open at its wording.
@@ -155,10 +200,10 @@
       }
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
-      const within=range?.ref;
+      const within=aside?.ref||range?.ref;
       const reported=scene&&thread?.()?.anchor(scene,scene.roles.get(who)).reported;
       const index=items.indexOf(part);
-      return {name,part,items,corpus,groups,branch,index,span,within,witness:pinned?.id,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
+      return {name,part,items,corpus,groups,branch,index,span,within,aside:aside?scene.roles.get(who):null,witness:pinned?.id,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
         yearActor:related&&annual.find(related.year,name)};
     }
     // An excerpt keeps its chapter and reading location. The search term
@@ -246,7 +291,7 @@
     // Keep such groups in the sky even when they cannot be placed on a map.
     function staging(s){
       const {scene,period,part}=s;
-      if(!scene||scene.recalled||!period||scene.year!==period.year)return null;
+      if(!scene||s.aside||scene.recalled||!period||scene.year!==period.year)return null;
       const model=stars?.(),who=model?.byName.get(s.name),primary=scene.roles.get(who);
       if(!primary||s.within&&s.within!==primary.ref)return null;
       const groups=[];
@@ -292,7 +337,7 @@
       const state=s.geography;
       return base(s)+(s.brief?'&brief=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,readable,peers,staging,sky,witnesses};
+    return {byId,byName,byChapter,readingList,choose,both,sample,address,nearest,listed,atLine,readable,literalPeers,peers,staging,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
