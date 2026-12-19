@@ -29,20 +29,21 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
       assert(e.editorialNote);
       assert.deepEqual(e,{...src,year,yearLabel,sourceParagraph,editorialNote:e.editorialNote,
         ...(e.id==='e226'?{summary:'华歆押伏皇后至外殿，献帝下殿相抱而哭。甲士带走伏后，曹操下令杀后与二子。献帝一连数日不能进食。'}:{})});
-    }else if(['e087','e157','e176','e229','e241','e242'].includes(e.id)){
+    }else if(['e087','e157','e176','e229','e241','e242','e341'].includes(e.id)){
       const [id,loc,quote]={
         e087:['c025-p002','xiapi','引三千人馬出城'],
         e157:['c046-p010','sanjiangkou','頭東尾西，逼近水寨受箭'],
         e176:['c053-p022','hefei','救了孫權'],
         e241:['c071-p023','hanshui','雲救出黃忠'],
         e242:['c071-p026','hanshui','趙雲把槍一招'],
+        e341:['c095-p006','jieting','申耽、申儀引兩路兵圍山，先斷了汲水道路'],
         e229:['c067-p030','xiaoyaojin','那馬一跳飛過橋南']
       }[e.id];
       assert.equal(e.sourceParagraph,id);
       assert.equal(e.locationId,loc);
       assert.ok(JSON.parse(read('data/reading/'+id.slice(1,4)+'.json')).paragraphs.find(p=>p.id===id).text.includes(quote));
       assert.ok(e.editorialNote&&e.summary!==src.summary);
-      if(e.id==='e157')assert.equal(e.title,src.title);
+      if(e.id==='e157'||e.id==='e341')assert.equal(e.title,src.title);
       else assert.notEqual(e.title,src.title);
       assert.deepEqual(e,{...src,title:e.title,summary:e.summary,editorialNote:e.editorialNote,locationId:loc,sourceParagraph:id});
     }else assert.deepEqual(e,src);

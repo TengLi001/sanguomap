@@ -67,7 +67,7 @@ test('由这一年的街亭读到西城须标演义。故事和原文入口只�
     }
     assert.equal(Games.select({year:game.year,place:'elsewhere'}),undefined);
   }
-  assert.equal(Games.select({year:228,actor:'马谡'}),undefined);
+  assert.equal(Games.select({year:228,actor:'马谡'}).id,'water');
   assert.equal(Games.select({year:228,actor:'诸葛亮'}).id,'qin');
   assert.equal(Games.select({year:228,place:'xicheng',book:{part:{ch:95},span:{n:5}}}),undefined);
   assert.equal(Games.hash(Games.get('qin'),Q.start()),'world=228&at=xicheng&play=qin&take=000000');

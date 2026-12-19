@@ -14,7 +14,7 @@ const notices = ['../LICENSE','vendor/mashanzheng/OFL.txt',
   'vendor/opencc/Apache-2.0.txt'].map(name=>read(name))
   .concat(source.slice(end)).join('\n\n');
 const archive={notices,jz,pics:{},credits:read('vendor/mashanzheng/OFL.txt')};
-for(const key of ['riverwatch','xicheng','watercamp','study','baidi-fair','jianye-lane','farewell','grove','snow','springlight','spring','dusk','plums','scroll','crossing','king','delivery','news','depart','mist','letter','oldfriend','city']){
+for(const key of ['jieting','riverwatch','xicheng','watercamp','study','baidi-fair','jianye-lane','farewell','grove','snow','springlight','spring','dusk','plums','scroll','crossing','king','delivery','news','depart','mist','letter','oldfriend','city']){
   archive.pics[key]='data:image/webp;base64,'+read('images/'+(key==='city'?'jingzhou/':'atlas/')+key+'.webp','base64');
 }
 for(const key of ['road','camp','outside'])archive.pics[key]='data:image/webp;base64,'+read('images/jingzhou/'+key+'.webp','base64');
@@ -24,10 +24,10 @@ for(const key of ['atlas','territory_gis','annual','reading/event-links','readin
 archive.dream=require('./creative/embed-dream.cjs')(read);
 archive.landscape={};
 for(const name of [0,1,2,3,4,5,6,7,8,"relief","river"]) archive.landscape[name]="data:image/webp;base64,"+read("images/landscape/"+name+".webp","base64");
-const css=['atlas','frontispiece','interludes','river-plate','geo-sketch','oars','qin','quest','localities','duet','stars','stars-duet','stars-reel','stars-resonance','stars-tide','people','reading-room','visits','riddle','river','homes','bookends','notebook','access','river-scroll','atlas-choices','year-group','year-map','pair-reading','book-stars','chronicle'].map(name=>read(name+'.css')).join('\n').replaceAll('vendor/mashanzheng/atlas.ttf','data:font/ttf;base64,'+read('vendor/mashanzheng/atlas.ttf','base64'));
+const css=['atlas','frontispiece','interludes','river-plate','geo-sketch','water-run','oars','qin','quest','localities','duet','stars','stars-duet','stars-reel','stars-resonance','stars-tide','people','reading-room','visits','riddle','river','homes','bookends','notebook','access','river-scroll','atlas-choices','year-group','year-map','pair-reading','book-stars','chronicle'].map(name=>read(name+'.css')).join('\n').replaceAll('vendor/mashanzheng/atlas.ttf','data:font/ttf;base64,'+read('vendor/mashanzheng/atlas.ttf','base64'));
 const html=read('atlas.html').replace(/\?v=[0-9a-f]+/g,'')
   .replace('<link rel="stylesheet" href="atlas.css">',()=>'<style>'+css+'</style>')
-  .replace(/<link rel="stylesheet" href="(frontispiece|interludes|river-plate|geo-sketch|oars|qin|quest|localities|duet|stars|stars-duet|stars-reel|stars-resonance|stars-tide|people|reading-room|visits|riddle|river|homes|bookends|notebook|access|river-scroll|atlas-choices|year-group|year-map|pair-reading|book-stars|chronicle).css">/g,'')
+  .replace(/<link rel="stylesheet" href="(frontispiece|interludes|river-plate|geo-sketch|water-run|oars|qin|quest|localities|duet|stars|stars-duet|stars-reel|stars-resonance|stars-tide|people|reading-room|visits|riddle|river|homes|bookends|notebook|access|river-scroll|atlas-choices|year-group|year-map|pair-reading|book-stars|chronicle).css">/g,'')
   .replace('href="./#view=home"','href="#world=208"')
   .replace(/<script src="(.*?)"><\/script>/g,(_,name)=>{
     const prelude=name==='activity.js'?'<script>window.Folio='+JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>':'';

@@ -8,7 +8,7 @@
 
 - [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、194 条人物史事、176 处地名。标清实地、相关地、古今水系和证据范围。
 - [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。711 种姓名或限定角色可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
-- [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。两个新游戏含在单文件中。旧独立页用本地站点体验。
+- [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。[街亭汲水](http://127.0.0.1:8788/atlas.html#world=228&at=jieting&play=water)。三个新游戏含在单文件中。旧独立页用本地站点体验。
 
 ## 第十三周期 · 同一个人的星图和山河
 
@@ -63,3 +63,9 @@
 90. [卷首查北伐](http://127.0.0.1:8788/atlas.html#world=208&find=北伐)　[魏延献计](http://127.0.0.1:8788/atlas.html#world=228&open=event-e328)。常用说法可找到秦岭、赤壁和江汉读图，同时保留别的时期、纪事与原字。e328 从第 91 回移至 92.1，借 228 年读图。旧书签还能回 227 年。261 项单测和四屏读图实测通过。
 
 **复盘**　从新读者常用的「诸葛亮北伐」回走同一条路，才发现卷首曾提示没有结果。人物与地名现在都能沿书查到图上，也能交代为何换年。姓名索引仍会遇到同字不同人、同人不同名，保留原段和校读入口。五幅地图说明了街亭离祁山有多远，却没有办法让人感到山上取水有多难。下一步先试一个能在原地结束的短局，检查它是否帮助理解地形，再回看人物与原著的双向去路。
+
+## 第十六周期 · 地图里的选择，选择以后回哪里
+
+先在街亭试试地形能不能变成一次可重玩的选择，再处理从目录、原句和人物跨页面的去回。中段重看人物在图上的疏密，找出真正影响阅读的空缺，最后从卷首和陌生链接分别重新体验。
+
+91. [从秦岭第三图去汲水](http://127.0.0.1:8788/atlas.html#world=228&turn=ridge-throat)　[最后一担走不通](http://127.0.0.1:8788/atlas.html#world=228&at=jieting&play=water&take=0sadhlbfjncgk)。六张山路，同一溪边对比守山营和守道口。点击、划线与数字皆可。回到最后能改道的岔口，或跟马谡、王平读同一段。演义与张郃传的断水分工分开说明。263 项单测，穷举 2,954 种过程与结局，五屏含横屏、断网重开。另见[玩法与依据](research/interludes.md)。从故事目录进来，局内返回仍指向地点，下一步连同其他入口检查。

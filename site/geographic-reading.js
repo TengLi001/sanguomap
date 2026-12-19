@@ -95,7 +95,7 @@
         body:'春天，蜀军扬言要走斜谷，魏将曹真率军来挡。赵云与邓芝在箕谷牵制。往西看，诸葛亮亲自率领的主力，已在攻祁山。',
         detail:'箕谷的兵力较弱，失利后还能收拢部伍固守。虚线提示对外宣称的方向，不能据此推定赵云走完斜谷或抵达关中。',
         refs:[['三國志/卷35','诸葛亮传','使趙雲、鄧芝為疑軍'],['三國志/卷36','赵云传','失利於箕谷']],course:'fork'},
-      {id:'throat',tick:'街亭',year:228,heading:'山上缺了什么',names:['马谡','诸葛亮'],
+      {id:'throat',tick:'街亭',outing:'jieting',year:228,heading:'山上缺了什么',names:['马谡','诸葛亮'],
         pins:[['qishan','主力所在'],['jieting','汲水受阻'],['hanzhong','退回汉中']],links:['0-1','0>2'],
         body:'马谡守街亭，依南山布阵。张郃截断取水的路，蜀军溃散。祁山和街亭相隔一段路，街亭一失，诸葛亮难以继续进兵，只得退回汉中。',
         detail:'《张郃传》写断水，《马良传》附马谡事写蜀军失去进兵所凭。图上只对照主力和前军的位置，不画山头、营垒或水源的具体位置。',
@@ -245,6 +245,9 @@
       if(!annual.find(t.year,name))continue;
       const data='data-actor="'+name+'"';
       body=body.replace(name,'<button class="personInk" '+data+'>'+name+'</button>');
+    }
+    if(t.key==='ridge-throat'){
+      body=body.replace('取水的路','<button class="personInk" data-play-story="water" aria-label="试走取水的路 · 街亭汲水" title="演义推演 · 街亭汲水">取水的路 ↗</button>');
     }
     if(t.reading){
       const [name,part,ref]=t.reading;

@@ -1,11 +1,11 @@
 // Each game starts at one year, one literary place, and an identifiable
 // passage. Only the local history entry knows where the reader was before.
 (function(root,factory){
-  if(typeof module==='object')module.exports=factory(require('./interlude-catalog'),require('./qin'),require('./oars'));
-  else root.Interludes=factory(root.InterludeCatalog,root.Qin,root.Oars);
-})(globalThis,function(catalog,Qin,Oars){
+  if(typeof module==='object')module.exports=factory(require('./interlude-catalog'),require('./qin'),require('./oars'),require('./water-run'));
+  else root.Interludes=factory(root.InterludeCatalog,root.Qin,root.Oars,root.WaterRun);
+})(globalThis,function(catalog,Qin,Oars,WaterRun){
   'use strict';
-  const items=catalog.items.map(g=>({...g,model:{qin:Qin,oars:Oars}[g.id]}));
+  const items=catalog.items.map(g=>({...g,model:{qin:Qin,oars:Oars,water:WaterRun}[g.id]}));
   const get=key=>items.find(g=>g.id===key);
   function select({year,place,scene,actor,book}){
     return items.find(g=>{
@@ -83,7 +83,7 @@
           note.replaceChildren(field,done);field.focus();field.select();
         }
       };
-      const view={qin:QinView,oars:OarsView}[g.id];
+      const view={qin:QinView,oars:OarsView,water:WaterRunView}[g.id];
       const game=view.mount({host,frame:host.querySelector('.playBody'),g,s,save,visit});
       session={challenge:game.challenge,dispose(){clearTimeout(timer);game.dispose()}};
       return true;

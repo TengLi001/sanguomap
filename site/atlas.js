@@ -362,7 +362,7 @@ function restoreStep(token,last,previous){
   return true;
 }
 function outingPlace(){
-  return focus||moment?.city.id||actor?.id||together?.point.id||turn?.pins[0]?.id;
+  return focus||moment?.city.id||actor?.id||together?.point.id||turn?.outing||turn?.pins[0]?.id;
 }
 function routeHash(){
   if(co)return YearGroup.address(co,layer);
