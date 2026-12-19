@@ -18,7 +18,10 @@ test('全部人物、所列年份与地点中每项纪事皆可复原',()=>{
       assert.deepEqual(s.grounds.flatMap(g=>g.events.map(e=>e.id)).sort(),s.now.map(e=>e.id).sort());
     }
   }
-  assert.equal(count,632);
+  // 魏延献计原先单列在 227，改与列柳城同读 228 年，仍保留两条纪事。
+  assert.equal(count,631);
+  assert.deepEqual(index.select('魏延','e328').now.map(e=>e.id),['e328','e342']);
+  assert.equal(index.select('诸葛亮','e328').e.year,228);
   assert.equal(index.select('关羽','e076').e.year,199);
   assert.equal(index.select('伏皇后','e226').e.year,214);
 });

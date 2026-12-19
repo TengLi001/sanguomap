@@ -126,3 +126,14 @@ test('秦岭五图保留同一副底图，提议、疑军、主力、撤兵、�
   assert.match(annual.find(234,'司马懿').note,/渡过渭水/);
   assert(grain.references.some(([,n])=>n.includes('司馬宣王屯渭南')));
 });
+test('从通俗说法读地形，同时保留全书和其他年份的北伐',()=>{
+  for(const [input,key] of [['北伐','ridge-plan'],['诸葛亮北伐','ridge-plan'],['秦岭','ridge-plan'],['蜀道','ridge-plan'],['孔明第一次北伐','ridge-plan'],['赤壁之战','banks-cao'],['争夺荆州','jing-chase']]){
+    const text=questions.suggest(input);
+    assert(text.includes('data-turn="'+key+'"'));
+    assert.equal((text.match(/<button /g)||[]).length,1);
+    assert(questions.find(key));
+    assert(!questions.search(input));
+  }
+  for(const input of ['关羽北伐','姜维北伐','街亭','子午谷','北伐路线'])assert.equal(questions.suggest(input),'');
+  assert(geo.forEvent('e328','转出子午谷').includes('data-turn="ridge-plan"'));
+});

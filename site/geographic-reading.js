@@ -113,6 +113,11 @@
     ]
   }];
 
+  const subjects=[
+    [/^(?:(?:(?:诸葛亮|孔明|蜀汉|蜀国|蜀军)的?)?(?:首次|第一次|初次|一)?北伐(?:中原|曹魏|图|地图)?|秦岭|蜀道|出祁山|六出祁山|一出祁山|诸葛亮出祁山)$/,'ridge-plan','诸葛亮北伐 · 从汉中越过秦岭'],
+    [/^(?:火烧赤壁|赤壁(?:之战|大战|鏖战|地图)|孙刘联军|孙刘联盟)$/,'banks-cao','赤壁战前 · 谁能守住江面'],
+    [/^(?:争夺荆州|荆州之争|荆州争夺战|借荆州|刘备借荆州|荆州地图)$/,'jing-chase','荆州之争 · 从长坂到江陵']
+  ];
   function create(places){
     const pages=new Map();
     const topics=sheets.map(info=>{
@@ -140,7 +145,18 @@
       if(id)return here(id,year)?.topic;
       return find(words[year]?.[1])?.topic;
     }
-    return {topics,find,here,search,related};
+    // Broader subjects can also have other matches, including Guan Yu in 219.
+    // Keep ordinary search results alongside a single route through the maps.
+    function suggest(term){
+      const key=term.replace(/[?？。，,！!]/g,'');
+      const match=subjects.find(([re])=>re.test(key));
+      if(!match)return '';
+      const [,start,title]=match;
+      const t=find(start),steps=t.topic.steps;
+      const years=steps[0].year+(steps[0].year===steps.at(-1).year?'':' — '+steps.at(-1).year);
+      return '<button class="questionLink" data-turn="'+start+'"><span>'+years+' 年 · '+steps.length+' 幅地图</span>'+title+'　→</button>';
+    }
+    return {topics,find,here,search,related,suggest};
   }
 
   const words={
@@ -182,6 +198,10 @@
     if(!page?.names.includes(a.name)||page.year!==a.year)return line;
     const label='读图 · '+page.heading;
     return line.replace(word,'<button class="sketchWord" data-turn="'+key+'" title="'+label+'" aria-label="'+word+' · '+label+'">'+word+'</button>');
+  }
+  function forEvent(id,prose){
+    if(id!=='e328')return prose;
+    return prose.replace('子午谷','<button class="sketchWord" data-turn="ridge-plan" aria-label="子午谷 · 读图看魏延的设想">子午谷</button>');
   }
   function phrase(year,prose){
     const target=words[year]||context[year];
@@ -240,5 +260,5 @@
       '<div class="actions">'+go+(next?'<button data-act="freeMap">年图</button>':'<button data-turn="'+list[0].key+'">重看</button>')+'</div>'+
       '<div class="geoTheme">'+t.question+'</div>';
   }
-  return {create,offer,answer,rail,draw,phrase,forActor,forGuide};
+  return {create,offer,answer,rail,draw,phrase,forEvent,forActor,forGuide};
 });

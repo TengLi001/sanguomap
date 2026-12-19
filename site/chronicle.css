@@ -143,7 +143,7 @@
 .readingQuestion #courseMap button{background:linear-gradient(#102e37f2,#08222eef);border-color:#e2cfa2ac}
 .readingQuestion #courseMap button:is(:hover,:focus-visible){background:#97452f}
 .readingQuestion .courseSpan.pair{stroke-width:1.6;stroke:#e3c481ad}
-#drawer .questionLink{width:100%;padding:13px 0 14px;border-block:1px solid #a68d6138;color:#793617;font:18px/1.65 var(--song);text-align:left}
+#drawer .questionLink{display:block;width:100%;padding:13px 0 14px;border-block:1px solid #a68d6138;color:#793617;font:18px/1.65 var(--song);text-align:left}
 #drawer .questionLink span{display:block;color:#775d40;font-size:14px;letter-spacing:.05em}
 #drawer .questionLink:hover{background:#dcc49126}
 #results .geoAnswer{margin-top:18px}

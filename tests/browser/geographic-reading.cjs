@@ -203,6 +203,23 @@ async function run(b,width,height,offline){
   await hit('#track [data-act=next]');await see(step('ridge-throat'));
   await hit('#intro [data-act=questionBack]');await see('#intro .actorHeading');
   assert.equal(key('actor'),'赵云');
+  await p.goto(src+'#world=208&find=北伐');
+  const lead='#results [data-turn=ridge-plan]';
+  await see(lead);
+  assert.match(await at('#results').innerText(),/诸葛亮北伐[\s\S]*关羽奉命北伐/);
+  assert.equal(await at(lead).evaluate(e=>getComputedStyle(e).display),'block');
+  await hit(lead);await see(step('ridge-plan'));await hit('#intro [data-act=questionBack]');
+  await see(lead);assert.equal(key('find'),'北伐');
+  // An existing bookmark can still start on the 227 map.
+  await p.goto(src+'#world=227&open=event-e328');
+  const origin='#drawer [data-turn=ridge-plan]';
+  await see(origin);
+  assert.equal(await p.locator('#drawer [data-ref="92.1"]').count(),1);
+  await hit(origin);await see(step('ridge-plan'));assert.equal(key('world'),'228');
+  await hit('#intro [data-act=questionBack]');await see(origin);
+  assert.equal(key('open'),'event-e328');assert.equal(key('world'),'227');
+  await hit('#drawer [data-ref="92.1"]');
+  await see('#chapter');assert.equal(key('open'),'event-e328.read-92-1');
   assert.deepEqual(errors,[]);
   console.log(width,offline?'单文件':'网页','五期江汉、四方赤壁、城卡、读图依据、回到原处');
   await p.close();

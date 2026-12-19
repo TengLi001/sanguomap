@@ -1071,7 +1071,7 @@ function eventInfo(id){
   const corrected=e.sourceParagraph?.match(/^c(\d+)-p(\d+)$/);
   const proof=corrected?row('data-ref="'+(+corrected[1])+'.'+(+corrected[2])+'"','校读原段','第 '+(+corrected[1])+' 回 · 第 '+(+corrected[2])+' 段')+
     '<details class="yearRoute"><summary>校订说明</summary><p>'+text(e.editorialNote)+'</p></details>':'';
-  panel(e.title,'<h3>演义 · '+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+GeoSketch.phrase(e.year,e.locationId,e.summary,e.id)+'</p>'+
+  panel(e.title,'<h3>演义 · '+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+GeographicReading.forEvent(id,GeoSketch.phrase(e.year,e.locationId,e.summary,e.id))+'</p>'+
     row('data-world="'+e.year+'" data-place="'+e.locationId+'"','地图',places[e.locationId].name)+
     (stars?row('data-starscene="'+stars.id+'" data-direct data-origin="'+id+'"','英雄如星',stars.title+' · 看这一幕'):'')+
     Interludes.button(Interludes.items.find(g=>g.event===id))+
@@ -1082,7 +1082,7 @@ function eventInfo(id){
     pairedReading(Collation.leaves.find(x=>x.event===id))+
     '<h3>读《三国演义》</h3>'+proof+lookup+
     (mail?row('data-ref="76.15"','城中托信','第 76 回 · 第 15 段')+row('data-ref="76.16"','营中得信','第 76 回 · 第 16 段'):'')+
-    links[id].chapters.map((n,i)=>row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
+    links[id].chapters.map((n,i)=>corrected&&+corrected[1]===n&&+corrected[2]===1?'':row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
     '<h3>从这一件看人物</h3>'+e.figures.map(f=>'<button class="tag" data-who="'+text(f)+'" data-item="'+id+'">'+text(f)+' ↗</button>').join('')+
     '<p class="localNote">点人名切换视角。纪事所列人物可能身在不同地方。</p>');
 }
@@ -1202,7 +1202,7 @@ function results(q){
     (visitsMatch?visits.shelf():'');
   if(single&&profiles().show(out,{name:single,year:words?.year||year,explicit:!!words?.year,place:focus||moment?.city.id,
     hits,featured:featured+town,dates:annualHits,list,literal:references.normalize(q)?printView.entry(q):''}))return;
-  const direct=GeoSketch.search(term,row)+Interludes.search(term)+waterView.search(term,year)+portrait+town+references.entry(references.parse(q),row);
+  const direct=landQuestions.suggest(term)+GeoSketch.search(term,row)+Interludes.search(term)+waterView.search(term,year)+portrait+town+references.entry(references.parse(q),row);
   const selected=single&&scenes?'<details class="skyChoices"><summary>星图选幕 · '+hits.length+' 幕</summary>'+scenes+'</details>':scenes;
   const rest=loc.filter(p=>p.id!==spot?.id);
   out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+

@@ -9,6 +9,15 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
         summary:'建安二十四年秋七月，刘备在沔阳登坛，受贺为汉中王，立刘禅为王世子，封赏群臣。图上借汉中示意沔阳一带。',
         editorialNote:'底本第七十三回第五段写「築壇於沔陽」。本站旧索引作成都，现改用汉中示意。'});
       assert.ok(JSON.parse(read('data/reading/073.json')).paragraphs.find(p=>p.id===e.sourceParagraph).text.includes('築壇於沔陽'));
+    }else if(e.id==='e328'){
+      assert.deepEqual(e,{...src,year:228,yearLabel:'建兴六年 · 读图参照',sourceParagraph:'c092-p001',
+        chapters:['第九十二回 赵子龙力斩五将 诸葛亮智取三城'],editorialNote:e.editorialNote,
+        summary:'魏延请领五千精兵，循秦岭向东，转出子午谷，十日内赶到长安。诸葛亮担心山中有人截击，不肯用此计。'});
+      assert.match(e.editorialNote,/没有写议兵日期/);
+      assert.deepEqual(JSON.parse(read('data/reading/event-links.json')).e328.chapters,[92]);
+      const p=JSON.parse(read('data/reading/092.json')).paragraphs[0];
+      assert.equal(p.id,e.sourceParagraph);
+      assert.match(p.text,/魏延上帳獻策.*當子午谷而投北.*此非萬全之計/);
     }else if(['e075','e076','e226'].includes(e.id)){
       const [year,yearLabel,sourceParagraph,quote]={
         e075:[199,'建安四年','c021-p008','今天下英雄，惟使君與操耳'],
