@@ -42,8 +42,17 @@
         target.innerHTML=parts.map(([str,hit])=>hit?'<mark>'+copy(str)+'</mark>':copy(str)).join('');
       }catch{if(target.isConnected)target.textContent='原著暂未载入，点此重试'}
     }
+    function lead(s,origin){
+      const {period:p,part}=s;
+      const from=origin?text(origin):'回到 '+p.origin+' 年图';
+      const label=s.sample?'原著摘读':s.partner?'两人合读':'英雄如星';
+      const year=p.current.label+' · '+p.year+' 年';
+      return '<button class="actorBack" data-hero-back>← '+from+'</button>'+
+        '<div class="bookOverline timed"><span>'+label+' · 演义 '+chapter(part)+'</span>'+
+        '<button data-act="bookDates" aria-haspopup="dialog" title="读图年份与依据">'+year+' ⌄</button></div>';
+    }
     function both(s,origin){
-      const {part,year,names,spans,count}=s;
+      const {part,names,spans,count}=s;
       const title=names.map(n=>'<button data-book-peer="'+n+'" aria-label="留在这一篇，单读'+n+'">'+n+'</button>').join('<small>与</small>');
       const branch=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const entries=[...new Set(spans.slice().sort((a,b)=>a.n-b.n).map(p=>p.ref))];
@@ -52,41 +61,37 @@
         return '<button data-book-read="'+ref+'"><span>读原段</span><small>'+label+'　·　第 '+ref.split('.')[1]+' 段　↗</small></button>';
       }).join('');
       const refs=count?'<button data-refs="'+references.token(names)+'">全书同段 '+count+' 处　⌄</button>':'';
-      const dates=s.dates.length?'<button data-act="bookDates">同回纪事 · '+s.dates.join('、')+' 年　⌄</button>':'';
       const to=s.mapPair;
       const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+to.point.key+'">'+
         to.point.year+' 年 · '+PairReading.labels[to.point.kind]+' ↗</button>';
-      intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
-        '<div class="bookOverline">演义　·　'+chapter(part)+'</div>'+
+      intro.innerHTML=lead(s,origin)+
         '<h1 class="actorHeading pairNames" tabindex="-1">'+title+'</h1>'+branch+
         '<h2 class="bookHeading">'+copy(part.title)+'</h2>'+marks+
         '<p class="anchorNote">'+(s.shared?'同段提及':'同篇不同段')+'。'+
           (s.geography.page?'点段号查原句。'+(s.geography.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':''):'图上标出导读涉及的地点。')+'提及未必同场。</p>'+
-        '<div class="bookActions">'+(scene||'')+dates+refs+'</div>';
+        '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
     }
     function draw(s,origin){
       if(s.partner)return both(s,origin);
-      const {name,year,part,span,land,scene,dates,who}=s;
+      const {name,part,span,land,scene,who}=s;
       host.hidden=land;
       if(!land)constellation(s);
       const toggle=!part.names.length?'':'<button class="bookLens" data-book-land>'+(land?'✦ 同篇人物':'看'+part.points[0].name+(part.points.length>1?'等 '+part.points.length+' 地':'')+'　↗')+'</button>';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
       const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
-      const relatedLink=dates.length?'<button data-act="bookDates">同回纪事 · '+dates.join('、')+' 年　⌄</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
       const original=land&&s.geography.page;
       const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
-      intro.innerHTML='<button class="actorBack" data-hero-back>← '+(origin?text(origin):year+' 年地图')+'</button>'+
-        (s.sample?'<div class="bookOverline">原著摘读　·　'+chapter(part)+'</div><h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
-          '<div class="bookOverline">英雄如星　·　演义 '+chapter(part)+'</div>'+
+      intro.innerHTML=lead(s,origin)+
+        (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
         (land?'<div class="bookPlaces">'+location+'</div>':'')+
         (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':
           '<button data-book-read><span>'+copy(part.summary)+'</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>')+
         '<div class="bookActions">'+toggle+
           refs+'</div>'+
-          (sceneLink||relatedLink?'<div class="bookLinks">'+sceneLink+relatedLink+'</div>':'');
+          (sceneLink?'<div class="bookLinks">'+sceneLink+'</div>':'');
       if(!land||original||s.sample)proof(intro.querySelector('[data-book-read] span'),s);
     }
     function rail(s,move){
@@ -144,15 +149,24 @@
       const rank=e=>(e.id===scene?.event?8:0)+(e.figures.includes(name)?4:0)+(byCity(e)?2:0);
       const items=context.slice().sort((a,b)=>rank(b)-rank(a)||a.year-b.year);
       const primary=items[0];
-      const groups=s.dates.length>1?[{label:'全部',items},...s.dates.map(y=>({label:y+' 年',items:items.filter(e=>e.year===y)}))]:[];
-      const toMap=y=>row('data-book-year="'+y+'"',y+' 年','看这一年的地图');
-      panel(chapter(part)+' · 相关纪事',
-        '<div id="bookDates"></div><p class="referenceScope">下列年份沿用演义纪事索引。一回可能跨年，谈到的人也可能身在别处。</p>'+
-        s.dates.map(toMap).join(''));
+      const {options,year}=s.period;
+      const toMap=option=>row('data-book-year="'+option.year+'"',option.year+' 年','打开年图');
+      const timeline=options.map(o=>{
+        const title=o.scenes.map(scene=>text(scene.title)).join('、');
+        return '<button '+(o.year===year?'disabled ':'')+'data-book-context="'+o.year+'" aria-pressed="'+(o.year===year)+'"><strong>'+o.year+' 年</strong><span>'+o.label+
+          (title?' · '+title:'')+'</span><small>'+(o.year===year?'当前':'换到此年')+'</small></button>';
+      }).join('');
+      const overview=options.length>1?'本篇与同回纪事涉及不同年份。换年后，人名与原文位置保持不变。':
+        '城池和山河按这一年打开。';
+      const evidence=options.some(o=>o.scenes.length)?
+        '选幕沿用该情节的年份。同回纪事只供参考。':'同回纪事只供参考，不能据此断定每一句的年份或人物所在。';
+      panel(chapter(part)+' · 读图年份',
+        '<div class="bookPeriods">'+timeline+'</div><p class="referenceScope">'+overview+evidence+'</p>'+
+        '<h3>同回纪事</h3><div id="bookDates"></div><h3>回到天下大势</h3>'+options.map(toMap).join(''));
       const key=e=>[e.year,places[e.locationId].name,e.title,...e.figures].join(' ');
       const item=e=>row('data-event="'+e.id+'"',e.year+' · '+places[e.locationId].name+
         (e.id===scene?.event?' · 本幕':e.figures.includes(name)?' · '+name:byCity(e)?' · 同地':''),e.title);
-      AtlasChoices.mount(document.getElementById('bookDates'),{items,groups,active:primary,key,format:cn,row:item,size:4,search:items.length>4,placeholder:'查姓名、地名或纪事'});
+      AtlasChoices.mount(document.getElementById('bookDates'),{items,active:primary,key,format:cn,row:item,size:4,search:items.length>4,placeholder:'查姓名、地名或纪事'});
     }
     function layers({land,geography:g},host){
       host.hidden=!land||!g.max;
@@ -168,10 +182,11 @@
     }
     function map(s){
       if(!s.land)return;
-      if(s.geography.page)return {year:s.year,book:true,regional:true,sites:s.geography.visible.map(p=>({
+      const frame={year:s.period.year,sourceLabel:s.period.current.label,book:true,regional:true};
+      if(s.geography.page)return {...frame,sites:s.geography.visible.map(p=>({
         id:p.id,where:p.name,actors:[{name:'第'+p.n+'段',action:'读原文',bookRef:p.ref}]
       }))};
-      return {year:s.year,book:true,regional:true,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
+      return {...frame,sites:s.part.points.map(p=>({id:p.id,where:p.name,actors:[{name:pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]}))};
     }
     return {draw,rail,progress,parts,peers,dates,map,layers};
   }

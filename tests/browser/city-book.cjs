@@ -27,9 +27,14 @@ async function test(browser,width,height,offline){
   await el('#cityEvents input').fill('');
   await hit('#cityEvents [data-scope="1"]');await hit('#cityEvents [data-sample]');
   await wait('#intro [data-book-read] mark');
-  assert.equal(read().get('world'),'219');assert(read().has('sample'));
+  // This selection opens chapter 41 in its own context. The year of the
+  // caller belongs to the city list, which must still restore the exact tab.
+  assert.equal(read().get('sample'),'41.21.0.10');
+  assert.equal(read().get('world'),'208');assert.equal(read().get('via'),'219');
+  assert.match(await el('[data-act=bookDates]').innerText(),/208/);
   await p.reload();await wait('#intro [data-book-read] mark');
   await hit('[data-hero-back]');await wait('#cityEvents [data-sample]');
+  assert.equal(read().get('world'),'219');assert.equal(read().get('at'),'jiangling');
   await hit('#drawer [data-act=close]');await wait('.localPeople [data-actor=吕蒙]');
   await visit(198,'xiapi');await wait('#intro [data-actor=吕布]');
   assert.equal(await el('#track [data-act=prev]').getAttribute('data-hop'),'196');
@@ -49,7 +54,11 @@ async function test(browser,width,height,offline){
   assert(await el('#track .playback').isHidden());
   await hit('.townActs [data-city]');await wait('#cityEvents [data-sample]');
   await hit('#cityEvents [data-sample]');await wait('#intro [data-book-read] mark');
-  assert.equal(read().get('world'),'217');
+  assert.equal(read().get('sample'),'13.24.0.36');
+  assert.equal(read().get('world'),'195');assert.equal(read().get('via'),'217');
+  await hit('[data-hero-back]');await wait('#cityEvents [data-sample]');
+  assert.equal(read().get('world'),'217');assert.equal(read().get('at'),'huayin');
+  await hit('#drawer [data-act=close]');
   await visit(208,'chibi');await wait('#intro [data-actor=周瑜]');
   await hit('#track [data-act=compare]');await wait('#duet');await hit('#track [data-act=compare]');
   await wait('#intro [data-actor=周瑜]');

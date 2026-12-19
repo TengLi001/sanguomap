@@ -1,0 +1,66 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
+const site=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
+const file='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');
+async function run(b,width,height,offline=false){
+  const p=await b.newPage({viewport:{width,height},hasTouch:width<900,offline,reducedMotion:offline?'reduce':'no-preference'});
+  const src=offline?file:site,errors=[];
+  p.setDefaultTimeout(8100);p.on('pageerror',e=>errors.push(e.message));
+  if(offline)p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  const at=s=>p.locator(s).filter({visible:true}).first(),see=s=>at(s).waitFor(),hit=s=>at(s).click();
+  const parameters=()=>new URLSearchParams(new URL(p.url()).hash.slice(1)),key=k=>parameters().get(k);
+  const time=async (year,via,kind)=>{
+    await see('#intro .bookOverline [data-act=bookDates]');
+    assert.equal(+key('world'),year);
+    assert.equal(key('via'),via?String(via):null);
+    const source=await at('#intro [data-act=bookDates]').innerText();
+    assert(source.includes(String(year))&&source.includes(kind),source);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  const city=async id=>{await hit('#intro [data-city="'+id+'"]');await see('#cityEvents');return at('#drawerTitle').innerText()};
+  const close=async()=>{await hit('#drawer [data-act=close]');await p.locator('#drawer').waitFor({state:'hidden'})};
+  await p.goto(src+'#world=198&hero=王粲&part=jingzhou-council&land=1');
+  await time(208,198,'同回纪事');
+  assert.match(await at('#legend').innerText(),/208.*同回纪事/);
+  assert.equal(await city('xiangyang'),'襄阳 · 208 年');
+  await see('#cityEvents [data-actor=刘琮]');
+  await p.reload();await see('#cityEvents [data-actor=刘琮]');await close();
+  if(!offline){
+    const href=new URL(await at('#paper-switch').getAttribute('href'),p.url());
+    const q=new URLSearchParams(href.hash.slice(1));
+    assert.equal(q.get('y'),'208');assert.equal(q.get('l'),'xiangyang');
+    await hit('#paper-switch');
+    await p.waitForFunction(()=>document.querySelector('#atlas-jump')?.innerText.includes('←'));
+    await p.reload();await p.waitForFunction(()=>document.querySelector('#atlas-jump')?.innerText.includes('←'));
+    await hit('#atlas-jump');await time(208,198,'同回纪事');
+    assert.equal(key('part'),'jingzhou-council');assert.equal(key('land'),'1');
+  }
+  await hit('[data-book-land]');await hit('#nameSky [data-book-peer=刘琮]');
+  await time(208,198,'同回纪事');assert.equal(key('hero'),'刘琮');await hit('[data-hero-back]');
+  await see('#nameSky [data-book-peer=刘琮]');await time(208,198,'同回纪事');
+  await hit('#track [data-act=next]');await hit('#track [data-act=next]');
+  assert.notEqual(key('world'),'198');assert.equal(key('via'),'198');
+  await hit('[data-hero-back]');await see('.overviewActions');assert.equal(key('world'),'198');
+  await p.goto(src+'#world=198&hero=周瑜&part=zhouyu-final-journey-to-baqiu&land=1');
+  await time(210,198,'同篇选幕');
+  await hit('[data-act=bookDates]');await see('#bookDates');
+  await hit('[data-book-context="211"]');await time(211,198,'同回纪事');
+  await p.reload();await time(211,198,'同回纪事');
+  await hit('[data-hero-back]');await time(210,198,'同篇选幕');
+  await p.goto(src+'#world=198&sample=90.3.85.4');
+  await time(225,198,'同回纪事');await hit('#intro [data-book-read]');await see('#drawer mark');
+  await p.reload();await see('#drawer mark');assert.equal(key('via'),'198');await close();
+  await hit('[data-hero-back]');await see('.overviewActions');assert.equal(key('world'),'198');
+  await p.goto(src+'#world=198&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm');
+  await time(224,198,'同回纪事');await see('.pairNames');
+  await p.goto(src+'#world=280&hero=王粲&part=jingzhou-council&via=219');
+  await time(208,219,'同回纪事');
+  assert.deepEqual(errors,[]);
+  console.log(width,offline?'离线':'站点','来路、换人、换年、原句、合读与分享',offline?'':'含纸本');
+  await p.close();
+}
+(async()=>{
+  const b=await chromium.launch({channel:'chrome'});
+  try{for(const s of [[320,690,true],[390,844],[820,1024],[1440,900]])await run(b,...s)}
+  finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

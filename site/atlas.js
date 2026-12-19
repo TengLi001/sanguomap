@@ -66,7 +66,20 @@ const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations);
 const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text);
 let turn=null,actor=null,moment=null,hero=null;
-let originalIndex;
+let originalIndex,readingCalendar;
+const calendar=()=>readingCalendar??=BookCalendar.create(cast.stars.library());
+function alignReading(s,choice){
+  s.period=calendar().resolve(s,choice);
+  year=s.period.year;
+  if(s.partner){
+    const pair=pairIndex().choose(s.names,year,s.scene?.id);
+    s.mapPair=pair||pairIndex().choose(s.names,year);
+  }
+}
+function readingAddress(s,choice){
+  const period=choice===undefined&&s.period?s.period:calendar().resolve(s,choice);
+  return BookCalendar.address(byAuthor().address(s),period);
+}
 const byAuthor=()=>originalIndex??=BookStars.create(NovelSegments,{
   events,links,places,references,annual:annualPeople,stars:cast.stars.library,thread
 });
@@ -82,14 +95,6 @@ let pairedReadings,together=null,partners;
 const pairIndex=()=>pairedReadings??=PairReading.create({annual:annualPeople,model:cast.stars.library(),thread:thread(),references,places});
 function partnerIndex(){
   return partners??=ReadingPartners.create({references,book:byAuthor(),pairs:pairIndex()});
-}
-function readWith(name,peer,part,y){
-  const s=byAuthor().both(name,peer,part,y);
-  if(s){
-    const pair=pairIndex().choose(s.names,y,s.scene?.id);
-    s.mapPair=pair||pairIndex().choose(s.names,y);
-  }
-  return s;
 }
 function openPartners(name){
   const part=hero?.name===name?hero.part:null;
@@ -190,16 +195,21 @@ function parse(){
     }
   }
   actor=free&&!moment?annualPeople.find(year,a.get('actor')):null;
+  const sourceYear=BookCalendar.from(a,year);
   hero=free&&!moment&&!actor&&a.has('hero')?
-    a.has('with')?readWith(a.get('hero'),a.get('with'),a.get('part'),year):
-      byAuthor().choose(a.get('hero'),a.get('part'),year,a.get('land')==='1',a.get('within')):null;
+    a.has('with')?byAuthor().both(a.get('hero'),a.get('with'),a.get('part'),sourceYear.origin):
+      byAuthor().choose(a.get('hero'),a.get('part'),sourceYear.origin,a.get('land')==='1',a.get('within')):null;
   if(free&&!moment&&!actor&&!hero&&a.has('sample')){
     const span=print.parse(a.get('sample'));
-    if(span?.part)hero=byAuthor().sample(span,year,a.get('names')!=='1');
+    if(span?.part)hero=byAuthor().sample(span,sourceYear.origin,a.get('names')!=='1');
   }
-  if(hero)hero.geography=BookStars.geography(hero,a.get('marks'));
-  if(hero&&!hero.sample&&!a.has('part')){
-    a.delete('within');a.set('part',hero.part.id);history.replaceState(history.state,'','#'+a);
+  if(hero){
+    alignReading(hero,sourceYear.choice);
+    hero.geography=BookStars.geography(hero,a.get('marks'));
+    const before=a.toString();
+    if(!hero.sample&&!a.has('part')){a.delete('within');a.set('part',hero.part.id)}
+    BookCalendar.sync(a,hero.period);
+    if(a.toString()!==before)history.replaceState(history.state,'','#'+a);
   }
   together=free&&!moment&&!actor&&!hero&&a.has('pair')?pairIndex().read(a.get('pair'),year,a.get('when')):null;
   if(together){
@@ -293,7 +303,7 @@ function restoreStep(token,last,previous){
 }
 function routeHash(){
   if(co)return YearGroup.address(co,layer);
-  if(hero)return byAuthor().address(hero);
+  if(hero)return readingAddress(hero);
   if(together)return together.point.hash+(layer==='relief'?'':'&layer='+layer);
   let hash=mode==='world'?'world='+year+(compare?'&vs='+compare:'')+(focus||returnPlace?'&at='+(focus||returnPlace):''):
     itinerary()?mode+'='+station:'stories='+(story?story.id+'&step='+step+(view?'&view=1':''):'');
@@ -598,7 +608,9 @@ function moveHero(index){
   const part=hero?.items[index];
   if(!part||hero.part===part)return;
   const marks=hero.geography.max?Math.min(1,hero.geography.page):null;
-  hero=hero.partner?readWith(hero.name,hero.partner,part.id,year):byAuthor().choose(hero.name,part.id,year,hero.land);
+  const selected=hero.period.custom&&hero.part.ch===part.ch?hero.period.year:undefined;
+  hero=hero.partner?byAuthor().both(hero.name,hero.partner,part.id,hero.year):byAuthor().choose(hero.name,part.id,hero.year,hero.land);
+  alignReading(hero,selected);
   hero.geography=BookStars.geography(hero,marks);
   save();render();
 }
@@ -1512,9 +1524,9 @@ document.addEventListener('click',e=>{
   if(d.twin){
     const names=d.twin.split('.');
     if(names.length!==2)return;
-    const s=readWith(names[0],names[1],d.twinPart,year);
+    const s=byAuthor().both(names[0],names[1],d.twinPart,year);
     if(!s)return;
-    return go(byAuthor().address(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:screenTitle()});
+    return go(readingAddress(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:screenTitle()});
   }
   if(d.readPair){
     const selected=pairIndex().read(d.readPair,year,d.when);
@@ -1545,7 +1557,7 @@ document.addEventListener('click',e=>{
   if(d.sample){
     const s=byAuthor().sample(print.parse(d.sample),year);
     const from=b.closest('#cityEvents')?$('drawerTitle').textContent:'原著查找';
-    if(s)return go(byAuthor().address(s),false,{heroFrom:from});
+    if(s)return go(readingAddress(s),false,{heroFrom:from});
     return;
   }
   if(d.hero){
@@ -1554,10 +1566,14 @@ document.addEventListener('click',e=>{
     const s=byAuthor().choose(d.hero,d.heroPart||null,+d.heroYear||year,false,ref,event?.locationId||focus||moment?.city.id,event?.id);
     if(!s)return;
     const from=drawer.open?$('drawerTitle').textContent:actor?year+' 年 · '+actor.name:screenTitle();
-    return go(byAuthor().address(s),false,{heroFrom:from});
+    return go(readingAddress(s),false,{heroFrom:from});
   }
   if(hero){
-    if('heroBack'in d)return history.state?.heroFrom?history.back():go('world='+year);
+    if('heroBack'in d)return history.state?.heroFrom?history.back():go('world='+hero.year);
+    if(d.bookContext&&hero.period.options.some(o=>o.year===+d.bookContext)){
+      if(year===+d.bookContext)return dismissDrawer();
+      return go(readingAddress(hero,+d.bookContext),true,history.state?.atlasSteps===1?{heroFrom:year+' 年 · 上一张图'}:null);
+    }
     if('bookRead'in d){
       stop();return book(hero.spans?.find(p=>p.ref===d.bookRead)?.ref||hero.span.ref);
     }
@@ -1573,18 +1589,19 @@ document.addEventListener('click',e=>{
       window.scrollTo(0,0);return;
     }
     if(d.bookPeer||d.bookPart){
-      const s=hero.partner&&d.bookPart?readWith(hero.name,hero.partner,d.bookPart,year):
-        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,year,hero.land&&!hero.partner);
+      const s=hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
+        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner);
       if(!s)return;
       if(!drawer.open&&d.bookPart){stop();return moveHero(s.index)}
       if(d.bookPart&&hero.geography.max)s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));
-      return go(byAuthor().address(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
+      const choice=hero.period.custom&&hero.part.ch===s.part.ch?year:undefined;
+      return go(readingAddress(s,choice),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
     }
     if(d.bookScene){
       stop();return cast.stars.fromAtlas(b,d.bookScene,'原著 · '+hero.name,
         {route:new URLSearchParams({stars:d.bookScene,follow:hero.who})});
     }
-    if(d.bookYear&&hero.dates.includes(+d.bookYear)){
+    if(d.bookYear&&hero.period.options.some(o=>o.year===+d.bookYear)){
       const selected=annualPeople.find(+d.bookYear,hero.name);
       const role=selected&&hero.context.some(e=>e.year===selected.year&&e.figures.includes(hero.name));
       return go('world='+d.bookYear+(role?'&actor='+encodeURIComponent(hero.name):''),false,

@@ -82,3 +82,25 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 @media(max-width:360px){
  .bookLand #layers button{letter-spacing:.04em;padding-inline:8px}
 }
+
+/* A reader's return year can differ from the chapter's map context. */
+#intro .bookOverline.timed{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 17px;letter-spacing:.035em;line-height:1.7}
+.bookOverline.timed button{color:#bcdedb;min-height:34px;border-bottom:1px solid #a0cccb6e;letter-spacing:.02em}
+.bookOverline.timed button:hover{color:#fff}
+.readingNames #intro [data-hero-back]{display:flex;margin:0 0 5px;color:#ccc6b5}
+.bookPeriods{margin-bottom:9px}
+.bookPeriods button{display:grid;align-items:center;grid-template-columns:auto 1fr auto;justify-content:start;gap:13px;width:100%;text-align:left;font-size:15px;line-height:1.55;padding:10px 8px;min-height:49px;border-bottom:1px solid #a883544a}
+.bookPeriods strong{color:#743618;font-weight:500;font-size:17px}
+.bookPeriods small{color:#8d452c;font-size:14px}
+.bookPeriods button[aria-pressed=true]{background:#e2d6bb}
+.bookPeriods button:hover{background:#ede1c4}
+@media(max-width:830px){
+ #intro .bookOverline.timed{gap:0 12px}
+ .readingNames #intro [data-hero-back]{margin-bottom:0}
+ .bookOverline.timed button{font-size:14px;min-height:32px}
+}
+@media(max-width:365px){
+ #intro .bookOverline.timed{gap:0 8px;font-size:12px}
+ .bookOverline.timed button{font-size:13px}
+ .bookPeriods button{gap:7px}
+}
