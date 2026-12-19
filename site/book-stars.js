@@ -11,12 +11,18 @@
       years.get(ch).push(e);
     }
     const shelves=new Map((segments.shelves||[]).map(([id,index,year,period,title])=>[id,{index,year,period,title,units:[]}]));
-    let guide;
+    let guide,shift;
+    const stampFor=(ch,[year,n,index,literal])=>({year,n,index,literal,ref:n?ch+'.'+n:null});
     for(const [id,ch,title,summary,geo,hits,opening,toponyms=[],later=[]] of segments.entries){
-      if(shelves.has(id))guide=shelves.get(id);
-      const stamps=(segments.anchors?.[id]||[]).map(([year,n,index,literal])=>({
-        year,n,index,literal,ref:n?ch+'.'+n:null
-      }));
+      if(shelves.has(id)){
+        guide=shelves.get(id);
+        shift=null;
+      }
+      if(segments.shifts?.[id]){
+        const [year,key,label,note,mark]=segments.shifts[id];
+        shift={year,key,label,note,stamp:mark&&stampFor(ch,mark)};
+      }
+      const stamps=(segments.anchors?.[id]||[]).map(a=>stampFor(ch,a));
       const names=[],spans=new Map(),points=geo.map(([key,role,label])=>({
         id:key,name:places[key].name,role:segments.roles[role],kind:roles[segments.roles[role]],label
       }));
@@ -32,7 +38,7 @@
         extra.set(name+'/'+ref,{ref,n,index:later[i+2],length:later[i+3],verified:false});
       }
       const speakers=segments.speakers?.[id]||[],speech=new Map();
-      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra,speech,guide,stamps};
+      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra,speech,guide,stamps,shift};
       part.ordinal=guide?.units.length;
       guide?.units.push({id,ch,title,opening,stamps,proofs});
       byId.set(id,part);

@@ -63,3 +63,29 @@ test('仅从本站同一幕进入时，年图才返回原导读',()=>{
   for(const prev of [null,host+route+'&r=46',host+'#s=67',host+'#s=70&su=opening-oath',
     host+'games/'+route,'http://other.example/sub/'+route,'#'+route])assert.equal(address.guideLabel(prev,url,part),'');
 });
+
+test('回叙换图与小说先后相合，馆藏链接仍能按原编号找回',()=>{
+  const years=ch=>groups.filter(g=>g.chapter===ch).flatMap(g=>g.guide.steps.map(s=>readings[s.unit][0][3]));
+  assert.deepEqual(years(21),Array(10).fill(199));
+  assert.deepEqual(years(38),[207,207,207,207,207,207,202,203,203,208,208,208]);
+  assert.deepEqual(years(66),[215,215,215,215,215,215,215,215,215,214,214,214,214,214,215]);
+  for(const [id,year] of [['wine',199],['rain',199],['parting',214],['empress',214]]){
+    const scene=model.byId.get(id);
+    assert.equal(scene.year,year);
+    assert.equal(events.find(e=>e.id===scene.event).year,year);
+  }
+  for(const part of book.byId.values()){
+    const t=part.shift;
+    if(!t)continue;
+    assert([38,66].includes(part.ch));
+    if(t.stamp){
+      assert.equal(t.stamp.ref,t.key);
+      const raw=library.get(part.ch).paragraphs[t.stamp.n-1].text;
+      assert(raw.startsWith(t.stamp.literal,t.stamp.index));
+      assert.equal(t.stamp.year,t.year);
+    }else{
+      assert(links[t.key].chapters.includes(part.ch));
+      assert.equal(events.find(e=>e.id===t.key).year,t.year);
+    }
+  }
+});

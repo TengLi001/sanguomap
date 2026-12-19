@@ -64,10 +64,11 @@
       const stamps=s.part.stamps||[];
       const lines=stamps.filter(a=>paras.includes(a.n));
       const exact=lines.filter(a=>a.n===s.span.n&&a.index<=s.span.index).at(-1)||lines[0];
-      const around=!stamps.length&&!all.length?neighbors(s.part):null;
+      const shift=s.part.shift;
+      const around=!shift&&!stamps.length&&!all.length?neighbors(s.part):null;
       const prior=around?.prior,later=around?.later;
       const years=[...new Set([...s.dates,...all.map(w=>w.scene.year),...stamps.map(a=>a.year),
-        ...[prior,later].filter(Boolean).map(a=>a.year)])].sort((a,b)=>a-b);
+        ...[prior,later,shift].filter(Boolean).map(a=>a.year)])].sort((a,b)=>a-b);
       const nearest=options=>[...options].sort((a,b)=>Math.abs(a-s.year)-Math.abs(b-s.year)||a-b)[0];
       const chapter=nearest(s.dates);
       // Prefer an actual chapter record between the nearest dated passages.
@@ -79,17 +80,20 @@
       // A scene proof only takes precedence on the page where it is attested.
       const preferred=(near.length?(selected?.scene.year??nearest(near.map(w=>w.scene.year))):null)??
         exact?.year??selected?.scene.year??nearest(all.map(w=>w.scene.year))??
-        nearest(stamps.map(a=>a.year))??contextual;
+        shift?.year??nearest(stamps.map(a=>a.year))??contextual;
       const year=years.includes(choice)?choice:preferred;
       const options=years.map(y=>{
         const witnessed=near.filter(w=>w.scene.year===y);
         const source=witnessed.length?witnessed:all.filter(w=>w.scene.year===y);
         const stamp=stamps.find(a=>a.year===y);
+        const section=shift?.year===y?shift:null;
         const kind=witnessed.length?'passage':stamp&&paras.includes(stamp.n)?'dated':
           source.length?'guide':stamp?stamp.ref?'unit':'caption':
-          prior?.year===y&&y!==chapter?'prior':later?.year===y&&y!==chapter?'later':'chapter';
+          section?'section':prior?.year===y&&y!==chapter?'prior':later?.year===y&&y!==chapter?'later':'chapter';
         const scenes=source.map(w=>w.scene);
-        return {year:y,kind,label:labels[kind],scenes,stamp,source:kind==='prior'?prior:kind==='later'?later:null};
+        const label=section?.label||labels[kind];
+        const citation=stamp||section?.stamp;
+        return {year:y,kind,label,scenes,stamp:citation,section,source:kind==='prior'?prior:kind==='later'?later:null};
       });
       return {year,preferred,origin:s.year,custom:year!==preferred,options,around,
         current:options.find(o=>o.year===year)};

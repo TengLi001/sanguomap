@@ -231,3 +231,5 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 .dateProof:is(:hover,:focus-visible){background:#eadfc6;text-decoration:underline;text-underline-offset:5px}
 .dateProof.adjacentProof{display:block;line-height:1.55}
 .adjacentProof small{display:block;font-size:13px;color:#714f32}
+.bookPeriods span em{font-style:normal;display:inline-block;margin-inline-start:.55em;font-size:.94em}
+@media(max-width:440px){.bookPeriods span em{display:block;margin:0}}

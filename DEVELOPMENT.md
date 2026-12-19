@@ -39,3 +39,5 @@
 81. [羊祜与陆抗](http://127.0.0.1:8788/atlas.html#world=264&hero=羊祜&part=yanghu-lukang-hunting-wine-medicine&within=120.7&land=1&open=bookDates)。导读缺少直接纪年时，先从前后有依据的年份之间选择同回纪事，否则借用邻幕参照，可点回出处。44 个首选入口明确提示借图。末回连读从 264 到 280 年，徐盛与曹丕仍按 224 年读。252 项单测，四屏实测含离线、换年和读回前后文。逐组比对发现第 21、38、66 回仍会向前翻年，需要按原文与现有资料分清回叙和旧纪事差错。
 
 82. [张飞赶到](http://127.0.0.1:8788/atlas.html#world=199&scene=rain&role=zhang&trace=1)　[伏后诀别](http://127.0.0.1:8788/atlas.html#world=214&open=event-e226)。在校订层校齐煮酒、车胄之死与伏皇后遇害的读图年份，附[文本依据](research/novel-index.md)。保留原记录与编号。第 21 回 10 幕都接到 199 年。新的张飞年表在最窄图上曾挤掉主角，现可将同地点的三四人排成两行。252 项单测，实走 320 宽的旧链接。第 38、66 回有明确的回叙与分地叙事，下一步让读者看见为何往回翻年。
+
+83. [江东回叙](http://127.0.0.1:8788/atlas.html#world=202&hero=孙权&part=jiangdong-refuses-hostage&within=38.18&land=1&via=208&open=bookDates)　[许都宫中](http://127.0.0.1:8788/atlas.html#world=214&hero=伏完&part=empress-fu-entrusts-mushun-letter&within=66.23&land=1&via=215&open=bookDates)。两回转叙分七段，每段指向原著纪年或同回纪事，补 38.18 和 38.19 两个原句。第 38 回按 207、202、203、208 年读图，第 66 回由 215 回到 214，再读 215。253 项单测与四种屏宽实走，含重开和 320 断网版。接下来从卷首、图、故事和游玩重审整条路径。

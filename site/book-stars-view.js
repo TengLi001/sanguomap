@@ -227,29 +227,30 @@
     function dates(s){
       const {part,name,context,scene}=s;
       const byCity=e=>part.points.some(p=>p.id===e.locationId);
-      const rank=e=>(e.id===scene?.event?8:0)+(e.figures.includes(name)?4:0)+(byCity(e)?2:0);
+      const rank=e=>(e.id===s.period.current.section?.key?16:0)+(e.id===scene?.event?8:0)+(e.figures.includes(name)?4:0)+(byCity(e)?2:0);
       const items=context.slice().sort((a,b)=>rank(b)-rank(a)||a.year-b.year);
       const primary=items[0];
       const {options,year}=s.period;
       const toMap=option=>row('data-book-year="'+option.year+'"',option.year+' 年','打开年图');
       const timeline=options.map(o=>{
-        const dated=o.stamp&&o.stamp.ref?'「'+text(cn(o.stamp.literal))+'」':'';
-        const title=o.scenes.map(scene=>text(scene.title)).join('、')||dated;
-        return '<button '+(o.year===year?'disabled ':'')+'data-book-context="'+o.year+'" aria-pressed="'+(o.year===year)+'"><strong>'+o.year+' 年</strong><span>'+o.label+
-          (title?' · '+title:'')+'</span><small>'+(o.year===year?'当前':'换到此年')+'</small></button>';
+        const title=o.scenes.map(scene=>text(scene.title)).join('、')||
+          (o.stamp?.ref?'「'+text(cn(o.stamp.literal))+'」':'');
+        const label=o.section&&o.stamp?.ref?(o.kind==='dated'?'本段纪年':'同篇纪年'):o.label;
+        return '<button '+(o.year===year?'disabled ':'')+'data-book-context="'+o.year+'" aria-pressed="'+(o.year===year)+'"><strong>'+o.year+' 年</strong><span>'+label+
+          (title?'<em>'+title+'</em>':'')+'</span><small>'+(o.year===year?'当前':'换到此年')+'</small></button>';
       }).join('');
       const overview=options.length>1?'本篇与同回纪事涉及不同年份。换年后，人名与原文位置保持不变。':
         '城池和山河按这一年打开。';
       const evidence=options.some(o=>o.scenes.length)?
         '选幕沿用该情节的年份。同回纪事只供参考。':'同回纪事只供参考，不能据此断定每一句的年份或人物所在。';
-      const {stamp,source,kind}=s.period.current;
+      const {stamp,source,kind,section}=s.period.current;
       const proof=!stamp?'':stamp.ref?
         '<button class="dateProof" data-book-stamp>读第 '+stamp.n+' 段「'+text(cn(stamp.literal))+'」 ↗</button>':
         '<p class="referenceScope">导读图签　'+text(stamp.literal)+'</p>';
       const where=kind==='prior'?'前文':'后文';
       const other=source?'<button class="dateProof adjacentProof" data-year-source><small>'+where+' · '+source.year+
         ' 年图</small>'+text(cn(source.scene?.title||source.unit.title))+' ↗</button>':'';
-      const note=source?'本幕没有单独的纪年。借'+where+'的图看山河，不能据此给本幕定年。':overview+evidence;
+      const note=section?text(section.note):source?'本幕没有单独的纪年。借'+where+'的图看山河，不能据此给本幕定年。':overview+evidence;
       panel(chapter(part)+' · 读图年份',
         '<div class="bookPeriods">'+timeline+'</div>'+proof+other+'<p class="referenceScope">'+note+'</p>'+
         '<h3>同回纪事</h3><div id="bookDates"></div><h3>回到天下大势</h3>'+options.map(toMap).join(''));

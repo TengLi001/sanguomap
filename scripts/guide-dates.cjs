@@ -6,9 +6,19 @@ const {groups}=require('../site/story-scenes');
 // A date is not a direct narrative cue in a forecast or in the final verse.
 // Adjacent-chapter dates here have been read in context against this edition.
 const omit=new Set(['71.16','120.46']);
-const checked=new Set(['17.21','31.29','85.1','108.2','109.29','115.23']);
-// Cutoffs within a unit that explicitly moves from one year to the next should
-// remain available when opening a name earlier in the same paragraph.
+const checked=new Set(['17.21','31.29','38.18','38.19','85.1','108.2','109.29','115.23']);
+// A small number of chapters restart the chronology in another place. The
+// year here belongs to the named passage or atlas entry, never the entire cast.
+// Only the selected range of guide units may borrow its map.
+const changes=[
+  [38,'third-visit-on-foot','e129','草庐问策','访庐和问策沿用隆中对的读图年份。地图上的荆州、益州还是两人谈论的去处。'],
+  [38,'jiangdong-refuses-hostage','38.18','江东回叙','叙事从新野转到孙权，先回到建安七年，再讲次年攻黄祖。这里换回早年的江东。'],
+  [38,'sunyi-murder-and-threat','38.19','江东回叙','丹阳这一段没有单独标年。沿用前文建安八年的图看江东，不为孙翊遇害定年。'],
+  [38,'ganning-arrives-after-mourning','e131','江夏战前','第 26 段写建安十二年冬，第 27 段转到来年春。甘宁来投后，孙权再议江夏。'],
+  [66,'zhugejin-family-plan-and-chengdu','e224','陆口赴会','荆州三郡起争，鲁肃邀关羽赴会。这一段借陆口会面的纪事读图。'],
+  [66,'xunyou-opposes-kingship-dies','e226','转叙许都','镜头转到许都。伏皇后遇害在建安十九年，早于前文这场江上会面的读图年份。'],
+  [66,'xuchu-blocks-caoren-hanzhong-chosen','66.31','许都议兵','第 31 段由册立曹氏转入建安二十年，随后曹操议西征。']
+];
 function compile(library,chapters,events,links){
   const records=new Map(),readings=new Map(),anchors={},shelves=[];
   for(const e of events){
@@ -54,6 +64,16 @@ function compile(library,chapters,events,links){
     const y=Number(matches[0][1]);
     if(!anchors[step.unit]?.some(a=>a[0]===y))add(step.unit,[y,0,0,label]);
   }
-  return {anchors,shelves};
+  const shifts={};
+  for(const [ch,id,key,label,note] of changes){
+    const g=readings.get(id);
+    if(!g||g.chapter!==ch)throw Error('Missing chapter turn '+id);
+    const event=events.find(e=>e.id===key);
+    if(event&&!links[key].chapters.includes(ch))throw Error('Check event '+key);
+    const stamp=event?null:g.units.flatMap(u=>anchors[u.id]||[]).find(a=>ch+'.'+a[1]===key);
+    if(!stamp&&!event)throw Error('Check date '+key);
+    shifts[id]=[event?.year??stamp[0],key,label,note,stamp];
+  }
+  return {anchors,shelves,shifts};
 }
 module.exports={compile};
