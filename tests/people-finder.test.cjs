@@ -33,3 +33,32 @@ test('姓名预览沿原句截取并保留命中的确切位置，传记分支�
   }
   assert(total>=9440);
 });
+test('南中军将、女眷与非典型称谓从段落进入导读和地点',()=>{
+  const rows=n=>references.lookup([n]).map(r=>r.ref);
+  const subjects={关索:6,阿会喃:7,忙牙长:3,金环三结:3,带来洞主:6,杨锋:2,土安:1,奚泥:1,辛宪英:3,严氏:7,徐氏:5};
+  for(const [n,count] of Object.entries(subjects)){
+    assert.equal(references.count(n),count,n);
+    const items=book.byName.get(n);
+    assert(items?.length);
+    for(const ref of rows(n))assert(items.some(t=>book.atLine(t,n,ref)),n+' '+ref);
+  }
+  const s=book.choose('带来洞主',null,225);
+  assert.equal(s.span.ref,'90.3');
+  assert(s.part.points.some(p=>p.name==='银坑洞'));
+  assert(book.both('阿会喃','董荼那',null,225));
+  assert.deepEqual(rows('张扬'),['11.19','13.33','14.1','14.14','19.30']);
+  assert(!rows('严氏').includes('15.36'));
+  for(const [word,name] of Object.entries({水镜先生:'司马徽',万安隐者:'孟节',何后:'何太后',郭太后:'郭皇后',伏后:'伏皇后',蔡氏:'蔡夫人'}))
+    assert.equal(references.normalize(word),name);
+});
+test('刘氏按上下文分成三人，排除泛称和宗族',()=>{
+  assert.deepEqual(references.lookup(['刘氏']).map(r=>r.ref),['31.6','32.1','32.3','33.1','33.2','33.3','33.4','68.16','78.18','107.2']);
+  const {groups}=book.choose('刘氏',null,249);
+  assert.deepEqual(groups.map(g=>[g.label,...new Set(g.items.map(p=>p.ch))]),[
+    ['袁绍之妻',31,32,33],['曹昂之母',68,78],['曹爽之妻',107]]);
+  for(const g of groups)for(const part of g.items){
+    const other=book.choose('刘氏',part.id,184);
+    assert.equal(other.branch.label,g.label);
+    assert.deepEqual(other.items,g.items);
+  }
+});

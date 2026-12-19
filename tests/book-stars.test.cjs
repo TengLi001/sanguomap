@@ -51,7 +51,7 @@ test('全书导读的起止与人名能从原文重建。引句补证不会把�
       }
     }
   }
-  assert.deepEqual([mentions,supplied,dialogue],[9367,73,71]);assert(matched>800);
+  assert.deepEqual([mentions,supplied,dialogue],[9491,72,71]);assert(matched>800);
   assert(!references.normalize('操'));assert(!references.normalize('李氏'));
   assert(book.byName.has('李氏'));assert.equal(book.choose('李氏',null,219).count,0);
 });

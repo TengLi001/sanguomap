@@ -20,7 +20,9 @@ async function test(browser,width,height,offline){
   const p=await make('#world=198&open=people');
   const el=s=>p.locator(s).first(),wait=s=>el(s).waitFor(),hit=s=>el(s).click();
   const args=()=>new URLSearchParams(new URL(p.url()).hash.slice(1));
-  await el('#nameIndex input').fill('士孙瑞');await wait('[data-whole]');
+  await el('#nameIndex input').fill('士孙瑞');
+  await p.locator('#nameIndex .choiceRows').filter({hasText:'士孙瑞'}).waitFor();
+  await el('#nameIndex input').fill('仆射士孙瑞');await wait('[data-whole]');
   assert.equal(requests,0);
   if(width===390){
     await p.route('**/source.txt',route=>route.abort(),{times:1});
@@ -28,13 +30,15 @@ async function test(browser,width,height,offline){
   }else await hit('[data-whole]');
   await wait('#printLedger .citation mark');
   assert.equal(await p.locator('#printLedger .citation').count(),1);
-  assert.equal(await el('#printLedger .citation mark').textContent(),'士孙瑞');
+  assert.equal(await el('#printLedger .citation mark').textContent(),'仆射士孙瑞');
   await hit('#printLedger .citation');await wait('#chapter mark');
-  assert.equal(await el('#chapter mark').textContent(),'士孫瑞');
+  assert.equal(await el('#chapter mark').textContent(),'僕射士孫瑞');
   await p.reload();await wait('#chapter mark');await hit('#drawer [data-act=pop]');
   await wait('#printLedger .citation mark');
   const again=requests;
   await p.goto(url+'#world=198&find=带来洞主');
+  await wait('#results [data-hero=带来洞主]');
+  await hit('#results .profileMore summary');
   await hit('#results [data-whole]');await wait('#printLedger .citation mark');
   assert.equal(requests,again);
   assert.match(await el('.choicePager').textContent(),/1–4 \/ 6/);

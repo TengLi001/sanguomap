@@ -42,7 +42,7 @@ test('所有人名与同名身份的首尾都能回读原句，追述和提名�
       }
     }
   }
-  assert.deepEqual([total,scenes,exact,mentions],[672,179,115,668]);
+  assert.deepEqual([total,scenes,exact,mentions],[724,179,115,720]);
 });
 test('末次在场与追忆分开，同名不混读，无法确认的称谓不跨段',()=>{
   const s=end.entry('关羽'),t=end.entry('周瑜'),u=end.entry('马忠');

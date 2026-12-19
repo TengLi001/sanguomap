@@ -45,7 +45,7 @@ test('后续提名与引文内名字逐字核对，前后都要在同一篇内',
       }
     }
   }
-  assert.deepEqual([more,ranges,coverage],[3566,475,9364]);
+  assert.deepEqual([more,ranges,coverage],[3605,476,9494]);
 });
 test('同篇两人能合段时保留双引句，旧地址仍打开原来的两段',()=>{
   let shared=0,later=0,quotes=0;
@@ -63,7 +63,7 @@ test('同篇两人能合段时保留双引句，旧地址仍打开原来的两�
     quotes+=s.spans.some(p=>p.verified);
     later++;
   }
-  assert.deepEqual([shared,later,quotes],[25815,5981,112]);
+  assert.deepEqual([shared,later,quotes],[26439,6101,112]);
 });
 test('读吕布转到刘备仍能看到完整问答，外部输入不能指定篇外段落',()=>{
   const id='baimenlou-decisions',s=book.choose('刘备',id,198,true,'19.44');

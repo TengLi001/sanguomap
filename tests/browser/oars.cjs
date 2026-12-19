@@ -84,7 +84,7 @@ async function check(b,width,height,offline){
   await p.goto(src+'#world=198&find=草船借箭');await hit('#results [data-play-story=oars]');await ready();
   await hit('[data-play-return]');await see('#results');assert.equal(await at('#query').inputValue(),'草船借箭');
   await p.goto(src+'#world=208&hero=诸葛亮&with=鲁肃&part=fog-arrows-on-both-sides');
-  await hit('nav [data-act=outings]');await hit('[data-play-story=oars]');await ready();
+  await hit('nav [data-act=outings]');await hit('#drawer [data-play-story=oars]');await ready();
   await hit('[data-play-return]');await see('#drawer [data-play-story=oars]');
   assert.deepEqual(errors,[]);await p.close();
   console.log(width,offline?'断网':'站点','江上转船、两舷、再试、孔明与鲁肃、孙权、原段与返回');

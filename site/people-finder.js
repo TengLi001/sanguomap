@@ -54,18 +54,22 @@
         s.groups.map(g=>row('data-hero="'+name+'" data-hero-part="'+g.items[0].id+'" data-hero-year="'+year+'"',
           '第 '+g.items[0].ch+' 回起',g.label+' · '+g.items.length+' 篇')).join('');
     }
-    function more(host,list,hits,dates,features,year){
+    function more(host,list,hits,dates,features,year,literal){
       const items=[
         {label:'编年',items:dates.map(([y,,title])=>({y,key:y+' '+title,draw:()=>row('data-world="'+y+'"',y+' 年',title)}))},
         {label:'纪事',items:list.map(e=>({y:e.year,key:e.year+' '+e.title+' '+places[e.locationId].name+' '+e.figures.join(' '),draw:()=>eventRow(e)}))},
         {label:'星幕',items:hits.map(h=>({key:h.title+' '+h.detail,draw:()=>row('data-starhit="'+h.id+'"',h.main?'长卷':'单幕',h.title+' · '+h.detail)}))}
       ].filter(g=>g.items.length);
-      if(!items.length&&!features)return;
+      if(!items.length&&!features){
+        if(literal)host.insertAdjacentHTML('beforeend',literal);
+        return;
+      }
       const tip=items.map(g=>g.label);
       if(features)tip.push('专题');
+      if(literal)tip.push('原字');
       const fold=document.createElement('details');
       fold.className='moreResults profileMore';
-      fold.innerHTML='<summary>更多 · '+tip.join('　')+'</summary><div class="findList"></div>'+features;
+      fold.innerHTML='<summary>更多 · '+tip.join('　')+'</summary>'+(literal||'')+'<div class="findList"></div>'+features;
       host.append(fold);
       if(!items.length)return;
       const active=items[0].items.find(t=>t.y===year);
@@ -75,7 +79,7 @@
         search:entries.length>4,placeholder:'在这些记录中查年份、地名'
       });
     }
-    function show(host,{name,year,explicit,place,hits,featured,dates,list}){
+    function show(host,{name,year,explicit,place,hits,featured,dates,list,literal}){
       const reading=book().choose(name,null,year,false,null,place);
       const position=start(groups().index(name),year,place);
       const tagged=index.names.has(name)&&index.select(name,'',null,year);
@@ -96,7 +100,7 @@
       host.innerHTML=missing+head+profile+pair+entries+ref;
       if(standalone)witness(host.querySelector('.findPerson span'),reading);
       const extras=(name==='刘备'?row('data-life="0"','行迹','刘备一生'):name==='关羽'?row('data-mode="stories"','画卷','关羽三篇'):'')+featured;
-      more(host,list,hits,dates,extras,year);
+      more(host,list,hits,dates,extras,year,literal);
       return true;
     }
     return {show};

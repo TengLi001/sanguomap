@@ -79,7 +79,7 @@ test('长目录逐人选读，短目录不截断，逐段重开和校验具体�
       assert(!hint.span.speaker&&!hint.span.verified);
     }
   }
-  assert.deepEqual([branches,large,count,scene,placed,links],[672,291,1430,420,283,47]);
+  assert.deepEqual([branches,large,count,scene,placed,links],[724,294,1445,420,283,47]);
 });
 test('白门楼以后引述吕布的段落保留在全部篇目。临终原句可先于本篇首次姓名',()=>{
   const picks=name=>selection.stops(book.choose(name,null,198));

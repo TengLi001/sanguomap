@@ -1169,7 +1169,7 @@ function results(q){
   const featured=PlaceReadings.search(term,spot?.id).map(nameLink).join('')+puzzles+paired+(topics?'<h3>相关专题</h3>'+topics:'')+(stars?'<h3>英雄如星</h3>'+stars:'')+
     (visitsMatch?visits.shelf():'');
   if(single&&profiles().show(out,{name:single,year:words?.year||year,explicit:!!words?.year,place:focus||moment?.city.id,
-    hits,featured:featured+town,dates:annualHits,list}))return;
+    hits,featured:featured+town,dates:annualHits,list,literal:references.normalize(q)?printView.entry(q):''}))return;
   const direct=GeoSketch.search(term,row)+Interludes.search(term)+waterView.search(term,year)+portrait+town+references.entry(references.parse(q),row);
   const selected=single&&scenes?'<details class="skyChoices"><summary>星图选幕 · '+hits.length+' 幕</summary>'+scenes+'</details>':scenes;
   const rest=loc.filter(p=>p.id!==spot?.id);

@@ -47,7 +47,7 @@ test('没有证据时不猜测。既有姓名、引句、同名分读和合读�
       }
     }
   }
-  assert.deepEqual([roles,shared],[9440,25295]);
+  assert.deepEqual([roles,shared],[9563,25906]);
   assert.equal(references.normalize('操'),undefined);
 });
 test('赤壁九幕都能从抉择者回同一篇原著，程昱进谏与曹操回答分两段读',()=>{

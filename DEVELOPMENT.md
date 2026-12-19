@@ -7,7 +7,7 @@
 ## 主线与入口
 
 - [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、193 条人物史事、175 处地名。标清实地、相关地、古今水系和证据范围。
-- [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。661 种姓名可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
+- [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。711 种姓名或限定角色可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
 - [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。两个新游戏含在单文件中。旧独立页用本地站点体验。
 
 ## 第十三周期 · 同一个人的星图和山河
@@ -50,3 +50,4 @@
 
 先检查原文里能找出却未进入人物表的称谓，再用新人物亲自检验按年、地、人的探索。并行审视地图上山口、道路与战局的关系，优先让人能在同一张图上看见不同人的选择。最后再判断哪一种互动值得做，复查从卷首、年图或原句进入、复访、断网和返回。
 
+85. [带来洞主](http://127.0.0.1:8788/atlas.html#world=225&hero=带来洞主&part=silver-cave-three-rivers-and-novel-customs&land=1)　[三位刘氏](http://127.0.0.1:8788/atlas.html#world=249&find=刘氏)。在索引层补 50 种写法和异称，含南中人物、女眷和小人物，旧姓名的原段均保留。原字查找仍可查到未收的语境。256 项单测，四屏实走姓名、原句、单文件与下载重试。年表补站、合读接图后，两项旧测试误点别处，分别按樊城题名和当前对话框复验通过。下一步检查合读是否沿用了所选同名身份。

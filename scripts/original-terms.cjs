@@ -1,6 +1,11 @@
 // Search spellings from this edition. These expand a text search, not the
 // timeline or the roster of encounters. Retain the literal matched spelling.
 const readings={
+  // These variant titles are retained as written in the edition. The two
+  // 郭 figures in chapters 91 and 105–119 must remain separate.
+  董太后:['董后'],何太后:['何后'],董贵妃:['董妃','董贵人'],伏皇后:['伏后'],
+  司马徽:['水镜先生'],孟节:['万安隐者'],刘氏:['刘夫人'],曹贵人:['曹后'],
+  甄氏:['甄夫人'],毛皇后:['毛氏','毛后'],郭皇后:['郭夫人','郭太后'],辛宪英:['辛氏宪英'],
   陈登:['陈元龙'],刘禅:['阿斗'],曹丕:['子桓'],刘表:['景升'],徐庶:['元直','单福'],郭嘉:['郭奉孝'],
   羊祜:['羊叔子'],管辂:['管公明'],孙尚香:['孙夫人'],卞太后:['卞氏'],
   // 36.16 names 徐庶 as 单福. The unqualified 奉孝 also occurs
