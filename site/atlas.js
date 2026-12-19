@@ -268,12 +268,14 @@ function parse(){
       if(origin)history.replaceState({...history.state,heroFrom:origin},'');
     }
     if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id,true)||hero;
+    if(a.has('near'))hero=byAuthor().beside(hero,a.get('near'));
     if(a.get('inYear')==='1')hero=calendar().withinYear(byAuthor(),hero,year)||hero;
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));
     const before=a.toString();
     if(!hero.brief)a.delete('brief');
     if(!hero.inYear)a.delete('inYear');
+    if(!hero.near)a.delete('near');
     if(!hero.sample&&!a.has('part'))a.set('part',hero.part.id);
     if(hero.within)a.set('within',hero.within);else a.delete('within');
     if(hero.witness)a.set('witness',hero.witness);else a.delete('witness');
@@ -1837,6 +1839,8 @@ document.addEventListener('click',e=>{
         d.brief?selections().read(hero,d.bookPart):hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
         byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref,null,null,d.peerScene);
       if(!s)return;
+      if(d.bookPeer&&!hero.partner&&!hero.sample&&!hero.aside&&s.within===hero.span.ref)
+        s=byAuthor().beside(s,hero.name+'.'+hero.span.index);
       if(d.bookPeer&&hero.inYear)s=calendar().withinYear(byAuthor(),s,year)||s;
       if(!s.brief&&(d.bookPart||s.within)&&hero.geography.max){
         s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));

@@ -108,6 +108,39 @@
       }
       return null;
     }
+    const nameIndex=new Map(segments.people.map((name,i)=>[name,i]));
+    function occurrences(part,name,ref){
+      const first=atLine(part,name,ref);
+      if(!first||first.verified||first.speaker)return [];
+      const extra=segments.repetitions?.[part.id]||[];
+      const list=[first],code=nameIndex.get(name);
+      for(let i=0;i<extra.length;i+=4){
+        if(extra[i]===code&&extra[i+1]===first.n)
+          list.push({ref,n:first.n,index:extra[i+2],length:extra[i+3],verified:false});
+      }
+      return list;
+    }
+    const gap=(a,b)=>Math.max(0,a.index-(b.index+b.length),b.index-(a.index+a.length));
+    function closest(part,name,span){
+      const options=occurrences(part,name,span.ref);
+      return options.reduce((best,p)=>!best||gap(span,p)<gap(span,best)?p:best,null);
+    }
+    // A source name and offset can select an existing literal mention. It
+    // cannot introduce new text, a new identity or a new historical meeting.
+    function beside(s,value){
+      if(!s||!s.within||s.sample||s.partner||s.aside||s.witness||s.brief||
+        s.span.clip||s.span.speaker||s.span.verified||s.scene?.roles.get(s.who)?.ref===s.span.ref)return s;
+      const match=typeof value==='string'&&/^([\p{Script=Han}]{1,10})\.(0|[1-9]\d{0,4})$/u.exec(value);
+      if(!match||match[1]===s.name)return s;
+      const peer=occurrences(s.part,match[1],s.span.ref).find(a=>a.index===+match[2]);
+      if(!peer)return s;
+      const target=closest(s.part,s.name,peer);
+      if(!target)return s;
+      const near=gap(peer,target)<=32;
+      if(!near&&target.index===s.span.index)return s;
+      const span=near?{...target,beside:peer}:target;
+      return {...s,span,near:value};
+    }
     function literalPeers(s){
       const primary=[],secondary=[];
       for(const name of s.part.names){
@@ -139,7 +172,13 @@
           Number(s.part.title.includes(b.name))-Number(s.part.title.includes(a.name))||
           (a.same?near(a)-near(b):0));
       }
-      return list.sort((a,b)=>Number(b.same)-Number(a.same)||(a.same?a.span.index-b.span.index:0));
+      // The two names above the fold should be close to the reader's
+      // passage. The star chart still gives precedence to witnessed roles.
+      for(const p of list)if(p.same){
+        const word=!p.aside&&closest(s.part,p.name,s.span);
+        p.distance=gap(s.span,word||p.span);
+      }
+      return list.sort((a,b)=>Number(b.same)-Number(a.same)||(a.same?a.distance-b.distance||a.span.index-b.span.index:0));
     }
     function listed(person,part){
       return (years.get(part.ch)||[]).filter(e=>e.figures.includes(person));
@@ -373,9 +412,9 @@
     }
     function address(s){
       const state=s.geography;
-      return base(s)+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
+      return base(s)+(s.near?'&near='+encodeURIComponent(s.near):'')+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,literalPeers,peers,staging,pairStage,sky,witnesses};
+    return {byId,byName,byChapter,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,occurrences,beside,literalPeers,peers,staging,pairStage,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
@@ -387,6 +426,19 @@
     }
     const stop=/[。！？；]/;
     let start=index,ahead=end;
+    const peer=span.beside;
+    if(peer&&peer.index>=0&&peer.index+peer.length<=raw.length){
+      // Include the intervening sentences in one continuous excerpt.
+      start=Math.min(index,peer.index);
+      ahead=Math.max(end,peer.index+peer.length);
+      const first=start;
+      limit=Math.max(limit,ahead-start+18);
+      while(start>0&&!stop.test(raw[start-1])&&first-start<10)start--;
+      while(ahead<raw.length&&ahead-start<limit-2&&!stop.test(raw[ahead-1]))ahead++;
+      // Let the reply after the second name finish when it fits.
+      const reply=raw.slice(ahead,ahead+Math.max(0,limit+9-(ahead-start))).match(/^[^。！？；]{1,18}[。！？；][」』”]?/);
+      if(reply&&/[：曰]/.test(reply[0]))ahead+=reply[0].length;
+    }
     while(start>0&&!stop.test(raw[start-1])&&index-start<Math.floor(limit*.43))start--;
     while(ahead<raw.length&&ahead-start<limit&&!stop.test(raw[ahead-1]))ahead++;
     while(ahead<raw.length&&/[」』”]/.test(raw[ahead]))ahead++;

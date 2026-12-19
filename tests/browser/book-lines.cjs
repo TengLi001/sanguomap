@@ -52,6 +52,24 @@ async function run(b,width,height,offline){
   await p.goto(src+start+'&within=19.38');await see('#intro [data-book-read] mark');
   assert.equal(key('within'),null);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // From here the nearest name is the exhausted rider at the bridge,
+  // not the first mention near the beginning of this long paragraph.
+  const bridge='#world=208&hero=张飞&part=zhaoyun-reaches-zhangfei-bridge&within=42.1&inYear=1&land=1';
+  await p.goto(src+bridge);await hit('#intro [data-book-peer=赵云]');
+  await see('#intro [data-book-read] mark');
+  assert.equal(key('near'),'张飞.184');
+  assert.match(await at('#intro [data-book-read]').innerText(),/赵云到得桥边.*张飞.*翼德援我/);
+  await p.reload();await hit('#intro [data-book-read]');await see('#chapter mark');
+  const marked=await at('#chapter mark').evaluate(e=>[e.textContent,e.nextSibling?.textContent]);
+  assert.equal(marked[0],'趙雲');assert.match(marked[1],/^到得橋邊/);
+  await hit('.roomHead [data-act=close]');await see('#intro [data-book-peer=张飞]');
+  await hit('#intro [data-book-peer=张飞]');await see('#intro [data-book-read] mark');
+  assert.equal(key('inYear'),'1');assert.equal(key('near'),'赵云.171');
+  assert.match(await at('#intro [data-book-read]').innerText(),/赵云到得桥边.*张飞/);
+  await hit('#track [data-act=next]');
+  assert.equal(key('near'),null);
+  await p.goto(src+bridge+'&near=赵云.9999');await see('#intro [data-book-read] mark');
+  assert.equal(key('near'),null);
   assert.deepEqual(errors,[]);
   console.log(width,offline?'断网':'站点','白门楼段内换人、跨段、对读、纸本、双引句、刷新与旧地址');
   await p.close();

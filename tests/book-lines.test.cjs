@@ -75,3 +75,47 @@ test('读吕布转到刘备仍能看到完整问答，外部输入不能指定�
   assert.equal(address.capture('world=198&within=19.44'),'world=198');
   assert.equal(decodeURIComponent(address.capture('world=198&hero=吕布&within=19.44bad')),'world=198&hero=吕布');
 });
+test('同段重复提名守住导读边界，换人取离原句近的字位，不能移走校读引文',t=>{
+  const print=require('../site/novel-print').create(markers,cn);
+  const raw=new Set(compile().occurrences.map(a=>[a.name,a.ref,a.index,a.literal].join('/')));
+  let occurrences=0,shifts=0,close=0;
+  for(const [id,rows] of Object.entries(markers.repetitions)){
+    const p=book.byId.get(id),seen=new Set();
+    for(let i=0;i<rows.length;i+=4){
+      const name=markers.people[rows[i]],n=rows[i+1],index=rows[i+2],length=rows[i+3];
+      const ref=p.ch+'.'+n,words=library.get(p.ch).paragraphs[n-1].text;
+      assert(raw.has([name,p.ch*1000+n,index,words.slice(index,index+length)].join('/')));
+      assert.equal(print.describe(p.ch,n,index,length).part,p.id);
+      assert(book.occurrences(p,name,ref).some(o=>o.index===index&&o.length===length));
+      occurrences++;
+      if(seen.has(name+ref))continue;
+      seen.add(name+ref);
+      const target=book.choose(name,id,208,true,ref);
+      for(const other of p.names){
+        if(other===name)continue;
+        const old=book.atLine(p,other,ref);
+        if(!old||old.verified||old.speaker)continue;
+        const next=book.beside(target,other+'.'+old.index);
+        if(!next.near)continue;
+        const distance=a=>Math.max(0,old.index-a.index-a.length,a.index-old.index-old.length);
+        assert(!target.span.clip&&!target.span.verified&&!target.witness);
+        assert.equal(next.span.ref,ref);
+        assert.equal(distance(next.span),Math.min(...book.occurrences(p,name,ref).map(distance)));
+        if(next.span.index!==target.span.index)shifts++;
+        if(next.span.beside){
+          close++;
+          const q=source.excerpt(words,next.span,39);
+          assert((q.before+q.word+q.after).includes(words.slice(old.index,old.index+old.length)));
+        }
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify({occurrences,shifts,close}));
+  assert(occurrences>9000&&shifts>7500&&close>11000);
+  const s=book.choose('赵云','zhaoyun-reaches-zhangfei-bridge',208,true,'42.1');
+  for(const arg of ['张飞.183','赵云.12','张飞.00184','张飞.184&part=','张飞.1.184',null])assert.equal(book.beside(s,arg),s);
+  const linked=book.beside(s,'张飞.184');
+  assert.equal(linked.span.index,171);
+  assert.equal(address.read(book.address(linked)).p.get('near'),'张飞.184');
+  assert.equal(address.read(address.capture(book.address(s)+'&near=张飞.184&witness=abc')).p.has('near'),false);
+});
