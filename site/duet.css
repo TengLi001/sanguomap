@@ -145,3 +145,5 @@ body[data-mode=world].comparing #stage{display:block;min-height:0}
 #body .novelLeaf:hover{background:#e6d1a9;color:#4b2b1d}
 .bibliography a{display:inline-block;padding:10px 12px 8px 0}
 .yearList .row{padding-block:10px}
+.copyStudy{color:#883d29;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:5px}
+.copyResult{margin-left:12px;color:#246052;font-size:14px}

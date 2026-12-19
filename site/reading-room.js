@@ -1,6 +1,6 @@
 // One reading surface for site and file editions. Keep the entry quotation
 // independent of the live place in the text, including when changing chapters.
-window.ReadingRoom=function({drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
+window.ReadingRoom=function({onPosition,drawer,chapters,load,cn,text,locations,yearOf,entry,quote,offset,depth,back,pop,readOn,visit}){
   const get=s=>drawer.querySelector(s), prefs=Leaf.settings();
   const [start,first]=entry.split('.').map(Number);
   let ch,lines,names,turn=0,active=true,engaged=readOn||!Leaf.last(chapters);
@@ -69,7 +69,11 @@ window.ReadingRoom=function({drawer,chapters,load,cn,text,locations,yearOf,entry
       (ch.number<120?'<button data-turn>下一回　→<strong>'+show(chapters[ch.number].title)+'</strong></button>':'<strong>三国演义　终</strong>');
   }
   function places(){
-    placeBox.innerHTML='<div class="namesHead">卷中地名<button aria-label="收起地名" data-fold>×</button></div>'+
+    const study=Collation.leaves.find(x=>x.ref.split('.')[0]===String(ch.number));
+    act('names').textContent=study?'史地':'地名';
+    act('names').setAttribute('aria-label',study?'本回史传对读与地名':'卷中地名');
+    placeBox.innerHTML='<div class="namesHead">'+(study?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
+      (study?'<button class="chapterStudy" data-chapter-study="'+study.id+'"><small>史传对读　·　'+study.year+' 年 ↗</small>'+study.title+'</button>':'')+
       '<small>点地名查段落，点箭头看四邻</small>'+
       names.map(({place:p,hits},i)=>'<div class="leafPlace"><div><button data-name="'+i+'" aria-expanded="false">'+
       '<img alt="" src="'+Mountains.source(vignette(p))+'"><span>'+p.name+
@@ -96,6 +100,7 @@ window.ReadingRoom=function({drawer,chapters,load,cn,text,locations,yearOf,entry
     const changed=current?.ref!==ref;
     current={ref,p,depth,gap:Math.min(0,delta),begin:scroll.scrollTop===0};
     if(!engaged&&Math.abs(scroll.scrollTop-baseScroll)>.65*scroll.clientHeight)engaged=true;
+    if(changed)onPosition?.(ref);
     if(changed||force){
       para.value=p;inkLabel();
       get('#leafPos').textContent=p+' / '+lines.length+' 段';
