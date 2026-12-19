@@ -9,13 +9,24 @@ function build({data,occurrences},library,locations,model){
   const chapters=new Map([...library].map(([ch,line])=>[ch,guide.compile(line)]));
   const sorted=[...chapters.values()].flatMap(c=>c.units);
   const mentions=new Map(sorted.map(u=>[u.id,new Map()]));
+  // A name can occur in several paragraphs of one guide. One exact
+  // range per (guide, person, paragraph) is enough to keep the page.
+  const paragraphs=new Map();
+  const seen=new Map(sorted.map(u=>[u.id,new Set()]));
+  const again=new Map(sorted.map(u=>[u.id,[]]));
   for(const {name,ref,literal,index} of occurrences){
     const ch=Math.floor(ref/1000),p=library.get(ch).paragraphs[ref%1000-1];
     if(p.text.slice(index,index+literal.length)!==literal)throw Error('Edition offset '+ref);
     const story=chapters.get(ch),unit=story.locate(p.id,index);
     if(!unit||unit.kind!=='scene'||story.locate(p.id,index+literal.length-1)!==unit)continue;
     const list=mentions.get(unit.id);
+    if(!paragraphs.has(ref))paragraphs.set(ref,[]);
+    paragraphs.get(ref).push({name,index,length:literal.length});
+    const key=name+'/'+ref;
+    if(seen.get(unit.id).has(key))continue;
+    seen.get(unit.id).add(key);
     if(!list.has(name))list.set(name,[ref,index,literal.length]);
+    else again.get(unit.id).push([name,ref%1000,index,literal.length]);
   }
   const people=Object.keys(data.hits),roles=Object.keys(engine.roles);
   const proofs={};
@@ -37,7 +48,11 @@ function build({data,occurrences},library,locations,model){
         if(!people.includes(name))people.push(name);
         if(!names.has(name))names.set(name,[ch*1000+n,start,-g.quote.length]);
         const q=proofs[unit.id]??={};
-        (q[id]??={})[s.id]=[n,start,g.quote.length];
+        const end=start+g.quote.length;
+        const inside=paragraphs.get(ch*1000+n)?.find(a=>a.name===name&&a.index>=start&&a.index+a.length<=end);
+        const proof=[n,start,g.quote.length];
+        if(inside)proof.push(inside.index,inside.length);
+        (q[id]??={})[s.id]=proof;
       }
     }
   }
@@ -52,7 +67,10 @@ function build({data,occurrences},library,locations,model){
     const {paragraph,offset}=u.start,raw=library.get(u.chapter).paragraphs.find(p=>p.id===paragraph);
     if(!raw.text.startsWith(u.anchor.quote,offset))throw Error('Wrong opening for '+u.id);
     const opening=[u.chapter,+paragraph.split('-p')[1],offset,u.anchor.quote.length].join('.');
-    entries.push([u.id,u.chapter,u.title,u.summary,geo,words,opening,toponyms.get(u.id)||[]]);
+    const row=[u.id,u.chapter,u.title,u.summary,geo,words,opening,toponyms.get(u.id)||[]];
+    const more=again.get(u.id);
+    if(more.length)row.push(more.flatMap(([name,n,start,length])=>[people.indexOf(name),n,start,length]));
+    entries.push(row);
   }
   const text=fs.readFileSync(path.resolve(__dirname,'../site/data/reading/source.txt'),'utf8').replace(/\s/g,'');
   const spine=[],byId=new Map(entries.map(([id],i)=>[id,i]));
@@ -87,6 +105,6 @@ function write(result,library,locations,model,check){
   }else fs.writeFileSync(file,output);
   const hits=book.entries.flatMap(u=>u[5].filter((_,i)=>i%4===0));
   const words=book.entries.flatMap(u=>u[5].filter((n,i)=>i%4===3&&n>0));
-  console.log('导读',book.entries.length,'幕',words.length,'条提名 +',hits.length-words.length,'条在场补证',new Set(hits).size,'种称谓',Buffer.byteLength(output),'bytes');
+  console.log('导读',book.entries.length,'幕',words.length,'条提名 +',hits.length-words.length,'条在场补证',new Set(hits).size,'种称谓',book.entries.reduce((n,r)=>n+(r[8]?.length||0)/4,0),'条后续段落提名',Buffer.byteLength(output),'bytes');
 }
 module.exports={build,generated,write};

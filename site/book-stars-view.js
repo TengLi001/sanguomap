@@ -5,23 +5,24 @@
   const pointTitle=p=>p.role==='character'&&p.label?.length<=5?p.label:p.kind;
   const cities=part=>part.points.map(p=>p.name).join('、');
   const chapter=p=>'第 '+p.ch+' 回';
-  function create({host,intro,track,load,cn,text,panel,references,places,row}){
+  function create({host,intro,track,load,cn,text,panel,references,places,book,row}){
     const copy=value=>text(cn(value));
-    function constellation({name,part,sample}){
-      const others=part.names.filter(n=>n!==name),shown=others.slice(0,6);
+    function constellation(s,others){
+      const {name,sample}=s,shown=others.slice(0,6);
       const count=shown.length;
-      const points=shown.map((n,i)=>{
+      const points=shown.map(({name:n,same,span},i)=>{
         // With a pair, keep both labels well apart. With three or more, the
         // positions refer only to the order in which names occur in the text.
         const angle=(count===1?-.24:count===2?-.1:count%2?-.5:0)*Math.PI+2*Math.PI*i/count;
-        return {n,x:50+34*Math.cos(angle),y:49+34*Math.sin(angle)};
+        return {n,same,span,x:50+34*Math.cos(angle),y:49+34*Math.sin(angle)};
       });
-      const threads=points.map(({x,y})=>'<line x1="50" y1="49" x2="'+x+'" y2="'+y+'"/>').join('');
+      const threads=points.map(({x,y,same})=>'<line class="'+(same?'sameLine':'elsewhere')+'" x1="50" y1="49" x2="'+x+'" y2="'+y+'"/>').join('');
+      const relation=shown.every(p=>p.same)?'同段未必同场':shown.some(p=>p.same)?'实线同段，虚线同篇':'同篇未必同场';
       host.innerHTML='<div class="bookOrbit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
         '<ellipse cx="50" cy="49" rx="34" ry="34"/><ellipse cx="50" cy="49" rx="41" ry="41"/>'+threads+'</svg>'+
         '<strong class="bookCenter"><i aria-hidden="true"></i>'+name+'</strong>'+
-        points.map(({n,x,y})=>'<button data-book-peer="'+n+'" style="left:'+x+'%;top:'+y+'%" aria-label="改读'+n+'，留在这一段"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
-        '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>提及未必同场':'此处只检出一个名字')+
+        points.map(({n,x,y,span,same})=>'<button data-book-peer="'+n+'" data-same="'+same+'" style="left:'+x+'%;top:'+y+'%" aria-label="改读'+n+'，'+(same?'留在第 ':'同篇第 ')+span.n+' 段"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
+        '<div class="bookLegend">'+(count?'<button data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>'+relation:'此处只检出一个名字')+
         (sample?'':'<button data-partners="'+name+'">两人合读 ⌄</button>')+'</div>';
     }
     async function proof(target,{span,part}){
@@ -69,13 +70,15 @@
         return '<button data-book-read="'+ref+'"><span>读原段</span><small>'+label+'　·　第 '+ref.split('.')[1]+' 段　↗</small></button>';
       }).join('');
       const refs=count?'<button data-refs="'+references.token(names)+'">全书同段 '+count+' 处　⌄</button>':'';
+      const together=s.shared?(spans.some(p=>p.verified)?'同段选读':'同段提及'):
+        s.common?'分读两段。<button data-twin="'+names.join('.')+'" data-twin-part="'+part.id+'" data-twin-ref="'+s.common+'">合读第 '+s.common.split('.')[1]+' 段 ↗</button>':'同篇不同段';
       const to=s.mapPair;
       const scene=to&&'<button class="bookLens" data-read-pair="'+to.code+'" data-when="'+to.point.key+'">'+
         to.point.year+' 年 · '+PairReading.labels[to.point.kind]+' ↗</button>';
       intro.innerHTML=lead(s,origin)+
         '<h1 class="actorHeading pairNames" tabindex="-1">'+title+'</h1>'+branch+
         '<h2 class="bookHeading">'+copy(part.title)+'</h2>'+marks+
-        '<p class="anchorNote">'+(s.shared?'同段提及':'同篇不同段')+'。'+
+        '<p class="anchorNote">'+together+'。'+
           (s.geography.page?'点段号查原句。'+(s.geography.visible.some(p=>p.regional)?'州郡等大地名只取一处示意。':''):'图上标出导读涉及的地点。')+'提及未必同场。</p>'+
         '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
@@ -84,18 +87,22 @@
       if(s.partner)return both(s,origin);
       const {name,part,span,land,scene,who}=s;
       host.hidden=land;
-      if(!land)constellation(s);
-      const peers=land&&part.names.some(n=>n!==name)?'<button class="nameBranch" data-act="bookPeers">同篇 '+part.names.filter(n=>n!==name).length+' 人 ⌄</button>':'';
+      const others=book().peers(s),same=others.filter(p=>p.same);
+      if(!land)constellation(s,others);
+      else host.replaceChildren();
+      const peers=land&&others.length?'<button class="nameBranch" data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>':'';
+      const reading=land&&same.length?'<div class="linePeople"><span>同段换读</span>'+
+        same.slice(0,2).map(p=>'<button data-book-peer="'+p.name+'">'+p.name+'</button>').join('')+'</div>':'';
       const group=s.branch?'<button class="nameBranch" data-act="bookParts">'+s.branch.label+' · 同名分读 ⌄</button>':'';
-      const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">在场选读 · '+scene.title+' ↗</button>':'';
+      const sceneLink=scene?'<button data-book-scene="'+scene.id+'" data-role="'+who+'">'+(s.reported?'身后消息':'在场选读')+' · '+scene.title+' ↗</button>':'';
       const refs=s.count?'<button data-refs="'+references.token([name])+'">查原著 '+s.count+' 段　⌄</button>':'';
       const original=land&&s.geography.page;
       const location=original?s.geography.visible.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>第 '+p.n+' 段 · '+(p.same?'同句':'同段')+'提及'+(p.regional?' · 区域示意':'')+'</span></div>').join(''):part.points.map(p=>'<div><button data-city="'+p.id+'">'+p.name+' ↗</button><span>'+p.kind+(p.label?' · '+copy(p.label):'')+'</span></div>').join('');
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
-        '<button data-book-read><span>读原段</span><small>'+(span.verified?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
-        (land?'<div class="bookPlaces">'+location+'</div>':'')+
+        '<button data-book-read><span>读原段</span><small>'+(span.verified&&!s.reported?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
+        reading+(land?'<div class="bookPlaces">'+location+'</div>':'')+
         (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(part.summary)+'</p>':'')+
         (sceneLink||refs?'<div class="bookActions">'+sceneLink+refs+'</div>':'');
       proof(intro.querySelector('[data-book-read] span'),s);
@@ -150,11 +157,12 @@
       AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,search:items.length>5,
         placeholder:'查地点、回次或同篇的人'});
     }
-    function peers({name,part}){
-      const items=part.names.filter(n=>n!==name);
-      panel(chapter(part)+' · 同篇提及','<div id="bookPeers"></div><p class="referenceScope">换人只换阅读线索。谈话、来信和回忆里也会提及未在场的人。</p>');
-      const row=n=>'<button class="indexEntry" data-book-peer="'+n+'"><strong>'+n+'</strong><span>第 '+part.spans.get(n).n+' 段</span><i>›</i></button>';
-      AtlasChoices.mount(document.getElementById('bookPeers'),{items,size:5,key:n=>[n,...references.terms.get(n)||[]].join(' '),row,format:cn,placeholder:'查同篇的人'});
+    function peers(s){
+      const {part,span}=s,items=book().peers(s);
+      const groups=[{label:'本段',items:items.filter(p=>p.same)},{label:'同篇其他段',items:items.filter(p=>!p.same)}];
+      panel(chapter(part)+' · 同篇换读','<div id="bookPeers"></div><p class="referenceScope">本段换人保留第 '+span.n+' 段。谈话、来信和追忆也会提到未在场的人。</p>');
+      const row=p=>'<button class="indexEntry" data-book-peer="'+p.name+'"><strong>'+p.name+'</strong><span>'+(p.same?'本段 · ':'')+'第 '+p.span.n+' 段</span><i>›</i></button>';
+      AtlasChoices.mount(document.getElementById('bookPeers'),{items,groups,size:5,key:p=>[p.name,...references.terms.get(p.name)||[]],row,format:cn,placeholder:'查同篇的人'});
     }
     function dates(s){
       const {part,name,context,scene}=s;

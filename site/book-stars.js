@@ -10,7 +10,7 @@
       if(!years.has(ch))years.set(ch,[]);
       years.get(ch).push(e);
     }
-    for(const [id,ch,title,summary,geo,hits,opening,toponyms=[]] of segments.entries){
+    for(const [id,ch,title,summary,geo,hits,opening,toponyms=[],later=[]] of segments.entries){
       const names=[],spans=new Map(),points=geo.map(([key,role,label])=>({
         id:key,name:places[key].name,role:segments.roles[role],kind:roles[segments.roles[role]],label
       }));
@@ -20,7 +20,12 @@
         const name=p.readingWord===word&&p.readingChapters?.includes(ch)?p.name+word:p.name;
         return {id,n,index,length,start,end,ref:ch+'.'+n,name,word,regional:p.type==='region'};
       });
-      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms};
+      const extra=new Map();
+      for(let i=0;i<later.length;i+=4){
+        const name=segments.people[later[i]],n=later[i+1],ref=ch+'.'+n;
+        extra.set(name+'/'+ref,{ref,n,index:later[i+2],length:later[i+3],verified:false});
+      }
+      const part={id,ch,title,summary,points,names,spans,proofs,opening,terms,extra};
       byId.set(id,part);
       if(!byChapter.has(ch))byChapter.set(ch,[]);
       byChapter.get(ch).push(part);
@@ -31,6 +36,29 @@
         if(!byName.has(name))byName.set(name,[]);
         byName.get(name).push(part);
       }
+    }
+    // Use only ranges compiled inside this exact guide. The boundary
+    // between adjacent scenes can run through the middle of a paragraph.
+    function atLine(part,name,ref){
+      const first=part.spans.get(name);
+      if(!ref||!first)return null;
+      if(first.ref===ref)return first;
+      const other=part.extra.get(name+'/'+ref);
+      if(other)return other;
+      const who=stars?.()?.byName.get(name);
+      for(const [n,index,length] of Object.values(part.proofs[who]||{}))
+        if(part.ch+'.'+n===ref)return {ref,n,index,length,verified:true};
+      return null;
+    }
+    function peers(s){
+      const primary=[],secondary=[];
+      for(const name of s.part.names){
+        if(name===s.name)continue;
+        const range=atLine(s.part,name,s.span.ref);
+        if(range)primary.push({name,same:true,span:range});
+        else secondary.push({name,same:false,span:s.part.spans.get(name)});
+      }
+      return [...primary.sort((a,b)=>a.span.index-b.span.index),...secondary];
     }
     function listed(person,part){
       return (years.get(part.ch)||[]).filter(e=>e.figures.includes(person));
@@ -47,7 +75,7 @@
       for(const part of list){
         const span=part.spans.get(name);
         const matching=(years.get(part.ch)||[]).filter(e=>e.year===year);
-        const value=(span.ref===preferred?1000:0)+
+        const value=(ref?atLine(part,name,ref)?3000:0:span.ref===preferred?1000:0)+
           (event&&matching.some(e=>e.id===event)?190:0)+
           (scene&&part.proofs[who]?.[scene]?2000:0)+
           (matching.some(e=>e.figures.includes(name))?80:matching.length?18:0)+
@@ -86,10 +114,21 @@
         const [n,index,length]=proof[scene.id];
         span={ref:part.ch+'.'+n,n,index,length,verified:true};
       }
+      const range=atLine(part,name,ref);
+      if(range){
+        span=range;
+        // A person's name may first occur earlier in this paragraph. When a
+        // verified scene contains the same name, open at its wording.
+        const line=proof?.[scene?.id];
+        if(line?.length===5&&line[0]===span.n)
+          span={ref,n:line[0],index:line[3],length:line[4],clip:[line[1],line[2]],verified:false};
+      }
       const context=years.get(part.ch)||[];
       const dates=[...new Set(context.map(e=>e.year))].sort((a,b)=>a-b);
+      const within=range?.ref;
+      const reported=scene&&thread?.()?.anchor(scene,scene.roles.get(who)).reported;
       const index=items.indexOf(part);
-      return {name,part,items,corpus,groups,branch,index,span,year,land,context,dates,related,scene,matches,who,count:references.count(name),
+      return {name,part,items,corpus,groups,branch,index,span,within,year,land,context,dates,related,scene,reported,matches,who,count:references.count(name),
         yearActor:related&&annual.find(related.year,name)};
     }
     // An excerpt keeps its chapter and reading location. The search term
@@ -104,7 +143,36 @@
     }
     // Keep a pair in the common reading guide, never in an inferred year.
     // A name with documented homonyms keeps its own reading branch.
-    function both(name,partner,partId,year){
+    // Existing two-name links store the original two readings by omission.
+    // New selections can retain the current paragraph or find the earliest
+    // paragraph with both spellings. A supplied scene quote ranks second.
+    function sharedLine(part,names,wanted){
+      const onPage=ref=>{
+        const spans=names.map(n=>atLine(part,n,ref));
+        return spans.every(Boolean)?spans:null;
+      };
+      if(wanted){
+        const preferred=onPage(wanted);
+        if(preferred)return preferred;
+      }
+      const first=names.map(n=>part.spans.get(n));
+      if(first[0].ref===first[1].ref)return first;
+      const numbers=new Set(first.map(s=>s.n));
+      for(const a of part.extra.values())numbers.add(a.n);
+      for(const name of names){
+        const who=stars?.()?.byName.get(name);
+        for(const [n] of Object.values(part.proofs[who]||{}))numbers.add(n);
+      }
+      let fallback;
+      for(const n of [...numbers].sort((a,b)=>a-b)){
+        const both=onPage(part.ch+'.'+n);
+        if(!both)continue;
+        if(!both.some(r=>r.verified))return both;
+        fallback??=both;
+      }
+      return fallback;
+    }
+    function both(name,partner,partId,year,wanted){
       if(name===partner||!byName.has(name)||!byName.has(partner))return null;
       const corpus=byName.get(name).filter(p=>p.spans.has(partner));
       if(!corpus.length)return null;
@@ -127,26 +195,35 @@
       const branch=groups.find(g=>g.items.includes(part));
       const items=branch?.items||corpus;
       const left=choose(name,part.id,year,true),right=choose(partner,part.id,year,true);
-      const joint=left.matches.find(s=>right.matches.includes(s))||null;
-      const spans=names.map(n=>part.spans.get(n));
+      const first=names.map(n=>part.spans.get(n));
+      const common=sharedLine(part,names,wanted);
+      const spans=wanted===null?first:common||first;
       const shared=spans[0].ref===spans[1].ref;
+      const within=shared&&first.some(r=>r.ref!==spans[0].ref)?spans[0].ref:undefined;
+      const scenes=left.matches.filter(s=>right.matches.includes(s));
+      const joint=scenes.find(scene=>names.every((n,i)=>scene.roles.get(stars().byName.get(n))?.ref===spans[i].ref))||scenes[0]||null;
       return {...left,names,partner,corpus,items,branch,groups,index:items.indexOf(part),
-        span:spans[0],spans,shared,scene:joint,count:references.lookup(names).length};
+        span:spans[0],spans,shared,within,common:common?.[0].ref,scene:joint,count:references.lookup(names).length};
     }
     function base(s){
       if(s.sample)return 'world='+s.year+'&sample='+s.span.key+(s.land?'':'&names=1');
-      if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id;
-      return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.land?'&land=1':'');
+      if(s.partner)return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&with='+encodeURIComponent(s.partner)+'&part='+s.part.id+(s.within?'&within='+s.within:'');
+      return 'world='+s.year+'&hero='+encodeURIComponent(s.name)+'&part='+s.part.id+(s.within?'&within='+s.within:'')+(s.land?'&land=1':'');
     }
     function address(s){
       const state=s.geography;
       return base(s)+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
-    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed};
+    return {byId,byName,byChapter,choose,both,sample,address,nearest,listed,atLine,peers};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;
     const {index,length}=span,end=index+length;
+    if(span.clip){
+      const [from,size]=span.clip;
+      if(from>=0&&from<=index&&end<=from+size&&from+size<=raw.length)
+        return {before:raw.slice(from,index),word:raw.slice(index,end),after:raw.slice(end,from+size)};
+    }
     const stop=/[。！？；]/;
     let start=index,ahead=end;
     while(start>0&&!stop.test(raw[start-1])&&index-start<Math.floor(limit*.43))start--;

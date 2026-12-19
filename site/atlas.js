@@ -90,7 +90,7 @@ const waters=()=>riverAtlas??=WaterAtlas.create({geo,places,cities,stars:cast.st
 const waterPage=()=>along&&focus&&layer==='near'?waters().view(along,focus,year,banks):null;
 const hereCalendar=()=>along?waters().route(along):cities.read(focus);
 const cityReader=CityBookView.create({model:cities,cn,text,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
-const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,cn,text,panel,references,places,row:(...args)=>row(...args)});
+const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,cn,text,panel,references,places,book:byAuthor,row:(...args)=>row(...args)});
 let pairedReadings,together=null,partners;
 const pairIndex=()=>pairedReadings??=PairReading.create({annual:annualPeople,model:cast.stars.library(),thread:thread(),references,places});
 function partnerIndex(){
@@ -197,7 +197,8 @@ function parse(){
   actor=free&&!moment?annualPeople.find(year,a.get('actor')):null;
   const sourceYear=BookCalendar.from(a,year);
   hero=free&&!moment&&!actor&&a.has('hero')?
-    a.has('with')?byAuthor().both(a.get('hero'),a.get('with'),a.get('part'),sourceYear.origin):
+    a.has('with')?byAuthor().both(a.get('hero'),a.get('with'),a.get('part'),sourceYear.origin,
+      a.has('part')?a.get('within'):a.get('within')||undefined):
       byAuthor().choose(a.get('hero'),a.get('part'),sourceYear.origin,a.get('land')==='1',a.get('within')):null;
   if(free&&!moment&&!actor&&!hero&&a.has('sample')){
     const span=print.parse(a.get('sample'));
@@ -207,7 +208,8 @@ function parse(){
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));
     const before=a.toString();
-    if(!hero.sample&&!a.has('part')){a.delete('within');a.set('part',hero.part.id)}
+    if(!hero.sample&&!a.has('part'))a.set('part',hero.part.id);
+    if(hero.within)a.set('within',hero.within);else a.delete('within');
     BookCalendar.sync(a,hero.period);
     if(a.toString()!==before)history.replaceState(history.state,'','#'+a);
   }
@@ -1566,7 +1568,8 @@ document.addEventListener('click',e=>{
   if(d.twin){
     const names=d.twin.split('.');
     if(names.length!==2)return;
-    const s=byAuthor().both(names[0],names[1],d.twinPart,year);
+    const ref=hero?.part?.id===d.twinPart&&hero?.name===names[0]?hero.span.ref:undefined;
+    const s=byAuthor().both(names[0],names[1],d.twinPart,year,d.twinRef||ref);
     if(!s)return;
     return go(readingAddress(s),false,{heroFrom:drawer.open?$('drawerTitle').textContent:screenTitle()});
   }
@@ -1631,11 +1634,14 @@ document.addEventListener('click',e=>{
       window.scrollTo(0,0);return;
     }
     if(d.bookPeer||d.bookPart){
+      const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:hero.span.ref);
       const s=hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
-        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner);
+        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref);
       if(!s)return;
       if(!drawer.open&&d.bookPart){stop();return moveHero(s.index)}
-      if(d.bookPart&&hero.geography.max)s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));
+      if((d.bookPart||s.within)&&hero.geography.max){
+        s.geography=BookStars.geography(s,Math.min(1,hero.geography.page));
+      }
       const choice=hero.period.custom&&hero.part.ch===s.part.ch?year:undefined;
       return go(readingAddress(s,choice),false,{heroFrom:drawer.open?$('drawerTitle').textContent:hero.sample?hero.name+' · 原著摘读':'同篇 · '+hero.name});
     }

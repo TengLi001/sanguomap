@@ -130,3 +130,18 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 
 .bookReturn{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .bookReturn .bookLens{font-size:15px;color:var(--gold);white-space:nowrap;min-height:42px}
+
+.bookOrbit line.elsewhere{stroke:#e1d6c076;stroke-dasharray:2 5}
+.bookOrbit line.sameLine{stroke:#ecce8fa8}
+.bookOrbit button[data-same=false] i{font-size:.73em;filter:drop-shadow(0 0 .35em #d3eaff)}
+.bookOrbit button[data-same=false] i:before{background:#d3e6f5}
+.linePeople{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 17px;margin-top:6px}
+.linePeople span{font-size:14px;color:#cbd3cb}
+.linePeople button{color:var(--gold);font-size:16px;min-height:36px;letter-spacing:.08em}
+.linePeople button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+@media(max-width:390px){
+ .bookLegend{gap:.68em;letter-spacing:0}
+ .linePeople{gap:0 12px}
+ .linePeople button{font-size:15px}
+}
+.bookLand .anchorNote [data-twin]{display:inline;color:var(--gold);text-decoration:underline;text-underline-offset:4px;min-height:34px}
