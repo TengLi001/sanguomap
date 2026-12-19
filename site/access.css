@@ -119,3 +119,4 @@ body[data-mode] :is(.row,.starRow):hover{background-color:#c5984621}
   .starBook .starTop :is([data-index],[data-network]),.starBook .reel footer button,.starBook .skySteps button{min-width:44px}
  }
 }
+#drawer .bar .toLibrary{font:15px/1.3 var(--song);width:auto;white-space:nowrap;gap:0;color:#834320}

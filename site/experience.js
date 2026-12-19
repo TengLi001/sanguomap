@@ -46,7 +46,32 @@
     el("search-input").focus({ preventScroll: true });
   }
   let storyCards, shelf, openedAt, currentPage, initialShelf, references;
+  let shelfBase;
+  // Keep page and filters in a link, but focus, scroll and the live return
+  // target belong to this tab only. Typing must not add history entries.
+  function writeShelf(q,era,page) {
+    if(!shelfBase)return;
+    const p=home?new URLSearchParams({view:'library',season:welcome.dataset.year}):new URLSearchParams(shelfBase.slice(1));
+    if(!home)p.set('library','1');
+    if(q)p.set('q',q.slice(0,80));
+    if(era)p.set('era',era);
+    if(page>0)p.set('page',page+1);
+    const hash='#'+p;
+    if(location.hash!==hash)history.replaceState(history.state,'',hash);
+  }
+  library.addEventListener('close',()=>{
+    if(library.open)return;
+    const p=new URLSearchParams(location.hash.slice(1));
+    // A book can take a frame to open. Its readerReturn must still see
+    // the directory until the first paragraph has entered history.
+    const transfer=history.state?.libraryReturn;
+    if(shelfBase&&!transfer?.book&&!transfer?.story&&!p.has('r')&&(p.get('view')==='library'||p.has('library'))){
+      history.replaceState({...history.state,libraryReturn:null},'',shelfBase);
+    }
+    shelfBase=null;
+  });
   function indexStories(cards,index) {
+    shelfBase=home?Frontispiece.coverHash(welcome.dataset.year,false):location.hash||'#view=atlas';
     storyCards=cards;
     openedAt=home?{year:+welcome.dataset.year,ref:welcome.dataset.passage}:
       {year:state.year,index,place:state.selectedLoc?.id||state.selectedLoc};
@@ -80,7 +105,7 @@
     const result=shelf.read({...openedAt,q:el('library-search').value,era,page:currentPage});
     const {query:q,game,count,pages,current,visible,person,separate}=result;
     const mapLink=el('library-map');
-    mapLink.href='atlas.html#world='+openedAt.year+(q?'&find='+encodeURIComponent(q):'');
+    mapLink.href='atlas.html#world='+openedAt.year+(q?'&find='+encodeURIComponent(q):'')+'&shelf=1';
     mapLink.textContent=q?'去地图查 ↗':openedAt.year+' 年地图 ↗';
     el('story-library-resume').hidden=!!(q||era);
     library.querySelector('.library-short-route').hidden=!!(q||era||openedAt.year!==208);
@@ -101,6 +126,7 @@
     nav.children[2].disabled=current+1===pages;
     nav.children[1].textContent=(current+1)+' / '+pages;
     nav.dataset.page=current;
+    writeShelf(el('library-search').value,era,current);
     const topics=el('library-topics');
     topics.replaceChildren();
     const routes=new Set();
@@ -115,10 +141,10 @@
     }
     if(q){
       const {stars,stories}=Frontispiece.discover(q);
-      if(game)topic('玩一局 · '+game.name,game.year+' 年 · '+game.town+'　'+game.description,'atlas.html#'+InterludeCatalog.route(game));
+      if(game)topic('玩一局 · '+game.name,game.year+' 年 · '+game.town+'　'+game.description,'atlas.html#'+InterludeCatalog.route(game)+'&shelf=1');
       if(person){
         const path='atlas.html#world='+openedAt.year+'&hero='+encodeURIComponent(person);
-        topic('英雄如星 · '+person,separate?'按原书回次分读同名人物':'原著提及 '+references.count(person)+' 段　从人物选篇、看地图',path+'&open='+(separate?'bookNames':'bookParts'));
+        topic('英雄如星 · '+person,separate?'按原书回次分读同名人物':'原著提及 '+references.count(person)+' 段　从人物选篇、看地图',path+'&open='+(separate?'bookNames':'bookParts')+'&shelf=1');
       }
       for(const hit of StarIndex.get(AtlasScript.simplified).find(q))topic('英雄如星 · '+hit.title,hit.detail,'atlas.html#'+hit.route+'&via=library',hit.id);
       for(const [key,title,detail] of stars)topic(title,detail,'atlas.html#'+Frontispiece.starRoutes[key]+'&via=library');
@@ -139,6 +165,7 @@
     const b=event.target.closest('[data-library-page]');
     if(!b)return;
     currentPage=+el('library-pages').dataset.page+Number(b.dataset.libraryPage);
+    initialShelf=null;
     filterLibrary();
     const first=el('story-library-items').firstElementChild;
     if(b.disabled)first?.focus({preventScroll:true});
@@ -214,12 +241,14 @@
   const inbound = new URLSearchParams(location.search).has("from");
   if ((!initialHash && !inbound) || (startup.get("view") === "home" && !startup.has("r"))) showHome({ focus: false });
   const savedLibrary = history.state?.libraryReturn;
-  if (savedLibrary || startup.get("view") === "library") {
+  if (!startup.has("r") && (savedLibrary || startup.get("view") === "library" || startup.get("library")==="1")) {
     history.replaceState({ ...history.state, libraryReturn: null }, "");
     if (startup.get("view") === "library") showHome({ focus: false });
-    el("library-search").value = savedLibrary?.q ?? startup.get("q") ?? "";
-    el("library-era").value = savedLibrary?.era || "";
-    initialShelf=savedLibrary;
+    el("library-search").value = (savedLibrary?.q ?? startup.get("q") ?? "").slice(0,80);
+    const era=savedLibrary?.era??startup.get('era');
+    el('library-era').value=ERAS.some(r=>r.id===era)?era:'';
+    const rawPage=startup.get('page');
+    initialShelf=savedLibrary||{q:el('library-search').value,page:/^[1-9]\d?$/.test(rawPage)?+rawPage-1:undefined};
     openStoryLibrary();
     if(savedLibrary)restoreShelf(savedLibrary);
   }

@@ -189,6 +189,15 @@ function parse(){
   const lastMoment=moment?.page||moment?.scene;
   const lastYear=mode==='world'&&!compare&&!focus&&!turn?year:null;
   const a=new URLSearchParams(location.hash.slice(1));
+  if(a.has('shelf')){
+    const nav=window.navigation;
+    const prior=nav?.currentEntry?nav.entries().find(item=>item.index===nav.currentEntry.index-1)?.url:document.referrer;
+    const real=!off&&history.length>1&&AtlasAddress.fromLibrary(prior,location.href);
+    a.delete('shelf');
+    const state=real?{...history.state,shelfRoot:true,
+      ...(a.has('hero')?{heroFrom:'故事目录'}:{}),...(a.has('play')?{playFrom:'故事目录'}:{})}:history.state;
+    history.replaceState(state,'','#'+(a.toString()||'world=208'));
+  }
   returnLeaf=Leaf.check(a.get('leaf'),library.chapters)?a.get('leaf'):null;
   readerOrigin=returnLeaf?AtlasAddress.read(a.get('fromMap')):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
@@ -511,7 +520,15 @@ function render(full=false){
   if((actor||moment||hero||together)&&!yearSky)yearSky=StarSky($('yearSky'));
   const paper=$('paper-switch');
   paper.hidden=!!off||mode!=='world'||!!compare;
-  if(!paper.hidden){
+  const backShelf=history.state?.shelfRoot&&!hero&&!history.state?.playFrom;
+  paper.textContent=backShelf?'← 故事目录':'纸本地图 ↗';
+  paper.title=backShelf?'回到故事目录':'纸本地图 · 查地名与原文';
+  paper.onclick=backShelf?ev=>{
+    if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    ev.preventDefault();history.back();
+  }:null;
+  if(backShelf)paper.href='./#view=library';
+  else if(!paper.hidden){
     const city=focus||actor?.id||moment?.city.id||together?.point.id||co?.sites[0]?.id||(hero?.land&&(hero.geography.visible[0]?.id||hero.witnesses?.city.id))||hero?.part.points[0]?.id;
     paper.href='./#view=atlas&y='+year+(city?'&l='+city:'')+
       (actor||turn||moment||hero||together||co||layer!==(focus?'near':'realm')||returnLeaf||port!==null||fromChibi!==null||fromRun!==null?AtlasAddress.append(routeHash()):'');
@@ -813,6 +830,11 @@ function panel(title,body){
 }
 function displayPanel(title,body){
   drawer.innerHTML='<div class="bar">'+(stack.length?'<button data-act="pop" aria-label="上一级">←</button>':'')+'<h2 id="drawerTitle">'+title+'</h2><button data-act="close" aria-label="关闭">×</button></div><div id="body">'+(typeof body==='string'?body:'')+'</div>';
+  if(!stack.length&&history.state?.shelfRoot&&!history.state?.atlasSteps){
+    const back=document.createElement('button');
+    back.className='toLibrary';back.textContent='← 故事目录';back.onclick=()=>history.back();
+    drawer.querySelector('.bar').prepend(back);
+  }
   if(body instanceof Element)$('body').replaceWith(body);
   if(location.hash==='#desk='){
     const back=drawer.querySelector('[data-act=close]');

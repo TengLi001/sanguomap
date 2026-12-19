@@ -749,6 +749,9 @@
     }
     const p = new URLSearchParams(location.hash.slice(1));
     for (const k of ["r", "rp", "p", "rf", "ru"]) p.delete(k);
+    if(p.get('view')==='library'||p.get('library')==='1'){
+      for(const k of ['library','q','era','page'])p.delete(k);
+    }
     p.delete("view");
     writeHash(p);
     window.AtlasJourneyReturn?.writeHash(p);

@@ -64,6 +64,18 @@
   }
   // A pasted atlas URL has no paper caller. The immediately preceding page
   // must be the same site's guide for this exact unit.
+  // The marker is consumed at open. A copied URL, a new tab or an
+  // unrelated document must never get a control that leaves this site.
+  function fromLibrary(previous,current){
+    if(!previous)return false;
+    let page,atlas;
+    try{page=new URL(previous);atlas=new URL(current)}catch{return false}
+    const base=new URL('./',atlas);
+    const p=new URLSearchParams(atlas.hash.slice(1));
+    return /^https?:$/.test(base.protocol)&&page.origin===base.origin&&
+      [base.pathname,base.pathname+'index.html'].includes(page.pathname)&&
+      p.get('shelf')==='1'&&p.has('world')&&!p.has('stars');
+  }
   function guideLabel(previous,current,part){
     if(!previous||!part)return '';
     let url;
@@ -116,5 +128,5 @@
     const value=[line.id,...bounds.flat()].join('.');
     return spans(value,line).length?'&cite='+value:'';
   }
-  return {capture,read,guideLabel,append,base,paper,cite,spans,citation,citeAt};
+  return {capture,read,fromLibrary,guideLabel,append,base,paper,cite,spans,citation,citeAt};
 });

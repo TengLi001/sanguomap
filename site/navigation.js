@@ -15,7 +15,7 @@
   const route = (url) => {
     const p = new URLSearchParams(new URL(url, location.href).hash.slice(1));
     if (p.has("r")) return "reader:" + p.get("r") + ":" + (p.get("rp") || "");
-    if (p.get("view") === "home") return "home";
+    if (["home","library"].includes(p.get("view"))) return "home";
     if (p.has("s")) return "story:" + p.get("s");
     return "atlas:" + (p.get("t") || "place") + ":" + (p.get("l") || "") + ":" + (p.get("f") || "");
   };

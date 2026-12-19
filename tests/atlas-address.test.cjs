@@ -32,3 +32,12 @@ test('纸本引文只传段内位置，校验底本长度、段号、次序与�
   assert.equal(cite(line,'徐盛',13),'');
   for(const bad of ['c086-p023.-2.3','c086-p023.10.0','c086-p023.20000.9','c086-p025.1.2','c086-p023.9.6.9.4','a.b','c086-p023.2.301'])assert.deepEqual(spans(bad,line),[]);
 });
+test('送回故事目录的入口只认本站相邻纸本页面，拒绝粘贴、独立页和外站',()=>{
+  const root='https://example.org/map/',atlas=root+'atlas.html#world=228&at=jieting&play=water&shelf=1';
+  for(const url of [root+'#view=library',root+'#y=198&l=xiapi&library=1',root+'index.html#view=home']){
+    assert(address.fromLibrary(url,atlas));
+    assert(!address.fromLibrary(url,atlas.replace('&shelf=1','')));
+    assert(!address.fromLibrary(url,atlas+'&stars=offer'));
+  }
+  for(const url of ['',null,atlas,root+'games/',root+'../',root.replace('https','http'),'https://other.net/map/'])assert(!address.fromLibrary(url,atlas));
+});
