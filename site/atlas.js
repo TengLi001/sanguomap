@@ -91,7 +91,7 @@ function parse(){
   const a=new URLSearchParams(location.hash.slice(1));
   returnLeaf=Leaf.check(a.get('leaf'),library.chapters)?a.get('leaf'):null;
   fromRun=/^[012]$/.test(a.get('fromRun'))?a.get('fromRun'):null;
-  fromChibi=!off&&/^[0-8]b?$/.test(a.get('fromChibi'))?a.get('fromChibi'):null;
+  fromChibi=!off&&/^[0-8]b?(?:x[012]{9})?$/.test(a.get('fromChibi'))?a.get('fromChibi'):null;
   year=clamp(a.get('world')||208,184,280);
   station=clamp(a.get('life'),0,life.length-1);
   story=null;
@@ -335,7 +335,8 @@ function render(full=false){
     const back=document.createElement('button');
     back.className='related returnChibi';
     back.textContent='← 回到赤壁九幕 · 第 '+(+fromChibi[0]+1)+' 幕';
-    back.onclick=()=>location.href='journey.html#step='+fromChibi[0]+(fromChibi.endsWith('b')?'&phase=before':'')+'&part=map';
+    back.onclick=()=>location.href='journey.html#step='+fromChibi[0]+(fromChibi[1]==='b'?'&phase=before':'')+'&part=map'+
+      (fromChibi.includes('x')?'&picks='+fromChibi.split('x')[1]:'');
     intro.prepend(back);
   }
   const closeup=biog&&station>=5&&station<=10;

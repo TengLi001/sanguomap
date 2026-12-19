@@ -72,3 +72,60 @@
  .map-actors div{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:9px}
  .map-actors dd{margin:0}
 }
+/* The choice and the authored outcome share a single column and the same map. */
+.stage-dots button.chosen{box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px #ac6940}
+.stage-dots .chosen[aria-current=step]{box-shadow:inset 0 0 0 2px #a5442c,inset 0 0 0 3px #f8d698}
+.scene-story{min-width:0;width:100%;scroll-margin-top:10px}
+.scene-story .clue{display:block;background:#e7e6d6;border-left:3px solid #929676;color:#263d34;text-decoration:none;padding:12px 18px}
+.clue span{font-size:clamp(18px,1.6vw,22px);line-height:1.75;display:block}
+.clue small,.decision small,.consequence small{display:block;font:13px/1.6 system-ui;color:#85412b}
+.clue small{margin-top:5px}
+.clue:hover small{text-decoration:underline}
+.dilemma{font-size:18px;line-height:1.9;margin:15px 0}
+.decision,.switches{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px}
+.decision strong{font-size:20px;font-weight:500}
+.options{display:grid;gap:9px;margin:10px 0}
+.options button{display:flex;align-items:center;text-align:left;font-size:17px;gap:12px;padding:11px 15px;background:#f9f5e9;border:1px solid #b7ad96;line-height:1.6}
+.options button span{display:grid;place-items:center;width:1.7em;height:1.7em;border:1px solid #bc866d;font-size:15px;color:#9d4126;flex-shrink:0}
+.options button b{margin-left:auto;font-size:21px;font-weight:400}
+.options button[aria-pressed=true],.options button:hover{background:#173d3c;color:#ffefc8}
+.options button[aria-pressed=true] span,.options button:hover span{color:#ffdb95;border-color:#ffdb95}
+.switches{margin-bottom:12px}
+.switches button,.tryChoice,.consequence button,.echoes button{background:transparent;border:none;padding:8px 0;min-height:40px;color:#85412b;font:14px/1.6 system-ui;text-align:left}
+.switches button:first-child{padding:6px 0;color:#38523f;margin:0}
+.switches button:last-child{margin-left:auto}
+.consequence{padding:16px 20px 10px;background:#123338;color:#f7edcf;border-left:3px solid #be8853}
+.consequence strong{display:block;font-size:21px;font-weight:500;margin-top:6px}
+.consequence small,.consequence button{color:#e8c489}
+.consequence p{margin:6px 0;font-size:17px;line-height:1.85}
+.consequence+.scene-question{margin:18px 0 0}
+.consequence~.scene-text{margin-top:8px}
+.echoes:empty{display:none}
+.echoes{border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+.echoes section{border-top:1px solid var(--line);padding:18px 0}
+.echoes h3,.echoes p{margin:0}
+.echoes section div{display:flex;flex-wrap:wrap;gap:0 24px}
+.echoes p{line-height:1.9;font-size:18px;max-width:44em}
+.echoes .restart{padding:10px 16px;border:1px solid #b38b76}
+@media(max-width:760px){
+  .scene-story .clue{padding:10px 14px}
+  .dilemma{font-size:17px}
+  .decision strong{font-size:18px}
+  .scene-story h2{font-size:clamp(23px,6.6vw,27px)}
+  .options button{font-size:16px;gap:10px;padding:10px 12px}
+  .consequence{padding:14px 15px 6px}
+  .switches button{font-size:13px}
+  .scene-navigation .endLink a{display:inline-block}
+}
+.toEchoes{color:#85412b;border:0;background:none;padding:12px 0 0;font:15px/1.6 system-ui}
+.echoes>h2{margin-bottom:5px;scroll-margin:16px}
+.echoes>p{color:#706451;font:14px/1.8 system-ui;padding-bottom:18px}
+.echoes .restart{justify-self:start}
+@media(min-width:1000px){
+  .echoes{display:grid;grid-template-columns:1fr 1fr;column-gap:50px}
+  .echoes>h2,.echoes>p,.echoes .restart{grid-column:1/-1}
+  .echoes .restart{margin-top:10px}
+  .echoes h3{font-size:21px;font-weight:500}
+  .echoes section button{min-height:38px;line-height:1.45}
+  .echoes section p{margin-top:5px}
+}
