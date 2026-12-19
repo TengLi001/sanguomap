@@ -17,6 +17,19 @@
     lng:103.56,lat:30.91,alias:['青城'],eventCount:0,
     note:'第八十一回，陈震说李意住在青城山之西，随后奉诏入山。图上取现代山地参照，仙庄的具体位置无从考定。',
     inGuide:{'guanxing-arrives-liyi-cryptic-drawings':{role:'destination',label:'陈震奉诏入山访李意'}}};
+  // A modern valley on the northern side of the Qinling, for orientation.
+  // The six references use different speakers and include unrealised plans.
+  const ziwu={id:'ziwu',name:'子午谷',modern:'陕西省西安市长安区子午峪一带，北侧方位参照',type:'other',
+    lng:108.88,lat:34.02,alias:['子午道','子午峪'],eventCount:0,
+    note:'从汉中向东再向北看，子午谷在长安南面。图钉标今子午峪一带。古道各段随时代而变，魏延所说的十日抵达长安是献策时的预计。',
+    inGuide:{
+      'zhanglu-worries-and-eyes-yizhou':{role:'frame',label:'避乱百姓由此奔入汉中',pin:'避乱南下'},
+      'mianxian-machaos-tomb-ziwu-plan-refused':{role:'frame',label:'魏延提议由此北向长安，未采纳',pin:'魏延献计'},
+      'sima-targets-jieting-supply-throat':{role:'frame',label:'司马懿假设自己由此取长安',pin:'设想北取'},
+      'dengzhi-warning-chenshi-ignores-weiyan-joins-complaint':{role:'history',label:'魏延重提旧计',pin:'重提旧计'},
+      'jiangwei-three-valleys-wangguan-false-kin':{role:'frame',label:'小说写廖化取此谷',pin:'廖化一路'},
+      'simazhao-calculates-zhonghui-power-limits':{role:'frame',label:'小说所述魏军三路之一',pin:'魏军一路'}
+    }};
   const edits={
     hefei:{alias:['合肥新城'],readingId:'xincheng',readingWord:'新城',readingChapters:[102,103,108]},
     xincheng:{alias:['新城郡','房陵'],note:'孟达所领新城郡，取房陵一带为读图参照。东吴军围攻的合肥新城在东面。'},
@@ -46,6 +59,9 @@
     if(locations.some(p=>p.id==='chengdu')&&!locations.some(p=>p.id===qingcheng.id)){
       locations.push({...qingcheng,alias:qingcheng.alias.slice()});
     }
+    if(locations.some(p=>p.id==='changan')&&!locations.some(p=>p.id===ziwu.id)){
+      locations.push({...ziwu,alias:ziwu.alias.slice()});
+    }
     for(const p of locations){
       if(!Object.hasOwn(edits,p.id))continue;
       const {alias,...fields}=edits[p.id];
@@ -60,6 +76,7 @@
     return copy;
   }
   function brief(id,year){
+    if(id==='ziwu')return '借今子午峪辨方位，古道全程未定。';
     if(id==='qingcheng')return '山地位置依今图示意，仙庄见于小说。';
     if(id==='hanshui')return '这里看汉中一带的汉水上游，非营址。';
     if(id==='hanmiddle')return '以襄阳附近河段示意，非古渡口定位。';

@@ -82,3 +82,17 @@ test('单人与双人的图层默认值、来源和分享链接可还原，越�
   assert.equal(Stars.geography(r).max,0);
   assert.equal(r.part.points[0].id,'jingkou');
 });
+test('子午谷六处均有原文和导读入口，北口参照不算作本人所在地或纪事',()=>{
+  const place=places.ziwu,readings=new Map();
+  assert.equal(place.eventCount,0);assert(!events.some(e=>e.locationId===place.id));
+  assert(place.lat<places.changan.lat&&place.lat>places.hanzhong.lat&&place.lng>places.xiegu.lng);
+  for(const part of book.byId.values()){
+    const hit=part.terms.find(r=>r.id==='ziwu');
+    if(!hit)continue;
+    const line=part.points.find(p=>p.id==='ziwu');
+    assert(line&&['history','frame'].includes(line.role));
+    assert.equal(hit.word,'子午谷');
+    readings.set(hit.ref,place.inGuide[part.id].pin);
+  }
+  assert.deepEqual([...readings],[['59.26','避乱南下'],['92.1','魏延献计'],['95.1','设想北取'],['100.9','重提旧计'],['114.13','廖化一路'],['116.3','魏军一路']]);
+});

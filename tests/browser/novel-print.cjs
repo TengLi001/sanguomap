@@ -83,6 +83,12 @@ async function test(browser,width,height,offline){
   await hit('#bookParts [data-repeat-step="1"]');await wait('#intro [data-book-peer=魏延]');
   assert.equal(args().get('world'),'228');assert.equal(args().get('via'),'211');
   assert.equal(args().get('sample'),'92.1.123.3');
+  await wait('#yearMarks [data-book-place=ziwu]');
+  assert.match(await el('#yearMarks').innerText(),/魏延献计/);
+  await hit('#yearMarks [data-city=ziwu]');
+  await wait('#drawer .localHero');
+  assert.match(await el('#body').innerText(),/子午峪/);
+  await hit('#drawer [data-act=close]');
   assert(!decodeURIComponent(p.url()).includes('子午谷'));
   await hit('#track [data-book-land]');await wait('#nameSky [data-book-peer=魏延]');
   await p.reload();await wait('#track [data-repeat-step]');

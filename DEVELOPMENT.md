@@ -6,7 +6,7 @@
 
 ## 主线与入口
 
-- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、193 条人物史事、175 处地名。标清实地、相关地、古今水系和证据范围。
+- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、193 条人物史事、176 处地名。标清实地、相关地、古今水系和证据范围。
 - [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。711 种姓名或限定角色可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
 - [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。两个新游戏含在单文件中。旧独立页用本地站点体验。
 
@@ -55,3 +55,5 @@
 86. [曹爽之妻的原段与首尾](http://127.0.0.1:8788/atlas.html#world=249&hero=刘氏&part=sima-seizes-camps-dowager-armory&open=refs-g7slcf_107.last-g7slcf-2)。人物目录、合读、查姓名、首尾对读沿用选定身份。刘氏举例，曹爽之妻只列本篇的 14 个同篇姓名，原先全部混列 46 个。11 种同名写法、24 组身份逐项复核。旧链接不带限定仍查全书。实走四个屏宽，含冷重开、离线和原句。下一步从名录以外的称呼和物件检验全文查找与读图。
 
 87. [牛金六段](http://127.0.0.1:8788/atlas.html#world=209&sample=51.10.49.2&repeat=1)　[子午谷六段](http://127.0.0.1:8788/atlas.html#world=211&sample=59.26.106.3&repeat=1&open=bookParts)。原字检索至少两个字、跨段命中可从任意一段翻读。用年尺、导读和星图查看地点与同段姓名，即使人物没有入名录也能连续读。只传底本字位，同段取首处。同字不能据以合并身份。实走从南郡到夷陵，从第 59 回的汉中读到第 92 回的魏延，断网、小屏、引用和重开均可。下一步解决原段提及子午谷、地图只见汉中的问题。
+
+88. [子午谷](http://127.0.0.1:8788/atlas.html#world=228&sample=92.1.123.3&repeat=1&via=211&open=city-ziwu)。以秦岭北侧今子午峪辨方向，地图、原段、纸本、地点资料都能打开。六段分别标明避乱、献策、假设、重提和两次分路。保留底本原字，未推定人物实地。实走 320 宽逐段换图，四屏含离线从 211 年读到 228 年、看人物、原句与地名，另见[地名校读](research/place-names.md)。

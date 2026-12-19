@@ -12,7 +12,7 @@ G.apply(places);
 const by=id=>places.find(p=>p.id===id);
 
 test('地名修订保留原有地点并分出汉水中游，武昌由武汉移至鄂州，长镜头与地图同点',()=>{
-  assert.equal(places.length,175);
+  assert.equal(places.length,176);
   assert.deepEqual(places.slice(0,raw.length).map(p=>[p.id,p.name]),raw.map(p=>[p.id,p.name]));
   const original=structuredClone(places);
   G.apply(places);
@@ -57,7 +57,7 @@ test('上游赵云和中游关羽各有参照，导读与原文阅读器按回�
   const upper=by('hanshui'),central=by('hanmiddle');
   assert.equal(raw.find(p=>p.id==='hanshui').lng,112);
   assert.equal(raw.length,173);
-  assert.equal(places.length,175);
+  assert.equal(places.length,176);
   assert.equal(new Set(places.map(p=>p.id)).size,places.length);
   const {measure}=require('../site/localities');
   assert(measure(upper,by('hanzhong')).km<30);
