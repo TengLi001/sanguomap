@@ -725,9 +725,7 @@ function render(full=false){
 }
 function personReading(){
   if(hero||!actor)return hero;
-  const local=calendar().regional(byAuthor(),actor);
-  const choice=byAuthor().choose(actor.name,local?.part.id,year,false,null,actor.id);
-  return choice?{...choice,originActor:actor}:null;
+  return calendar().fromActor(byAuthor(),actor,thread().fromActor(actor));
 }
 function moveHero(index){
   const part=hero?.items[index];
@@ -1820,8 +1818,9 @@ document.addEventListener('click',e=>{
   if(!hero&&actor&&d.bookPart&&b.closest('#bookParts')){
     const current=personReading();
     if(!current)return;
-    const next=d.inYear?calendar().withinYear(byAuthor(),current,year,d.bookPart):
-      d.brief?selections().read(current,d.bookPart):byAuthor().choose(actor.name,d.bookPart,year);
+    const start=current?.originCue&&current.part.id===d.bookPart;
+    const next=d.inYear?calendar().withinYear(byAuthor(),current,year,start?null:d.bookPart):
+      d.brief?selections().read(current,d.bookPart):start?current:byAuthor().choose(actor.name,d.bookPart,year);
     if(next)return go(readingAddress(next),false,{heroFrom:$('drawerTitle').textContent});
     return;
   }
@@ -1881,11 +1880,14 @@ document.addEventListener('click',e=>{
       return;
     }
     if(d.bookPeer||d.bookPart){
-      const ref=d.bookPeer&&(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:d.peerRef||hero.span.ref);
+      const current=d.bookPart===hero.part.id;
+      if(current&&drawer.open&&!!d.inYear===!!hero.inYear&&!!d.brief===!!hero.brief)return dismissDrawer();
+      const ref=d.bookPeer?(hero.partner?hero.spans[hero.names.indexOf(d.bookPeer)]?.ref:d.peerRef||hero.span.ref):
+        current&&!d.brief?hero.span.ref:null;
       if(!drawer.open&&d.bookPart){stop();return moveHero(hero.items.findIndex(p=>p.id===d.bookPart))}
       let s=d.inYear?calendar().withinYear(byAuthor(),hero,year,d.bookPart):
         d.brief?selections().read(hero,d.bookPart):hero.partner&&d.bookPart?byAuthor().both(hero.name,hero.partner,d.bookPart,hero.year):
-        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref,null,null,d.peerScene);
+        byAuthor().choose(d.bookPeer||hero.name,d.bookPart||hero.part.id,hero.year,hero.land&&!hero.partner,ref,null,null,current?hero.witness:d.peerScene);
       if(!s)return;
       if(d.bookPeer&&!hero.partner&&!hero.sample&&!hero.aside&&s.within===hero.span.ref)
         s=byAuthor().beside(s,hero.name+'.'+hero.span.index);

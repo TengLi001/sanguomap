@@ -124,3 +124,32 @@ test('跨年导读借用邻幕时始终可读回出处，不把前图当作人�
   const all=[...years.values()];
   assert.deepEqual(all,all.slice().sort((a,b)=>a-b));
 });
+test('从史事读人物选段。优先同地选幕，保留这一人的原段，年图不能随默认项跳到别年',()=>{
+  const counts={scene:0,other:0,rail:0,full:0,none:0};
+  for(const a of [...annual.people.values()].flat()){
+    const lead=thread.fromActor(a),s=clock.fromActor(book,a,lead);
+    if(!s?.originCue){counts.none++;continue}
+    const {originCue:cue}=s;
+    assert.equal(s.originActor,a);
+    assert.equal(s.span.ref,cue.ref);
+    assert.equal(clock.resolve(s).year,a.year);
+    if(cue.ref===lead?.ref){
+      counts.scene++;
+      if(lead.scene)assert.equal(s.scene,lead.scene);
+    }else{
+      counts.other++;
+      assert.equal(s.part,clock.regional(book,a).part);
+    }
+    const rail=clock.withinYear(book,s,a.year);
+    if(rail){
+      counts.rail++;assert.equal(rail.items[rail.index],s.part);assert.equal(rail.span.ref,cue.ref);
+    }else counts.full++;
+  }
+  assert.deepEqual(counts,{scene:66,other:48,rail:106,full:8,none:101});
+  for(const [name,year,id,ref] of [['刘备',208,'hanjin','42.14'],['吕布',198,'xiapi','19.44']]){
+    const a=annual.find(year,name,id),s=clock.fromActor(book,a,thread.fromActor(a));
+    assert.equal(s.span.ref,ref);
+    const rail=clock.withinYear(book,s,year);
+    assert.equal(new URLSearchParams(book.address(rail)).get('within'),ref);
+  }
+});

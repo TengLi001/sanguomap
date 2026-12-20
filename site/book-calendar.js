@@ -198,6 +198,22 @@
       }
       return selected;
     }
+    // The town's star selection can occur later in a guide than the
+    // person's first name. Keep the exact paragraph and the chosen role.
+    function fromActor(book,a,lead){
+      if(!a)return null;
+      const local=regional(book,a);
+      const at=lead?.ref&&book.choose(a.name,null,a.year,false,lead.ref,a.id,null,lead.scene?.id);
+      const exact=at&&at.span.ref===lead.ref&&(!lead.scene||at.scene===lead.scene)&&
+        resolve(at).year===a.year&&!at.aside;
+      // A directly placed local passage takes precedence over a remote scene.
+      const direct=exact&&(!lead.city||lead.city.id===a.id||local?.at.id!==a.id);
+      const s=direct?at:book.choose(a.name,local?.part.id,a.year,false,local?.span.ref,a.id,null,local?.witness);
+      if(!s)return null;
+      const cue=direct?{title:lead.title,place:!lead.approx&&lead.city?.name,ref:lead.ref}:
+        local?{title:local.basis.label,place:local.at.name,ref:s.span.ref}:null;
+      return {...s,originActor:a,originCue:cue};
+    }
     // The year strip is a view of the same original parts in book order.
     // It can be left by choosing any part from the complete list.
     function strip(book,s,year){
@@ -219,7 +235,7 @@
       if(!selected||resolve(selected).year!==year)return null;
       return {...selected,items:list.map(r=>r.part),inYear:year,index};
     }
-    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,regional,afterword,strip,withinYear};
+    return {resolve,timeline,neighbors,follow,yearsFor,suggestion,regional,fromActor,afterword,strip,withinYear};
   }
   // A world link with no via is an existing bookmark. The reader can still
   // go back to that map after the chapter has been aligned to its sources.

@@ -20,6 +20,16 @@ async function test(b,width,height,offline=false){
   await hit('#track [data-act=next]');assert.equal(get('site'),'hanjin');
   await hit('#intro [data-actor-scenes]');await see('.starBook[open]');assert.equal(get('stars'),'boat');
   await hit('.starHead [data-exit]');await see('.annualStops [data-city=hanjin]');
+  await hit('#intro [data-act=bookParts]');
+  const selected='#bookParts [aria-current]';
+  await see(selected);assert.match(await p.locator(selected).innerText(),/第 14 段[\s\S]*汉津相问/);
+  await hit(selected);await see('#intro [data-book-read]');
+  assert.equal(get('within'),'42.14');assert.equal(get('witness'),'boat');assert.equal(get('inYear'),'1');
+  const reading=p.url();await p.reload();await hit('#track [data-act=bookParts]');
+  assert.match(await p.locator(selected).innerText(),/第 14 段/);
+  await hit(selected);await p.locator('#drawer').waitFor({state:'hidden'});
+  assert.equal(p.url(),reading);await hit('#intro [data-hero-back]');await see(selected);
+  await hit('#drawer [data-act=close]');await p.locator('#drawer').waitFor({state:'hidden'});
   await hit('#track [data-act=next]');assert.equal(get('site'),'xiakou');
   await hit('#intro [data-year-reading]');assert.equal(get('part'),'xiakou-jiangxia-divided-defense');
   await go('world=185&actor=皇甫嵩');
