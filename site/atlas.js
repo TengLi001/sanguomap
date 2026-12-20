@@ -123,11 +123,11 @@ const byAuthor=()=>originalIndex??=BookStars.create(NovelSegments,{
 });
 const cities=CityBook.create({local,annual:annualPeople,course,history:historyByYear,evidence:Duet.evidence,book:byAuthor});
 let riverAtlas,along=null,banks=[];
-const waters=()=>riverAtlas??=WaterAtlas.create({geo,places,cities,stars:cast.stars.library,thread,channel:Voyage.channel,
+const waters=()=>riverAtlas??=WaterAtlas.create({geo,places,cities,thread,channel:Voyage.channel,
   channels:ReadingRegion.channels,course:Voyage.course});
 const waterPage=()=>along&&focus&&layer==='near'?waters().view(along,focus,year,banks):null;
 const hereCalendar=()=>along?waters().route(along):cities.read(focus);
-const cityReader=CityBookView.create({model:cities,cn,text,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
+const cityReader=CityBookView.create({model:cities,cn,text,thread,links,references,row:(...args)=>row(...args),owner:(id,y)=>duet.read(id,y,y).left.name});
 const heroView=BookStarsView.create({host:$('nameSky'),intro,track,load,selections,calendar,cn,text,panel,references,places,book:byAuthor,row:(...args)=>row(...args)});
 let pairedReadings,together=null,partners;
 const pairIndex=()=>pairedReadings??=PairReading.create({annual:annualPeople,model:cast.stars.library(),thread:thread(),references,places});
@@ -1101,7 +1101,7 @@ function place(id){
     '<button data-world="'+year+'" data-place="'+id+'" data-realm="1">定位'+p.name+' · 势力 →</button>';
   const perspective=landQuestions.here(id,year);
   panel(p.name+' · '+year+' 年','<div class="localHero townCover">'+(art==null?'':'<img alt="" class="place-art" src="'+Mountains.source(art)+'">')+
-    '<h3>'+p.modern+'</h3><p>'+p.note+'</p>'+
+    '<h3>'+p.modern+'</h3><p>'+text(Gazetteer.caption(p))+'</p>'+
     '<div class="townDoors"><button class="readTown" data-visit="'+id+'">'+(exact?(along?'返回沿河图':'返回四邻图'):'看'+p.name+'与四邻')+'　→</button>'+
     waterView.links(id,along)+'</div></div>'+
     (perspective&&!turn?.topic?GeographicReading.offer(perspective):'')+
@@ -1118,10 +1118,16 @@ function eventInfo(id){
   const lines=originals.passages(e);
   const lookup=lines.length?row('data-refs="passages-'+id+'"','按人名找','相关回目中的 '+lines.length+' 段') : '';
   const mail=id==='e258'||id==='e261';
+  const companion=new Map();
+  for(const {ref,scene} of thread().readersAt(e)){
+    if(links[id].chapters.includes(+ref.split('.')[0])||mail&&ref==='76.15')continue;
+    companion.set(ref,scene);
+  }
+  const extra=[...companion].map(([ref,scene])=>row('data-ref="'+ref+'"','人物选段','第 '+ref.replace('.',' 回 · 第 ')+' 段　'+scene.title)).join('');
   const corrected=e.sourceParagraph?.match(/^c(\d+)-p(\d+)$/);
   const proof=corrected?row('data-ref="'+(+corrected[1])+'.'+(+corrected[2])+'"','校读原段','第 '+(+corrected[1])+' 回 · 第 '+(+corrected[2])+' 段')+
     '<details class="yearRoute"><summary>校订说明</summary><p>'+text(e.editorialNote)+'</p></details>':'';
-  panel(e.title,'<h3>演义 · '+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+GeographicReading.forEvent(id,GeoSketch.phrase(e.year,e.locationId,e.summary,e.id))+'</p>'+
+  panel(e.title,'<h3>演义 · '+e.year+' 年　·　'+e.yearLabel+'</h3><p>'+GeographicReading.forEvent(id,GeoSketch.phrase(e.year,e.locationId,cityReader.prose(e),e.id))+'</p>'+
     row('data-world="'+e.year+'" data-place="'+e.locationId+'"','地图',places[e.locationId].name)+
     (stars?row('data-starscene="'+stars.id+'" data-direct data-origin="'+id+'"','英雄如星',stars.title+' · 看这一幕'):'')+
     Interludes.button(Interludes.items.find(g=>g.event===id))+
@@ -1130,7 +1136,7 @@ function eventInfo(id){
     (id==='e127'?'<p class="localNote">第三十七回末写新春再访的准备。刘备到草堂、孔明醒来，接在第三十八回。</p>':'')+
     (Visits.eventRefs[id]?visits.shelf()+row('data-vq="'+Visits.eventRefs[id]+'"','定位原句','第 '+Visits.passages[Visits.eventRefs[id]][0].replace('.',' 回第 ')+' 段　'+cn(Visits.passages[Visits.eventRefs[id]][1])):'')+
     pairedReading(Collation.leaves.find(x=>x.event===id))+
-    '<h3>读《三国演义》</h3>'+proof+lookup+
+    '<h3>读《三国演义》</h3>'+proof+extra+lookup+
     (mail?row('data-ref="76.15"','城中托信','第 76 回 · 第 15 段')+row('data-ref="76.16"','营中得信','第 76 回 · 第 16 段'):'')+
     links[id].chapters.map((n,i)=>corrected&&+corrected[1]===n&&+corrected[2]===1?'':row('data-ref="'+n+'.1"',(id==='e258'?'前情 · ':'')+'第 '+n+' 回',e.chapters[i]?.split('回').slice(1).join('回')||'展开原著')).join('')+
     '<h3>从这一件看人物</h3>'+e.figures.map(f=>'<button class="tag" data-who="'+text(f)+'" data-item="'+id+'">'+text(f)+' ↗</button>').join('')+
@@ -1966,7 +1972,8 @@ document.addEventListener('click',e=>{
     if(target)return go('world='+target.year+'&scene='+target.scene.id+'&role='+target.who,false,
       drawer.open?{personFrom:$('drawerTitle').textContent}:
       hero?.echo&&d.personScene===hero.echo.scene.id?{personFrom:year+' 年 · '+hero.name+'身后'}:
-      along&&focus?{personFrom:year+' 年 · '+waters().route(along).name+'沿线'}:null);
+      along&&focus?{personFrom:year+' 年 · '+waters().route(along).name+'沿线'}:
+      focus?{personFrom:year+' 年 · '+places[focus].name}:null);
     return cast.stars.fromAtlas(b,d.personScene,'人物',{route:new URLSearchParams({stars:d.personScene,follow:d.role})});
   }
   if(d.actor||d.yearLead){

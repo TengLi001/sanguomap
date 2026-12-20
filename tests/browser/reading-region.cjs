@@ -5,13 +5,13 @@ const byId=Object.fromEntries(locations.map(p=>[p.id,p]));
 const thread=require('../../site/atlas-thread').create(model,events,locations);
 const tracks=require('../../site/person-track').create(annual,model,thread),Region=require('../../site/reading-region');
 const states=[...model.byName.keys()].flatMap(name=>{
-  const items=tracks.items(name);
-  if(items.length<2)return [];
-  return items.filter(p=>p.scene).map(point=>{
-    const main=thread.moment(point.scene.id,point.who).sites[0];
-    const {sites}=Region.subjects({point,items,index:point.index},main,byId);
-    return [point.hash,sites.length,point.index];
-  });
+  return tracks.items(name).flatMap(entry=>(entry.scenes||[]).flatMap(scene=>{
+    const moment=thread.moment(scene.id,entry.who),state=tracks.locate(null,moment);
+    if(!state)return [];
+    const {sites}=Region.subjects(state,moment.sites[0],byId);
+    const hash='world='+scene.year+'&scene='+scene.id+'&role='+entry.who+'&trace=1';
+    return [[hash,sites.length,state.index]];
+  }));
 });
 const url=(process.env.ATLAS_BASE||'http://127.0.0.1:8788/')+'atlas.html';
 const portable='file://'+path.resolve(__dirname,'../../artifacts/sanguomap.html');

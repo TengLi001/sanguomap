@@ -28,7 +28,7 @@
       ]}
   ];
   const short=p=>p.name.split('（')[0];
-  function create({geo,places,cities,stars,thread,channel,channels,course}){
+  function create({geo,places,cities,thread,channel,channels,course}){
     const curves=channels(geo.rivers);
     // Only join continuous segments whose endpoints agree.
     function han(){
@@ -85,23 +85,13 @@
       const actor=day?.actors[0];
       const acts=day?.events||[];
       let scene,who,name;
-      if(!actor&&acts.length&&stars){
-        const model=stars();
+      if(!actor&&acts.length&&thread){
         for(const e of acts){
-          for(const s of model.scenes){
-            if(s.year!==year||s.event!==e.id||s.recalled)continue;
-            for(const g of s.groups){
-              if(!['meet','death','solo'].includes(g.kind))continue;
-              who=g.ids.find(v=>{
-                if(!e.figures.includes(model.people.get(v)?.name))return false;
-                const point=thread().moment(s.id,v);
-                return point?.certainty==='scene'&&point.city.id===id;
-              });
-              if(who){scene=s;name=model.people.get(who).name;break}
-            }
-            if(scene)break;
+          const first=thread().readersAt(e,id)[0];
+          if(first){
+            ({scene,who,name}=first);
+            break;
           }
-          if(scene)break;
         }
       }
       const title=actor?actor.action:scene?scene.title:acts[0]?.title||day?.annual?.title||day?.chapters[0]?.heading;

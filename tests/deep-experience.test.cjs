@@ -9,6 +9,20 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
         summary:'建安二十四年秋七月，刘备在沔阳登坛，受贺为汉中王，立刘禅为王世子，封赏群臣。图上借汉中示意沔阳一带。',
         editorialNote:'底本第七十三回第五段写「築壇於沔陽」。本站旧索引作成都，现改用汉中示意。'});
       assert.ok(JSON.parse(read('data/reading/073.json')).paragraphs.find(p=>p.id===e.sourceParagraph).text.includes('築壇於沔陽'));
+    }else if(/^e3(1[4-79]|2[0-2])$/.test(e.id)){
+      const [id,loc,term]={
+        e314:['c088-p005','lushui','半夜渡水'],e315:['c088-p008','lushui','將孟獲執縛已定'],
+        e316:['c088-p012','lushui','駕一小舟'],e317:['c089-p005','xierhe','慌忙回西洱河'],
+        e319:['c089-p020','tulongdong','已被楊鋒擒了'],e320:['c090-p009','yinkengdong','乃妻祝融夫人也'],
+        e321:['c090-p016','yinkengdong','木鹿大王引本洞帶猛獸而出'],e322:['c090-p020','yinkengdong','兩廊壯兵齊出']
+      }[e.id];
+      const c=id.slice(1,4),ch=JSON.parse(read('data/reading/'+c+'.json'));
+      assert(ch.paragraphs.find(p=>p.id===id).text.includes(term));
+      assert.deepEqual(JSON.parse(read('data/reading/event-links.json'))[e.id].chapters,[+c]);
+      assert(e.editorialNote&&e.summary!==src.summary);
+      assert.deepEqual(e,{...src,title:e.title,summary:e.summary,figures:e.figures,
+        chapters:e.id==='e320'?['第九十回 驱巨兽六破蛮兵 烧藤甲七擒孟获']:src.chapters,
+        locationId:loc,editorialNote:e.editorialNote,sourceParagraph:id});
     }else if(e.id==='e328'){
       assert.deepEqual(e,{...src,year:228,yearLabel:'建兴六年 · 读图参照',sourceParagraph:'c092-p001',
         chapters:['第九十二回 赵子龙力斩五将 诸葛亮智取三城'],editorialNote:e.editorialNote,
@@ -29,13 +43,14 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
       assert(e.editorialNote);
       assert.deepEqual(e,{...src,year,yearLabel,sourceParagraph,editorialNote:e.editorialNote,
         ...(e.id==='e226'?{summary:'华歆押伏皇后至外殿，献帝下殿相抱而哭。甲士带走伏后，曹操下令杀后与二子。献帝一连数日不能进食。'}:{})});
-    }else if(['e087','e157','e176','e229','e241','e242','e341'].includes(e.id)){
+    }else if(['e087','e157','e176','e229','e241','e242','e341','e343'].includes(e.id)){
       const [id,loc,quote]={
         e087:['c025-p002','xiapi','引三千人馬出城'],
         e157:['c046-p010','sanjiangkou','頭東尾西，逼近水寨受箭'],
         e176:['c053-p022','hefei','救了孫權'],
         e241:['c071-p023','hanshui','雲救出黃忠'],
         e242:['c071-p026','hanshui','趙雲把槍一招'],
+        e343:['c095-p010','xicheng','只剩二千五百軍在城中'],
         e341:['c095-p006','jieting','申耽、申儀引兩路兵圍山，先斷了汲水道路'],
         e229:['c067-p030','xiaoyaojin','那馬一跳飛過橋南']
       }[e.id];
@@ -43,7 +58,7 @@ test('校订层保留旧 ID 映射，限制改动范围并核实校订段落',()
       assert.equal(e.locationId,loc);
       assert.ok(JSON.parse(read('data/reading/'+id.slice(1,4)+'.json')).paragraphs.find(p=>p.id===id).text.includes(quote));
       assert.ok(e.editorialNote&&e.summary!==src.summary);
-      if(e.id==='e157'||e.id==='e341')assert.equal(e.title,src.title);
+      if(e.id==='e157'||e.id==='e341'||e.id==='e343')assert.equal(e.title,src.title);
       else assert.notEqual(e.title,src.title);
       assert.deepEqual(e,{...src,title:e.title,summary:e.summary,editorialNote:e.editorialNote,locationId:loc,sourceParagraph:id});
     }else assert.deepEqual(e,src);

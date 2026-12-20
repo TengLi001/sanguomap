@@ -46,6 +46,10 @@
       'guanyu-returns-to-face-order':{role:'current',label:'诸军回到夏口，关羽来见刘备',pin:'关羽回营'}
     }};
   const edits={
+    xierhe:{note:'第八十九回写西洱河上架竹桥，孟获败退，第四次被擒。今地只作读图参照。'},
+    tulongdong:{note:'第八十九回写孟优带孟获投奔朵思大王，杨锋父子后来在席间擒住孟获。图上仅示大致方位。'},
+    yinkengdong:{note:'第九十回，祝融夫人出战、木鹿大王来援、带来洞主诈降都接在孟获退回银坑洞之后。点位供读小说辨认方位。'},
+    xicheng:{note:'第九十五回把诸葛亮抚琴、司马懿退兵写在西城县。点位供读小说辨认方位。'},
     hanjin:{...crossing,alias:['汉津口','沙洋']},
     hanjinkou:{...crossing},
     hefei:{alias:['合肥新城'],readingId:'xincheng',readingWord:'新城',readingChapters:[102,103,108]},
@@ -90,6 +94,13 @@
       Object.assign(p,fields);
     }
   }
+  // Captions from the base map mix historical geography and novel episodes.
+  // Mark that layer separately from the sourced gazetteer and yearly entries.
+  function caption(p){
+    if(!p?.note)return '';
+    if(edits[p.id]?.note||[middle.id,ziwu.id,qingcheng.id,xiakou.id,'xiaoyaojin'].includes(p.id))return p.note;
+    return '演义地名 · '+p.note;
+  }
   function film(points){
     const copy={...points};
     for(const [id,p] of Object.entries(edits))if(Number.isFinite(p.lng)&&points[id])
@@ -108,5 +119,5 @@
     if(id==='jiangxia')return '古江夏郡不能与今天的江夏区画等号。';
     return '';
   }
-  return {apply,film,brief,edits};
+  return {apply,film,brief,edits,caption};
 });

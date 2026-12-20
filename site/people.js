@@ -66,7 +66,7 @@
   ];
   // A location is an index into an episode, never an automatic location claim for every person.
   const place=e=>e.locationId;
-  function create(events,aliases,convert=n=>n){
+  function create(events,aliases,convert=n=>n,identify=()=>''){
     const names=new Map(),byId=new Map(events.map(e=>[e.id,e])),notes=new Map();
     for(const e of events)for(const name of new Set(e.figures)){
       if(!names.has(name))names.set(name,[]);
@@ -84,16 +84,22 @@
     }
     const normalize=n=>n&&(terms.get(n)||terms.get(convert(n)));
     function select(name,item,peer,y=219){
-      const who=normalize(name)||'关羽',all=names.get(who);
+      const who=normalize(name)||'关羽',records=names.get(who);
       peer=normalize(peer);
-      const partner=peer!==who&&all.some(e=>e.figures.includes(peer))?peer:null;
-      const list=partner?all.filter(e=>e.figures.includes(partner)):all;
+      const partner=peer!==who&&records.some(e=>e.figures.includes(peer))?peer:null;
+      const choices=partner?records.filter(e=>e.figures.includes(partner)):records;
       const note=e=>notes.get(e.id+'/'+who);
       const picks={关羽:'e258',吕蒙:'e258',刘备:'e247',诸葛亮:'e164',曹操:'e075',张飞:'e075',刘禅:'e301'};
-      const e=list.find(t=>t.id===item)||[...list].sort((a,b)=>{
+      const e=choices.find(t=>t.id===item)||[...choices].sort((a,b)=>{
         const cost=t=>Math.abs(t.year-y)*10-(note(t)?2:0)-(t.id===picks[who]?1:0);
         return cost(a)-cost(b);
       })[0];
+      // An event chapter resolves an ambiguous tag (e.g. the two 马忠).
+      // Do this after selecting the anchor but before building the controls.
+      const identity=identify(who,e);
+      const other=partner?identify(partner,e):'';
+      const all=identity?records.filter(t=>identify(who,t)===identity):records;
+      const list=partner?all.filter(t=>t.figures.includes(partner)&&(!other||identify(partner,t)===other)):all;
       const years=[...new Set(list.map(t=>t.year))],now=list.filter(t=>t.year===e.year);
       const peers=new Map();
       for(const t of all)for(const f of new Set(t.figures))if(f!==who){
@@ -101,7 +107,7 @@
         peers.get(f).push(t);
       }
       const grounds=[...new Set(now.map(place))].map(id=>({id,events:now.filter(t=>place(t)===id)}));
-      return {who,all,partner,list,e,years,now,grounds,peers,note:note(e),index:list.indexOf(e)};
+      return {who,identity,all,partner,list,e,years,now,grounds,peers,note:note(e),index:list.indexOf(e)};
     }
     return {order,normalize,select,byId,names,notes};
   }

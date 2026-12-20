@@ -76,3 +76,34 @@ test('从江陵找年与从下邳看人。江陵、荆州与南郡只在部分�
   assert.equal(cities.read('xiapi').between(198).next,199);
   assert.equal(cities.read('xiapi').dates.get(199).actors[0].name,'关羽');
 });
+test('正文里的名字逐一有同年、同事件、同地、本人在场的选幕和具体原段',()=>{
+  const {model}=require('../scripts/index-original.cjs');
+  const thread=require('../site/atlas-thread').create(model,events,locations,annual);
+  const witnesses=new Set(),indexed=new Set();
+  let total=0,linked=0;
+  require('../site/city-book-view');
+  const view=globalThis.CityBookView.create({model:cities,text:s=>s,links,thread:()=>thread});
+  for(const e of events){
+    const roles=thread.readersAt(e);
+    for(const {scene,who,name,ref} of roles){
+      const a=thread.moment(scene.id,who);
+      assert.equal(a.certainty,'scene');assert(a.physical&&!a.approx&&!a.reported);
+      assert.equal(a.city.id,e.locationId);assert.equal(a.year,e.year);
+      assert.equal(a.scene.event,e.id);assert.equal(model.people.get(who).name,name);
+      assert.equal(ref,a.ref);
+      const [ch,n]=ref.split('.').map(Number);
+      const p=require('../site/data/reading/'+String(ch).padStart(3,'0')+'.json').paragraphs[n-1];
+      assert(p.text.includes(a.g.quote),name+' '+ref);
+      witnesses.add(name);total++;
+    }
+    const words=view.prose(e),tags=[...words.matchAll(/data-person-scene="([^"]+)" data-role="([^"]+)"[^>]*>([^<]+)/g)];
+    assert.equal(words.replace(/<[^>]*>/g,''),e.summary);
+    assert(tags.length<=2);
+    for(const [,s,w,n] of tags){
+      assert(roles.some(r=>r.scene.id===s&&r.who===w&&r.name===n));
+      linked++;indexed.add(e.id);
+    }
+  }
+  assert.equal(witnesses.size,102);assert.equal(total,236);
+  assert.equal(indexed.size,118);assert.equal(linked,193);
+});

@@ -862,7 +862,7 @@ function selectLocation(locId, { pan = false, zoom = null } = {}) {
     ((loc.alias || []).length
       ? `<span class="alias-chip">又名 ${loc.alias.map(esc).join("、")}</span>`
       : "");
-  $("#place-note").textContent = loc.note || "";
+  $("#place-note").textContent = Gazetteer.caption(loc);
   const evs = (byLoc.get(locId) || []).slice().sort((a, b) => a.year - b.year);
   const vis = evs.filter(eventMatches).length;
   $("#place-meta").innerHTML =

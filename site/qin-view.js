@@ -7,7 +7,7 @@
     const first='<button data-qin-finish="1"><b>城中有伏</b><span>孔明素来谨慎，不会冒险。</span></button>';
     const last='<button data-qin-finish="2"><b>城中兵少</b><span>也许正因兵少，才故意这么镇静。</span></button>';
     return '<div class="qinEnd"><div class="qinSmall">演义　·　第九十五回</div><h2>'+(choice?reply:question)+'</h2>'+
-      (choice?'<p>司马昭怀疑城里没有兵。司马懿却认定，孔明平生谨慎，开门迎敌必有埋伏。等魏军一走，孔明笑了。他赌的，恰好是司马懿对他的这份了解。</p>'+
+      (choice?'<p>城中还剩二千五百人。司马昭猜城里无兵，司马懿却认定，孔明平生谨慎，开门迎敌必有埋伏。魏军一走，孔明就笑了。他赌的，恰是司马懿对他的这份了解。</p>'+
         '<div class="qinEndingLinks"><button class="playMain" data-qin-open="pair">隔城看两人　→</button><button data-qin-open="read">读父子原话 ↗</button></div>':
         '<div class="qinChoices">'+first+last+'</div>')+
       '<div class="qinPost"><button data-qin-all>再听整曲</button><button data-qin-another>换一曲 ↻</button></div></div>';

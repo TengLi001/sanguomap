@@ -5,7 +5,9 @@ global.window={};require('../site/data.js');
 const {events,locations}=require('../site/editorial').correct(window.SANGUO_DATA);
 const index=P.create(events,aliases);
 test('全部人物、所列年份与地点中每项纪事皆可复原',()=>{
-  assert.equal(index.order.length,292);
+  const base=new Set(events.filter(e=>!['e315','e319','e320','e322'].includes(e.id)).flatMap(e=>e.figures));
+  assert.equal(index.order.length,296);
+  for(const name of ['杨锋','带来洞主','阿会喃','张嶷'])assert(!base.has(name)&&index.order.includes(name));
   let count=0;
   for(const who of index.order){
     const years=new Set(events.filter(e=>e.figures.includes(who)).map(e=>e.year));
@@ -19,7 +21,7 @@ test('全部人物、所列年份与地点中每项纪事皆可复原',()=>{
     }
   }
   // 魏延献计原先单列在 227，改与列柳城同读 228 年，仍保留两条纪事。
-  assert.equal(count,631);
+  assert.equal(count,636);
   assert.deepEqual(index.select('魏延','e328').now.map(e=>e.id),['e328','e342']);
   assert.equal(index.select('诸葛亮','e328').e.year,228);
   assert.equal(index.select('关羽','e076').e.year,199);
@@ -70,4 +72,22 @@ test('简繁转换不覆盖原名，生僻字、字与原名均可直达同一�
   assert.equal(people.normalize('呂子明'),'吕蒙');
   assert.equal(people.normalize('朱俊'),'朱儁');
   assert.equal(people.normalize('曲义'),'麴义');
+});
+test('同名人物在纪事、关系、地图与原段按选中的回目分开',()=>{
+  const cn=require('../site/vendor/opencc/reader.js').Converter({from:'t',to:'cn'});
+  const links=require('../site/data/reading/event-links.json');
+  const refs=require('../site/novel-references').create(require('../site/novel-postings'),cn);
+  const people=P.create(events,aliases,cn,(n,e)=>refs.context(n,links[e.id].chapters[0]));
+  const north=people.select('马忠','e264'),south=people.select('马忠','e320');
+  assert.deepEqual(north.years,[219,222]);assert.deepEqual(south.years,[225]);
+  assert.equal(north.identity,'潘璋部将');assert.equal(south.identity,'蜀军将领');
+  assert(!north.peers.has('祝融夫人')&&!south.peers.has('关羽'));
+  for(const item of [north,south]){
+    for(const e of item.list)assert.equal(refs.context(item.who,links[e.id].chapters[0]),item.identity);
+    for(const [name,rows] of item.peers){
+      const s=people.select(item.who,rows[0].id,name);
+      assert.equal(s.identity,item.identity);
+      assert.deepEqual(s.list,rows);
+    }
+  }
 });

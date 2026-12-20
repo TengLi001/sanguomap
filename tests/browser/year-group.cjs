@@ -37,7 +37,7 @@ async function run(b,width,height,offline=false){
   assert.equal(await p.locator('#drawer mark').count(),2);
   await p.reload();await see('#drawer mark');assert.equal(await p.locator('#drawer mark').count(),2);
   await hit('#drawer [data-act=close]');await p.locator('#drawer').waitFor({state:'hidden'});
-  await hit('#intro [data-co-select="0"]');await hit('[data-co-key=crowd]');
+  await hit('#intro [data-co-select="0"]');await hit('#coEntries [data-scope="1"]');await hit('[data-co-key=crowd]');
   await see('#yearMarks [data-city=fancheng]');
   assert.equal(hash('pick'),'crowd._._');
   await hit('#yearMarks [data-co-read="0"]');await see('[data-story-return]');

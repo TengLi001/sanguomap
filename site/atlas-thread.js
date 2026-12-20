@@ -38,6 +38,25 @@
       const context=byEvent.get(s.event);
       return {scene:s,g,city,approx,context,physical:journey.physical(g)&&!s.recalled,reported:journey.reported(g)};
     }
+    // A town can open the role whose own group was placed there. A name
+    // named by the event, a quotation or a recollection alone is not a pin.
+    function readersAt(e,id=e.locationId){
+      const roles=new Map();
+      for(const scene of model?.years.get(e.year)||[]){
+        if(scene.recalled||scene.event!==e.id)continue;
+        for(const g of scene.groups){
+          if(!journey.physical(g)||g.place.includes('追叙'))continue;
+          const {city,approx}=anchor(scene,g);
+          if(approx||city.id!==id)continue;
+          for(const who of g.ids){
+            const name=model.people.get(who)?.name;
+            if(name&&scene.roles.get(who)===g&&e.figures.includes(name)&&!roles.has(name))
+              roles.set(name,{scene,who,name,ref:g.ref});
+          }
+        }
+      }
+      return [...roles.values()];
+    }
     function fromActor(actor){
       const {year,name}=actor,code=year+name;
       if(paragraphs[code]){
@@ -146,7 +165,7 @@
       sites.push(...others.filter(p=>actors.length===1||p.same));
       return {...at,city,witness,annualPoint,who,name,peers,certainty,sites,year:s.year,ref:group.ref,title:s.title};
     }
-    return {fromActor,route,anchor,moment,beside};
+    return {fromActor,route,anchor,moment,beside,readersAt};
   }
   return {create,pick,paragraphs};
 });
