@@ -121,3 +121,42 @@ test('每条新增姓名都有见证，词中嵌名、误读和共用表字都�
   assert(prisoner.items.every(p=>p.ch<=83));
   assert.equal(prisoner.groups[1].label,'蜀军将领');
 });
+test('同段逐处读姓名。重叠的表字只取一次，原著每个落点都能从分享地址重开',()=>{
+  let count=0,texts=0;
+  const names=new Set(),calendar=require('../site/book-calendar').create(model);
+  const dated=[];
+  for(const [name,items] of book.byName)for(const part of items){
+    const s=book.choose(name,part.id,208),run=book.mentions(s);
+    if(!run)continue;
+    names.add(name);texts++;
+    assert(run.spans.length>=2);
+    const old=calendar.resolve(s).year;
+    let end=-1;
+    for(const mark of run.spans){
+      assert(mark.index>=end);end=mark.index+mark.length;
+      const raw=library.get(part.ch).paragraphs[mark.n-1].text;
+      const q=source.excerpt(raw,mark);
+      assert.equal(q.word,raw.slice(mark.index,end));assert(q.word.length>1);
+      const t=book.mention(s,mark.index),token=address.capture(book.address(t));
+      assert(token);
+      const params=new URLSearchParams(token);
+      const reload=book.choose(name,params.get('part'),208,false,params.get('within'));
+      const u=book.mention(reload,params.get('hit'));
+      assert.equal(u.hit,String(mark.index));
+      assert.equal(u.span.ref,s.span.ref);assert.equal(u.span.index,mark.index);
+      const year=calendar.resolve(t).year;
+      assert.equal(year,calendar.resolve(u).year);
+      if(year!==old)dated.push([name,mark.ref,old,year]);
+      count++;
+    }
+  }
+  assert.deepEqual([names.size,texts,count],[488,3102,8559]);
+  assert.deepEqual(dated,[['司马师','109.29',254,255]]);
+  const yi=book.choose('司马师','caomao-enthroned-huainan-rising',254);
+  assert(!book.mentions(calendar.withinYear(book,yi,254)));
+  const yang=book.choose('杨锋','yangfeng-banquet-fifth-capture-release',225);
+  assert.deepEqual(book.mentions(yang).spans.map(t=>t.index),[26,65,144,218,279,383,407]);
+  for(const bad of ['38.3',-1,'0383','383x',384,'constructor',undefined])assert.equal(book.mention(yang,bad),yang);
+  assert(!book.mentions(book.choose('吕布','baimenlou-decisions',198,false,'19.44',null,null,'plead')));
+  assert(!book.mentions(book.both('孟获','杨锋',yang.part.id,225)));
+});

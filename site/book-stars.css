@@ -241,3 +241,18 @@ body:not(.readingNames) #layers [data-book-marks],.readingNames #layers [data-la
 .bookEcho{color:#dfcda1;font:15px/1.6 var(--song);display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
 .bookEcho button{font:inherit;min-height:42px;color:var(--gold);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#c5a76477}
 #drawer .readingOrigin{font-size:15px;color:#705235;letter-spacing:.03em;margin:0 0 12px}
+
+/* The name stays on the same paragraph. Only the selected occurrence moves. */
+.steppedLine{position:relative;container-type:inline-size}
+#intro .steppedLine [data-book-read]>span{display:block;min-height:2lh}
+#intro .steppedLine [data-book-read] small{min-height:39px;display:flex;align-items:center;margin-right:142px;letter-spacing:0}
+#intro .lineTurns{position:absolute;right:0;bottom:0;display:flex;align-items:center;font:14px var(--song);color:#f4d8a4;letter-spacing:0;white-space:nowrap}
+#intro .lineTurns span{font-variant-numeric:tabular-nums}
+#intro .lineTurns button{min-width:36px;height:39px;min-height:0;font:23px/1 Georgia;color:inherit}
+#intro .lineTurns button:hover{color:white;background:#ffe8b113}
+#intro .lineTurns button:disabled{opacity:.32;background:none}
+@container (max-width:310px){
+ #intro .lineTurns{font-size:13px}
+ #intro .lineTurns button{min-width:32px}
+ #intro .steppedLine [data-book-read] small{margin-right:133px}
+}

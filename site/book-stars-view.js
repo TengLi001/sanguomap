@@ -124,6 +124,16 @@
         '<div class="bookActions">'+(scene||'')+refs+'</div>';
       for(const b of intro.querySelectorAll('[data-book-read]'))jointLines(b.querySelector('span'),s,b.dataset.bookRead);
     }
+    function sequence(s){
+      const line=book().mentions(s);
+      if(!line)return '';
+      const {index,spans}=line;
+      const turn=(dir,title,sign)=>'<button data-mention-move="'+dir+'" aria-label="'+title+s.name+'"'+
+        (spans[index+dir]?'':' disabled')+'>'+sign+'</button>';
+      return '<div class="lineTurns" role="group" aria-label="逐处读本段中的'+s.name+'">'+
+        turn(-1,'本段上一处提到','‹')+'<span aria-live="polite">本段 '+(index+1)+' / '+spans.length+'</span>'+
+        turn(1,'本段下一处提到','›')+'</div>';
+    }
     function draw(s,origin,plate){
       if(s.partner){host.replaceChildren();return both(s,origin,plate)}
       const {name,part,span,land,scene,who}=s;
@@ -133,6 +143,7 @@
       else host.replaceChildren();
       const peers=land&&others.length?'<button class="nameBranch" data-act="bookPeers">同篇 '+others.length+' 人 ⌄</button>':'';
       const original=land&&s.geography.page;
+      const turns=plate?'':sequence(s);
       const w=land&&!original?s.witnesses:null;
       const beside=w?.ref===span.ref?w.people.filter(a=>a.name!==name):[];
       const joined=beside.length&&beside.length<=2&&beside.every(a=>same.some(p=>p.name===a.name));
@@ -148,7 +159,8 @@
       intro.innerHTML=lead(s,origin)+
         (s.sample?'<h1 class="bookHeading" tabindex="-1">'+copy(part.title)+'</h1>':
           '<h1 class="actorHeading" tabindex="-1">'+name+group+peers+'</h1><h2 class="bookHeading">'+copy(part.title)+'</h2>')+
-        '<button data-book-read><span>读原段</span><small>'+(s.aside?asideLabel(s):span.speaker?labelFor(name,span):span.verified&&!s.reported?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
+        (turns?'<div class="steppedLine">':'')+'<button data-book-read><span>读原段</span><small>'+(s.aside?asideLabel(s):span.speaker?labelFor(name,span):span.verified&&!s.reported?'在场原句':'原著')+' · 第 '+span.n+' 段　↗</small></button>'+
+        (turns?turns+'</div>':'')+
         (s.echo?'<div class="bookEcho">身后提及　<button data-person-scene="'+s.echo.scene.id+'" data-role="'+s.echo.who+'">回看 '+s.echo.year+' 年 · '+s.echo.city.name+' ↗</button></div>':'')+
         reading+(land?'<div class="bookPlaces">'+location+'</div>':'')+
         (land&&!original&&!s.sample?'<p class="bookAbout">'+copy(plate?.note||part.summary)+'</p>':'')+

@@ -273,6 +273,8 @@ function parse(){
     }
     if(a.get('brief')==='1')hero=selections().read(hero,hero.part.id,true)||hero;
     if(a.has('near'))hero=byAuthor().beside(hero,a.get('near'));
+    else if(a.has('hit')&&a.has('part')&&a.get('within')===hero.span.ref)
+      hero=byAuthor().mention(hero,a.get('hit'));
     if(a.get('inYear')==='1')hero=calendar().withinYear(byAuthor(),hero,year)||hero;
     alignReading(hero,sourceYear.choice);
     hero.geography=BookStars.geography(hero,a.get('marks'));
@@ -280,6 +282,7 @@ function parse(){
     if(!hero.brief)a.delete('brief');
     if(!hero.inYear)a.delete('inYear');
     if(!hero.near)a.delete('near');
+    if(!hero.hit)a.delete('hit');
     if(!hero.sample&&!a.has('part'))a.set('part',hero.part.id);
     if(hero.within)a.set('within',hero.within);else a.delete('within');
     if(hero.witness)a.set('witness',hero.witness);else a.delete('witness');
@@ -1857,6 +1860,20 @@ document.addEventListener('click',e=>{
     if('bookStamp'in d&&hero.period.current.stamp?.ref){
       const {ref,literal}=hero.period.current.stamp;
       stop();return book(ref,literal);
+    }
+    if(d.mentionMove){
+      const step=byAuthor().mentions(hero);
+      const span=step?.spans[step.index+Number(d.mentionMove)];
+      if(!span)return;
+      stop();
+      const selected=hero.period.custom?year:undefined;
+      hero=byAuthor().mention(hero,span.index);
+      alignReading(hero,selected);
+      hero.geography=BookStars.geography(hero,hero.geography.page);
+      save();render();
+      const moved=intro.querySelector('[data-mention-move="'+d.mentionMove+'"]:enabled')||intro.querySelector('[data-mention-move]:enabled');
+      moved?.focus({preventScroll:true});
+      return;
     }
     if('bookRead'in d){
       stop();return book(hero.spans?.find(p=>p.ref===d.bookRead)?.ref||hero.span.ref);

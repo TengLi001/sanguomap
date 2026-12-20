@@ -120,6 +120,34 @@
       }
       return list;
     }
+    // A paragraph may span a whole banquet. Offer the successive spellings
+    // in this one editorial unit, without claiming a meeting or a journey.
+    function mentions(s){
+      if(!s||s.sample||s.partner||s.aside||s.witness||s.span.speaker||s.span.verified||
+        s.span.clip||Object.values(s.part.proofs[s.who]||{}).some(([n])=>n===s.span.n))return null;
+      const entries=occurrences(s.part,s.name,s.span.ref);
+      // A paragraph can cross a new year, e.g. 109.29. A reader who
+      // specifically chose one year's strip should only step within it.
+      const stamps=s.inYear?s.part.stamps.filter(a=>a.n===s.span.n):[];
+      if(entries.length<2)return null;
+      // A formal introduction can contain an alias already indexed inside it.
+      // Keep the original anchor and never step twice across the same word.
+      const spans=[];
+      for(const t of entries){
+        if(stamps.length>1&&(stamps.filter(a=>a.index<=t.index).at(-1)||stamps[0]).year!==s.inYear)continue;
+        if(!spans.some(p=>p.index<t.index+t.length&&t.index<p.index+p.length))spans.push(t);
+      }
+      if(spans.length<2)return null;
+      spans.sort((a,b)=>a.index-b.index);
+      const index=spans.findIndex(a=>a.index===s.span.index&&a.length===s.span.length);
+      return index<0?null:{spans,index};
+    }
+    function mention(s,offset){
+      if(!/^(0|[1-9][0-9]{0,4})$/.test(String(offset)))return s;
+      const span=mentions(s)?.spans.find(p=>p.index===Number(offset));
+      if(!span)return s;
+      return {...s,hit:String(span.index),span,near:null,within:span.ref};
+    }
     const gap=(a,b)=>Math.max(0,a.index-(b.index+b.length),b.index-(a.index+a.length));
     function closest(part,name,span){
       const options=occurrences(part,name,span.ref);
@@ -412,7 +440,7 @@
     }
     function address(s){
       const state=s.geography;
-      return base(s)+(s.near?'&near='+encodeURIComponent(s.near):'')+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
+      return base(s)+(s.hit?'&hit='+s.hit:s.near?'&near='+encodeURIComponent(s.near):'')+(s.brief?'&brief=1':s.inYear?'&inYear=1':'')+(s.land&&state&&state.page!==state.initial?'&marks='+state.page:'');
     }
     function localLeads(year){
       const leads=segments.placesByYear?.[year]||[];
@@ -423,7 +451,7 @@
       }
       return choices;
     }
-    return {byId,byName,byChapter,localLeads,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,occurrences,beside,literalPeers,peers,staging,pairStage,sky,witnesses};
+    return {byId,byName,byChapter,localLeads,readingList,choose,both,sample,consecutive,address,nearest,listed,atLine,readable,occurrences,mentions,mention,beside,literalPeers,peers,staging,pairStage,sky,witnesses};
   }
   function excerpt(raw,span,limit=56){
     if(!raw||span.index<0||span.index+span.length>raw.length)return null;

@@ -2,7 +2,7 @@
 
 在仓库根目录执行 `python3 preview.py`，打开 [卷首](http://127.0.0.1:8788/)。改动本地脚本和样式后执行 `node scripts/asset-versions.cjs`，然后 `node --test tests/*.test.cjs` 和 `node build-atlas.cjs`。生成文件在 artifacts，验收资料放 artifacts/qa，不提交。史料修订另见 [研究门槛](research/goal.md)。
 
-本地开发分支 `development/atlas-continuity`，从与远端同步的 d98e97a 起步。未推送，未发布。旧 Sites 首页访问曾返回 403。分轮验证和设计取舍见[前十二周期](DEVELOPMENT-history.md)。
+开发分支 `development/atlas-continuity`，从与远端同步的 d98e97a 起步。分支推送与站点发布分开处理。旧 Sites 首页访问曾返回 403。分轮验证和设计取舍见[前十二周期](DEVELOPMENT-history.md)。
 
 ## 主线与入口
 
@@ -121,3 +121,5 @@
 ## 第十九周期 · 让选读跟着这个人走
 
 先利用现有姓名位置把同一段内的变化读出来，检验人物与同句、来信、离场和传闻的分别。再看这些线索怎样留在年图和原著，地图上讲清这一段为何在这里。最后从首次使用、回访、旧链接与离线包检查收益。避免另列一页人名或把所有提名都画成人物行迹。
+
+109. [杨锋献俘](http://127.0.0.1:8788/atlas.html#world=225&hero=杨锋&part=yangfeng-banquet-fifth-capture-release&land=1&within=89.20&hit=383)　[司马师跨年](http://127.0.0.1:8788/atlas.html#world=254&hero=司马师&part=caomao-enthroned-huainan-rising)。在同一段逐处读姓名。默认选段中 488 种姓名和称谓、3,102 组人物与篇目、8,559 个位置逐一核对分享地址。去除重叠，保留已校读的固定引文。第 109 回第 29 段按原文明示的年号换年。285 项单测、索引复核、离线构建与四档浏览器检查通过。地点仍可能只是导读背景。
