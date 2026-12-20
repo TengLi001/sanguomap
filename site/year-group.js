@@ -95,13 +95,17 @@
         count:rows.filter(r=>r.point?.id).length,
         before:stops.filter(y=>y<year).at(-1),after:stops.find(y=>y>year)};
     }
-    function compose(names,year,origin,preferred=[]){
+    function compose(names,year,origin,preferred=[],place=null){
       const current=choose(names,year);
       if(!current)return null;
       const prior=origin?.year===year?origin.rows.map(r=>r.point).filter(Boolean):preferred;
       const keys=current.rows.map(r=>{
         const p=prior.find(a=>a.name===r.name&&a.year===year&&r.items.some(t=>a.key===t.key));
-        return p?.key||'_';
+        // A person's exact entry survives first. When starting at a town,
+        // avoid taking everyone to an unrelated passage just because it
+        // mentions two of them. A global comparison keeps that behaviour.
+        const local=place&&r.point?.id!==place&&r.items.find(a=>a.id===place);
+        return p?.key||local?.key||'_';
       });
       return choose(names,year,keys.join('.'));
     }
@@ -120,7 +124,7 @@
         const rank=first>=0?first:priority.length+(place&&point.id===place?0:1);
         (nearest===year?now:other).push({name,point,rank});
       }
-      now.sort((a,b)=>a.rank-b.rank);
+      now.sort((a,b)=>Number(b.point.id===place)-Number(a.point.id===place)||a.rank-b.rank);
       other.sort((a,b)=>Math.abs(a.point.year-year)-Math.abs(b.point.year-year)||a.point.year-b.point.year);
       return {now,all:[...now,...other]};
     }

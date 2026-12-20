@@ -95,3 +95,12 @@ button.coSource{text-decoration:underline;text-decoration-color:#ddc28d73;text-u
 #nameIndex .choiceList:has(.groupPrompt) .choiceHint,.coRoster .choiceList:has(.coBatch) .choiceHint{display:none}
 #nameIndex .buildGroup{min-height:47px}
 #nameIndex .choiceRows:has(.groupPrompt) .nothing{padding:0;margin:0}
+#drawer #coEntries .coReading{grid-template-columns:5.4em minmax(0,1fr) 16px;gap:12px;line-height:1.5;padding-block:10px}
+#coEntries .coReading span{font-size:16px;color:#3c2a1c}
+#coEntries .coReading small{display:block;font-size:14px;line-height:1.5;color:#715c47}
+#coEntries .coReading .coNotice{color:#8e4025}
+@media(max-width:460px){
+ #drawer #coEntries .coReading{grid-template-columns:4.1em minmax(0,1fr) 13px;gap:7px}
+ #coEntries .coReading span{font-size:15px}
+ #coEntries .coReading small{font-size:13px}
+}

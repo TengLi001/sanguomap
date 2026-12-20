@@ -19,6 +19,7 @@
       trail.enter('coNames');
       const model=groups(),allStars=stars.library();
       const person=moment?.name||actor?.name;
+      place=root.Localities.canonical(place);
       const first=co?.names||pair?.names||(person?[person]:[]);
       const priority=[...first,...annual.get(year).actors.map(a=>a.name)];
       const {all,now}=model.roster(year,[...annual.people.keys(),...allStars.byName.keys()],priority,place);
@@ -35,6 +36,7 @@
       const key=r=>[...byName(r.name),r.point.where,r.point.title,r.point.year].join(' ');
       function note(name,fallback){
         const a=state?.rows.find(r=>r.name===name)?.point;
+        if(!a&&fallback.year===year&&fallback.id===place)return fallback.where+' · '+(fallback.actor?'史事':'第 '+fallback.ref.split('.')[0]+' 回');
         if(a)return a.where+' · '+(a.actor?'史事':'第 '+a.ref.split('.')[0]+' 回');
         const choices=model.index(name).get(year)?.filter(t=>t.id)||[];
         if(choices.length>1){
@@ -69,7 +71,7 @@
       const field=list.querySelector('input[type=search]');
       function paint(focusName){
         const missing=[...selected].filter(n=>!home.has(n));
-        const initial=model.compose([...selected],year,co,preferred);
+        const initial=model.compose([...selected],year,co,preferred,place);
         state=initial;
         if(initial&&!initial.count&&initial.years.size){
           const sorted=[...initial.years].sort(([a,n],[b,m])=>m-n||Math.abs(year-a)-Math.abs(year-b)||a-b);
@@ -83,7 +85,8 @@
         check();
         const limits=selected.size===4?'已选四人，可点姓名移出。':'';
         status.textContent=missing.length?missing.join('、')+'在 '+year+' 年未标地点。':
-          limits||(!selected.size?'只列有史事相关地或演义在场依据的人。':selected.size===1?'再选一人即可同图。':'优先选同段，入图后可换。');
+          limits||(!selected.size?'只列有史事相关地或演义在场依据的人。':selected.size===1?'再选一人即可同图。':
+          place&&state?.rows.some(r=>r.point?.id===place)?'优先读此地，入图后可换。':'优先选同段，入图后可换。');
         submit.disabled=!state?.count;
         submit.textContent=state?.count?'看 '+state.year+' 年图 · 标出 '+state.count+' 人　→':'在年图上看　→';
         if(focusName)rack.querySelector('button')?.focus({preventScroll:true});

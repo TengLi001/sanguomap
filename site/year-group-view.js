@@ -74,10 +74,27 @@
       const r=s.rows[i];
       if(!r||r.items.length<2)return false;
       trail.enter('coPick-'+i);
-      panel(r.name+' · '+s.year+' 年','<p class="localNote">换一条记录看地图。其他人的选段保持不动。</p><div id="coEntries"></div>');
-      const row=a=>'<button class="indexEntry stopRow" data-co-set="'+i+'" data-co-key="'+a.key+'"'+(r.point===a?' aria-current="true"':'')+'>'+
-        '<strong>'+(a.actor?.placeLabel||a.where)+' · '+a.title+'</strong><span>'+cut(a)+'</span><i>'+(a===r.point?'●':'›')+'</i></button>';
-      root.AtlasChoices.mount(document.getElementById('coEntries'),{items:r.items,active:r.point,row,key:a=>a.where+a.title+cut(a),search:false,size:5});
+      const group=s.rows.filter(p=>p!==r&&p.point).map(p=>p.point);
+      const keep=group.length?'保留　'+group.map(p=>p.name+' · '+p.where).join('　'):'其余人暂缺本年记录';
+      panel(r.name+' · '+s.year+' 年','<p class="localNote">'+keep+'</p><div id="coEntries"></div>');
+      const history=r.items.filter(a=>a.actor),novel=r.items.filter(a=>a.scene);
+      const grouped=history.length&&novel.length&&r.items.length>3;
+      const groups=grouped?[{label:'史事',items:history},{label:'演义',items:novel}]:[];
+      const row=a=>{
+        const same=group.filter(p=>a.ref&&a.ref===p.ref);
+        const city=group.filter(p=>a.id&&a.id===p.id);
+        const related=same.length?'同段 · '+same.map(p=>p.name).join('、'):
+          city.length?'同地 · '+city.map(p=>p.name).join('、'):'';
+        const note=related?'<small class="coNotice">'+related+'</small>':'';
+        return '<button class="indexEntry stopRow coReading" data-co-set="'+i+'" data-co-key="'+a.key+'"'+
+          (r.point===a?' aria-current="true"':'')+'><strong>'+a.where+'</strong><span>'+a.title+
+          '<small>'+cut(a)+(a.actor?.siteRole?' · '+a.actor.siteRole:'')+'</small>'+note+
+          '</span><i>'+(a===r.point?'●':'›')+'</i></button>';
+      };
+      const key=a=>a.where+a.title+cut(a);
+      root.AtlasChoices.mount(document.getElementById('coEntries'),{items:r.items,active:r.point,row,key,
+        search:!grouped&&r.items.length>5,placeholder:'查地点或幕题',format:cn,size:5,
+        groups,initialGroup:grouped&&r.point.scene?1:0});
       return true;
     }
     function dates(s){

@@ -129,3 +129,18 @@ test('将合肥围城或逍遥津退兵带进多人同图，各自保留史事�
     assert.equal(b.rows[0].point.hash,point.actor.hash);
   }
 });
+
+test('在夏口与汉津选人，不因两人同段在别处就离开原地。保留个人手选优先',()=>{
+  const names=[...annual.people.keys(),...model.byName.keys()];
+  for(const [place,who] of [['xiakou',['刘备','刘琦']],['hanjin',['刘备','关羽']]]){
+    const {now}=index.roster(208,names,['刘琮','刘备','孙权'],place);
+    assert(now.slice(0,2).every(r=>r.point.id===place));
+    const state=index.compose(who,208,null,[],place);
+    assert.deepEqual(state.rows.map(r=>r.point.id),[place,place]);
+    const param=address.read(group.address(state)).p.get('pick');
+    assert.deepEqual(index.choose(who,208,param).rows.map(r=>r.point.id),[place,place]);
+    const other=index.compose(who,208,null);
+    assert(other.shared);assert.notEqual(other.rows[0].point.id,place);
+    assert.equal(index.compose(who,208,other,[],place).rows[0].point,other.rows[0].point);
+  }
+});

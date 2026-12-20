@@ -28,7 +28,12 @@ async function test(b,width,height,offline=false){
   assert.deepEqual(await chosen(),picks);
   await hit('.coShow');await see('#yearMarks [data-city=xinye]');
   assert.equal(key('co'),'刘备.曹操.孙权');
-  await hit('[data-co-select="0"]');await hit('[data-co-key=crowd]');
+  await hit('[data-co-select="0"]');
+  assert.match(await at('#coEntries .coNotice').innerText(),/同段 · 曹操/);
+  assert.equal(await p.locator('#coEntries [data-co-key]').count(),5);
+  await hit('#coEntries [data-scope="0"]');
+  assert.deepEqual(await p.locator('#coEntries .coReading strong').allTextContents(),['长坂坡','汉津','夏口']);
+  await hit('#coEntries [data-scope="1"]');await hit('[data-co-key=crowd]');
   await see('#yearMarks [data-city=fancheng]');
   await hit('#track [data-act=next]');await see('#yearMarks [data-city=tongguan]');
   await hit('#track [data-act=prev]');await see('#yearMarks [data-city=fancheng]');
@@ -50,6 +55,17 @@ async function test(b,width,height,offline=false){
   await see('[data-unpick=吕布]');await add('曹操');
   await hit('.coShow');await see('[data-co-back]');
   assert.equal(key('pick'),'annal._');
+  for(const [id,peer] of [['xiakou','刘琦'],['hanjin','关羽']]){
+    await p.goto(src+'#world=208&at='+id+'&open=people.coNames');
+    await tick('刘备');await tick(peer);
+    assert.match(await at('.coStatus').innerText(),/此地/);
+    await hit('.coShow');await see('#yearMarks [data-city='+id+']');
+    assert.equal(await p.locator('#yearMarks .yearPlace').count(),1);
+    assert.equal(await p.locator('#yearMarks [data-co-read]').count(),2);
+    await p.reload();await see('#yearMarks [data-city='+id+']');
+    await hit('#yearMarks [data-co-read="0"]');await see('.annualStops [data-city='+id+']');
+    assert.equal(key('site'),id);
+  }
   await p.goto(src+'#world=280&open=people.coNames');
   await add('刘备');await add('曹操');
   assert.match(await at('.coStatus').innerText(),/280 年未标/);
