@@ -76,22 +76,25 @@
       const count=references.count(name);
       const result=thread().fromActor(a);
       const view=result?.kind==='scene';
-      // A scene is the immediate jump. Longer reading first opens the
-      // same person's index over the map, so the scope is visible.
-      const local=!view&&regional?.(a);
+      // A scene, an exact quote or a local guide can be opened directly.
+      // Otherwise keep the current map under a dated index for this name.
+      const direct=result?.kind==='passage';
+      const local=count&&!view&&!direct&&regional?.(a);
       const bookEntry=local?'<button class="actorHero" data-year-reading data-hero-sky data-hero="'+name+'" data-hero-year="'+year+
         '" data-hero-part="'+local.part.id+'">✦ 英雄如星 · 第 '+local.part.ch+' 回 · '+(local.at.role==='destination'?'议守'+local.at.name:local.at.name)+' ↗</button>':'';
-      const refs=!count?'':bookEntry|| (view?'<button class="actorHero" data-act="bookParts">'+name+'选读 ⌄</button>':
-        '<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>');
+      const picker='<button class="actorHero" data-act="bookParts">'+(view?name+'选读':'✦ 英雄如星 · 选读')+' ⌄</button>';
+      const refs=!count?'':bookEntry||(direct?'<button class="actorHero" data-hero="'+name+'" data-hero-ref="'+result.ref+'">✦ 英雄如星 ↗</button>':picker);
       const study=root.Collation?.find(year,id);
       const parallel=study?.novelPlace?'<button class="starBridge" data-collate="'+study.id+'">史传与演义 · 掉头受箭 ↗</button>':'';
-      const bridge=result?'<button class="starBridge" data-actor-scenes>'+(
-        view?'✦ 英雄如星 · '+result.title:
+      const across=view&&result.city.id!==id?result.city.name.split('（')[0]+' · ':'';
+      const elsewhere=result?.kind==='event'&&result.where&&result.event.locationId!==id&&!result.title.includes(result.where);
+      const bridge=result?'<button class="'+(bookEntry?'actorSide':'starBridge')+'" data-actor-scenes>'+(
+        view?'✦ 英雄如星 · '+across+result.title:
         result.kind==='passage'?'第 '+result.ref.split('.')[0]+' 回 · '+result.title:
-        '演义纪事 · '+result.title)+'　↗</button>':parallel;
-      const direction=track&&!sequence&&!bridge&&!compare(a)?PersonTrack.next(track):'';
+        (elsewhere?'演义 · '+result.where+' · ':'演义纪事 · ')+result.title)+'　↗</button>':parallel;
+      const direction=track&&!sequence&&!bridge&&!bookEntry&&!compare(a)?PersonTrack.next(track):'';
       const bookIndex=count&&!track?'<button class="actorBooks" data-refs="'+references.token([name])+'">查原著 '+count+' 段</button>':'';
-      const summary=bridge||refs?'<div class="actorChoices">'+bridge+refs+'</div>':'';
+      const summary=bridge||refs?'<div class="actorChoices">'+(bookEntry?refs+bridge:bridge+refs)+'</div>':'';
       const record='<button data-act="events" aria-label="'+year+' 年纪事与出处">史事 · '+year+' 年　⌄</button>';
       const head=from||year+' 年　<span>'+entry.title+'</span>';
       return '<button class="actorBack" data-actor-back>← '+head+'</button>'+

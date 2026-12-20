@@ -9,7 +9,7 @@
   // Everything else is looked up by a witnessed role and place or a paired reading.
   const pick={
     '184张角':'banner','192王允':'carriage','192吕布':'carriage','196曹操':'capital',
-    '198吕布':'plead','198曹操':'plead','200袁绍':'nightwarning','208刘备':'boat',
+    '198吕布':'plead','198曹操':'plead','200袁绍':'nightwarning',
     '208曹操':'sails','208周瑜':'wake','219关羽':'courtesy','219吕蒙':'homemail',
     '220曹操':'luoyang','223刘备':'trust','234诸葛亮':'wind','239曹叡':'child',
     '239司马懿':'remember','254司马师':'beg','260曹髦':'southgate','263姜维':'dustgate',
@@ -51,7 +51,7 @@
         const group=s.roles.get(who);
         if(!group||s.recalled||!journey.physical(group)||group.place.includes('追叙'))continue;
         const moment=anchor(s,group);
-        if(actor.regional&&(moment.approx||moment.city.id!==actor.id))continue;
+        if((actor.regional||actor.multiple)&&(moment.approx||moment.city.id!==actor.id))continue;
         const voice=readings.get(s.id+'/'+name);
         const score=pick[code]===s.id?8:!moment.approx&&moment.city.id===actor.id?4:voice?2:0;
         if(score)candidates.push({...moment,voice,score,who,kind:'scene',title:s.title,ref:group.ref});
@@ -61,7 +61,7 @@
       const options=events.filter(e=>e.year===year&&e.figures.includes(name)&&(!actor.regional||e.locationId===actor.id));
       const event=options.find(e=>e.id===related[code])||options.find(e=>e.locationId===actor.id)||
         (actor.where&&options.find(e=>e.title.includes(actor.where)||e.summary.includes(actor.where)));
-      if(event)return {kind:'event',title:event.title,event};
+      if(event)return {kind:'event',title:event.title,event,where:places.find(p=>p.id===event.locationId)?.name.split('（')[0]};
       return null;
     }
     function route(result){

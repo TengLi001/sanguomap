@@ -105,3 +105,26 @@ test('走近后再显示的史事有独立出处，图签、年表、小说导�
   }
   assert.equal(calendar.regional(book,annual.find(208,'张飞')).part.id,'changban-bridge');
 });
+
+test('同年三站各读各的，异地情节有出处，无本年条目先留在目录',()=>{
+  let dated=0;
+  for(const actors of annual.people.values())for(const a of actors){
+    const hit=thread.fromActor(a),local=calendar.regional(book,a);
+    if(hit?.kind==='scene'&&a.multiple)assert.equal(hit.city.id,a.id);
+    if(hit?.kind==='event')assert.equal(hit.where,places[hit.event.locationId].name.split('（')[0]);
+    if(!references.count(a.name)||hit?.kind==='scene'||hit?.kind==='passage')continue;
+    const s=book.choose(a.name,local?.part.id,a.year);
+    assert(s,a.name);
+    if(!local)continue;
+    assert.equal(calendar.resolve(s).year,a.year);
+    if(!a.regional)assert.equal(local.at.id,a.id);
+    assert(!calendar.afterword(s,a.year));
+    assert(local.part.points.includes(local.at));
+    dated++;
+  }
+  assert.equal(dated,45);
+  const first=annual.find(208,'刘备'),second=annual.find(208,'刘备','hanjin');
+  assert.equal(calendar.regional(book,first).span.ref,'42.2');
+  assert.equal(thread.fromActor(second).scene.id,'boat');
+  assert.equal(calendar.regional(book,annual.find(185,'皇甫嵩')),null);
+});

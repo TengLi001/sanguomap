@@ -183,6 +183,7 @@
         // Old links keep the overview entry. A later notice in that year
         // has a stable place id even if a further stop is inserted.
         actor.station=prior.length?id:null;
+        if(prior.length)actor.multiple=prior[0].multiple=true;
         actor.key='annal'+(actor.station||'');
         actor.hash='world='+year+'&actor='+encodeURIComponent(name)+(actor.station?'&site='+id:'');
         subjects.push(actor);people.get(name).push(actor);

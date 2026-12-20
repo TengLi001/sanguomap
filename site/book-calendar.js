@@ -169,7 +169,7 @@
     // Keep a regional subject near the same setting when possible. If the
     // novel puts the scene elsewhere, its setting must be named in the link.
     function regional(book,a){
-      if(!a?.regional)return null;
+      if(!a?.id)return null;
       const s=book.choose(a.name,null,a.year);
       if(!s||s.groups.length>1)return null;
       const rows=yearsFor(book,s).get(a.year)||[];
@@ -181,9 +181,15 @@
         if(paired)return {...r,at:paired};
         const points=r.part.points.filter(p=>['frame','current','character'].includes(p.role));
         const at=points.find(p=>p.id===a.id)||points[0];
-        if(!at)continue;
+        if(!at||!a.regional&&at.id!==a.id)continue;
+        if(afterword({name:a.name,part:r.part,span:r.span},a.year))continue;
+        if(!a.regional&&r.basis.kind==='chapter'&&!r.tagged&&
+           !r.part.title.includes(a.name)&&!r.terms.some(t=>t.id===a.id))continue;
         const companions=r.part.names.filter(n=>n!==a.name&&a.note.includes(n));
-        const score=(at.id===a.id?100:0)+(r.part.title.includes(a.name)?15:0)+
+        // For the general map favour the subject of a passage over
+        // someone merely mentioned in a story about their companions.
+        const principal=!a.regional&&r.part.names[0]===a.name;
+        const score=(at.id===a.id?100:0)+(r.part.title.includes(a.name)?15:0)+(principal?10:0)+
           Math.min(8,companions.length)*3+Number(companions.some(n=>r.part.title.includes(n)))*12;
         if(score>best){
           best=score;

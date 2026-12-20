@@ -237,34 +237,48 @@
       const sets=split?[branch,...groups.filter(g=>g!==branch)]:[];
       const readingYear=s.period?.year||s.year;
       const section=split?[]:calendar().strip(book(),s,readingYear);
+      const origin=s.originActor;
+      // A history reader has not yet selected a novel passage. Do not
+      // light up a default passage from an unrelated date as current.
+      const dates=origin?new Map([...calendar().yearsFor(book(),s).values()].flat().map(r=>[r.part,r])):null;
+      const active=!origin||dates.get(part)?.year===origin.year?part:null;
+      const target=p=>{
+        const d=dates?.get(p);
+        return !d?'未定年':d.year+' 年图';
+      };
+      const basisNote=p=>dates?.get(p)?.basis.kind==='chapter'?'同回 · ':'';
       if(brief.length)sets.push({label:'先读',items:brief},{label:'全部',items});
       if(section.length){
         if(!sets.length)sets.push({label:'全部',items});
         const byPart=new Map(section.map(t=>[t.part,t]));
         sets.push({label:readingYear+' 年',items:section.map(t=>t.part),row:p=>{
           const {span,basis}=byPart.get(p);
-          return '<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" data-in-year="1" '+(p===part?'aria-current="true"':'')+'>'+
+          return '<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" data-in-year="1" '+(p===active?'aria-current="true"':'')+'>'+
             '<strong>'+chapter(p)+'<small>第 '+span.n+' 段</small></strong><span>'+copy(p.title)+
-            '<small>'+copy(basis.label)+' · 导读提到'+copy(p.points[0].name)+'</small></span><i>'+(p===part?'●':'›')+'</i></button>';
+            '<small>'+copy(basis.label)+' · 导读提到'+copy(p.points[0].name)+'</small></span><i>'+(p===active?'●':'›')+'</i></button>';
         }});
       }
       const caution=s.inYear?'按原书先后读。所选年份用于对照地图，不表示人物在这一年到过所列各地。':brief.length?'按选幕、篇题和原文自动选读，依回次排列。年份来自演义选幕，地名只标有依据的在场地点。':
         split?'同名分读。选定一篇后，只在这一组内前后翻读。':'';
       const title=name+(partner?'与'+partner:'')+' · '+(split?'同名分读':branch?branch.label:'原著片段');
-      panel(title,'<div id="bookParts"></div><p class="referenceScope">'+caution+'全部篇目中的地名取自导读，可能是去向或消息来源。</p>');
+      const context=origin?'<p class="readingOrigin">'+readingYear+' 年 · '+(origin.where||origin.placeLabel)+
+        (active?'　对照原著':'　原著按回次选读')+'</p>':'';
+      panel(title,context+'<div id="bookParts"></div><p class="referenceScope">'+(origin?'年份供对照地图。「同回」表示据同一回的纪事参照。':caution)+'全部篇目中的地名取自导读，可能是去向或消息来源。</p>');
       const branchOf=p=>groups.find(g=>g.items.includes(p))?.label||'';
       const key=p=>[p.ch,'第'+p.ch+'回',branchOf(p),p.title,p.summary,cities(p),...p.names.flatMap(n=>references.terms.get(n)||[n])].join(' ');
       const pick=({at,city,part:p,cue,ref})=>{
         const title=at?at.scene.year+' 年':chapter(p);
-        const position=city?city.name:at?'演义':'第 '+ref.split('.')[1]+' 段';
+        const position=city?city.name:at?'演义':origin?target(p):'第 '+ref.split('.')[1]+' 段';
         const detail=at?chapter(p)+' · 第 '+ref.split('.')[1]+' 段 · '+at.scene.title:
-          (cue==='导读辨人'?'导读辨人 · ':'')+p.title;
+          (origin?basisNote(p)+p.points[0].name+' · ':'')+(cue==='导读辨人'?'导读辨人 · ':'')+p.title;
         const label=at?copy(p.title):'<span class="choiceExcerpt">'+copy(p.title)+'</span>';
-        return '<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" data-brief="1" '+(p===part?'aria-current="true"':'')+'>'+
-          '<strong>'+title+'<small>'+position+'</small></strong><span>'+label+'<small>'+copy(detail)+'</small></span><i>'+(p===part?'●':'›')+'</i></button>';
+        return '<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" data-brief="1" '+(p===active?'aria-current="true"':'')+'>'+
+          '<strong>'+title+'<small>'+position+'</small></strong><span>'+label+'<small>'+copy(detail)+'</small></span><i>'+(p===active?'●':'›')+'</i></button>';
       };
-      const row=p=>p.part?pick(p):'<button class="indexEntry stopRow" data-book-part="'+p.id+'" '+(p===part?'aria-current="true"':'')+'>'+
-        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+(split?branchOf(p)+' · ':'')+(!p.spans.has(name)?'选幕引句 · ':[name,partner].some(n=>p.spans.get(n)?.speaker)?'导读辨人 · ':'')+copy(p.title)+'</span><i>'+(p===part?'●':'›')+'</i></button>';
+      const row=p=>p.part?pick(p):origin?'<button class="indexEntry stopRow startHere" data-book-part="'+p.id+'" '+(p===active?'aria-current="true"':'')+'>'+
+        '<strong>'+chapter(p)+'<small>'+target(p)+'</small></strong><span>'+copy(p.title)+'<small>'+basisNote(p)+copy(cities(p))+'</small></span><i>'+(p===active?'●':'›')+'</i></button>':
+        '<button class="indexEntry stopRow" data-book-part="'+p.id+'" '+(p===active?'aria-current="true"':'')+'>'+
+        '<strong>'+p.ch+' · '+p.points[0].name+'</strong><span>'+(split?branchOf(p)+' · ':'')+(!p.spans.has(name)?'选幕引句 · ':[name,partner].some(n=>p.spans.get(n)?.speaker)?'导读辨人 · ':'')+copy(p.title)+'</span><i>'+(p===active?'●':'›')+'</i></button>';
       const onRows=(visible,rows)=>{
         for(const [i,pick] of visible.entries()){
           const line=rows.children[i].querySelector('.choiceExcerpt');
@@ -273,7 +287,7 @@
           proof(line,{part:pick.part,span},innerWidth<540?19:27);
         }
       };
-      AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active:part,size:5,key,format:cn,row,onRows,initialGroup:s.inYear?sets.length-1:0,search:items.length>5,
+      AtlasChoices.mount(document.getElementById('bookParts'),{items,groups:sets,active,size:5,key,format:cn,row,onRows,initialGroup:s.inYear?sets.length-1:0,search:items.length>5,
         placeholder:'查地点、回次或同篇的人'});
     }
     function peers(s){

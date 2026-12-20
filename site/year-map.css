@@ -207,3 +207,5 @@ body.readingActor.tracing:not(.readingRegion) #yearSky{opacity:.42}
 body[data-mode=world] #track.personRail:has(>.personList:only-child){grid-template-columns:1fr;min-height:0;padding-block:8px max(8px,env(safe-area-inset-bottom))}
 body[data-mode=world] #track.personRail>.personList:only-child{grid-column:1;grid-row:1;justify-self:center}
 .personRail .names .sceneTick{display:block;max-width:5.15em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#intro .actorChoices .actorSide{color:#c1cec7;border:none;font-size:14px;line-height:1.6;text-align:left}
+#intro .actorChoices .actorSide:hover{text-decoration:underline}

@@ -66,7 +66,7 @@ let worldThread,yearSky,storyPages;
 const pages=()=>storyPages??=StoryMap.create(Annals,places,cast.stars.library(),thread(),Voyage.leads);
 const selectedPage=()=>story?story.id+'-'+step+'-'+view:mode+'-'+station+(byBook?'b':'');
 const thread=()=>worldThread??=AtlasThread.create(cast.stars.library(),events,locations,annualPeople);
-const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text,a=>a.regional&&calendar().regional(byAuthor(),a));
+const annualReader=YearReading.create(annualPeople,course,thread,historyByYear,references,cn,text,a=>calendar().regional(byAuthor(),a));
 let turn=null,actor=null,moment=null,hero=null;
 let originalIndex,readingCalendar,starter;
 const selections=()=>starter??=BookSelection.create({book:byAuthor(),model:cast.stars.library(),references,thread:thread(),annual:annualPeople});
@@ -724,7 +724,10 @@ function render(full=false){
   if(biog&&closeup)chart.zoom('in');
 }
 function personReading(){
-  return hero||(actor&&byAuthor().choose(actor.name,null,year,false,null,actor.id));
+  if(hero||!actor)return hero;
+  const local=calendar().regional(byAuthor(),actor);
+  const choice=byAuthor().choose(actor.name,local?.part.id,year,false,null,actor.id);
+  return choice?{...choice,originActor:actor}:null;
 }
 function moveHero(index){
   const part=hero?.items[index];
