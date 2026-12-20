@@ -14,6 +14,7 @@
       if(year===196||year===216)summary=summary.replace('献帝','汉献帝');
       if(year===207)summary=summary.replace('曹军','曹操率军');
       if(year===209)summary=summary.replace('小说','刘备在南岸立营，改名公安。小说');
+      if(year===215)summary+='孙权转兵合肥，撤军时遇袭。';
       if(year===217)summary+='同年，吕蒙接替鲁肃，屯陆口。';
       if(year===214)summary+='关羽则留守荆州。';
       if(year===267)summary=summary.replace('晋武帝','晋武帝司马炎');

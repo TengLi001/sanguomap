@@ -39,3 +39,21 @@
  #body .geoStudy h3{font-size:17px}
  .inkRead{font-size:15px;letter-spacing:0}
 }
+
+.inkDiagram{position:relative;container-type:inline-size}
+.fordScene{opacity:0;transition:opacity .32s}
+.inkDiagram[data-eye="0"] .scene0,.inkDiagram[data-eye="1"] .scene1,.inkDiagram[data-eye="2"] .scene2{opacity:1}
+#body .inkWords b{color:#763219;font-weight:600}
+#body .inkDiagram .inkPin{position:absolute;transform:translate(-50%,-50%);background:#15525b;color:#fff5da;border:1px solid #f7e7b8;
+  box-shadow:0 1px 4px #39240866,0 0 0 1px #36250f44;min-height:30px;height:10cqw;font:clamp(14px,5cqw,21px)/1 var(--song);padding:0 1.45cqw;border-radius:2px;white-space:nowrap}
+#body .inkDiagram .inkPin.wu{background:#983922}
+#body .inkDiagram .inkPin span{font-size:.73em;margin-left:.14em}
+#body .inkDiagram .inkPin:hover,#body .inkDiagram .inkPin:focus-visible{background:#402511;outline:2px solid #fff8e2}
+.geoStudy[data-state^="sketch-hefei-"] .inkTabs{grid-template-columns:repeat(3,1fr)}
+.geoStudy[data-state^="sketch-hefei-"] .inkTabs button{letter-spacing:.03em}
+@media(prefers-reduced-motion:no-preference){
+ .inkDiagram[data-eye="0"] .scene0 .inkAdvance,.inkDiagram[data-eye="1"] .scene1 .inkAdvance,.inkDiagram[data-eye="2"] .scene2 .inkAdvance{stroke-dasharray:1;animation:inkAdvance .69s ease-out both}
+ @keyframes inkAdvance{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+@media(prefers-reduced-motion:reduce){.fordScene{transition:none}}
+@media(max-width:345px){.geoStudy[data-state^="sketch-hefei-"] .inkTabs button{font-size:15px}}

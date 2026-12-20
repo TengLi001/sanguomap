@@ -1725,7 +1725,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(d.co){
-    const state=groups().choose(d.co.split('.'),+d.coYear);
+    const state=groups().choose(d.co.split('.'),+d.coYear,d.coPick);
     if(!state)return;
     const from=drawer.open?$('drawerTitle').textContent:screenTitle();
     return go(YearGroup.address(state),false,{coFrom:from});
@@ -1754,7 +1754,7 @@ document.addEventListener('click',e=>{
     if(room){
       const prior=AtlasTrail.tokens(new URLSearchParams(location.hash.slice(1))).at(-2);
       if(GeoSketch.get(prior)?.item===s.item)return actions.pop();
-      return go('world='+s.item.year+'&at='+s.item.id+'&open='+s.token,false,{atlasSteps:1});
+      return go('world='+s.item.year+'&at='+(s.view.site||s.item.id)+'&open='+s.token,false,{atlasSteps:1});
     }
     return sketches.open(s);
   }

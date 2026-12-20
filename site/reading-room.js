@@ -110,7 +110,7 @@ window.ReadingRoom=function({resume,film,clip,bounds,literal,onPosition,drawer,c
     act('names').setAttribute('aria-label',story||game?'本回地名与游戏':hasReading?'本回史地与地名':'卷中地名');
     placeBox.innerHTML='<div class="namesHead">'+(story||game?'本回选读':hasReading?'本回史地':'卷中地名')+'<button aria-label="收起地名" data-fold>×</button></div>'+
       (study?'<button class="chapterStudy" data-chapter-study="'+study.id+'"><small>史传对读　·　'+study.year+' 年 ↗</small>'+study.title+'</button>':'')+
-      (sketch?'<button class="chapterStudy" data-sketch="'+GeoSketch.at(sketch.id).token+'"><small>地形图解　·　'+sketch.year+' 年 ↗</small>'+sketch.question+'</button>':'')+
+      (sketch?'<button class="chapterStudy" data-sketch="'+GeoSketch.at(sketch.id,sketch.novel).token+'"><small>地形图解　·　'+sketch.year+' 年 ↗</small>'+sketch.question+'</button>':'')+
       (topic?'<button class="chapterStudy" data-chapter-names="'+topic.id+'"><small>地名小考　·　'+topic.year+' 年 ↗</small>'+topic.title+'</button>':'')+
       (game?'<button class="chapterStudy leafGame" data-play-story="'+game.id+'"><small>第 '+game.paragraphs[0]+' 段 · 互动创作</small>'+game.name+' ↗</button>':'')+
       (story?'<a class="chapterStudy" data-side-play="'+story.id+'"><small>第 '+Number(story.anchor.slice(-3))+' 段衍生 · 虚构番外</small>'+story.gameTitle+' · '+story.role+' ↗</a>':'')+
