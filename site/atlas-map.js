@@ -333,7 +333,7 @@ function create(geo,territory,places,select){
   function paint(){
     if(!w||!h)return;
     const {snap,other,active,route}=model;
-    const subjects=model.layer==='events'&&model.subjects?.sites.some(s=>s.step!==undefined)?
+    let subjects=model.layer==='events'&&model.subjects?.sites.some(s=>s.step!==undefined)?
       {...model.subjects,sites:model.subjects.sites.slice(0,1)}:model.subjects;
     const regional=subjects?.regional&&model.layer!=='events';
     const hasSubjects=!!subjects?.sites.length;
@@ -355,8 +355,10 @@ function create(geo,territory,places,select){
     if(hasSubjects){
       const points=subjects.sites.map(site=>byId[site.id]);
       const view={w,h,left:margin,mobile,s:base,ox:(w+margin)*.5,oy:h*.465};
-      if(regional&&subjects.portrait){
-        portrait=ReadingRegion.portrait(points,byId[subjects.focusSite],view);
+      if(regional&&(subjects.portrait||subjects.overview)){
+        portrait=subjects.overview?ReadingRegion.contextFrame(points,subjects.overview.map(site=>byId[site.id]),view):
+          ReadingRegion.portrait(points,byId[subjects.focusSite],view);
+        if(subjects.overview&&zoom<.85)subjects={...subjects,sites:subjects.overview};
         regionalCenter=[portrait.cx,portrait.cy];
         zoom=Math.max(zoom,portrait.min);
         const camera=ReadingRegion.zoomPortrait(portrait,zoom);
@@ -690,7 +692,7 @@ function create(geo,territory,places,select){
     // Adjacent towns are useful references in a close reading. Give their
     // names room before laying the broad political labels over the terrain.
     if(regional&&subjects.focusSite){
-      const centers=portrait?[byId[subjects.focusSite]]:subjects.sites.map(site=>byId[site.id]);
+      const centers=subjects.portrait?[byId[subjects.focusSite]]:subjects.sites.map(site=>byId[site.id]);
       const nearby=[];
       for(const p of places){
         if(markedSites?.has(p.id)||p.id==='xudu'||Localities.canonical(p.id)!==p.id)continue;

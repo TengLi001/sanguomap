@@ -59,6 +59,28 @@
     const scale=Math.min(s*magnify,width/Math.max(.01,r-l),height/Math.max(.01,b-t));
     return {s:scale,ox:(x0+x1-(l+r)*scale)/2,oy:(y0+y1-(t+b)*scale)/2};
   }
+  // Retain the selected station at the wider scale. Moving from the
+  // crossing to the annual view must not send Liu Bei back to Changban.
+  function surroundings(actor,route,local,year,places){
+    const near=route||local;
+    const distance=(id,to)=>measure(places[id],places[to]).km;
+    const same=local.find(s=>s.id===actor.id);
+    const active=same?.actors.includes(actor)?same:{id:actor.id,where:actor.where,actors:[actor]};
+    const other=year.filter(s=>s.id!==actor.id).map(s=>({...s,actors:s.actors.filter(a=>a.name!==actor.name)}))
+      .filter(s=>s.actors.length).sort((a,b)=>distance(a.id,actor.id)-distance(b.id,actor.id));
+    const overview=[active,...other.slice(0,3)];
+    // One nearby annual name can explain what happened in the
+    // surrounding area. This is a reading radius, not a travel distance.
+    const neighbour=route&&other.find(s=>!near.some(p=>s.id===p.id)&&near.some(p=>distance(p.id,s.id)<50));
+    const sites=neighbour&&near.length<4?[...near,neighbour]:near;
+    return {sites,overview};
+  }
+  function contextFrame(points,wide,view){
+    const close=frame(points,view),full=frame(wide,view);
+    const cx=(view.w+view.left)/2,cy=view.h*.5;
+    const min=Math.min(.76,full.s/close.s),scale=min*close.s/full.s;
+    return {...close,cx,cy,min,farX:cx+(full.ox-cx)*scale,farY:cy+(full.oy-cy)*scale};
+  }
   // A portrait is centred on the selected point. Keep neighbouring
   // people in view when possible. Distant people are still on the map,
   // and the minimum zoom fits the same sites as the unselected year.
@@ -162,5 +184,5 @@
     }
     return selected;
   }
-  return {relation,stops,subjects,frame,portrait,zoomPortrait,viewKey,channels,labels};
+  return {relation,stops,subjects,frame,surroundings,contextFrame,portrait,zoomPortrait,viewKey,channels,labels};
 });

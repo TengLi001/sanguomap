@@ -57,6 +57,30 @@ async function inspect(b,width,height,offline=false){
     }
     return errors;
   },sample);
+  const routes=[...annual.people.values()].flat().filter(a=>a.multiple||a.regional);
+  const additional=await p.evaluate(async routes=>{
+    const errors=[],frame=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    for(const {hash,name,id,multiple} of routes){
+      if(location.hash.slice(1)!==hash){
+        const moved=new Promise(done=>addEventListener('hashchange',done,{once:true}));
+        location.hash=hash;await moved;
+      }
+      await frame();
+      const markers=()=>[...document.querySelectorAll('#yearMarks [data-actor]')];
+      const check=(wide)=>{
+        const all=markers(),active=all.find(b=>b.dataset.actor===name&&b.matches('[aria-pressed=true]'));
+        if(!active||active.closest('.yearLabel').querySelector('[data-city]')?.dataset.city!==id)errors.push([hash,wide,'焦点']);
+        if(wide&&all.length<2)errors.push([hash,'同年人物']);
+        if(!wide&&multiple&&document.querySelectorAll('#yearMarks [data-person-stop]').length!==2)errors.push([hash,'另两处']);
+      };
+      check(false);
+      for(let i=0;i<7;i++)document.querySelector('#zoom [data-act=out]').click();
+      await frame();check(true);
+      document.querySelector('#zoom [data-act=reset]').click();await frame();check(false);
+    }
+    return errors;
+  },routes.map(({hash,name,id,multiple})=>({hash,name,id,multiple})));
+  assert.deepEqual(additional,[]);
   assert.deepEqual(fails.slice(0,6),[],fails.length+' 处');assert.deepEqual(errors,[]);
   console.log(width,offline?'断网':'站点','放大后选人、同年换人、检查同图人物',sample.flatMap(a=>a[1]).length);
   await p.close();

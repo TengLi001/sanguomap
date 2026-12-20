@@ -137,3 +137,33 @@ test('人物默认居中，同城同一取景，按比例缩小后同年各地�
   const key=id=>Region.viewKey({regional:true,portrait:true,focusSite:id,sites:annual.get(217).sites});
   assert.notEqual(key('lukou'),key('hanzhong'));
 });
+
+test('三组同年多站和地方史事从近到远保留焦点，缩小不把人带回年初',()=>{
+  let tested=0;
+  for(const [year,day] of annual.years){
+    for(const actor of day.subjects){
+      if(!actor.multiple&&!actor.regional)continue;
+      const personal=tracks.locate(actor,null,'history');
+      const trail=require('../site/person-track').sequence(personal);
+      const {sites,overview}=Region.surroundings(actor,trail,annual.focus(actor),day.sites,places);
+      assert.equal(sites[0].id,actor.id);
+      assert.equal(overview[0].id,actor.id);
+      assert(overview[0].actors.includes(actor));
+      assert.equal(overview.flatMap(s=>s.actors).filter(a=>a.name===actor.name).length,1);
+      if(actor.name==='关羽'&&year===219)assert(sites.some(p=>p.actors.some(a=>a.name==='吕蒙')));
+      assert(overview.length<=4&&sites.length<=4);
+      for(const [w,h] of screens){
+        const {view,reserved}=frame(sites,w,h);
+        const camera=Region.contextFrame(sites.map(s=>places[s.id]),overview.map(s=>places[s.id]),view);
+        for(const [list,z] of [[sites,1],[overview,camera.min]]){
+          const c=Region.zoomPortrait(camera,z);
+          const entries=list.map(s=>({...s,x:c.ox+(places[s.id].lng-111)*.85*c.s,y:c.oy+(33-places[s.id].lat)*c.s}));
+          const rows=YearMap.layout(entries,{...view,reserved});
+          assert.equal(rows.length,list.length,[actor.name,actor.id,w,h,z,rows.map(r=>r.id)].join('/'));
+        }
+      }
+      tested++;
+    }
+  }
+  assert.equal(tested,24);
+});

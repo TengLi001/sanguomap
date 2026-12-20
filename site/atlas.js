@@ -680,9 +680,9 @@ function render(full=false){
     data.subjects={year,sites,actor:moment?sites[0].actors[0].name:actor?.name,
       regional:!!(moment||actor?.id),focusSite:moment?.city.id||actor?.id};
     const order=actor&&PersonTrack.sequence(personal);
-    if(order){
-      data.subjects.sites=order;
-      $('chart').setAttribute('aria-label',actor.name+' · '+year+' 年的几处史事，按先后标示。可点地名换读。');
+    if(order||actor?.regional&&actor.id){
+      Object.assign(data.subjects,ReadingRegion.surroundings(actor,order,sites,annualPeople.get(year).sites,places));
+      $('chart').setAttribute('aria-label',actor.name+' · '+year+' 年。'+(order?'点地名换读前后史事。':'')+'缩小可看同年其他人物。');
     }else if(actor?.id){
       data.subjects.portrait=true;
       $('chart').setAttribute('aria-label',actor.name+' · '+actor.where+'附近。缩小地图可看同年各地的人物。');
