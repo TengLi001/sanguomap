@@ -13,6 +13,9 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
   let locales=0;
   for(const year of annual.years.keys()){
     for(const place of Object.keys(places)){
+      if(place==='hanjinkou'){
+        assert.equal(index.read(year,place),index.read(year,'hanjin'));continue;
+      }
       const local=index.read(year,place);
       if(local.size)locales++;
       assert.equal(local,index.read(year,place));
@@ -35,7 +38,7 @@ test('地点人物按史事、在场选幕、导读、纪事落回同一地方�
           total.part++;
         }else{
           assert(row.event.figures.includes(name));assert.equal(row.event.year,year);
-          assert.equal(row.event.locationId,place);total.event++;
+          assert.equal(require('../site/localities').canonical(row.event.locationId),place);total.event++;
         }
       }
     }
@@ -93,6 +96,12 @@ test('走近后再显示的史事有独立出处，图签、年表、小说导�
       if(stage?.scene)assert.equal(stage.city.id,a.id);
     }
   }
-  assert.equal(regional,19);
+  assert.equal(regional,21);
+  for(const name of ['刘琦','刘备']){
+    const r=calendar.regional(book,annual.find(208,name,'xiakou'));
+    assert.equal(r.at.role,'destination');
+    assert.equal(r.span.ref,'42.18');
+    assert.equal(r.part.id,'xiakou-jiangxia-divided-defense');
+  }
   assert.equal(calendar.regional(book,annual.find(208,'张飞')).part.id,'changban-bridge');
 });

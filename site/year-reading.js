@@ -80,7 +80,7 @@
       // same person's index over the map, so the scope is visible.
       const local=!view&&regional?.(a);
       const bookEntry=local?'<button class="actorHero" data-year-reading data-hero-sky data-hero="'+name+'" data-hero-year="'+year+
-        '" data-hero-part="'+local.part.id+'">✦ 英雄如星 · 第 '+local.part.ch+' 回 · '+local.at.name+' ↗</button>':'';
+        '" data-hero-part="'+local.part.id+'">✦ 英雄如星 · 第 '+local.part.ch+' 回 · '+(local.at.role==='destination'?'议守'+local.at.name:local.at.name)+' ↗</button>':'';
       const refs=!count?'':bookEntry|| (view?'<button class="actorHero" data-act="bookParts">'+name+'选读 ⌄</button>':
         '<button class="actorHero" data-hero="'+name+'">✦ 英雄如星 ↗</button>');
       const study=root.Collation?.find(year,id);

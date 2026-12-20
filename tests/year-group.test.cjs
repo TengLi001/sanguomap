@@ -71,7 +71,7 @@ test('全量年表派生可选记录保留在场角色、回段、精确锚点�
   assert.equal(index.index('刘备').get(209).find(a=>a.actor).id,'gongan');
   assert.equal(index.index('吕蒙').get(217).find(a=>a.actor).id,'lukou');
   assert.equal(index.index('孙权').get(208).find(a=>a.actor).id,'chaisang');
-  assert.equal(records,718);
+  assert.equal(records,720);
 });
 
 test('窄屏 · 逐年枚举二至四人的首选对照，原坐标与控件之外给每地留一个名字区',()=>{

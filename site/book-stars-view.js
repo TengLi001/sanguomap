@@ -340,7 +340,7 @@
       }))};
       const w=s.witnesses;
       const sites=s.part.points.filter(p=>!w||p.id!==w.city.id&&p.role!=='frame').map(p=>({
-        id:p.id,where:p.name,actors:[{name:places[p.id].inGuide?.[s.part.id]?.pin||pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]
+        id:p.id,where:p.name,actors:[{name:places[p.id].inGuide?.[s.part.id]?.pin||places[p.id].captions?.[s.part.id]||pointTitle(p),action:p.label||p.kind,bookPlace:p.id}]
       }));
       if(w){
         if(!s.partner)frame.actor=s.name;

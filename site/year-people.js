@@ -1,6 +1,6 @@
 // Editorial subjects of the annual notices. A point denotes the place
 // affected by an action. It is not an assertion about a person's residence.
-// Fields are place, subject, what happened here, optional reading, source.
+// Fields are place, subject, what happened here, optional reading, source and optional matching guide id.
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
@@ -124,8 +124,10 @@
       ['长坂坡','张飞','据水断桥','曹军在当阳长坂追及刘备。张飞率二十骑断后，凭水断桥，横矛拒敌。这里能确定到长坂一带，桥址未单独落点。','三國志/卷36'],
       ['长坂坡','赵云','护幼子脱险','刘备被追上，向南撤走。赵云抱着年幼的刘禅，保护甘夫人脱险。史传没有细写他怎样穿过乱军。','三國志/卷36'],
       ['长坂坡','鲁肃','劝两家合力','鲁肃在当阳长坂迎上刘备，转达孙权的意思，劝两家合力。此时先解决的是退往何处、与谁联手。','三國志/卷54'],
-      ['汉津','刘备','舟师会合','从长坂折往汉津，刘备遇到关羽的船队，得以渡过沔水。后来又与刘琦的部众一道到达夏口。','三國志/卷32'],
+      ['汉津','刘备','舟师会合','从长坂折往汉津，刘备遇到关羽的船队，得以渡过沔水。此时他已错过抢先占住江陵的机会。','三國志/卷32'],
       ['汉津','关羽','舟师接应','关羽此前奉命带船往江陵会合。长坂遇袭后，刘备斜趋汉津，恰与关羽的船队相遇，得以渡过沔水。图上借汉津一带读这次相会。','三國志/卷32'],
+      ['夏口','刘备','退至夏口','渡过沔水后，刘备又遇到刘琦率领的江夏军，两军一道到了夏口。江汉在这里相接，向下游便能联络孙权。','三國志/卷32','xiakou-jiangxia-divided-defense'],
+      ['夏口','刘琦','率军会合','刘琦率江夏军与刘备相遇，一同到了夏口。图上只标两军共同到达的区域，在哪里相遇，史传没有明说。','三國志/卷32','xiakou-jiangxia-divided-defense'],
       ['赤壁','黄盖','献火攻计','初战后，曹军退到江北。黄盖见对方船舰首尾相接，向周瑜提议火攻。图上借赤壁标出两军交战的江段。','三國志/卷54']
     ],
     215:[
@@ -168,13 +170,13 @@
       const entry=annual[year-184],sites=new Map(),actors=[];
       const subjects=[];
       for(const record of [...records,...(local[year]||[])]){
-        const [where,name,action,note,source]=record;
+        const [where,name,action,note,source,reading]=record;
         const regional=!records.includes(record);
         const id=where&&ids.get(where);
         if(where&&!id)throw Error('年图地名不存在 '+where);
         const siteRole=context[year]?.[where]||'';
         const placeLabel=where?where+(siteRole?' · '+siteRole:''):'交趾';
-        const actor={name,year,id,where,action,regional,note:note||entry[3],source,entry,siteRole,placeLabel};
+        const actor={name,year,id,where,action,regional,note:note||entry[3],source,reading,entry,siteRole,placeLabel};
         if(!people.has(name))people.set(name,[]);
         const prior=subjects.filter(a=>a.name===name);
         if(prior.some(a=>a.id===id)||prior.length&&!regional)throw Error('同年同地重复 '+year+name+where);

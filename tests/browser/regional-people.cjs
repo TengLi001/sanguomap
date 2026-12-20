@@ -11,7 +11,7 @@ async function run(b,width,height,offline){
   const key=k=>new URLSearchParams(new URL(p.url()).hash.slice(1)).get(k);
   const list=[[198,'陈宫','xiapi',7],[198,'张辽','xiapi',17],[208,'张飞','changbanpo',36],
     [208,'赵云','changbanpo',36],[208,'鲁肃','changbanpo',54],[208,'关羽','hanjin',32],[208,'黄盖','chibi',54],
-    [215,'李典','hefei',17],[215,'张辽','hefei',17],[215,'乐进','hefei',17],[215,'凌统','xiaoyaojin',67],
+    [208,'刘琦','xiakou',32],[215,'李典','hefei',17],[215,'张辽','hefei',17],[215,'乐进','hefei',17],[215,'凌统','xiaoyaojin',67],
     [215,'甘宁','xiaoyaojin',67],[219,'曹仁','fancheng',9],[219,'徐晃','fancheng',9]];
   await p.goto(src+'#world=215&actor=张辽');
   for(const [y,name,city,book] of list){
@@ -60,8 +60,21 @@ async function run(b,width,height,offline){
   assert.equal(key('site'),'hanjin');await hit('#track [data-act=prev]');
   await see('.annualStops [data-city=changbanpo]');assert.equal(key('site'),null);
   await hit('[data-actor-back]');await see('#localPeople');
+  await p.goto(src+'#world=208&actor=刘备&site=xiakou&track=history');
+  await hit('[data-year-reading]');await see('#nameSky');
+  assert.equal(key('part'),'xiakou-jiangxia-divided-defense');
+  await hit('[data-book-land]');
+  for(const title of ['刘琦请整军','孔明请屯兵'])await see('#yearMarks button:has-text("'+title+'")');
+  await hit('[data-hero-back]');await see('.annualStops [data-city=xiakou]');
+  assert.equal(key('site'),'xiakou');assert.equal(key('track'),'history');
+  await hit('#intro p [data-actor=刘琦]');await see('.actorHeading:has-text("刘琦")');
+  await p.goto(src+'#world=208&at=hanjinkou&along=han');
+  await hit('.localPeople [data-actor=刘备]');await see('.annualStops [data-city=hanjin]');
+  await hit('#track [data-act=next]');await see('.annualStops [data-city=xiakou]');
+  await hit('[data-actor-back]');await see('.waterBand');
+  assert.equal(key('along'),'han');
   assert.deepEqual(errors,[]);
-  console.log(width,offline?'断网':'站点','14 条地方史事、出处、年图、英雄如星和史演同图');
+  console.log(width,offline?'断网':'站点','地方史事、出处、年图、英雄如星和史演同图');
   await p.close();
 }
 (async()=>{

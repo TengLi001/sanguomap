@@ -4,11 +4,16 @@
   if(typeof module==='object')module.exports=api;
   else root.Localities=api;
 })(globalThis,function(){
-  const pairs={xudu:'xuchang',xuchang:'xudu'};
+  const pairs={xudu:'xuchang',xuchang:'xudu',hanjin:'hanjinkou',hanjinkou:'hanjin'};
+  // Two names for one crossing in the same episode. Keep old article
+  // addresses while grouping the person and river directories by place.
+  const canonical=id=>id==='hanjinkou'?'hanjin':id;
   const types={city:'城邑',capital:'都城',pass:'关津',region:'地域',battle:'战地',other:'古迹'};
   // Connections draw on the existing place notes and the novel's reading itineraries.
   // They are juxtaposed for reading, never treated as a travel route.
   const selections={
+    hanjin:['changbanpo jiangling xiakou','从长坂折向汉津，刘备遇到关羽的船。江陵在西南，夏口在汉水下游。汉津与汉津口同读，古渡位置未定。'],
+    xiakou:['hanjin chibi fankou','向西沿汉水回看汉津。沿长江往上游是赤壁，往下游是樊口。刘备到了夏口，哪一边是曹军来的方向，哪一边可以派人去见孙权？'],
     jingzhou:['yiling xiangyang chibi','西去夷陵，东望赤壁。把目光从长江移向北面的襄阳，就看见了关羽离家越来越远的方向。'],
     nanjun:['yiling xiangyang chibi','把南郡与荆州、江陵对照着读。图上三处相挨，书里有时写一郡，有时写一城。'],
     jiangling:['yiling xiangyang chibi','离开襄阳时，孔明说要取江陵为家。看一看它和襄阳之间，隔着多远。'],
@@ -44,11 +49,11 @@
       const ranked=locations.filter(t=>t!==p&&t!==pair)
         .map(t=>({p:t,...measure(p,t)})).sort((a,b)=>a.km-b.km);
       const close=ranked.filter(t=>t.km<12);
-      const special=selections[id==='xudu'?'xuchang':id];
+      const special=selections[id==='xudu'?'xuchang':canonical(id)];
       const nearby=special?special[0].split(' ').map(key=>ranked.find(t=>t.p.id===key)):[];
       // Prefer a spread of bearings and readable distances. Do not silently merge near points.
       if(!special){
-        const pool=ranked.filter(t=>t.km>=22&&t.p.id!=='xudu');
+        const pool=ranked.filter(t=>t.km>=22&&t.p.id!=='xudu'&&canonical(t.p.id)===t.p.id);
         while(nearby.length<3){
           let best,score=-Infinity;
           for(const t of pool){
@@ -109,5 +114,5 @@
     }
     return boxes;
   }
-  return {create,measure,fit};
+  return {create,measure,fit,canonical};
 });

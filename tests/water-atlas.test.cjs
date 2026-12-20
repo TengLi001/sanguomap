@@ -9,7 +9,7 @@ const thread=require('../site/atlas-thread').create(model,events,locations);
 const {channels}=require('../site/reading-region'),{channel,course:line}=require('../site/voyage');
 const geo=require('../site/data/atlas.json'),api=require('../site/water-atlas'),draw=require('../site/water-map');
 const water=api.create({geo,places,cities,channel,channels,course:line,stars:()=>model,thread:()=>thread});
-test('沿水看同年人物，五十五个位置对应五十四处地点。只给有原句、同地与在场证据的人点星',()=>{
+test('沿水看同年人物，五十七个位置对应五十五处地点。只给有原句、同地与在场证据的人点星',()=>{
   const ids=[],subjects=[];
   for(const {id:key} of api.specs){
     const w=water.route(key);
@@ -32,12 +32,12 @@ test('沿水看同年人物，五十五个位置对应五十四处地点。只�
           assert.equal(p.certainty,'scene');assert.equal(p.city.id,id);assert.equal(p.year,year);assert.equal(p.name,r.name);
           subjects.push(r);
         }else if(r.actor){
-          assert.equal(annual.find(year,r.name),r.actor);assert.equal(r.actor.id,id);
+          assert.equal(annual.find(year,r.name,id),r.actor);assert.equal(r.actor.id,id);
         }else assert.equal(r.name,'');
       }
     }
   }
-  assert.equal(ids.length,55);assert.equal(new Set(ids).size,54);assert.equal(subjects.length,18);
+  assert.equal(ids.length,57);assert.equal(new Set(ids).size,55);assert.equal(subjects.length,18);
   // Chaisang now has a historical lead. Its six novel scenes stay on the card.
   const chair=water.evidence('chaisang',208);
   assert.equal(chair.actor,annual.find(208,'孙权'));assert.equal(chair.name,'孙权');
@@ -78,4 +78,23 @@ test('三条水系依现代线段绘制，黄河留断口，取景固定并包�
       }
     }
   }
+});
+
+test('从汉津到夏口，再沿长江读。两名合读同一渡，夏口与江夏、樊口分别定位',()=>{
+  for(const id of ['hanjinkou','hanjin']){
+    const c=cities.read(id),v=c.dates.get(208);
+    assert(c.ids.includes('hanjinkou')&&c.ids.includes('hanjin'));
+    assert.deepEqual(v.actors.map(a=>a.name),['刘备','关羽']);
+    assert.deepEqual(v.events.map(e=>e.id).sort(),['e140','e148']);
+    assert.deepEqual(water.at(id).map(w=>w.id),['han']);
+  }
+  const {measure}=require('../site/localities');
+  assert.equal(measure(places.hanjin,places.hanjinkou).km,0);
+  const han=water.route('han');
+  assert.deepEqual(water.choices('han','fancheng','hanjinkou'),['hanjin']);
+  assert(!han.ids.includes('hanjinkou'));
+  for(const id of ['hanjin','xiakou'])assert(han.line[0].some(p=>measure(p,places[id]).km<1));
+  for(const id of ['jiangxia','fankou'])assert(measure(places.xiakou,places[id]).km>10);
+  assert.deepEqual(water.at('xiakou').map(w=>w.id),['han','jiang']);
+  for(const key of ['han','jiang'])assert.equal(water.view(key,'xiakou',208).here.current.actor.station,'xiakou');
 });

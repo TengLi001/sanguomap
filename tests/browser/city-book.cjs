@@ -88,7 +88,9 @@ async function test(browser,width,height,offline){
           await navigated;
         }
         await tick();await tick();
-        const names=(c.dates.get(y)?.actors||[]).map(a=>a.name).join('、');
+        const localActors=c.dates.get(y)?.actors||[];
+        const names=localActors.slice(0,2).map(a=>a.name).join('、')+(localActors.length>2?'等':'');
+        if(localActors.length>2&&!document.querySelector('#intro [data-act=castShelf]'))fail.push(['more',key]);
         const actual=document.querySelector('#vicinity .origin small')?.textContent||'';
         if(names!==actual)fail.push(['names',key,names,actual]);
         check('#vicinity button',box('#map'),'city',key);

@@ -2,20 +2,21 @@
 // navigable route. Each group is a reading selection, not a watershed boundary.
 (function(root){
   'use strict';
+  const {canonical}=typeof module==='object'?require('./localities'):root.Localities;
   const specs=[
     {id:'han',name:'汉水',terms:['汉水','汉江','汉水上游','汉水中游','沿汉水'],focus:'hanshui',
       title:'从汉中望向襄樊',
       zones:[
         ['汉中','hanzhong','yangpingguan tiandangshan dingjunshan hanshui hanzhong'],
         ['襄樊','xiangyang','mianshui hanmiddle longzhong tanxi xianshan zengkouchuan fancheng xiangyang'],
-        ['下游','jiangxia','hanjinkou jiangxia']
+        ['下游','xiakou','hanjin jiangxia xiakou']
       ]},
     {id:'jiang',name:'长江',terms:['长江','大江','沿江','沿长江','长江沿岸'],focus:'chibi',
       title:'从巴郡到京口',
       zones:[
         ['川峡','baidicheng','bajun baidicheng wushan zigui'],
         ['荆州','jiangling','maanshan yiling xiling xiaoting yidu jiangling nanjun jingzhou gongan huarong'],
-        ['赤壁','chibi','baiqiu wulin chibi nanpingshan lukou jiangxia wuchang fankou chaisang'],
+        ['赤壁','chibi','baiqiu wulin chibi nanpingshan lukou jiangxia xiakou wuchang fankou chaisang'],
         ['江东','jianye','ruxukou niuzhu jianye jingkou shenting ganlusi']
       ]},
     {id:'huang',name:'黄河',terms:['黄河','沿黄河','黄河沿岸'],focus:'tongguan',
@@ -75,7 +76,7 @@
       return water;
     }
     const setup=()=>{for(const item of specs)route(item.id)};
-    function at(id){setup();return regional.get(id)||[]}
+    function at(id){setup();return regional.get(canonical(id))||[]}
     function find(term){return route(specs.find(s=>s.terms.includes(term))?.id)}
     function evidence(id,year){
       const cacheKey=id+'.'+year;
@@ -113,7 +114,7 @@
     function choices(key,id,value){
       const water=route(key);
       if(!water?.ids.includes(id)||!value||typeof value!=='string'||value.length>80)return [];
-      const list=value.split('.');
+      const list=value.split('.').map(canonical);
       if(list.some(token=>!water.ids.includes(token)))return [];
       return water.zones.filter(z=>!z.ids.includes(id)).map(z=>list.find(k=>z.ids.includes(k))).filter(Boolean);
     }

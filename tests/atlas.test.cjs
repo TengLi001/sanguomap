@@ -34,10 +34,10 @@ test('图志所有时点有底图，图形及地点引用完整',()=>{
     assert(eras.some(a=>a[0]<=year));
   }
 });
-test('一百二十回、四百二十四件纪事和一百七十六处地点均可查',()=>{
+test('一百二十回、四百二十四件纪事和一百七十七处地点均可查',()=>{
   assert.equal(chapters.length,120);
   assert.equal(events.length,424);
-  assert.equal(placeIds.size,176);
+  assert.equal(placeIds.size,177);
   for(const a of chapters){
     const ch=section(a.number);
     assert.equal(a.title,ch.title);

@@ -6,7 +6,7 @@
 
 ## 主线与入口
 
-- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、194 条人物史事、176 处地名。标清实地、相关地、古今水系和证据范围。
+- [年图与人物](http://127.0.0.1:8788/atlas.html#world=198) · [两水绕下邳](http://127.0.0.1:8788/atlas.html#world=198&open=sketch-xiapi-0) · [沿汉水](http://127.0.0.1:8788/atlas.html#world=219&at=fancheng&along=han)。一张地图读年、地和人。97 年、194 条年图史事、21 条地方史事、177 处地名。标清实地、相关地、古今水系和证据范围。
 - [关羽年表](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽) · [华容道](http://127.0.0.1:8788/atlas.html#world=208&pair=关羽.曹操&when=pass) · [徐盛与曹丕](http://127.0.0.1:8788/atlas.html#world=224&hero=徐盛&with=曹丕&part=reed-men-false-walls-and-storm)。全书生成姓名、同篇和原句地名索引。711 种姓名或限定角色可查，人物纪事、同篇、同段与同场分开。另见[原著索引](research/novel-index.md)与[地名校读](research/place-names.md)。
 - [当年游历](http://127.0.0.1:8788/atlas.html#world=208&open=outings) · [草船借箭](http://127.0.0.1:8788/atlas.html#world=208&at=sanjiangkou&play=oars) · [空城听琴](http://127.0.0.1:8788/atlas.html#world=228&at=xicheng&play=qin)。番外保留原地、原句和人物。[街亭汲水](http://127.0.0.1:8788/atlas.html#world=228&at=jieting&play=water)。三个新游戏含在单文件中。旧独立页用本地站点体验。
 
@@ -95,3 +95,11 @@
 100. [刘备在汉津遇关羽](http://127.0.0.1:8788/atlas.html#world=208&actor=刘备&site=hanjin)　[孙权退到逍遥津](http://127.0.0.1:8788/atlas.html#world=215&actor=孙权&site=xiaoyaojin)　[关羽退保麦城](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽&site=maicheng)。三组同年先后、五处新增史事，共用一个人物年表。地图按行动提示前后，区分相关地点和本人所到之处。地点、人名目录、多人同图、纸本带回具体站点。原链接保留。275 项单测与四屏年表、地方史事通过，原文索引一致。
 
 101. [沿关羽史事到临沮](http://127.0.0.1:8788/atlas.html#world=219&actor=关羽&site=maicheng&track=history)　[得马、白马、回到许昌](http://127.0.0.1:8788/atlas.html#world=200&scene=redsteed&role=guan&trace=1&track=novel)　[貂蝉在长安](http://127.0.0.1:8788/atlas.html#world=192&scene=cup&role=chan&trace=1)。年表按所选体裁续读。全部按同年同地合并，演义逐幕按原书次序排列，28 位只有一地多幕的人也可连读。刻度重名时用幕题，单处保留换读。276 项单测和四屏站点、离线逐幕回测通过。
+
+102. [夏口的刘备](http://127.0.0.1:8788/atlas.html#world=208&actor=刘备&site=xiakou&track=history)　[沿汉水转长江](http://127.0.0.1:8788/atlas.html#world=208&at=xiakou&along=han)　[议守两地](http://127.0.0.1:8788/atlas.html#world=208&hero=刘备&part=xiakou-jiangxia-divided-defense&land=1&inYear=1)。汉津、汉津口两条原记录合读。夏口借江汉交汇一带，保留江夏、樊口两处，互换水系保留年份。新增刘备与刘琦两条史事和六处原著地名说明。277 项单测通过，四屏核对年表、转水和人物，实测 438 个地点页面与 57 个沿河入口，含断网。
+
+**第十七周期回望**　从卷首在手机上进长坂，能沿刘备连到夏口，两股水系接上了。故事目录的「空城」可听琴，曲终选伏兵再退回，检索词还在。暂不添游戏。还需要修的是同年第一处的推荐，长坂和汉津两站竟都读「汉津相问」。同一故事走到另一座城时，地点页有时把小说设定直接当作地理说明。个人年表的范围选择放在目录中，读者能否自己找到，留给真人试用。
+
+## 第十八周期 · 让地图上的选择说得通
+
+先核人物从史事进入小说时会被带到哪儿，再检查地图上的古今名与小说设定。中段挑一处天下图看不清的战局，用形势与人物选择一起解释。最后回到卷首、原著、多人同图和游戏，从新读者与老读者两种入口重走。

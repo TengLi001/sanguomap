@@ -175,6 +175,10 @@
       const rows=yearsFor(book,s).get(a.year)||[];
       let selected=null,best=-1;
       for(const r of rows){
+        // A dated reading can discuss a place before anyone gets there.
+        // Only offer it by explicit editorial link, never as a scene marker.
+        const paired=a.reading===r.part.id&&r.part.points.find(p=>p.id===a.id);
+        if(paired)return {...r,at:paired};
         const points=r.part.points.filter(p=>['frame','current','character'].includes(p.role));
         const at=points.find(p=>p.id===a.id)||points[0];
         if(!at)continue;

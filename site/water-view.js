@@ -45,8 +45,11 @@
     function band(view){
       const {here,water}=view;
       const other=view.zones.find(z=>!z.selected&&z.current.name);
-      const follow=other?'<button '+route(water.id,other.current.id)+'>'+other.current.where+' · '+other.current.name+' →</button>':'';
-      return '<div class="waterBand"><span>'+water.name+'　／　'+here.name+'一带</span>'+follow+'</div>';
+      const connected=waters().at(view.id).find(w=>w.id!==water.id);
+      const follow=connected?'<button '+route(connected.id,view.id)+'>沿'+connected.name+'看 →</button>':
+        other?'<button '+route(water.id,other.current.id)+'>'+other.current.where+' · '+other.current.name+' →</button>':'';
+      const label=view.id==='xiakou'?'江汉交汇':here.name+'一带';
+      return '<div class="waterBand"><span>'+water.name+'　／　'+label+'</span>'+follow+'</div>';
     }
     return {search,controls,open,links,band};
   }

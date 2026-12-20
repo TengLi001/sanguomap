@@ -551,7 +551,7 @@ function create(geo,territory,places,select){
     function city(p,selected=false){
       if(markedSites?.has(p.id)&&!activity)return;
       const [x,y]=toScreen(p);
-      if(!selected&&p.id==='xudu'&&!activity)return;
+      if(!selected&&(p.id==='xudu'||Localities.canonical(p.id)!==p.id)&&!activity)return;
       if(x<margin-(mobile?15:0)||x>w+12||y<0||y>h-15)return;
       const number=activity&&clusters.get(p.id)?.count;
       if(!selected&&!model.river&&!route?.includes(p.id)&&!number){
@@ -693,7 +693,7 @@ function create(geo,territory,places,select){
       const centers=portrait?[byId[subjects.focusSite]]:subjects.sites.map(site=>byId[site.id]);
       const nearby=[];
       for(const p of places){
-        if(markedSites?.has(p.id)||p.id==='xudu')continue;
+        if(markedSites?.has(p.id)||p.id==='xudu'||Localities.canonical(p.id)!==p.id)continue;
         let distance=Infinity;
         for(const base of centers)distance=Math.min(distance,Math.hypot((p.lng-base.lng)*.85,p.lat-base.lat));
         if(distance<2.5)nearby.push({p,distance});

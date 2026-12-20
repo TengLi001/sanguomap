@@ -30,7 +30,24 @@
       'jiangwei-three-valleys-wangguan-false-kin':{role:'frame',label:'小说写廖化取此谷',pin:'廖化一路'},
       'simazhao-calculates-zhonghui-power-limits':{role:'frame',label:'小说所述魏军三路之一',pin:'魏军一路'}
     }};
+  // Use vertices on the supplied modern Han river as broad references.
+  // See research/place-names.md. Neither locates a historical landing.
+  const crossing={lng:112.605,lat:30.713,modern:'湖北省沙洋县汉江边（河段示意）',
+    note:'《先主传》写刘备斜趋汉津，小说称汉津口。两名在图中共用沙洋一带的河段。古渡的确切位置未定。'};
+  const xiakou={id:'xiakou',name:'夏口',type:'region',lng:114.288,lat:30.572,
+    modern:'湖北省武汉市汉江入长江一带',alias:['沔口','汉水入江口'],eventCount:0,
+    note:'沿汉水往下，在这里接上长江。读刘备东退，夏口取江汉交汇一带。江夏是郡名，樊口还在下游。古河道有变，图上不定位军营或后来所筑的夏口城。',
+    inGuide:{
+      'miankou-chain-boats-broken':{role:'frame',label:'黄祖守江口，吴军破船登岸',pin:'吴军进攻'},
+      'huangzu-falls-outside-gate':{role:'frame',label:'小说写黄祖出城奔走',pin:'黄祖出逃'},
+      'liuqi-kongming-boats-arrive':{role:'history',label:'孔明说曾往夏口调兵',pin:'调兵来援'},
+      'xiakou-jiangxia-divided-defense':{role:'destination',label:'孔明建议驻夏口，刘琦请先到江夏整顿',pin:'孔明请屯兵'},
+      'kongming-returns-and-arranges-ambushes':{role:'current',label:'刘备在夏口候孔明',pin:'刘备候船'},
+      'guanyu-returns-to-face-order':{role:'current',label:'诸军回到夏口，关羽来见刘备',pin:'关羽回营'}
+    }};
   const edits={
+    hanjin:{...crossing,alias:['汉津口','沙洋']},
+    hanjinkou:{...crossing},
     hefei:{alias:['合肥新城'],readingId:'xincheng',readingWord:'新城',readingChapters:[102,103,108]},
     xincheng:{alias:['新城郡','房陵'],note:'孟达所领新城郡，取房陵一带为读图参照。东吴军围攻的合肥新城在东面。'},
     hanshui:{modern:'陕西省汉中市一带汉江上游',type:'region',lng:106.832,lat:33.134,alias:['汉江','汉水上游','汉水汉中段'],
@@ -44,6 +61,7 @@
     jingzhou:{modern:'湖北省荆州市一带（取江陵城）',type:'region',
       note:'荆州可指一州，也可在小说中指具体城池。这里以江陵城为参照，州境随年代而变。'},
     jiangxia:{modern:'湖北省武汉市一带（范围示意）',type:'region',alias:['江夏郡'],
+      captions:{'xiakou-jiangxia-divided-defense':'刘琦请整军'},
       note:'江夏是郡名。此处只为读赤壁前后刘琦、刘备的故事标出大致方位，不能据此圈定郡界或军营。'},
     xudu:{modern:'河南省许昌市建安区一带',note:'汉献帝迁都于许，故有许都之称。图上和许昌合读。'},
     xuchang:{modern:'河南省许昌市建安区一带',alias:['许县','汉魏许都'],
@@ -62,6 +80,9 @@
     if(locations.some(p=>p.id==='changan')&&!locations.some(p=>p.id===ziwu.id)){
       locations.push({...ziwu,alias:ziwu.alias.slice()});
     }
+    if(locations.some(p=>p.id==='jiangxia')&&!locations.some(p=>p.id===xiakou.id)){
+      locations.push({...xiakou,alias:xiakou.alias.slice()});
+    }
     for(const p of locations){
       if(!Object.hasOwn(edits,p.id))continue;
       const {alias,...fields}=edits[p.id];
@@ -76,6 +97,8 @@
     return copy;
   }
   function brief(id,year){
+    if(id==='xiakou')return '借今两江交汇看方位，古河道有变。';
+    if(id==='hanjin'||id==='hanjinkou')return '汉津与汉津口合读，古渡位置未详。';
     if(id==='ziwu')return '借今子午峪辨方位，古道全程未定。';
     if(id==='qingcheng')return '山地位置依今图示意，仙庄见于小说。';
     if(id==='hanshui')return '这里看汉中一带的汉水上游，非营址。';

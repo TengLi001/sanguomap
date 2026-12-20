@@ -52,6 +52,16 @@ async function run(browser,width,height,offline){
   await p.goto(url+'#world=219&at=jiangxia&along=han');await hit('#vicinity [data-city=jiangxia]');
   await hit('#drawer [data-along=jiang]');await wait('#intro .waterBand');
   assert.equal(read().get('along'),'jiang');assert.equal(read().get('at'),'jiangxia');
+  await p.goto(url+'#world=208&at=xiakou&along=han');
+  await wait('#vicinity [data-city=xiakou]');
+  assert.match(await el('.waterBand').innerText(),/江汉交汇/);
+  assert.doesNotMatch(await el('.rulingLink').innerText(),/孙氏/);
+  for(const next of ['jiang','han']){
+    await hit('.waterBand [data-along='+next+']');
+    assert.equal(read().get('along'),next);assert.equal(read().get('at'),'xiakou');
+    assert.equal(read().get('world'),'208');await wait('.localPeople [data-actor=刘琦]');
+    await p.reload();await wait('.waterBand');
+  }
   await p.goto(url+'#world=219&at=luoyang&along=han&banks=hanshui');
   await wait('#vicinity .neighbor');assert.equal(await p.locator('.waterPin').count(),0);
   const attempts=specs.flatMap(s=>s.zones.flatMap(([, ,v])=>v.split(' ').map(id=>[id,s.id,s.zones.length])));

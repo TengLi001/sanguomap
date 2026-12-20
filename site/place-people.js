@@ -1,11 +1,12 @@
 // Choose one entry for each name at the selected place and date. A guide
 // gives a place to read about. Only a checked scene can assert presence.
 (function(root,factory){
-  const api=factory();
+  const api=factory(typeof module==='object'?require('./localities'):root.Localities);
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.PlacePeople=api;
-})(globalThis,function(){
+})(globalThis,function(localities){
   'use strict';
+  const {canonical}=localities;
   function create({annual,model,events,thread,book}){
     const cache=new Map(),empty=new Map();
     function places(year){
@@ -13,6 +14,7 @@
       const sites=new Map();
       function add(id,name,rank,item){
         if(!id)return;
+        id=canonical(id);
         if(!sites.has(id))sites.set(id,new Map());
         const records=sites.get(id);
         if((records.get(name)?.rank??-1)<rank){
@@ -47,7 +49,7 @@
       cache.set(year,sites);
       return sites;
     }
-    const read=(year,place)=>places(year).get(place)||empty;
+    const read=(year,place)=>places(year).get(canonical(place))||empty;
     // Keep the annual list open if this particular year has no local
     // reading. Only the second tab may offer a different, explicit year.
     function closest(year,place){
@@ -66,7 +68,7 @@
       const records=read(year,id);
       if(!records.size)return null;
       const all=[...records.values()];
-      const featured=events.filter(e=>e.year===year&&e.locationId===id&&e.figures.length);
+      const featured=events.filter(e=>e.year===year&&canonical(e.locationId)===canonical(id)&&e.figures.length);
       const value=e=>e.figures.reduce((n,name)=>n+(records.get(name)?.actor?8:0)+(e.title.includes(name)?2:0),0);
       const event=featured.sort((a,b)=>value(b)-value(a))[0];
       const scene=all.find(r=>r.scene)?.scene;

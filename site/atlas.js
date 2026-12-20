@@ -224,6 +224,10 @@ function parse(){
   setLayer(['relief','events'].includes(a.get('layer'))&&mode==='world'&&!compare?a.get('layer'):'realm');
   focus=mode==='world'&&!compare&&Object.hasOwn(places,a.get('at'))?a.get('at'):null;
   if(focus&&!['relief','realm','events'].includes(a.get('layer')))setLayer('near');
+  if(a.get('along')==='han'){
+    focus=Localities.canonical(focus);
+    returnPlace=Localities.canonical(returnPlace);
+  }
   along=a.has('along')&&(returnPlace||layer==='near'&&focus)&&waters().route(a.get('along'))?.ids.includes(focus||returnPlace)?a.get('along'):null;
   banks=along?waters().choices(along,focus||returnPlace,a.get('banks')):[];
   turn=mode==='world'&&!focus&&!compare&&fromChibi===null&&fromRun===null?findTurn(a.get('turn'))||null:null;
@@ -978,6 +982,9 @@ function collate(leaf){
 function rulingLink(id,y){
   const point=duet.read(id,y,y).left;
   const {shared}=Duet.evidence(id,y);
+  if(!point.city&&places[id].type==='region'){
+    return '<button class="rulingLink" data-evidence="'+id+'" data-date="'+y+'">区域示意　<span>查看底图 ›</span></button>';
+  }
   const label=point.city?(shared?'江陵城':'地点考订'):point.group?'底色推测':'底图';
   return '<button class="rulingLink" data-evidence="'+id+'" data-date="'+y+'">'+label+'　'+caption(point)+'　<span>依据 ›</span></button>';
 }
@@ -1007,6 +1014,7 @@ function evidencePanel(id,y){
     row('data-world="'+y+'"','天下大势',entry.title));
 }
 function followWater(key,id,at=year){
+  id=Localities.canonical(id);
   if(!waters().route(key)?.ids.includes(id))return;
   if(at===year&&focus===id&&along===key&&layer==='near'){if(drawer.open)dismissDrawer();return}
   const next=new URLSearchParams(mode==='world'&&focus?routeHash():'world='+year);
@@ -1078,7 +1086,9 @@ function place(id){
   const exact=focus===id&&layer==='near';
   const chapter=Traces.flatMap(v=>v.stops).find(s=>s[5]===id||s[5]===pair?.id);
   const side={xinye:'letter',jingzhou:'city',huarong:'oldfriend',chibi:'oldfriend'}[id];
-  const names=pair?'<p class="localNote">许昌与许都按同一地点合读，共 '+list.length+' 件。每条保留本站原地名，两个地图点位略有偏移。</p>':'';
+  const names=pair?'<p class="localNote">'+(Localities.canonical(id)==='hanjin'?
+    '汉津与汉津口合读。两条纪事都写这次接应，标在同一河段。':
+    '许昌与许都按同一地点合读，共 '+list.length+' 件。每条保留本站原地名，两个地图点位略有偏移。')+'</p>':'';
   const alias=p.alias?.length?'<p class="localNote">站内也可查找　'+p.alias.join('、')+'</p>':'';
   const extras=(id==='longzhong'?visits.shelf():'')+(chapter?row('data-local-quote="'+chapter[5]+'"','第 '+chapter[3].split('.')[0]+' 回',chapter[1]+' · 读原段'):'')+
     (id==='baidicheng'||id==='jianye'?row('data-household="'+(id==='jianye'?'register':'market')+'"','虚构番外','江上人家 · '+(id==='jianye'?'归家名簿':'白帝小集')):'')+
@@ -1244,7 +1254,7 @@ function results(q){
   const rest=loc.filter(p=>p.id!==spot?.id);
   out.innerHTML=direct+(/^\d{3}$/.test(term)?annals:'')+
     (hits[0]?.score===0?selected+featured:featured+selected)+(!/^\d{3}$/.test(term)?annals:'')+
-    (twins?'<p class="localNote">许昌、许都同地合读。下列纪事也包括标题提及此名的其他地点。</p>':'')+
+    (twins?'<p class="localNote">'+(Localities.canonical(twins.id)==='hanjin'?'汉津、汉津口':'许昌、许都')+'同地合读。下列纪事也包括标题提及此名的其他地点。</p>':'')+
     (!spot&&loc.length?quick(loc[0].id):'')+
     searchList('地点',rest,p=>row('data-city="'+p.id+'"',p.name,p.modern),6)+searchList('纪事',list,eventRow,10)+
     (!direct&&!featured&&!annals&&!scenes&&!loc.length&&!list.length?'<p>当前地图里没有找到。可以试试人物姓名、地名或 184 至 280 年的年份。</p>'+

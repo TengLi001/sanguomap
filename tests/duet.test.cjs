@@ -39,7 +39,7 @@ test('两端同色仍保留中途变色、缺测与更名。没有色块时不�
   assert.deepEqual(r.path.map(p=>p.name),['刘备','曹氏','魏','未标注','刘备']);
   assert.match(api.read('jianye',222,223).lead,/缺少/);
 });
-test('176 地从始至终没有丢失纪事，始末两个年份都能单独查看',()=>{
+test('177 地从始至终没有丢失纪事，始末两个年份都能单独查看',()=>{
   for(const p of locations){
     const list=local.read(p.id).list;
     assert.deepEqual(simulated.read(p.id,280,184).events,list);
